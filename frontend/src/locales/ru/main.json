@@ -1,0 +1,13 @@
+{
+  "claim": "Забрать!",
+  "unavailable": "Недоступно",
+  "unavailableMessage": "Эта вкладка пока недоступна",
+  "wardrobe": "Гардероб",
+  "inventory": "Инвентарь",
+  "background": "Фон",
+  "hide": "Скрыть",
+  "avatar": "Аватар",
+  "claimSuccess": "Получено!",
+  "error": "Ошибка",
+  "errorClaim": "Не удалось получить награду"
+} 

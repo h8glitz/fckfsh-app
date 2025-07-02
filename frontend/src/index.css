@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Подключение кастомного шрифта */
+@font-face {
+  font-family: 'GillSansC';
+  src: url('/fonts/gillsansc.woff');
+}
+
+body {
+  font-family: 'GillSansC', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background-color: #e2e2e2;
+}
+
+.telegram-app {
+  background-color: var(--tg-theme-bg-color, #e2e2e2);
+  color: var(--tg-theme-text-color, #000000);
+}
+
+/* Стили для меню */
+.menu-item {
+  @apply flex flex-col items-center space-y-1;
+}
+
+.menu-item.active {
+  @apply text-white bg-gray-800 rounded-lg;
+}
+
+/* Стили для кнопок */
+.btn {
+  @apply px-4 py-2 rounded-lg font-medium transition-colors;
+}
+
+.btn-primary {
+  @apply bg-blue-500 text-white hover:bg-blue-600;
+}
+
+.btn-secondary {
+  @apply bg-gray-200 text-gray-800 hover:bg-gray-300;
+}

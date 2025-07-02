@@ -1,0 +1,13 @@
+{
+  "claim": "Claim!",
+  "unavailable": "Unavailable",
+  "unavailableMessage": "This tab is not available yet",
+  "wardrobe": "Wardrobe",
+  "inventory": "Inventory",
+  "background": "Background",
+  "hide": "Hide",
+  "avatar": "Avatar",
+  "claimSuccess": "Received!",
+  "error": "Error",
+  "errorClaim": "Failed to receive reward"
+} 

@@ -1,0 +1,18 @@
+{
+  "shop": {
+    "title": "Shop",
+    "description": "Shopping awaits!"
+  },
+  "miniGames": {
+    "title": "Mini Games",
+    "description": "Play and win prizes"
+  },
+  "exchange": {
+    "title": "Exchange",
+    "description": "Refresh your wardrobe without spending glams"
+  },
+  "show": {
+    "title": "Fashion Show",
+    "description": "Become a fashion icon"
+  }
+} 

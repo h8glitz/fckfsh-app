@@ -1,0 +1,26 @@
+@font-face {
+    font-family: 'gill-light';
+    src: url('/fonts/gill-light.ttf') format('opentype');
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gill-semibold';
+    src: url('/fonts/gill-semibold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gill-bold';
+    src: url('/fonts/gill-bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gill-condensed-black';
+    src: url('/fonts/gill-condensed-black.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+} 
