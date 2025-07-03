@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import * as BABYLON from '@babylonjs/core';
+import { useTranslation } from "../utils/i18n";
 
 const LightingControl = ({ 
   hemisphericLight, 
@@ -7,6 +8,7 @@ const LightingControl = ({
   updateLightSettings,
   onClose
 }) => {
+  const { t } = useTranslation();
   const [hemIntensity, setHemIntensity] = useState(hemisphericLight?.intensity || 0.7);
   const [pointIntensity, setPointIntensity] = useState(pointLight?.intensity || 0.5);
   const [pointPositionY, setPointPositionY] = useState(pointLight?.position?.y || 5);
@@ -134,7 +136,7 @@ const LightingControl = ({
         onTouchStart={handleTouchStart}
         style={{ cursor: 'grab' }}
       >
-        <h3 className="text-white text-md font-bold">Настройки освещения</h3>
+        <h3 className="text-white text-md font-bold">{t("lighting.title")}</h3>
         <button 
           onClick={onClose} 
           className="text-white text-xl w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center"
@@ -145,7 +147,7 @@ const LightingControl = ({
       
       <div className="mb-3">
         <div className="flex justify-between">
-          <label className="text-white text-sm">Основной свет</label>
+          <label className="text-white text-sm">{t("lighting.mainLight")}</label>
           <span className="text-white text-xs">{hemIntensity.toFixed(1)}</span>
         </div>
         <input
@@ -161,7 +163,7 @@ const LightingControl = ({
       
       <div className="mb-3">
         <div className="flex justify-between">
-          <label className="text-white text-sm">Точечный свет</label>
+          <label className="text-white text-sm">{t("lighting.pointLight")}</label>
           <span className="text-white text-xs">{pointIntensity.toFixed(1)}</span>
         </div>
         <input
@@ -177,7 +179,7 @@ const LightingControl = ({
       
       <div className="mb-3">
         <div className="flex justify-between">
-          <label className="text-white text-sm">Высота источника</label>
+          <label className="text-white text-sm">{t("lighting.sourceHeight")}</label>
           <span className="text-white text-xs">{pointPositionY.toFixed(1)}</span>
         </div>
         <input
@@ -193,12 +195,12 @@ const LightingControl = ({
       
       <div className="mb-1">
         <div className="flex justify-between items-center">
-          <label className="text-white text-sm">Цвет света</label>
+          <label className="text-white text-sm">{t("lighting.lightColor")}</label>
           <input
             type="color"
             value={ambientColor}
             onChange={handleAmbientColorChange}
-            className="w-8 h-8 rounded cursor-pointer"
+            className="w-8 h-8 rounded-full border-0 overflow-hidden cursor-pointer"
           />
         </div>
       </div>

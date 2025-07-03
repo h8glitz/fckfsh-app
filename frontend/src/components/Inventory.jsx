@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
 import { userItemService } from "../services/api";
-
-// Категории инвентаря
-const categories = [
-  { id: "head", icon: "/icons/inventory/hat.svg", label: "Шляпа" },
-  { id: "chest", icon: "/icons/inventory/open/shirt.svg", label: "Верх" },
-  { id: "legs", icon: "/icons/inventory/open/pants.svg", label: "Низ" },
-  { id: "feet", icon: "/icons/inventory/open/shoes.svg", label: "Обувь" },
-  { id: "face", icon: "/icons/inventory/glasses.svg", label: "Очки" },
-  { id: "back", icon: "/icons/inventory/open/pack.svg", label: "Рюкзак" },
-];
+import { useTranslation } from "../utils/i18n";
 
 const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectItem, onConfirmSelection, userId }) => {
+  const { t } = useTranslation();
+  
+  // Категории инвентаря
+  const categories = [
+    { id: "head", icon: "/icons/inventory/hat.svg", label: t("inventory.hat") },
+    { id: "chest", icon: "/icons/inventory/open/shirt.svg", label: t("inventory.top") },
+    { id: "legs", icon: "/icons/inventory/open/pants.svg", label: t("inventory.bottom") },
+    { id: "feet", icon: "/icons/inventory/open/shoes.svg", label: t("inventory.shoes") },
+    { id: "face", icon: "/icons/inventory/glasses.svg", label: t("inventory.glasses") },
+    { id: "back", icon: "/icons/inventory/open/pack.svg", label: t("inventory.backpack") },
+  ];
+
   const [selectedCategory, setSelectedCategory] = useState("head");
   const [selectedId, setSelectedId] = useState(null);
   const [hatIconOpen, setHatIconOpen] = useState(false);
@@ -44,7 +47,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
               id: item.id,
               userItemId: item.id,
               itemId: item.itemId,
-              name: item.Item?.name || "Неизвестный предмет",
+              name: item.Item?.name || t("inventory.unknownItem"),
               description: item.Item?.description || "",
               image: item.Item?.image || getDefaultIconForCategory(slot),
               model3d: item.Item?.model3d,
@@ -59,7 +62,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
         setIsLoading(false);
       } catch (err) {
         console.error("Ошибка при загрузке инвентаря:", err);
-        setError("Не удалось загрузить инвентарь. Пожалуйста, попробуйте позже.");
+        setError(t("inventory.loadingError"));
         setIsLoading(false);
       }
     };
@@ -174,7 +177,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
       <div className="flex flex-col items-center w-full max-w-[500px] overflow-hidden">
         {/* Заголовок */}
         <div className="relative bg-[#525252] text-white text-center w-full py-4 text-lg font-bold pt-[50px]">
-          {title || "Инвентарь"}
+          {title || t("inventory.title")}
         </div>
 
         {/* Меню категорий */}
@@ -213,7 +216,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
           {/* Сообщение о пустом инвентаре */}
           {!isLoading && !error && inventoryItems[selectedCategory]?.length === 0 && (
             <div className="p-10 text-gray-500 text-center">
-              У вас нет предметов в этой категории
+              {t("inventory.emptyCategory")}
             </div>
           )}
 
@@ -255,7 +258,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
                         onClick={onConfirmSelection}
                         className="bg-[#525252] text-white px-4 py-2 rounded-full"
                       >
-                        Подтвердить
+                        {t("inventory.confirmSelection")}
                       </button>
                     </div>
                   )}

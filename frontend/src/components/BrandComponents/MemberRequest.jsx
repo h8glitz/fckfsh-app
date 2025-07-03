@@ -4,10 +4,12 @@ import BrandFooter from './BrandFooter';
 import { brandService } from "../../services/api";
 import Loading from "../Loading";
 import { useAuth } from "../../context/AuthContext";
+import { useTranslation } from "../../utils/i18n";
 
 export default function RequestsInterface() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const { brandId: urlBrandId } = useParams() || {};
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,13 +60,13 @@ export default function RequestsInterface() {
         fetchBrandRequests();
       } catch (err) {
         console.error("Ошибка при проверке прав доступа:", err);
-        setError("Ошибка при проверке прав доступа");
+        setError(t("games.requests.error"));
         setLoading(false);
       }
     };
 
     checkUserPermission();
-  }, [brandId, navigate]);
+  }, [brandId, navigate, t]);
 
   const fetchBrandRequests = async () => {
     if (!brandId) {
@@ -93,7 +95,7 @@ export default function RequestsInterface() {
       setLoading(false);
     } catch (err) {
       console.error("Ошибка при загрузке заявок:", err);
-      setError("Не удалось загрузить заявки");
+      setError(t("games.requests.error"));
       setLoading(false);
     }
   };
@@ -107,7 +109,7 @@ export default function RequestsInterface() {
       setLoading(false);
     } catch (err) {
       console.error(`Ошибка при одобрении заявки ${inviteId}:`, err);
-      setError("Не удалось одобрить заявку");
+      setError(t("games.requests.error"));
       setLoading(false);
     }
   };
@@ -121,7 +123,7 @@ export default function RequestsInterface() {
       setLoading(false);
     } catch (err) {
       console.error(`Ошибка при отклонении заявки ${inviteId}:`, err);
-      setError("Не удалось отклонить заявку");
+      setError(t("games.requests.error"));
       setLoading(false);
     }
   };
@@ -195,7 +197,7 @@ export default function RequestsInterface() {
 
       
       <div className="max-w-md mx-auto pt-6">
-        <h1 className="text-2xl font-bold mb-6 text-center">Заявки:</h1>
+        <h1 className="text-2xl font-bold mb-6 text-center">{t("games.requests.title")}</h1>
 
         {error ? (
           <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
@@ -225,7 +227,7 @@ export default function RequestsInterface() {
                   <div>
                     <p className="font-medium">{request.username}</p>
                     <div className="bg-[#898989] rounded-full px-2 py-0.5 inline-block">
-                      <span className="text-[12px] text-white">{request.level} ур.</span>
+                      <span className="text-[12px] text-white">{request.level} {t("games.requests.level")}</span>
                     </div>
                   </div>
                 </div>
@@ -233,12 +235,14 @@ export default function RequestsInterface() {
                   <button
                     onClick={() => handleApprove(request.id)}
                     className="text-gray-600 hover:text-green-600"
+                    title={t("games.requests.approve")}
                   >
                     ✓
                   </button>
                   <button
                     onClick={() => handleReject(request.id)}
                     className="text-gray-600 hover:text-red-600"
+                    title={t("games.requests.reject")}
                   >
                     ✕
                   </button>
@@ -248,7 +252,7 @@ export default function RequestsInterface() {
           </div>
         ) : (
           <div className="text-center text-gray-500 mb-8">
-            На данный момент заявок нет
+            {t("games.requests.noRequests")}
           </div>
         )}
 
@@ -257,7 +261,7 @@ export default function RequestsInterface() {
             onClick={handleGenerateReferralLink}
             className="bg-white text-black  mb-8 py-4 px-6 rounded-full w-full font-bold text-lg shadow-md hover:bg-gray-50 transition-colors block text-center"
           >
-            Пригласить участника
+            {t("games.requests.inviteUser")}
           </button> */}
         </div>
       </div>

@@ -2,10 +2,12 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { brandService } from "../../services/api";
 import { useData } from "../../context/DataContext";
+import { useTranslation } from "../../utils/i18n";
 
 const BrandSelectionPage = () => {
   const navigate = useNavigate();
   const { getAllBrands, getUserBrands, getCachedData, isLoading } = useData();
+  const { t } = useTranslation();
   const [brands, setBrands] = useState([]);
   const [error, setError] = useState("");
   const [selectingBrand, setSelectingBrand] = useState(null);
@@ -27,12 +29,12 @@ const BrandSelectionPage = () => {
         setError("");
       } catch (err) {
         console.error("Ошибка при получении брендов:", err);
-        setError("Не удалось загрузить бренды");
+        setError(t("brands.loadError"));
       }
     };
 
     fetchBrands();
-  }, [getAllBrands, getCachedData]);
+  }, [getAllBrands, getCachedData, t]);
 
   // Функция для принудительного обновления списка брендов
   const handleRefresh = async () => {
@@ -45,7 +47,7 @@ const BrandSelectionPage = () => {
       setError("");
     } catch (err) {
       console.error("Ошибка при обновлении брендов:", err);
-      setError("Не удалось обновить список брендов");
+      setError(t("brands.refreshError"));
     } finally {
       setIsRefreshing(false);
     }
@@ -100,10 +102,10 @@ const BrandSelectionPage = () => {
     try {
       setJoiningBrand(brandId);
       await brandService.requestJoinBrand(brandId);
-      navigate("/main", { state: { message: "Заявка на вступление отправлена!" } });
+      navigate("/main", { state: { message: t("brands.requestSent") } });
     } catch (err) {
       console.error("Ошибка при отправке заявки:", err);
-      setError(err.message || "Не удалось отправить заявку на вступление");
+      setError(err.message || t("brands.requestError"));
     } finally {
       setJoiningBrand(null);
     }
@@ -117,13 +119,13 @@ const BrandSelectionPage = () => {
         <div className="w-full max-w-[90%] flex items-center justify-between mb-4 relative">
           <div className="w-[30px]"></div> {/* Пустой элемент для баланса */}
           <h1 className="text-[24px] font-gill-bold text-[#000000] text-center absolute left-1/2 -translate-x-1/2">
-            Бренды
+            {t("brands.title")}
           </h1>
           <div className="flex items-center">
             {/* Кнопка создания бренда */}
             <img
               src="/icons/brand-add.svg"
-              alt="Добавить"
+              alt={t("brands.createBrand")}
               className="w-[30px] h-[30px] cursor-pointer"
               onClick={handleCreateBrand}
             />
@@ -147,7 +149,7 @@ const BrandSelectionPage = () => {
         {/* Поясняющий текст */}
         {!isLoading('allBrands') && brands.length === 0 && (
           <div className="text-[14px] font-gill-bold text-[#8e8e8e] mb-6 text-center w-[90%]">
-            Нет доступных брендов. Создайте свой первый бренд!
+            {t("brands.noBrands")}
           </div>
         )}
 
@@ -179,14 +181,14 @@ const BrandSelectionPage = () => {
                 <div className="text-[20px] font-gill-bold text-[#4a4a4a]">{brand.name}</div>
                 <div className="flex gap-2 mt-1">
                   <div className="text-[16px] bg-[#ccc] text-[#ffffff] px-2 py-[1px] rounded-full inline-block w-fit font-gill-bold">
-                    {brand.level} ур.
+                    {brand.level} {t("brands.level")}
                   </div>
                 </div>
               </div>
 
               {/* Участники */}
               <div className="ml-auto text-[0px] text-right">
-                <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">Участники:</span>
+                <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">{t("brands.members")}:</span>
                 <br />
                 <span className="text-[#494949] font-gill-bold text-[18px]">
                   {brand.membersCount || 0}/{brand.capacity || 10}

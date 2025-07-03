@@ -1,0 +1,79 @@
+{
+  "title": "Brands",
+  "noBrands": "No available brands. Create your first brand!",
+  "createBrand": "Create brand",
+  "level": "lvl.",
+  "members": "Members",
+  "requestSent": "Join request sent!",
+  "requestError": "Failed to send join request",
+  "loadError": "Failed to load brands",
+  "refreshError": "Failed to refresh brands list",
+  "createPage": {
+    "title": "Create Brand",
+    "subtitle": "Create your own brand! A unique logo and memorable name will help you stand out from the crowd.",
+    "logo": "Logo",
+    "name": "Name",
+    "description": "Description",
+    "button": "Create Brand",
+    "back": "Back",
+    "errors": {
+      "nameRequired": "Enter brand name",
+      "nameTooLong": "Brand name should not exceed 15 characters",
+      "descTooLong": "Brand description should not exceed 15 characters",
+      "alreadyExists": "Brand with name \"{name}\" already exists.",
+      "userHasBrand": "You already have a brand! You cannot create more than one brand.",
+      "generic": "An error occurred while creating the brand",
+      "createdDespiteError": "The brand seems to have been created despite the error!"
+    },
+    "buttons": {
+      "backToList": "Back to brands list",
+      "useAnotherName": "Use another name",
+      "goBack": "Go back",
+      "tryAgain": "Try again",
+      "goToBrand": "Go to my brand"
+    }
+  },
+  "brandPage": {
+    "noDescription": "No description",
+    "edit": "Edit",
+    "stats": {
+      "reputation": "Reputation",
+      "profitability": "Profitability",
+      "innovation": "Innovation"
+    },
+    "roles": {
+      "member": "Member",
+      "designer": "Fashion Designer",
+      "manager": "Manager",
+      "creativeDirector": "Creative Director",
+      "leader": "Leader",
+      "admin": "Administrator"
+    },
+    "noMembers": "No members",
+    "actions": {
+      "disband": "Disband brand",
+      "fire": "Fire",
+      "demote": "Demote",
+      "promote": "Promote"
+    },
+    "confirmations": {
+      "disband": "Are you sure you want to disband the brand? This action is irreversible.",
+      "removeMember": "Are you sure you want to remove this member from the brand?",
+      "promote": "Are you sure you want to promote this member to the \"{role}\" role?",
+      "demote": "Are you sure you want to demote this member to the \"{role}\" role?"
+    },
+    "notifications": {
+      "disbanded": "Brand successfully disbanded.",
+      "disbandError": "Failed to disband the brand.",
+      "memberRemoved": "Member removed from the brand.",
+      "removeError": "Failed to remove member",
+      "promoted": "Member {username} has been successfully promoted to \"{role}\"!",
+      "promoteError": "Failed to promote member: {error}",
+      "demoted": "Member {username} has been demoted to \"{role}\"",
+      "demoteError": "Failed to demote member: {error}",
+      "maxRole": "Cannot promote this member - maximum role reached",
+      "minRole": "Cannot demote this member - base role reached"
+    },
+    "loadError": "Failed to load brand data"
+  }
+} 

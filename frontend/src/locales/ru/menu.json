@@ -1,18 +1,10 @@
 {
-  "shop": {
-    "title": "Магазин",
-    "description": "Шоппинг зовет!"
-  },
-  "miniGames": {
-    "title": "Мини-игры",
-    "description": "Играй и получай призы"
-  },
-  "exchange": {
-    "title": "Обмен",
-    "description": "Обнови гардероб, не тратя глэмов"
-  },
-  "show": {
-    "title": "Показ",
-    "description": "Стань иконой моды"
-  }
+  "shop": "Магазин",
+  "miniGames": "Мини-игры",
+  "exchange": "Обмен",
+  "show": "Показ",
+  "shop_description": "Шоппинг зовет!",
+  "miniGames_description": "Играй и получай призы",
+  "exchange_description": "Обнови гардероб, не тратя глэмов",
+  "show_description": "Стань иконой моды"
 } 

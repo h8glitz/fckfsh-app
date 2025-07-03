@@ -1,0 +1,9 @@
+{
+  "title": "Lighting Settings",
+  "mainLight": "Main Light",
+  "pointLight": "Point Light",
+  "sourceHeight": "Source Height",
+  "lightColor": "Light Color",
+  "reset": "Reset",
+  "save": "Save"
+} 

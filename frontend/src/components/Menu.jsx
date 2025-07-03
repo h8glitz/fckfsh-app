@@ -8,26 +8,26 @@ const Menu = () => {
   
   const menuItems = [
     {
-      title: t("shop.title"),
-      description: t("shop.description"),
+      title: t("shop"),
+      description: t("shop_description"),
       icon: "/icons/shop.svg",
       path: "/shop",
     },
     {
-      title: t("miniGames.title"),
-      description: t("miniGames.description"),
+      title: t("miniGames"),
+      description: t("miniGames_description"),
       icon: "/icons/mini-games.svg",
       path: "/games",
     },
     {
-      title: t("exchange.title"),
-      description: t("exchange.description"),
+      title: t("exchange"),
+      description: t("exchange_description"),
       icon: "/icons/trade.svg",
       path: "/exchange",
     },
     {
-      title: t("show.title"),
-      description: t("show.description"),
+      title: t("show"),
+      description: t("show_description"),
       icon: "/icons/display.svg",
       path: "/showlist",
     },

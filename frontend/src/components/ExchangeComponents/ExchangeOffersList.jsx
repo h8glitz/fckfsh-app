@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import ExchangeOfferCard from "./ExchangeOfferCard";
+import { useTranslation } from "../../utils/i18n";
 
 const ExchangeOffersList = ({
   exchangeOffers,
@@ -11,6 +12,7 @@ const ExchangeOffersList = ({
   handleRejectOffer
 }) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const userId = user?.id;
 
   const hasOffers = exchangeOffers.length > 0 || receivedOffers.length > 0;
@@ -87,17 +89,17 @@ const ExchangeOffersList = ({
             <>
               <div className="flex items-center justify-center gap-2 text-sm mb-[-4px]">
                 <img src="/icons/trade.svg" alt="No Trade" className="w-[22px] h-[22px]" />
-                <span>У вас пока нет предложений</span>
+                <span>{t("exchange.noOffers")}</span>
               </div>
-              <span className="text-[14px]">обмена</span>
+              <span className="text-[14px]">{t("exchange.noOffersSuffix")}</span>
             </>
           ) : (
             <>
               <div className="flex items-center justify-center gap-2 text-sm mb-[-4px]">
                 <img src="/icons/trade.svg" alt="Trade Disabled" className="w-[22px] h-[22px]" />
-                <span>Вы выключили предложения</span>
+                <span>{t("exchange.disabled")}</span>
               </div>
-              <span className="text-[14px]">обмена</span>
+              <span className="text-[14px]">{t("exchange.noOffersSuffix")}</span>
             </>
           )}
         </div>

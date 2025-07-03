@@ -3,6 +3,7 @@ import { UserIcon } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BrandFooter from './BrandFooter';
 import { brandService } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const roleToDisplay = (role) => {
   if (!role) return 'Не определена';
@@ -20,6 +21,7 @@ const roleToDisplay = (role) => {
 export default function MiniGamesPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -54,12 +56,12 @@ export default function MiniGamesPage() {
     <div className="bg-[#e2e2e2] min-h-screen flex flex-col pt-[45px]">
       {/* Заголовок и роль */}
       <div className="p-4">
-        <h1 className="text-2xl font-gill-bold text-[#000000] mb-1 text-center">Мини-игры</h1>
+        <h1 className="text-2xl font-gill-bold text-[#000000] mb-1 text-center">{t("games.miniGames.title")}</h1>
         
         <div className="flex items-center mb-6 justify-center">
           <UserIcon className="w-5 h-5 text-gray-500 mr-2" />
           <p className="text-sm text-[#5f5f5f] font-gill-bold">
-            Ваша роль: <span className="font-gill-semibold text-[black]">{loading ? 'Загрузка...' : roleToDisplay(userRole)}</span>
+            {t("games.miniGames.yourRole", { role: loading ? t("games.miniGames.loading") : roleToDisplay(userRole) })}
           </p>
         </div>
       </div>
@@ -70,12 +72,12 @@ export default function MiniGamesPage() {
         <div className="pt-28">
           {/* Это темная полоса с названием и кнопкой */}
           <div className="bg-[#424242] text-white rounded-full flex justify-between items-center p-2">
-            <h2 className="font-gill-bold pl-6 text-white">Название</h2>
+            <h2 className="font-gill-bold pl-6 text-white">{t("games.miniGames.gameName")}</h2>
             <button 
               className="bg-white text-[#000000] px-6 py-1.5 m-1 rounded-full text-sm font-gill-bold hover:bg-gray-100 transition-colors"
               onClick={() => console.log("Игра запущена!")}
             >
-              Играть!
+              {t("games.miniGames.play")}
             </button>
           </div>
         </div>

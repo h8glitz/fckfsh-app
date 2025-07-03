@@ -2,9 +2,11 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loading from "../Loading"; // Используем новый компонент Loading
 import { brandService } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const CreateBrandPage = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [logo, setLogo] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
   const [brandName, setBrandName] = useState("");
@@ -25,19 +27,19 @@ const CreateBrandPage = () => {
         // У пользователя уже есть бренд, показываем сообщение
         setError(
           <div>
-            <p>У вас уже есть бренд!</p>
+            <p>{t("brands.createPage.errors.userHasBrand")}</p>
             <div className="flex flex-col gap-2 mt-2">
               <button 
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate(-1)}
               >
-                Вернуться назад
+                {t("brands.createPage.buttons.goBack")}
               </button>
               <button 
                 className="bg-white text-green-700 px-4 py-1 rounded-full border border-green-700"
                 onClick={() => navigate(`/brand/${userBrands[0].id}`)}
               >
-                Перейти к моему бренду
+                {t("brands.createPage.buttons.goToBrand")}
               </button>
             </div>
           </div>
@@ -61,19 +63,19 @@ const CreateBrandPage = () => {
   const handleCreateBrand = async () => {
     // Валидация формы
     if (!brandName.trim()) {
-      setError("Введите название бренда");
+      setError(t("brands.createPage.errors.nameRequired"));
       return;
     }
     
     // Проверка длины названия бренда
     if (brandName.trim().length > 15) {
-      setError("Название бренда не должно превышать 15 символов");
+      setError(t("brands.createPage.errors.nameTooLong"));
       return;
     }
     
     // Проверка длины описания бренда
     if (brandDescription.trim().length > 15) {
-      setError("Описание бренда не должно превышать 15 символов");
+      setError(t("brands.createPage.errors.descTooLong"));
       return;
     }
 
@@ -86,19 +88,19 @@ const CreateBrandPage = () => {
       if (userBrands && userBrands.length > 0) {
         setError(
           <div>
-            <p>У вас уже есть бренд!</p>
+            <p>{t("brands.createPage.errors.userHasBrand")}</p>
             <div className="flex flex-col gap-2 mt-2">
               <button 
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate(-1)}
               >
-                Вернуться назад
+                {t("brands.createPage.buttons.goBack")}
               </button>
               <button 
                 className="bg-white text-green-700 px-4 py-1 rounded-full border border-green-700"
                 onClick={() => navigate(`/brand/${userBrands[0].id}`)}
               >
-                Перейти к моему бренду
+                {t("brands.createPage.buttons.goToBrand")}
               </button>
             </div>
           </div>
@@ -147,13 +149,13 @@ const CreateBrandPage = () => {
       if (err.message && err.message.includes("уже существует")) {
         setError(
           <div>
-            <p>Бренд с именем "{brandName}" уже существует.</p>
+            <p>{t("brands.createPage.errors.alreadyExists").replace("{name}", brandName)}</p>
             <div className="flex flex-col gap-2 mt-2">
               <button 
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate("/brand-selection")}
               >
-                К списку брендов
+                {t("brands.createPage.buttons.backToList")}
               </button>
               <button 
                 className="bg-white text-gray-700 px-4 py-1 rounded-full border border-gray-700"
@@ -162,7 +164,7 @@ const CreateBrandPage = () => {
                   setError("");
                 }}
               >
-                Использовать другое имя
+                {t("brands.createPage.buttons.useAnotherName")}
               </button>
             </div>
           </div>
@@ -171,13 +173,13 @@ const CreateBrandPage = () => {
         // Для ошибки о том, что у пользователя уже есть бренд
         setError(
           <div>
-            <p>У вас уже есть бренд! Вы не можете создать более одного бренда.</p>
+            <p>{t("brands.createPage.errors.userHasBrand")}</p>
             <div className="flex flex-col gap-2 mt-2">
               <button 
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate(-1)}
               >
-                Вернуться назад
+                {t("brands.createPage.buttons.goBack")}
               </button>
             </div>
           </div>
@@ -186,19 +188,19 @@ const CreateBrandPage = () => {
         // Для других ошибок сервера
         setError(
           <div>
-            <p>{err.message || "Произошла ошибка при создании бренда"}</p>
+            <p>{err.message || t("brands.createPage.errors.generic")}</p>
             <div className="flex flex-col gap-2 mt-2">
               <button 
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate("/brand-selection")}
               >
-                К списку брендов
+                {t("brands.createPage.buttons.backToList")}
               </button>
               <button 
                 className="bg-white text-green-700 px-4 py-1 rounded-full border border-green-700"
                 onClick={() => handleCreateBrand()}
               >
-                Попробовать снова
+                {t("brands.createPage.buttons.tryAgain")}
               </button>
             </div>
           </div>
@@ -215,12 +217,12 @@ const CreateBrandPage = () => {
             if (newBrand) {
               setError(
                 <div>
-                  <p>Бренд, похоже, был создан, несмотря на ошибку!</p>
+                  <p>{t("brands.createPage.errors.createdDespiteError")}</p>
                   <button 
                     className="bg-white text-green-700 mt-2 px-4 py-1 rounded-full border border-green-700"
                     onClick={() => navigate(`/brand/${newBrand.id}`)}
                   >
-                    Перейти к моему бренду
+                    {t("brands.createPage.buttons.goToBrand")}
                   </button>
                 </div>
               );
@@ -251,19 +253,19 @@ const CreateBrandPage = () => {
           className="absolute left-6 top-[70px]"
           onClick={handleBack}
         >
-          <img src="/icons/back.svg" alt="Назад" className="w-6 h-6" />
+          <img src="/icons/back.svg" alt={t("brands.createPage.back")} className="w-6 h-6" />
         </button>
 
         {/* Верхняя часть */}
         <div className="flex flex-col items-center mt-4">
           {/* Заголовок */}
           <div className="text-[28px] font-gill-bold text-[#000000] mb-2 text-center">
-            Создание бренда
+            {t("brands.createPage.title")}
           </div>
 
           {/* Подзаголовок */}
           <div className="text-[12px] font-gill-bold text-[#8e8e8e] mb-6 leading-tight text-center w-[70%]">
-            Создай свой собственный бренд! Уникальный логотип и запоминающееся название помогут выделиться тебе из толпы.
+            {t("brands.createPage.subtitle")}
           </div>
 
           {/* Сообщение об ошибке, если есть */}
@@ -284,20 +286,20 @@ const CreateBrandPage = () => {
             />
             <img
               src={logo || "/icons/SelectedAvatarBrand.svg"}
-              alt="Логотип"
+              alt={t("brands.createPage.logo")}
               className="w-[50px] h-[50px] object-contain"
             />
           </div>
 
           {/* Метка под логотипом */}
-          <div className="text-[20px] font-gill-light text-[#4a4a4a] mb-6 text-center">Логотип</div>
+          <div className="text-[20px] font-gill-light text-[#4a4a4a] mb-6 text-center">{t("brands.createPage.logo")}</div>
 
           {/* Поля ввода */}
           <div className="flex flex-col gap-4 w-full">
             <div>
               <input
                 type="text"
-                placeholder="Название"
+                placeholder={t("brands.createPage.name")}
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
                 className="w-full px-4 py-1 text-[16px] border-2 border-[#888] rounded-full outline-none bg-white font-gill-light text-[#4a4a4a]"
@@ -308,7 +310,7 @@ const CreateBrandPage = () => {
             <div>
               <input
                 type="text"
-                placeholder="Описание"
+                placeholder={t("brands.createPage.description")}
                 value={brandDescription}
                 onChange={(e) => setBrandDescription(e.target.value)}
                 className="w-full px-4 py-1 text-[16px] border-2 border-[#888] rounded-full outline-none bg-white font-gill-light text-[#4a4a4a]"
@@ -325,7 +327,7 @@ const CreateBrandPage = () => {
             onClick={handleCreateBrand}
             className="w-full bg-white text-[#4a4a4a] text-[20px] font-gill-bold py-4 rounded-full hover:bg-[#f0f0f0] transition"
           >
-            Создать бренд
+            {t("brands.createPage.button")}
           </button>
         </div>
       </div>

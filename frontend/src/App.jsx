@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from './context/AuthContext';
+import { useSettings } from './context/SettingsContext';
 import { getReferralCode, clearReferralCode } from './utils/telegramInitializer';
 import { authService } from './services/api';
 import Layout from './components/Layout';
@@ -68,6 +69,7 @@ const TelegramEntrypoint = () => {
 function AppContent() {
   const location = useLocation();
   const { loginByTelegramId, isAuthenticated, loading } = useAuth();
+  const { setLanguageFromTelegram } = useSettings();
   const [authAttempted, setAuthAttempted] = useState(false);
   const hideFooterRoutes = ['/news-details', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
   // Состояние для загрузочного экрана
@@ -78,6 +80,13 @@ function AppContent() {
                            location.pathname.startsWith('/brand/') ||
                            location.pathname.startsWith('/show-stage/');
 
+  // Новый useEffect: всегда обновляем язык из Telegram при запуске
+  useEffect(() => {
+    if (window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code) {
+      setLanguageFromTelegram(window.Telegram.WebApp.initDataUnsafe.user.language_code);
+    }
+  }, [setLanguageFromTelegram]);
+
   // Обработчик завершения загрузки
   const handleLoadingComplete = useCallback(() => {
     setIsInitialLoading(false);
@@ -86,8 +95,13 @@ function AppContent() {
     if (window.Telegram?.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
+      
+      // Проверяем язык пользователя при инициализации
+      if (window.Telegram.WebApp.initDataUnsafe?.user?.language_code) {
+        setLanguageFromTelegram(window.Telegram.WebApp.initDataUnsafe.user.language_code);
+      }
     }
-  }, []);
+  }, [setLanguageFromTelegram]);
 
   useEffect(() => {
     const handleTelegramAuth = async () => {
@@ -100,6 +114,9 @@ function AppContent() {
           
           if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
             const { id, username, first_name, last_name, photo_url, language_code, is_premium } = tg.initDataUnsafe.user;
+            
+            // Устанавливаем язык приложения на основе языка пользователя Telegram
+            setLanguageFromTelegram(language_code);
             
             // Получаем реферальный код, если он есть
             const referralCode = getReferralCode();
@@ -125,7 +142,7 @@ function AppContent() {
     // Небольшая задержка перед попыткой авторизации
     const timer = setTimeout(handleTelegramAuth, 100);
     return () => clearTimeout(timer);
-  }, [isAuthenticated, loginByTelegramId, authAttempted, loading]);
+  }, [isAuthenticated, loginByTelegramId, authAttempted, loading, setLanguageFromTelegram]);
 
   // Очистка реферального кода после успешной авторизации
   useEffect(() => {

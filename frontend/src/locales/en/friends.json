@@ -1,0 +1,15 @@
+{
+  "title": "Friends",
+  "shareReferral": "Share your referral link",
+  "playTogether": "Play together and get rewards",
+  "getPercent": "Get 1% from friends",
+  "inviteFriend": "Invite a friend",
+  "generatingLink": "Generating link...",
+  "incomingRequests": "Incoming requests",
+  "accept": "Accept",
+  "reject": "Reject",
+  "income": "Income",
+  "noFriends": "You don't have any friends yet",
+  "linkCopied": "Referral link copied to clipboard!",
+  "linkError": "Failed to create referral link"
+} 

@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { useModels } from '../context/ModelContext';
 import { preloadService } from '../services/api';
 
+// Глобальная переменная для отслеживания завершения загрузки
+let initialLoadingComplete = false;
+
 const LOADING_MESSAGES = {
   INIT: 'Инициализация приложения...',
   AUTH: 'Проверка авторизации...',
@@ -23,6 +26,19 @@ const PRELOAD_MODELS = [
 const MAX_RETRY_COUNT = 2;
 
 const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
+  // Если загрузка уже завершена, сразу вызываем onLoadingComplete и не рендерим компонент
+  useEffect(() => {
+    if (initialLoadingComplete && onLoadingComplete) {
+      onLoadingComplete();
+      return;
+    }
+  }, [onLoadingComplete]);
+
+  // Если загрузка уже завершена, не рендерим компонент
+  if (initialLoadingComplete) {
+    return null;
+  }
+
   const [progress, setProgress] = useState(initialProgress);
   const [message, setMessage] = useState(LOADING_MESSAGES.INIT);
   const [loadingErrors, setLoadingErrors] = useState([]);
@@ -97,6 +113,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
           // Завершаем загрузку даже если что-то не загрузилось
           setTimeout(() => {
             loadingComplete.current = true;
+            initialLoadingComplete = true; // Устанавливаем глобальный флаг
             completeInitialLoad();
             if (onLoadingComplete) {
               onLoadingComplete();
@@ -113,6 +130,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
         // Небольшая задержка перед завершением
         setTimeout(() => {
           loadingComplete.current = true;
+          initialLoadingComplete = true; // Устанавливаем глобальный флаг
           completeInitialLoad();
           if (onLoadingComplete) {
             onLoadingComplete();
@@ -125,6 +143,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
       
       // При критической ошибке все равно пытаемся продолжить через 3 секунды
       setTimeout(() => {
+        initialLoadingComplete = true; // Устанавливаем глобальный флаг
         if (onLoadingComplete) {
           onLoadingComplete();
         }
@@ -155,6 +174,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
           // Задержка перед завершением
           setTimeout(() => {
             loadingComplete.current = true;
+            initialLoadingComplete = true; // Устанавливаем глобальный флаг
             
             // Помечаем загрузку как завершенную в контексте
             completeInitialLoad();
@@ -173,6 +193,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
         setMessage('Не удалось загрузить все ресурсы. Продолжить?');
         // Позволяем пользователю продолжить даже с ошибками после макс. попыток
         setTimeout(() => {
+          initialLoadingComplete = true; // Устанавливаем глобальный флаг
           if (!loadingComplete.current && onLoadingComplete) {
             onLoadingComplete();
           }
@@ -224,6 +245,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
       // Автоматически продолжаем после завершения загрузки
       if (progress >= 100) {
         setTimeout(() => {
+          initialLoadingComplete = true; // Устанавливаем глобальный флаг
           if (!loadingComplete.current && onLoadingComplete) {
             onLoadingComplete();
           }
@@ -249,10 +271,11 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
       )}
       <div className="w-[250px] h-[10px] bg-[#333] rounded-md overflow-hidden">
         <div 
-          className="h-full bg-white transition-all duration-300 ease-in-out"
+          className="h-full bg-white transition-all duration-300 ease-out"
           style={{ width: `${progress}%` }}
-        />
+        ></div>
       </div>
+      <p className="text-sm mt-2 text-gray-400">{progress}%</p>
     </div>
   );
 };

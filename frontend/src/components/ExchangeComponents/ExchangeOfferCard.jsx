@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "../../utils/i18n";
 
 const ExchangeOfferCard = ({ 
   offer, 
@@ -7,17 +8,18 @@ const ExchangeOfferCard = ({
   onReject, 
   isReceived = false 
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white rounded-2xl p-5  mx-auto my-4 w-[85%] max-w-[320px]">
       <div className="text-[18px] font-bold text-center mb-3">
         {isReceived 
-          ? `Предложение от ${offer.player?.username || offer.player?.name || ''}`
-          : `Предложение для ${offer.player?.username || offer.player?.name || ''}`}
+          ? `${t('exchange.offerFrom')} ${offer.player?.username || offer.player?.name || ''}`
+          : `${t('exchange.offerTo')} ${offer.player?.username || offer.player?.name || ''}`}
       </div>
       
       <div className="flex justify-between mb-4">
         <div className="text-center">
-          <p className="text-gray-500 mb-1">Отдаешь:</p>
+          <p className="text-gray-500 mb-1">{t('exchange.give')}</p>
           <div className="bg-white rounded-lg w-[120px] h-[100px] mx-auto flex items-center justify-center">
             <img src={offer.myItem?.image || ''} alt={offer.myItem?.name || ''} className="w-[70%] h-[70%] object-contain" />
           </div>
@@ -26,7 +28,7 @@ const ExchangeOfferCard = ({
         </div>
         
         <div className="text-center">
-          <p className="text-gray-500 mb-1">Получаешь:</p>
+          <p className="text-gray-500 mb-1">{t('exchange.get')}</p>
           <div className="bg-white rounded-lg w-[120px] h-[100px] mx-auto flex items-center justify-center">
             <img src={offer.playerItem?.image || ''} alt={offer.playerItem?.name || ''} className="w-[70%] h-[70%] object-contain" />
           </div>
@@ -41,13 +43,13 @@ const ExchangeOfferCard = ({
             className="bg-[#333] text-white w-1/2 py-2 rounded-full font-bold text-center"
             onClick={onAccept}
           >
-            Принять
+            {t('exchange.accept')}
           </button>
           <button 
             className="bg-[#c0c0c0] text-white w-1/2 py-2 rounded-full font-bold text-center"
             onClick={onReject}
           >
-            Отклонить
+            {t('exchange.reject')}
           </button>
         </div>
       ) : (
@@ -55,7 +57,7 @@ const ExchangeOfferCard = ({
           className="bg-[#c0c0c0] text-white w-full py-2 rounded-full font-bold text-center"
           onClick={() => onCancel(offer.id)}
         >
-          Отменить
+          {t('exchange.cancel')}
         </button>
       )}
     </div>

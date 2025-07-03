@@ -1,0 +1,13 @@
+{
+  "title": "Inventory",
+  "hat": "Hat",
+  "top": "Top",
+  "bottom": "Bottom",
+  "shoes": "Shoes",
+  "glasses": "Glasses",
+  "backpack": "Backpack",
+  "unknownItem": "Unknown item",
+  "loadingError": "Failed to load inventory. Please try again later.",
+  "emptyCategory": "No items in this category",
+  "confirmSelection": "Confirm selection"
+} 

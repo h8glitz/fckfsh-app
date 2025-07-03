@@ -10,6 +10,7 @@ import Inventory from "../Inventory";
 import WarningModal from "./WarningModal";
 import { userService } from "../../services/api";
 import { userItemService } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const Exchange = () => {
   const [isToggled, setIsToggled] = useState(true);
@@ -29,6 +30,7 @@ const Exchange = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   // Загрузка предложений обмена при первом рендере компонента
   useEffect(() => {
@@ -398,7 +400,7 @@ const Exchange = () => {
               onClick={handleExchangeClick}
             >
               <img src="/icons/trade.svg" alt="Trade Icon" className="w-[24px] h-[24px] mr-2" />
-              Отправить обмен
+              {t("exchange.sendOffer")}
             </button>
           )}
         </>

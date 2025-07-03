@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { authService } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
   const [friends, setFriends] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchFriends = async () => {
@@ -23,14 +25,14 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
         setFriends(formattedFriends);
       } catch (err) {
         console.error("Ошибка при загрузке друзей:", err);
-        setError("Не удалось загрузить список друзей");
+        setError(t("exchange.errorFriends"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchFriends();
-  }, []);
+  }, [t]);
 
   // Фильтруем друзей на основе текста поиска
   const displayedFriends = friends.filter(friend => 
@@ -40,7 +42,7 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
   if (loading) {
     return (
       <div className="w-full max-w-[340px] mt-[50px] flex flex-col items-center pt-[50px]">
-        <p className="text-center">Загрузка списка друзей...</p>
+        <p className="text-center">{t("exchange.loadingFriends")}</p>
       </div>
     );
   }
@@ -58,7 +60,7 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
       {/* Инструкции по выбору - показываем только если нет поиска */}
       {searchText.length === 0 && (
         <div className="text-center text-[#696969] mb-6 px-4 mt-5">
-          <p>Выберите игрока, которому хотите предложить обмен, или воспользуйтесь поиском, если его нет в списке друзей.</p>
+          <p>{t("exchange.selectPlayerInstruction")}</p>
         </div>
       )}
       
@@ -66,7 +68,7 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
       <div className="w-full">
         {searchText.length === 0 && (
           <h3 className="text-center text-[24px] font-bold text-black mb-4">
-            Друзья:
+            {t("exchange.friends")}
           </h3>
         )}
         {displayedFriends.length > 0 ? (
@@ -88,8 +90,8 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
         ) : (
           <p className="text-center text-gray-500">
             {searchText.length > 0 
-              ? "Нет друзей, соответствующих запросу" 
-              : "У вас пока нет друзей"}
+              ? t("exchange.noFriendsQuery")
+              : t("exchange.noFriends")}
           </p>
         )}
       </div>

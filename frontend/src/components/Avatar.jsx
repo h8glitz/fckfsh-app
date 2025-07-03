@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { useTranslation } from "../utils/i18n";
 
 const Avatar = ({ onClose, lightingControl }) => {
   const [activeTool, setActiveTool] = useState(null);
+  const { t } = useTranslation();
   
   // Функция для закрытия панели освещения
   const closeLightingPanel = () => {
@@ -11,13 +13,13 @@ const Avatar = ({ onClose, lightingControl }) => {
   return (
     <div className="min-h-screen w-full flex flex-col bg-transparent">
       <div className="relative text-center w-full py-4 text-lg font-bold pt-[80px]">
-        <span className="text-black text-[28px] font-gill-bold">Аватар</span>
+        <span className="text-black text-[28px] font-gill-bold">{t("avatar.title")}</span>
       </div>
 
       {/* Кнопки управления аватаром (только "Освещение" справа) */}
       <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
         <IconWithLabel 
-          label="Освещение" 
+          label={t("avatar.lighting")} 
           icon="/icons/light.svg" 
           isActive={activeTool === 'light'}
           onClick={() => setActiveTool(activeTool === 'light' ? null : 'light')}

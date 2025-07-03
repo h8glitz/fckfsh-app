@@ -3,21 +3,23 @@ import { Link } from "react-router-dom";
 import { authService } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-
-const friendsInfo = [
-  { icon: "/icons/invite/mailing.svg", text: "Делись своей реферальной ссылкой" },
-  { icon: "/icons/invite/present.svg", text: "Играй вместе и получай награды" },
-  { icon: "/icons/invite/percent.svg", text: "Получай 1% от друзей" },
-];
+import { useTranslation } from "../utils/i18n";
 
 const Friends = () => {
   const { user } = useAuth();
   const { getFriends, getCachedData, isLoading, updateCacheData } = useData();
+  const { t } = useTranslation();
   const [friends, setFriends] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
   const [error, setError] = useState(null);
   const [generatingReferral, setGeneratingReferral] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const friendsInfo = [
+    { icon: "/icons/invite/mailing.svg", text: t("friends.shareReferral") },
+    { icon: "/icons/invite/present.svg", text: t("friends.playTogether") },
+    { icon: "/icons/invite/percent.svg", text: t("friends.getPercent") },
+  ];
 
   // Загрузка данных с использованием кэша
   useEffect(() => {
@@ -107,10 +109,10 @@ const Friends = () => {
       // Используем Telegram WebApp уведомление
       const tg = window.Telegram?.WebApp;
       if (tg && tg.showAlert) {
-        tg.showAlert("Реферальная ссылка скопирована в буфер обмена!");
+        tg.showAlert(t("friends.linkCopied"));
       } else {
         // Fallback для браузера
-        alert("Реферальная ссылка скопирована в буфер обмена!");
+        alert(t("friends.linkCopied"));
       }
       
       // Оптимистично обновляем кэш - добавляем потенциального нового друга
@@ -119,9 +121,9 @@ const Friends = () => {
       console.error("Ошибка при генерации реферальной ссылки:", err);
       const tg = window.Telegram?.WebApp;
       if (tg && tg.showAlert) {
-        tg.showAlert("Не удалось создать реферальную ссылку");
+        tg.showAlert(t("friends.linkError"));
       } else {
-        alert("Не удалось создать реферальную ссылку");
+        alert(t("friends.linkError"));
       }
     } finally {
       setGeneratingReferral(false);
@@ -134,7 +136,7 @@ const Friends = () => {
     <div className="min-h-screen w-full flex justify-center bg-[#e3e2e3] overflow-y-auto">
       <div className="flex flex-col items-center w-full max-w-[600px] px-0 pb-0">
         <div className="bg-[#555] text-white text-center w-full py-4 text-lg font-extrabold rounded-none pt-[50px] relative">
-          Друзья
+          {t("friends.title")}
         </div>
         <div className="flex flex-col items-center bg-[#e3e2e3] w-full p-4">
           {/* Информационные блоки */}
@@ -151,13 +153,13 @@ const Friends = () => {
             disabled={generatingReferral}
             className="block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {generatingReferral ? "Генерация ссылки..." : "Пригласить друга"}
+            {generatingReferral ? t("friends.generatingLink") : t("friends.inviteFriend")}
           </button>
 
           {/* Входящие запросы дружбы */}
           {pendingRequests.length > 0 && (
             <div className="w-11/12 mt-6">
-              <h3 className="text-lg font-bold mb-3">Входящие запросы</h3>
+              <h3 className="text-lg font-bold mb-3">{t("friends.incomingRequests")}</h3>
               <div className="bg-white rounded-lg p-4">
                 {pendingRequests.map((request) => (
                   <div key={request.id} className="flex items-center justify-between mb-3 p-3 border-b last:border-0">
@@ -174,13 +176,13 @@ const Friends = () => {
                         onClick={() => handleAcceptFriend(request.userId)}
                         className="px-3 py-1 bg-green-500 text-white rounded-md text-sm"
                       >
-                        Принять
+                        {t("friends.accept")}
                       </button>
                       <button
                         onClick={() => handleRejectFriend(request.userId)}
                         className="px-3 py-1 bg-red-500 text-white rounded-md text-sm"
                       >
-                        Отклонить
+                        {t("friends.reject")}
                       </button>
                     </div>
                   </div>
@@ -192,7 +194,7 @@ const Friends = () => {
           {/* Список друзей */}
           {friends.length > 0 ? (
             <div className="w-11/12 mt-6">
-              <h3 className="text-[24px] text-[#424242] font-bold mb-3 text-center font-gill-bold">Доход</h3>
+              <h3 className="text-[24px] text-[#424242] font-bold mb-3 text-center font-gill-bold">{t("friends.income")}</h3>
               <div className="rounded-lg p-4">
                 {friends.map((friend) => (
                   <div key={friend.id} className="flex items-center justify-between mb-3 pb-3 border-b last:border-0 bg-white rounded-full p-3">
@@ -216,7 +218,7 @@ const Friends = () => {
             </div>
           ) : (
             <div className="w-11/12 mt-6 text-center text-gray-500">
-              {!error && "У вас пока нет друзей"}
+              {!error && t("friends.noFriends")}
               {error && <div className="text-red-500">{error}</div>}
             </div>
           )}

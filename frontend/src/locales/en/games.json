@@ -1,0 +1,20 @@
+{
+  "miniGames": {
+    "title": "Mini-Games",
+    "yourRole": "Your role: {role}",
+    "play": "Play!",
+    "gameName": "Name",
+    "loading": "Loading...",
+    "noGames": "No games available",
+    "cooldown": "Available in: {time}"
+  },
+  "requests": {
+    "title": "Requests",
+    "noRequests": "No requests at the moment",
+    "approve": "Approve",
+    "reject": "Reject",
+    "level": "lvl.",
+    "inviteUser": "Invite user",
+    "error": "Failed to load requests"
+  }
+} 
