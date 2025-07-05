@@ -10,7 +10,7 @@ echo Starting Frontend...
 start "Frontend" cmd /k "cd /d %~dp0frontend && npm run dev"
 
 echo Starting Cloudflare Tunnel...
-start "Tunnel" cmd /k "cloudflared tunnel run my_tunnel_name"
+start "Tunnel" cmd /k "cloudflared tunnel run my-tunnel"
 
 echo.
 echo All services have been started in separate windows.

@@ -1,31 +1,35 @@
 import React from "react";
-
-const stages = [
-  {
-    title: "Этап 1: Ткань вдохновения",
-    status: "Завершен",
-    completed: true,
-  },
-  {
-    title: "Этап 2: Игла и нить",
-    status: "До начала этапа осталось 0:58",
-    action: true,
-  },
-  {
-    title: "Этап 3: Пробный показ",
-    status: "Доступ будет открыт по завершению предыдущего этапа.",
-  },
-  {
-    title: "Этап 4: Свет софитов",
-    status: "Доступ будет открыт по завершению предыдущего этапа.",
-  },
-  {
-    title: "Этап 5: Триумф стиля",
-    status: "Доступ будет открыт по завершению предыдущего этапа.",
-  },
-];
+import { useTranslation } from "../../utils/i18n";
+import { translateShowDescription } from "../../utils/showUtils";
 
 const StagesShow = () => {
+  const { t } = useTranslation();
+  
+  const stages = [
+    {
+      title: "Этап 1: Ткань вдохновения",
+      status: "Завершен",
+      completed: true,
+    },
+    {
+      title: "Этап 2: Игла и нить",
+      status: "До начала этапа осталось 0:58",
+      action: true,
+    },
+    {
+      title: "Этап 3: Пробный показ",
+      status: "Доступ будет открыт по завершению предыдущего этапа.",
+    },
+    {
+      title: "Этап 4: Свет софитов",
+      status: "Доступ будет открыт по завершению предыдущего этапа.",
+    },
+    {
+      title: "Этап 5: Триумф стиля",
+      status: "Доступ будет открыт по завершению предыдущего этапа.",
+    },
+  ];
+
   return (
     <div className="bg-[#f5f5f5] min-h-screen w-full">
       <div className="relative bg-[#e2e2e2] w-full mx-auto rounded-b-3xl shadow-md pb-5 pt-0">
@@ -40,7 +44,7 @@ const StagesShow = () => {
         <div className="flex items-center justify-between px-6 pt-4 pb-2 bg-[#e2e2e2] rounded-b-3xl -mt-8 z-10 relative">
           <div>
             <h1 className="text-2xl font-bold text-black leading-tight">Versace</h1>
-            <p className="text-base font-semibold text-[#494949] mt-1">Весна-лето Милан 2025</p>
+            <p className="text-base font-semibold text-[#494949] mt-1">{translateShowDescription("Весна-лето Милан 2025", t)}</p>
           </div>
           <img src="/shows/brand_icons/versace.svg" alt="logo" className="h-10 w-10" />
         </div>
@@ -69,7 +73,7 @@ const StagesShow = () => {
                     disabled
                     className="block bg-[#bdbdbd] text-white text-center font-bold text-base rounded-2xl w-fit mx-auto px-6 py-1 mt-2 opacity-70 cursor-not-allowed"
                   >
-                    Играть
+                    {t("play")}
                   </button>
                 </>
               )}

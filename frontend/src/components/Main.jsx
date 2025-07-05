@@ -757,7 +757,7 @@ const Main = () => {
         <>
           {showInventory ? (
             <div className="absolute inset-0 z-50">
-              <Inventory onClose={() => setShowInventory(false)} onEquip={handleEquipItem} />
+              <Inventory onClose={() => setShowInventory(false)} onEquip={handleEquipItem} title={t('inventory')} />
             </div>
           ) : (
             <>

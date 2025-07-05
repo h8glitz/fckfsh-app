@@ -7,9 +7,9 @@ export default defineConfig({
   base: './',
   server: {
     host: true,
-    origin: 'https://testurl.ru',
+    origin: 'https://anime-hub.ru',
     cors: true,
-    allowedHosts: ['testurl.ru', 'www.testurl.ru'],
+    allowedHosts: ['anime-hub.ru', 'www.anime-hub.ru'],
     proxy: {
       '/api': {
         target: 'http://localhost:5000',

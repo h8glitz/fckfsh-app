@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import { userItemService } from "../services/api";
+import { useTranslation } from "../utils/i18n";
 
 // Категории инвентаря
 const categories = [
-  { id: "head", icon: "/icons/inventory/hat.svg", label: "Шляпа" },
-  { id: "chest", icon: "/icons/inventory/open/shirt.svg", label: "Верх" },
-  { id: "legs", icon: "/icons/inventory/open/pants.svg", label: "Низ" },
-  { id: "feet", icon: "/icons/inventory/open/shoes.svg", label: "Обувь" },
-  { id: "face", icon: "/icons/inventory/glasses.svg", label: "Очки" },
-  { id: "back", icon: "/icons/inventory/open/pack.svg", label: "Рюкзак" },
+  { id: "head", icon: "/icons/inventory/hat.svg", labelKey: "head" },
+  { id: "chest", icon: "/icons/inventory/open/shirt.svg", labelKey: "chest" },
+  { id: "legs", icon: "/icons/inventory/open/pants.svg", labelKey: "legs" },
+  { id: "feet", icon: "/icons/inventory/open/shoes.svg", labelKey: "feet" },
+  { id: "face", icon: "/icons/inventory/glasses.svg", labelKey: "face" },
+  { id: "back", icon: "/icons/inventory/open/pack.svg", labelKey: "back" },
 ];
 
 const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectItem, onConfirmSelection, userId }) => {
@@ -18,6 +19,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
   const [inventoryItems, setInventoryItems] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { t } = useTranslation();
 
   // Загрузка предметов пользователя при монтировании компонента
   useEffect(() => {
@@ -187,7 +189,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
             >
               <img
                 src={category.icon}
-                alt={category.label}
+                alt={t(`inventory.${category.labelKey}`)}
                 className="w-8 h-8 object-contain"
               />
             </div>
@@ -212,8 +214,10 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
 
           {/* Сообщение о пустом инвентаре */}
           {!isLoading && !error && inventoryItems[selectedCategory]?.length === 0 && (
-            <div className="p-10 text-gray-500 text-center">
-              У вас нет предметов в этой категории
+            <div className="w-full flex flex-col items-center justify-center pt-10">
+              <p className="text-gray-500 text-center">
+                {t('inventory.emptyCategory')}
+              </p>
             </div>
           )}
 

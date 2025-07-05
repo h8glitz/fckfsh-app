@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loading from "../Loading"; // Используем новый компонент Loading
 import { brandService } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const CreateBrandPage = () => {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ const CreateBrandPage = () => {
   const [brandDescription, setBrandDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { t } = useTranslation();
   
   // Проверка наличия бренда при загрузке компонента
   useEffect(() => {
@@ -258,12 +260,12 @@ const CreateBrandPage = () => {
         <div className="flex flex-col items-center mt-4">
           {/* Заголовок */}
           <div className="text-[28px] font-gill-bold text-[#000000] mb-2 text-center">
-            Создание бренда
+            {t("createBrandTitle")}
           </div>
 
           {/* Подзаголовок */}
           <div className="text-[12px] font-gill-bold text-[#8e8e8e] mb-6 leading-tight text-center w-[70%]">
-            Создай свой собственный бренд! Уникальный логотип и запоминающееся название помогут выделиться тебе из толпы.
+            {t("createBrandSubtitle")}
           </div>
 
           {/* Сообщение об ошибке, если есть */}
@@ -284,20 +286,22 @@ const CreateBrandPage = () => {
             />
             <img
               src={logo || "/icons/SelectedAvatarBrand.svg"}
-              alt="Логотип"
+              alt={t("logo")}
               className="w-[50px] h-[50px] object-contain"
             />
           </div>
 
           {/* Метка под логотипом */}
-          <div className="text-[20px] font-gill-light text-[#4a4a4a] mb-6 text-center">Логотип</div>
+          <div className="text-[20px] font-gill-light text-[#4a4a4a] mb-6 text-center">
+            {t("logo")}
+          </div>
 
           {/* Поля ввода */}
           <div className="flex flex-col gap-4 w-full">
             <div>
               <input
                 type="text"
-                placeholder="Название"
+                placeholder={t("brandName")}
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
                 className="w-full px-4 py-1 text-[16px] border-2 border-[#888] rounded-full outline-none bg-white font-gill-light text-[#4a4a4a]"
@@ -308,7 +312,7 @@ const CreateBrandPage = () => {
             <div>
               <input
                 type="text"
-                placeholder="Описание"
+                placeholder={t("brandDescription")}
                 value={brandDescription}
                 onChange={(e) => setBrandDescription(e.target.value)}
                 className="w-full px-4 py-1 text-[16px] border-2 border-[#888] rounded-full outline-none bg-white font-gill-light text-[#4a4a4a]"
@@ -325,7 +329,7 @@ const CreateBrandPage = () => {
             onClick={handleCreateBrand}
             className="w-full bg-white text-[#4a4a4a] text-[20px] font-gill-bold py-4 rounded-full hover:bg-[#f0f0f0] transition"
           >
-            Создать бренд
+            {t("createBrand")}
           </button>
         </div>
       </div>

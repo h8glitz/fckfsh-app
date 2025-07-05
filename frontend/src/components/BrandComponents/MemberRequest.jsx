@@ -4,6 +4,7 @@ import BrandFooter from './BrandFooter';
 import { brandService } from "../../services/api";
 import Loading from "../Loading";
 import { useAuth } from "../../context/AuthContext";
+import { useTranslation } from "../../utils/i18n";
 
 export default function RequestsInterface() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function RequestsInterface() {
   const [referralLink, setReferralLink] = useState("");
   const [selectedRole, setSelectedRole] = useState("member");
   const [userRole, setUserRole] = useState(null);
+  const { t } = useTranslation();
 
   // Получаем ID бренда из разных источников
   const urlParams = new URLSearchParams(location.search);
@@ -195,7 +197,7 @@ export default function RequestsInterface() {
 
       
       <div className="max-w-md mx-auto pt-6">
-        <h1 className="text-2xl font-bold mb-6 text-center">Заявки:</h1>
+        <h1 className="text-2xl font-bold mb-6 text-center">{t("requests")}</h1>
 
         {error ? (
           <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
@@ -247,9 +249,7 @@ export default function RequestsInterface() {
             ))}
           </div>
         ) : (
-          <div className="text-center text-gray-500 mb-8">
-            На данный момент заявок нет
-          </div>
+          <div className="text-center text-gray-500 mt-8">{t("noRequests")}</div>
         )}
 
         <div className="absolute bottom-24 left-0 right-0 px-8">

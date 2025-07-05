@@ -10,6 +10,7 @@ import Inventory from "../Inventory";
 import WarningModal from "./WarningModal";
 import { userService } from "../../services/api";
 import { userItemService } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const Exchange = () => {
   const [isToggled, setIsToggled] = useState(true);
@@ -29,6 +30,7 @@ const Exchange = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   // Загрузка предложений обмена при первом рендере компонента
   useEffect(() => {
@@ -97,7 +99,7 @@ const Exchange = () => {
             id: user.id,
             name: user.username,
             avatar: user.avatar || "/icons/avatar.svg",
-            status: "Пользователь"
+            status: t('exchange.user')
           }));
           setSearchResults(formattedResults);
         } catch (error) {
@@ -194,10 +196,10 @@ const Exchange = () => {
       fetchExchangeOffers();
       
       // Показываем уведомление об успехе
-      alert("Обмен успешно принят!");
+      alert(t('exchange.successAccept'));
     } catch (error) {
       console.error("Ошибка при принятии предложения:", error);
-      alert("Не удалось принять обмен. Пожалуйста, попробуйте позже.");
+      alert(t('exchange.failAccept'));
     } finally {
       // Сбрасываем индикатор загрузки, если нужно
       // setIsProcessing(null);
@@ -216,10 +218,10 @@ const Exchange = () => {
       fetchExchangeOffers();
       
       // Показываем уведомление об успехе
-      alert("Обмен отклонен.");
+      alert(t('exchange.successReject'));
     } catch (error) {
       console.error("Ошибка при отклонении предложения:", error);
-      alert("Не удалось отклонить обмен. Пожалуйста, попробуйте позже.");
+      alert(t('exchange.failReject'));
     } finally {
       // Сбрасываем индикатор загрузки, если нужно
       // setIsProcessing(null);
@@ -238,10 +240,10 @@ const Exchange = () => {
       fetchExchangeOffers();
       
       // Показываем уведомление об успехе
-      alert("Обмен отменен.");
+      alert(t('exchange.successCancel'));
     } catch (error) {
       console.error("Ошибка при отмене предложения:", error);
-      alert("Не удалось отменить обмен. Пожалуйста, попробуйте позже.");
+      alert(t('exchange.failCancel'));
     } finally {
       // Сбрасываем индикатор загрузки, если нужно
       // setIsProcessing(null);
@@ -290,15 +292,15 @@ const Exchange = () => {
           console.log('Предмет игрока:', playerItem);
           
           if (!myItem) {
-            throw new Error("Выбранный вами предмет недоступен");
+            throw new Error(t('exchange.itemNotAvailable'));
           }
           
           if (!playerItem) {
-            throw new Error("Выбранный предмет другого игрока недоступен");
+            throw new Error(t('exchange.playerItemNotAvailable'));
           }
         } catch (itemCheckError) {
           console.error("Ошибка при проверке предметов:", itemCheckError);
-          alert(itemCheckError.message || "Не удалось проверить доступность предметов");
+          alert(itemCheckError.message || t('exchange.failItemCheck'));
           setIsSubmitting(false);
           return;
         }
@@ -309,7 +311,7 @@ const Exchange = () => {
           console.log('Детальный ответ сервера:', data);
           
           if (!data) {
-            throw new Error('Ошибка при создании трейда');
+            throw new Error(t('exchange.failCreateTrade'));
           }
           
           // Обновляем список трейдов только если создание прошло успешно
@@ -323,13 +325,13 @@ const Exchange = () => {
           setShowPlayerSelect(false);
         } catch (fetchError) {
           console.error("Ошибка запроса:", fetchError);
-          alert(fetchError.message || "Ошибка сервера при создании трейда");
+          alert(fetchError.message || t('exchange.failServerCreateTrade'));
         }
       } catch (error) {
         console.error("Общая ошибка при создании обмена:", error);
         
-        let errorMessage = "Не удалось создать обмен. ";
-        errorMessage += "Пожалуйста, проверьте доступность предметов и попробуйте позже.";
+        let errorMessage = t('exchange.failCreateExchange');
+        errorMessage += t('exchange.failCreateExchangeSuggestion');
         
         alert(errorMessage);
       } finally {
@@ -344,7 +346,7 @@ const Exchange = () => {
       <Inventory
         selectionMode={true}
         onClose={handleCloseInventory}
-        title="Ваш инвентарь"
+        title={t('exchange.myInventory')}
         onSelectItem={item => setSelectedMyItem(item)}
         onConfirmSelection={() => { setShowMyInventory(false); setShowExchangeModal(true); }}
       />
@@ -356,7 +358,7 @@ const Exchange = () => {
       <Inventory
         selectionMode={true}
         onClose={handleCloseInventory}
-        title={selectedPlayer?.name || "Инвентарь игрока"}
+        title={selectedPlayer?.name || t('exchange.playerInventory')}
         userId={selectedPlayer.id}
         onSelectItem={item => setSelectedPlayerItem(item)}
         onConfirmSelection={() => { setShowPlayerInventory(false); setShowExchangeModal(true); }}
@@ -398,7 +400,7 @@ const Exchange = () => {
               onClick={handleExchangeClick}
             >
               <img src="/icons/trade.svg" alt="Trade Icon" className="w-[24px] h-[24px] mr-2" />
-              Отправить обмен
+              {t('exchange.sendOffer')}
             </button>
           )}
         </>

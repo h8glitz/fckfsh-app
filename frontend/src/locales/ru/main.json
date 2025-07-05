@@ -9,5 +9,18 @@
   "avatar": "Аватар",
   "claimSuccess": "Получено!",
   "error": "Ошибка",
-  "errorClaim": "Не удалось получить награду"
+  "errorClaim": "Не удалось получить награду",
+  "lightingSettings": "Настройки освещения",
+  "hemLight": "Основной свет",
+  "pointLight": "Точечный свет",
+  "lightHeight": "Высота источника",
+  "lightColor": "Цвет света",
+  "lighting": "Освещение",
+  "inventory.emptyCategory": "У вас нет предметов в этой категории",
+  "inventory.head": "Головной убор",
+  "inventory.chest": "Верхняя одежда",
+  "inventory.legs": "Нижняя одежда",
+  "inventory.feet": "Обувь",
+  "inventory.face": "Очки",
+  "inventory.back": "Рюкзак"
 } 

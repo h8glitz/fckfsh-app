@@ -5,6 +5,7 @@ import { brandService, authService } from "../../services/api";
 import Loading from "../Loading";
 import { useData } from "../../context/DataContext";
 import { useAuth } from "../../context/AuthContext";
+import { useTranslation } from "../../utils/i18n";
 
 // Порядок ролей от низшей к высшей
 const ROLE_ORDER = [
@@ -30,6 +31,7 @@ const BrandPage = () => {
   
   // Получаем ID бренда либо из URL, либо из location.state
   const brandId = urlBrandId || (location.state && location.state.brandId);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchBrandData = async () => {
@@ -140,12 +142,12 @@ const BrandPage = () => {
   // Функция для преобразования технических названий ролей в понятные для пользователя
   const roleToDisplay = (role) => {
     switch(role.toLowerCase()) {
-      case 'member': return 'Участник';
-      case 'дизайнер': return 'Дизайнер одежды';
-      case 'менеджер': return 'Менеджер';
-      case 'креативный директор': return 'Креативный директор';
-      case 'руководитель': return 'Руководитель';
-      case 'admin': return 'Администратор';
+      case 'member': return t("member");
+      case 'дизайнер': return t("designer");
+      case 'менеджер': return t("manager");
+      case 'креативный директор': return t("creativeDirector");
+      case 'руководитель': return t("leader");
+      case 'admin': return t("admin");
       default: return role;
     }
   };
@@ -365,15 +367,15 @@ const BrandPage = () => {
         <div className="flex flex-col gap-1 text-sm font-gill-bold text-[#5f5f5f] mr-6">
           <span className="flex items-center">
             <div className="w-3 h-3 rounded-full bg-[#81954C] mr-2"></div>
-            Репутация - <span className="ml-1">{reputationPercent}%</span>
+            {t("reputation")} - <span className="ml-1">{reputationPercent}%</span>
           </span>
           <span className="flex items-center">
             <div className="w-3 h-3 rounded-full bg-[#AA95CC] mr-2"></div>
-            Рентабельность - <span className="ml-1">{profitabilityPercent}%</span>
+            {t("profitability")} - <span className="ml-1">{profitabilityPercent}%</span>
           </span>
           <span className="flex items-center">
             <div className="w-3 h-3 rounded-full bg-[#D2B66E] mr-2"></div>
-            Инновативность - <span className="ml-1">{innovationPercent}%</span>
+            {t("innovation")} - <span className="ml-1">{innovationPercent}%</span>
           </span>
         </div>
 
@@ -480,7 +482,7 @@ const BrandPage = () => {
                 </div>
               ))
             ) : (
-              <div className="text-center text-gray-500">Нет участников</div>
+              <div className="text-center text-gray-500">{t("noMembers")}</div>
             )}
           </div>
         </div>

@@ -1,18 +1,115 @@
 {
   "shop": {
     "title": "Shop",
-    "description": "Shopping awaits!"
+    "description": "Buy new items and update your wardrobe!",
+    "updateIn": "Next update in:",
+    "exclusiveSapphires": "Sapphire exclusive",
+    "itemsForGlams": "Items for glams",
+    "noItems": "No items",
+    "packs": "Packs",
+    "sapphires": "Sapphires"
   },
+  "play": "Play!",
   "miniGames": {
-    "title": "Mini Games",
-    "description": "Play and win prizes"
+    "title": "mini games",
+    "description": "Play and win prizes!",
+    "play": "Play!",
+    "loading": "Loading...",
+    "score": "Score",
+    "bestScore": "Best score",
+    "timeLeft": "Time left",
+    "gameOver": "Game over",
+    "tryAgain": "Try again",
+    "tap": "Tapper",
+    "match": "Match",
+    "fever": "Gem Fever",
+    "yourResult": "Your result",
+    "newRecord": "New record!",
+    "back": "Back",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "exit": "Exit",
+    "confirmExit": "Exit the game?",
+    "yes": "Yes",
+    "no": "No"
   },
   "exchange": {
     "title": "Exchange",
-    "description": "Refresh your wardrobe without spending glams"
+    "description": "Update your wardrobe without spending glams",
+    "noOffers": "You have no offers yet",
+    "noOffersSuffix": "of exchange",
+    "disabledOffers": "You have disabled offers",
+    "sendOffer": "Send exchange",
+    "selectItem": "Select item",
+    "cancel": "Cancel",
+    "exchange": "Exchange",
+    "sending": "Sending...",
+    "successAccept": "Exchange accepted successfully!",
+    "failAccept": "Failed to accept exchange. Please try again later.",
+    "successReject": "Exchange rejected.",
+    "failReject": "Failed to reject exchange. Please try again later.",
+    "successCancel": "Exchange canceled.",
+    "failCancel": "Failed to cancel exchange. Please try again later.",
+    "playerInventory": "Player's inventory",
+    "user": "User",
+    "inputPlaceholder": "Enter player name",
+    "modalTitle": "Exchange",
+    "selectItemToGive": "Select the item you want to give:",
+    "selectItemToGet": "Select the item you want to get:",
+    "warningTitle": "Attention",
+    "warningText1": "Unable to disable exchange offers.",
+    "warningText2": "You need to complete all active exchange offers before disabling this feature.",
+    "ok": "OK"
   },
   "show": {
-    "title": "Fashion Show",
-    "description": "Become a fashion icon"
+    "title": "Show",
+    "description": "Participate in shows and get rewards!",
+    "participate": "Participate",
+    "noShows": "No available shows",
+    "loading": "Loading shows...",
+    "reward": "Reward",
+    "requiredLevel": "Required level",
+    "activeParticipation": "Active participation",
+    "cooldown": "Cooldown",
+    "continue": "Continue",
+    "locked": "Locked",
+    "unavailable": "Unavailable",
+    "minutes": "min",
+    "hoursShort": "h ",
+    "minutesShort": "m",
+    "results": "Show Results",
+    "congratulations": "Congratulations",
+    "completedAllStages": "You have completed all show stages and earned",
+    "stars": "stars",
+    "rewards": "Rewards",
+    "experiencePoints": "experience points",
+    "randomItems": "random items are already in your inventory!",
+    "returnToShows": "Return to Shows",
+    "seasons": {
+      "springSummer": "Spring-Summer"
+    },
+    "cities": {
+      "milan": "Milan",
+      "paris": "Paris"
+    }
+  },
+  "playerSelect": {
+    "instruction": "Select a player to offer an exchange, or use search if they are not in your friends list.",
+    "friendsTitle": "Friends:",
+    "noFriends": "You have no friends yet",
+    "noFriendsQuery": "No friends matching the query",
+    "loading": "Loading friends list...",
+    "error": "Failed to load friends list"
+  },
+  "inventory": {
+    "emptyCategory": "You have no items in this category",
+    "title": "Inventory",
+    "head": "Hat",
+    "chest": "Top",
+    "legs": "Bottom",
+    "feet": "Shoes",
+    "face": "Glasses",
+    "back": "Backpack"
   }
 } 
