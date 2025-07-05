@@ -1,10 +1,12 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from "../../utils/i18n";
 
 const ShowResults = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { showData, stagesCompleted, totalStages, rewards } = location.state || {};
+  const { t } = useTranslation();
 
   if (!showData) {
     navigate('/shows');
@@ -38,7 +40,7 @@ const ShowResults = () => {
         {/* Results */}
         <div className="mt-6 px-6">
           <div className="bg-white p-6 rounded-3xl text-center">
-            <h2 className="text-2xl font-bold text-[#222] mb-6">Итоги показа:</h2>
+            <h2 className="text-2xl font-bold text-[#222] mb-6">{t("show.results")}:</h2>
             
             {/* Stars */}
             <div className="flex justify-center items-center mb-6 space-x-2">
@@ -50,16 +52,16 @@ const ShowResults = () => {
             </div>
             
             <p className="text-lg text-[#494949] mb-8">
-              Поздравляем! Вы прошли все этапы показа и набрали {starsEarned}/{maxStars} звезд!
+              {t("show.congratulations")}! {t("show.completedAllStages")} {starsEarned}/{maxStars} {t("show.stars")}!
             </p>
 
             {/* Rewards */}
             <div className="mb-8">
-              <h3 className="text-xl font-bold text-[#222] mb-4">Награды:</h3>
+              <h3 className="text-xl font-bold text-[#222] mb-4">{t("show.rewards")}:</h3>
               <div className="space-y-2 text-left">
                 {rewards?.experience && (
                   <div className="flex items-center">
-                    <span className="text-lg">• {rewards.experience} очков опыта</span>
+                    <span className="text-lg">• {rewards.experience} {t("show.experiencePoints")}</span>
                   </div>
                 )}
                 {rewards?.glams && (
@@ -69,7 +71,7 @@ const ShowResults = () => {
                 )}
                 {rewards?.items && rewards.items.length > 0 && (
                   <div className="flex items-center">
-                    <span className="text-lg">• {rewards.items.length} случайные вещи уже в вашем инвентаре!</span>
+                    <span className="text-lg">• {rewards.items.length} {t("show.randomItems")}</span>
                   </div>
                 )}
               </div>
@@ -80,7 +82,7 @@ const ShowResults = () => {
               onClick={() => navigate('/shows')}
               className="w-full px-6 py-4 bg-[#424242] text-white rounded-2xl font-bold text-lg"
             >
-              Вернуться к показам
+              {t("show.returnToShows")}
             </button>
           </div>
         </div>

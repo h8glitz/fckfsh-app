@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { brandService } from "../../services/api";
 import { useData } from "../../context/DataContext";
+import { useTranslation } from "../../utils/i18n";
 
 const BrandSelectionPage = () => {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ const BrandSelectionPage = () => {
   const [selectingBrand, setSelectingBrand] = useState(null);
   const [joiningBrand, setJoiningBrand] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchBrands = async () => {
@@ -117,7 +119,7 @@ const BrandSelectionPage = () => {
         <div className="w-full max-w-[90%] flex items-center justify-between mb-4 relative">
           <div className="w-[30px]"></div> {/* Пустой элемент для баланса */}
           <h1 className="text-[24px] font-gill-bold text-[#000000] text-center absolute left-1/2 -translate-x-1/2">
-            Бренды
+            {t("title")}
           </h1>
           <div className="flex items-center">
             {/* Кнопка создания бренда */}
@@ -147,7 +149,7 @@ const BrandSelectionPage = () => {
         {/* Поясняющий текст */}
         {!isLoading('allBrands') && brands.length === 0 && (
           <div className="text-[14px] font-gill-bold text-[#8e8e8e] mb-6 text-center w-[90%]">
-            Нет доступных брендов. Создайте свой первый бренд!
+            {t("noBrands")}
           </div>
         )}
 

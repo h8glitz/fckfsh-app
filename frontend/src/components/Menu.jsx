@@ -6,6 +6,7 @@ const Menu = () => {
   const { t } = useTranslation();
   const [hoveredIndex, setHoveredIndex] = useState(null);
   
+  // menuItems теперь вычисляется на каждый рендер, чтобы обновляться при смене языка
   const menuItems = [
     {
       title: t("shop.title"),
@@ -14,7 +15,7 @@ const Menu = () => {
       path: "/shop",
     },
     {
-      title: t("miniGames.title"),
+      title: t("miniGames"),
       description: t("miniGames.description"),
       icon: "/icons/mini-games.svg",
       path: "/games",

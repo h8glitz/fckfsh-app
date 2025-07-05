@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from "../../context/AuthContext";
 import { getGameCooldowns, startMiniGame } from "../../services/api";
+import { useTranslation } from "../../utils/i18n";
 
 const games = [
   { 
@@ -9,16 +10,16 @@ const games = [
     name: "Typer", 
     image: "icons/Tapper.svg", 
     route: "/typer",
-    cooldown: 4, // часов
+    cooldown: 4, // hours
     maxReward: 100,
     gameKey: "typer"
   },
   { 
     id: 2, 
-    name: "Маджонг", 
+    name: "Match", 
     image: "icons/MatchGame.svg", 
     route: "/match",
-    cooldown: 2, // часов
+    cooldown: 2, // hours
     maxReward: 50,
     gameKey: "match"
   },
@@ -27,7 +28,7 @@ const games = [
     name: "GemFever", 
     image: "icons/gemfever.svg", 
     route: "/gemfever",
-    cooldown: 6, // часов
+    cooldown: 6, // hours
     maxReward: 75,
     gameKey: "gemFever"
   },
@@ -38,8 +39,9 @@ const Games = () => {
   const { user, token, updateUser } = useAuth();
   const [gameCooldowns, setGameCooldowns] = useState({});
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
   
-  // Загрузка данных о кулдаунах с сервера
+  // Loading cooldown data from server
   const fetchCooldowns = async () => {
     try {
       setLoading(true);
@@ -63,7 +65,7 @@ const Games = () => {
       
       setGameCooldowns(cooldowns);
     } catch (error) {
-      console.error("Ошибка при получении кулдаунов:", error);
+      console.error("Error getting cooldowns:", error);
     } finally {
       setLoading(false);
     }
@@ -73,7 +75,7 @@ const Games = () => {
     if (token) {
       fetchCooldowns();
       
-      // Обновление таймера каждую минуту
+      // Update timer every minute
       const interval = setInterval(() => {
         const updatedCooldowns = { ...gameCooldowns };
         let needRefresh = false;
@@ -107,18 +109,18 @@ const Games = () => {
     }
   }, [token]);
 
-  // Обновляем кулдауны при возврате на страницу (например, после завершения игры)
+  // Update cooldowns when returning to the page (for example, after completing a game)
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (!document.hidden && token) {
-        console.log('Страница стала видимой, обновляем кулдауны');
+        console.log('Page became visible, updating cooldowns');
         fetchCooldowns();
       }
     };
 
     const handleFocus = () => {
       if (token) {
-        console.log('Окно получило фокус, обновляем кулдауны');
+        console.log('Window got focus, updating cooldowns');
         fetchCooldowns();
       }
     };
@@ -134,63 +136,63 @@ const Games = () => {
   
   const handlePlayGame = async (game) => {
     if (!gameCooldowns[game.id]?.canPlay) {
-      return; // Игра на кулдауне
+      return; // Game is on cooldown
     }
     
     try {
-      console.log(`Запускаем игру с ID=${game.id}, name=${game.name}`);
+      console.log(`Starting game with ID=${game.id}, name=${game.name}`);
       
-      // Отправляем запрос на сервер для начала игры
-      // Важно: убедимся, что передаем целочисленный gameId, а не строку
+      // Send request to server to start the game
+      // Important: make sure we pass integer gameId, not string
       const gameId = parseInt(game.id, 10);
       await startMiniGame(gameId);
       
-      // НЕ обновляем статус кулдаунов здесь - это будет сделано после завершения игры
-      console.log("Игра разрешена к запуску, переходим к игре");
+      // We DON'T update cooldown status here - it will be done after game completion
+      console.log("Game allowed to start, navigating to game");
       
-      // Переходим на игру
+      // Navigate to game
       if (game.route) {
         navigate(game.route);
       } else {
-        console.log(`Запуск игры: ${game.name}`);
+        console.log(`Launching game: ${game.name}`);
       }
     } catch (error) {
-      console.error("Ошибка при запуске игры:", error);
+      console.error("Error launching game:", error);
       
       if (error.response && error.response.status === 403) {
-        // Если игра на кулдауне, обновляем данные
+        // If game is on cooldown, update data
         fetchCooldowns();
         
-        // Можно показать пользователю сообщение о кулдауне
+        // Can show cooldown message to user
         if (error.response.data && error.response.data.remainingTimeInMs) {
           const remainingMinutes = Math.ceil(error.response.data.remainingTimeInMs / (1000 * 60));
           const hours = Math.floor(remainingMinutes / 60);
           const minutes = remainingMinutes % 60;
           
-          alert(`Игра на кулдауне. Доступна через: ${hours > 0 ? `${hours}ч ` : ''}${minutes}м`);
+          alert(`Game is on cooldown. Available in: ${hours > 0 ? `${hours}h ` : ''}${minutes}m`);
         } else {
-          alert("Игра на кулдауне. Попробуйте позже.");
+          alert("Game is on cooldown. Try again later.");
         }
       } else {
-        // Прочие ошибки
-        alert("Ошибка при запуске игры. Пожалуйста, попробуйте еще раз.");
+        // Other errors
+        alert("Error launching game. Please try again.");
       }
     }
   };
 
   const formatTimeRemaining = (hours, minutes) => {
     if (hours > 0) {
-      return `${hours}ч ${minutes}м`;
+      return `${hours}${t('miniGames.hoursShort')} ${minutes}${t('miniGames.minutesShort')}`;
     }
-    return `${minutes}м`;
+    return `${minutes}${t('miniGames.minutesShort')}`;
   };
 
   return (
     <div className="min-h-screen bg-[#e2e2e2] relative">
       <div className="w-full min-h-screen pt-5 px-5 pb-28 flex flex-col">
-        <h1 className="text-[28px] font-gill-bold text-center mb-5 pt-[50px]">Мини-игры</h1>
+        <h1 className="text-[28px] font-gill-bold text-center mb-5 pt-[50px]">{t('miniGames')}</h1>
         {loading ? (
-          <div className="text-center mt-10">Загрузка...</div>
+          <div className="text-center mt-10">{t('miniGames.loading')}</div>
         ) : (
           <div className="grid grid-cols-2 gap-6">
             {games.map((game) => (
@@ -209,11 +211,11 @@ const Games = () => {
                       onClick={() => handlePlayGame(game)}
                       className="w-full bg-[#6a6a6a] hover:bg-[#555] text-white font-bold text-lg py-2 px-3 rounded-2xl"
                     >
-                      Играть!
+                      {t('play')}
                     </button>
                   ) : (
                     <div className="w-full bg-[#a0a0a0] text-white font-bold text-sm py-2 px-3 rounded-2xl text-center">
-                      Доступно через: {formatTimeRemaining(
+                      {t('miniGames.availableIn')} {formatTimeRemaining(
                         gameCooldowns[game.id]?.remainingHours || 0,
                         gameCooldowns[game.id]?.remainingMinutes || 0
                       )}

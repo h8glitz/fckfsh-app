@@ -1,18 +1,67 @@
 {
   "shop": {
     "title": "Магазин",
-    "description": "Шоппинг зовет!"
+    "description": "Покупайте новые предметы и обновляйте гардероб!",
+    "updateIn": "Следующее обновление через:",
+    "exclusiveSapphires": "Эксклюзивно за сапфиры",
+    "itemsForGlams": "Предметы за гламы",
+    "noItems": "Нет предметов",
+    "packs": "Наборы",
+    "sapphires": "Сапфиры"
   },
   "miniGames": {
     "title": "Мини-игры",
-    "description": "Играй и получай призы"
+    "description": "Играй и выигрывай призы!",
+    "play": "Играть!",
+    "availableIn": "Доступно через:",
+    "hoursShort": "ч ",
+    "minutesShort": "м"
   },
   "exchange": {
     "title": "Обмен",
     "description": "Обнови гардероб, не тратя глэмов"
   },
+  "play": "Играть!",
   "show": {
     "title": "Показ",
-    "description": "Стань иконой моды"
+    "description": "Участвуй в показах и получай награды!",
+    "participate": "Участвовать",
+    "noShows": "Нет доступных показов",
+    "loading": "Загрузка показов...",
+    "reward": "Награда",
+    "requiredLevel": "Требуемый уровень",
+    "activeParticipation": "Активное участие",
+    "cooldown": "Перерыв",
+    "continue": "Продолжить",
+    "locked": "Заблокировано",
+    "unavailable": "Недоступно",
+    "minutes": "мин",
+    "hoursShort": "ч ",
+    "minutesShort": "м",
+    "results": "Итоги показа",
+    "congratulations": "Поздравляем",
+    "completedAllStages": "Вы прошли все этапы показа и набрали",
+    "stars": "звезд",
+    "rewards": "Награды",
+    "experiencePoints": "очков опыта",
+    "randomItems": "случайные вещи уже в вашем инвентаре!",
+    "returnToShows": "Вернуться к показам",
+    "seasons": {
+      "springSummer": "Весна-лето"
+    },
+    "cities": {
+      "milan": "Милан",
+      "paris": "Париж"
+    }
+  },
+  "inventory": {
+    "emptyCategory": "У вас нет предметов в этой категории",
+    "title": "Инвентарь",
+    "head": "Головной убор",
+    "chest": "Верхняя одежда",
+    "legs": "Нижняя одежда",
+    "feet": "Обувь",
+    "face": "Очки",
+    "back": "Рюкзак"
   }
 } 

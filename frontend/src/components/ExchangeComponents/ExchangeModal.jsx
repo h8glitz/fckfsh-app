@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "../../utils/i18n";
 
 const ExchangeModal = ({ 
   selectedMyItem, 
@@ -9,16 +10,17 @@ const ExchangeModal = ({
   handleCloseModal,
   isSubmitting 
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
       <div className="absolute inset-0 bg-black opacity-50" onClick={handleCloseModal}></div>
       <div className="w-[320px] bg-[#f1f1f1] rounded-3xl p-6 relative z-10 shadow-lg flex flex-col items-center">
         {/* Заголовок */}
-        <h2 className="text-2xl font-bold mb-5">Обмен</h2>
+        <h2 className="text-2xl font-bold mb-5">{t('exchange.modalTitle')}</h2>
         
         {/* Выбор вещи для обмена */}
         <div className="w-full mb-4">
-          <p className="text-center font-medium mb-3">Выберите вещь, которую хотите <b>обменять</b>:</p>
+          <p className="text-center font-medium mb-3">{t('exchange.selectItemToGive')}</p>
           <div className="flex flex-col items-center">
             <div 
               className="bg-white rounded-xl w-[60%]  flex items-center justify-center h-[150px] cursor-pointer"
@@ -29,7 +31,7 @@ const ExchangeModal = ({
                   <img src={selectedMyItem.image} alt={selectedMyItem.name} className="w-[80%] h-[80%] object-contain" />
                 </div>
               ) : (
-                <button className="text-gray-400 font-medium">Выбрать вещь</button>
+                <button className="text-gray-400 font-medium">{t('exchange.selectItem')}</button>
               )}
             </div>
             {selectedMyItem && (
@@ -40,7 +42,7 @@ const ExchangeModal = ({
         
         {/* Выбор вещи, которую хотите получить */}
         <div className="w-full mb-6">
-          <p className="text-center font-medium mb-3">Выберите вещь, которую хотите <b>получить</b>:</p>
+          <p className="text-center font-medium mb-3">{t('exchange.selectItemToGet')}</p>
           <div className="flex flex-col items-center">
             <div 
               className="bg-white rounded-xl w-[60%]  flex items-center justify-center h-[150px] cursor-pointer"
@@ -51,7 +53,7 @@ const ExchangeModal = ({
                   <img src={selectedPlayerItem.image} alt={selectedPlayerItem.name} className="w-[80%] h-[80%] object-contain" />
                 </div>
               ) : (
-                <button className="text-gray-400 font-medium">Выбрать вещь</button>
+                <button className="text-gray-400 font-medium">{t('exchange.selectItem')}</button>
               )}
             </div>
             {selectedPlayerItem && (
@@ -66,14 +68,14 @@ const ExchangeModal = ({
             className="w-1/2 bg-white text-[#424242] font-bold py-2 rounded-full hover:bg-gray-100 transition-colors"
             onClick={handleCloseModal}
           >
-            Отмена
+            {t('exchange.cancel')}
           </button>
           <button 
             className={`w-1/2 ${selectedMyItem && selectedPlayerItem && !isSubmitting ? 'bg-[#424242] text-white' : 'bg-gray-300 text-gray-500 cursor-not-allowed'} font-bold py-2 rounded-full transition-colors`}
             onClick={handleSubmitExchange}
             disabled={!selectedMyItem || !selectedPlayerItem || isSubmitting}
           >
-            {isSubmitting ? 'Отправка...' : 'Обменять'}
+            {isSubmitting ? t('exchange.sending') : t('exchange.exchange')}
           </button>
         </div>
       </div>
