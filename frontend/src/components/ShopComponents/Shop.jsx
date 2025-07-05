@@ -7,6 +7,7 @@ import { shopService } from "../../services/api";
 import Loading from "../Loading";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
+import { useTranslation } from "../../utils/i18n";
 
 // Пример данных для сапфиров (замените пути к изображениям на реальные)
 const sapphirePacks = [
@@ -16,7 +17,7 @@ const sapphirePacks = [
   { id: "s4", image: "/icons/sapphire/x150.svg", amount: 150, price: "229" },
   { id: "s5", image: "/icons/sapphire/x200.svg", amount: 200, price: "299" },
   { id: "s6", image: "/icons/sapphire/x500.svg", amount: 500, price: "499" },
-  { id: "s7", image: "/icons/sapphire/x700.svg", amount: 700, price: "899" },
+  { id: "s7", image: "/icons/sapphire/x700.svg", amount: 700, price: "699" },
   { id: "s8", image: "/icons/sapphire/x1000.svg", amount: 1000, price: "899" },
   { id: "s9", image: "/icons/sapphire/x3000.svg", amount: 3000, price: "1999" },
 ];
@@ -56,6 +57,7 @@ const Shop = () => {
     threeDaysLater.setHours(0, 0, 0, 0);
     return threeDaysLater.getTime();
   });
+  const { t } = useTranslation();
 
   // Загрузка товаров из API
   useEffect(() => {
@@ -285,7 +287,7 @@ const Shop = () => {
         {/* Таймер обновления товаров */}
         {nextUpdateTime && (
           <Timer 
-            updateText="Обновление товаров через:" 
+            updateText={t("shop.updateIn")}
             endTime={nextUpdateTime}
             onTimerEnd={() => window.location.reload()} // Перезагрузка страницы при истечении таймера
           />
@@ -294,7 +296,7 @@ const Shop = () => {
         {/* Товары за сапфиры (FASHION KILLA) */}
         {sapphireItems.length > 0 && (
           <div className="mt-8">
-            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">Эксклюзив за сапфиры</h2>
+            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.exclusiveSapphires")}</h2>
             {sapphireItems.map((item) => (
               <ItemCard
                 key={item.id}
@@ -314,7 +316,7 @@ const Shop = () => {
         {/* Товары за гламы */}
         {glamItems.length > 0 && (
           <div className="mt-8">
-            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">Товары за глэмы</h2>
+            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.itemsForGlams")}</h2>
             {glamItems.map((item) => (
               <ItemCard
                 key={item.id}
@@ -334,7 +336,7 @@ const Shop = () => {
         {/* Пакеты */}
         {shopPacks && shopPacks.length > 0 && (
           <div className="mt-12">
-            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">Паки</h2>
+            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.packs")}</h2>
             {shopPacks.map((pack) => (
               <ItemCard
                 key={pack.id}
@@ -352,7 +354,7 @@ const Shop = () => {
 
         {/* Сапфиры */}
         <div className="mt-16 px-[20px] pb-8">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">Сапфиры</h2>
+          <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.sapphires")}</h2>
           <div className="grid grid-cols-3" style={{ gap: '1.75rem 0.75rem' }}>
             {sapphirePacks.map((pack) => (
               <SapphireCard

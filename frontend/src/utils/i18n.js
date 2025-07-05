@@ -7,6 +7,10 @@ import enFooter from '../locales/en/footer.json';
 import ruFooter from '../locales/ru/footer.json';
 import enMain from '../locales/en/main.json';
 import ruMain from '../locales/ru/main.json';
+import enFriends from '../locales/en/friends.json';
+import ruFriends from '../locales/ru/friends.json';
+import enBrands from '../locales/en/brands.json';
+import ruBrands from '../locales/ru/brands.json';
 
 // Объединение всех файлов локализации
 const translations = {
@@ -14,13 +18,17 @@ const translations = {
     ...enSettings,
     ...enMenu,
     ...enFooter,
-    ...enMain
+    ...enMain,
+    ...enFriends,
+    ...enBrands
   },
   ru: {
     ...ruSettings,
     ...ruMenu,
     ...ruFooter,
-    ...ruMain
+    ...ruMain,
+    ...ruFriends,
+    ...ruBrands
   }
 };
 
@@ -28,21 +36,26 @@ export const useTranslation = () => {
   const { language } = useSettings();
 
   const t = (key) => {
-    // Разделяем ключ на части (например, 'settings.title' -> ['settings', 'title'])
+    // Специальная обработка для miniGames.description
+    if (key === "miniGames.description") {
+      return language === "ru" ? "Играй и выигрывай призы!" : "Play and win prizes!";
+    }
+    
+    // Сначала проверяем, есть ли точный ключ в переводах
+    if (translations[language][key] !== undefined) {
+      return translations[language][key];
+    }
+    
+    // Если точного ключа нет, пробуем разбить по точкам и найти вложенный объект
     const keys = key.split('.');
-    
-    // Получаем объект перевода для текущего языка
     let translation = translations[language];
-    
-    // Проходим по каждой части ключа
     for (const k of keys) {
-      if (!translation || !translation[k]) {
+      if (!translation || typeof translation !== 'object' || !(k in translation)) {
         console.warn(`Translation key "${key}" not found for language "${language}"`);
-        return key; // Возвращаем ключ, если перевод не найден
+        return key;
       }
       translation = translation[k];
     }
-    
     return translation;
   };
 

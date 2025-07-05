@@ -3,12 +3,7 @@ import { Link } from "react-router-dom";
 import { authService } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-
-const friendsInfo = [
-  { icon: "/icons/invite/mailing.svg", text: "Делись своей реферальной ссылкой" },
-  { icon: "/icons/invite/present.svg", text: "Играй вместе и получай награды" },
-  { icon: "/icons/invite/percent.svg", text: "Получай 1% от друзей" },
-];
+import { useTranslation } from "../utils/i18n";
 
 const Friends = () => {
   const { user } = useAuth();
@@ -18,6 +13,13 @@ const Friends = () => {
   const [error, setError] = useState(null);
   const [generatingReferral, setGeneratingReferral] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const { t } = useTranslation();
+
+  const friendsInfo = [
+    { icon: "/icons/invite/mailing.svg", text: t("shareReferral") },
+    { icon: "/icons/invite/present.svg", text: t("playTogether") },
+    { icon: "/icons/invite/percent.svg", text: t("getPercent") },
+  ];
 
   // Загрузка данных с использованием кэша
   useEffect(() => {
@@ -134,7 +136,7 @@ const Friends = () => {
     <div className="min-h-screen w-full flex justify-center bg-[#e3e2e3] overflow-y-auto">
       <div className="flex flex-col items-center w-full max-w-[600px] px-0 pb-0">
         <div className="bg-[#555] text-white text-center w-full py-4 text-lg font-extrabold rounded-none pt-[50px] relative">
-          Друзья
+          {t("friendsTitle")}
         </div>
         <div className="flex flex-col items-center bg-[#e3e2e3] w-full p-4">
           {/* Информационные блоки */}
@@ -151,7 +153,7 @@ const Friends = () => {
             disabled={generatingReferral}
             className="block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {generatingReferral ? "Генерация ссылки..." : "Пригласить друга"}
+            {generatingReferral ? t("generatingLink") : t("inviteFriend")}
           </button>
 
           {/* Входящие запросы дружбы */}
@@ -216,7 +218,7 @@ const Friends = () => {
             </div>
           ) : (
             <div className="w-11/12 mt-6 text-center text-gray-500">
-              {!error && "У вас пока нет друзей"}
+              {!error && t("noFriends")}
               {error && <div className="text-red-500">{error}</div>}
             </div>
           )}
