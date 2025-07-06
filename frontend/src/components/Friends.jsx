@@ -62,31 +62,6 @@ const Friends = () => {
     loadFriends();
   }, [getFriends, getCachedData]);
 
-  // Функция для принудительного обновления
-  const handleRefresh = async () => {
-    if (isRefreshing) return;
-    
-    try {
-      setIsRefreshing(true);
-      const friendsData = await getFriends(true); // Принудительное обновление
-      
-      const acceptedFriends = friendsData.map(friend => ({
-        id: friend.id,
-        name: friend.username,
-        avatar: friend.avatar || "/icons/avatar.svg",
-        income: friend.potentialBonus || 0,
-        isReferral: friend.isReferral
-      }));
-      
-      setFriends(acceptedFriends);
-      setError(null);
-    } catch (err) {
-      console.error("Ошибка при обновлении друзей:", err);
-      setError("Не удалось обновить список друзей");
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
 
   const handleAcceptFriend = async (userId) => {
     // Заглушка для совместимости
@@ -98,39 +73,70 @@ const Friends = () => {
     console.log('rejectFriend deprecated');
   };
 
-  const handleGenerateReferralLink = async () => {
+  function logMobile(message, data) {
+  console.log(message, data); // для ПК
+
+  const tg = window.Telegram?.WebApp;
+  if (tg?.showAlert) {
     try {
-      setGeneratingReferral(true);
-      const response = await authService.generateFriendReferralLink();
-      
-      // Автоматически копируем ссылку в буфер обмена
-      await navigator.clipboard.writeText(response.referralLink);
-      
-      // Используем Telegram WebApp уведомление
-      const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Реферальная ссылка скопирована в буфер обмена!");
-      } else {
-        // Fallback для браузера
-        alert("Реферальная ссылка скопирована в буфер обмена!");
-      }
-      
-      // Оптимистично обновляем кэш - добавляем потенциального нового друга
-      // (это создаст ощущение мгновенного отклика)
-    } catch (err) {
-      console.error("Ошибка при генерации реферальной ссылки:", err);
-      const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Не удалось создать реферальную ссылку");
-      } else {
-        alert("Не удалось создать реферальную ссылку");
-      }
-    } finally {
-      setGeneratingReferral(false);
+      tg.showAlert(`${message}\n${JSON.stringify(data, null, 2).slice(0, 1000)}`);
+    } catch (e) {
+      tg.showAlert(message);
     }
-  };
+  } else {
+    alert(`${message}: ${JSON.stringify(data)}`);
+  }
+}
 
 
+const handleGenerateReferralLink = async () => {
+  setGeneratingReferral(true);
+
+  try {
+    logMobile("⏳ Запрашиваем реферальную ссылку...", null);
+
+    const response = await authService.generateFriendReferralLink();
+    logMobile("✅ Ответ от сервера:", response);
+
+    if (!response?.referralLink) {
+      throw new Error("Ссылка отсутствует в ответе сервера");
+    }
+
+    // Пытаемся скопировать ссылку
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(response.referralLink);
+        logMobile("📋 Ссылка скопирована в буфер обмена", response.referralLink);
+      } catch (copyError) {
+        logMobile("⚠️ Ошибка при копировании", copyError.message);
+      }
+    } else {
+      logMobile("⚠️ Clipboard API недоступен", null);
+    }
+
+    // Показываем финальное сообщение
+    const tg = window.Telegram?.WebApp;
+    if (tg?.showAlert) {
+      tg.showAlert("🎉 Реферальная ссылка скопирована в буфер обмена!");
+    } else {
+      alert("🎉 Реферальная ссылка скопирована!");
+    }
+
+  } catch (err) {
+    console.error("Ошибка при генерации реферальной ссылки:", err);
+    logMobile("❌ Ошибка при генерации", err.message);
+
+    const tg = window.Telegram?.WebApp;
+    if (tg?.showAlert) {
+      tg.showAlert("❌ Не удалось создать реферальную ссылку");
+    } else {
+      alert("❌ Не удалось создать реферальную ссылку");
+    }
+
+  } finally {
+    setGeneratingReferral(false);
+  }
+};
 
   return (
     <div className="min-h-screen w-full flex justify-center bg-[#e3e2e3] overflow-y-auto">

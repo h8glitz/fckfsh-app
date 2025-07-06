@@ -83,6 +83,7 @@ const authFetch = async (url, options = {}) => {
     return response.json();
   } catch (error) {
     console.error(`Ошибка при запросе к ${url}:`, error);
+    logMobile(`❌ Ошибка в authFetch: ${url}`, error.message);
     throw error;
   }
 };

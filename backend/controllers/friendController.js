@@ -8,11 +8,12 @@ const generateReferralCode = () => {
 };
 
 // Получение реферальной ссылки пользователя
+// Получение реферальной ссылки пользователя
 exports.getReferralLink = async (req, res) => {
   try {
     const userId = req.user.id;
     let user = await User.findByPk(userId);
-
+    
     // Если у пользователя нет реферального кода, создаем его
     if (!user.referralCode) {
       let referralCode;
@@ -30,12 +31,12 @@ exports.getReferralLink = async (req, res) => {
       await user.update({ referralCode });
       user.referralCode = referralCode;
     }
-
+    
     // Формируем ссылку для Telegram Mini App
-    const botUsername = process.env.TELEGRAM_BOT_USERNAME || 'your_bot';
-    const appName = process.env.TELEGRAM_APP_NAME || 'your_app';
+    const botUsername = process.env.TELEGRAM_BOT_USERNAME || 'fcktestfckdevappbot'; // Исправил fallback
+    const appName = process.env.TELEGRAM_APP_NAME || 'testfckdev';
     const referralLink = `https://t.me/${botUsername}/${appName}?startapp=ref_${user.referralCode}`;
-
+    
     res.json({
       referralCode: user.referralCode,
       referralLink,
