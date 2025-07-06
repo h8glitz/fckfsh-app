@@ -4,7 +4,7 @@ import { finishMiniGame } from '../../services/api';
 import GameResultModal from './GameResultModal';
 
 const ICON_COUNT = 10;
-const MAX_SLOT = 9;
+const MAX_SLOT = 6;
 const STACK_OFFSET = 10;
 const LEVELS_TO_GENERATE = 10;
 const INITIAL_TILES = 9;
