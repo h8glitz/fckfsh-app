@@ -2,27 +2,20 @@ const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middlewares/authMiddleware');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
+const { requireAdmin, requireModerator, requireEditor } = require('../middlewares/roleMiddleware');
 const itemController = require('../controllers/itemController');
 const newsController = require('../controllers/newsController');
 const adminShowController = require('../controllers/adminShowController');
 
-// Middleware для проверки админских прав
-const adminCheck = (req, res, next) => {
-  if (!req.user.isAdmin) {
-    return res.status(403).json({ message: 'Доступ запрещён: недостаточно прав администратора' });
-  }
-  next();
-};
+// Админские маршруты для управления предметами (доступ: администратор, модератор)
+router.get('/items', authMiddleware, requireModerator, itemController.getAllItems);
 
-// Админские маршруты для управления предметами
-router.get('/items', authMiddleware, adminCheck, itemController.getAllItems);
-
-router.get('/items/:id', authMiddleware, adminCheck, itemController.getItemById);
+router.get('/items/:id', authMiddleware, requireModerator, itemController.getItemById);
 
 router.post(
   '/items',
   authMiddleware,
-  adminCheck,
+  requireModerator,
   uploadMiddleware.fields([
     { name: 'image', maxCount: 1 },
     { name: 'model3d', maxCount: 1 }
@@ -33,7 +26,7 @@ router.post(
 router.put(
   '/items/:id',
   authMiddleware,
-  adminCheck,
+  requireModerator,
   uploadMiddleware.fields([
     { name: 'image', maxCount: 1 },
     { name: 'model3d', maxCount: 1 }
@@ -41,33 +34,33 @@ router.put(
   itemController.updateItem
 );
 
-router.delete('/items/:id', authMiddleware, adminCheck, itemController.deleteItem);
+router.delete('/items/:id', authMiddleware, requireModerator, itemController.deleteItem);
 
-// Маршрут для выдачи предмета пользователю
-router.post('/give-item', authMiddleware, adminCheck, itemController.giveItemToUser);
+// Маршрут для выдачи предмета пользователю (только администратор)
+router.post('/give-item', authMiddleware, requireAdmin, itemController.giveItemToUser);
 
-// Админские маршруты для управления новостями
-router.get('/news', authMiddleware, adminCheck, newsController.getAllNews);
+// Админские маршруты для управления новостями (доступ: администратор, модератор, редактор)
+router.get('/news', authMiddleware, requireEditor, newsController.getAllNews);
 
-router.get('/news/:id', authMiddleware, adminCheck, newsController.getNewsById);
+router.get('/news/:id', authMiddleware, requireEditor, newsController.getNewsById);
 
 router.put(
   '/news/:id',
   authMiddleware,
-  adminCheck,
+  requireEditor,
   uploadMiddleware.single('image'),
   newsController.updateNews
 );
 
-router.delete('/news/:id', authMiddleware, adminCheck, newsController.deleteNews);
+router.delete('/news/:id', authMiddleware, requireEditor, newsController.deleteNews);
 
-// Админские маршруты для управления показами
-router.get('/shows', authMiddleware, adminCheck, adminShowController.getAllShows);
-router.post('/shows', authMiddleware, adminCheck, adminShowController.createShow);
-router.put('/shows/:showId', authMiddleware, adminCheck, adminShowController.updateShow);
-router.delete('/shows/:showId', authMiddleware, adminCheck, adminShowController.deleteShow);
-router.get('/shows/stats', authMiddleware, adminCheck, adminShowController.getShowsStats);
-router.get('/shows/participations', authMiddleware, adminCheck, adminShowController.getParticipations);
-router.put('/shows/participations/:participationId', authMiddleware, adminCheck, adminShowController.forceCompleteParticipation);
+// Админские маршруты для управления показами (доступ: только администратор)
+router.get('/shows', authMiddleware, requireAdmin, adminShowController.getAllShows);
+router.post('/shows', authMiddleware, requireAdmin, adminShowController.createShow);
+router.put('/shows/:showId', authMiddleware, requireAdmin, adminShowController.updateShow);
+router.delete('/shows/:showId', authMiddleware, requireAdmin, adminShowController.deleteShow);
+router.get('/shows/stats', authMiddleware, requireAdmin, adminShowController.getShowsStats);
+router.get('/shows/participations', authMiddleware, requireAdmin, adminShowController.getParticipations);
+router.put('/shows/participations/:participationId', authMiddleware, requireAdmin, adminShowController.forceCompleteParticipation);
 
 module.exports = router;

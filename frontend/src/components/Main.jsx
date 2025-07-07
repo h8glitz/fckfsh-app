@@ -719,7 +719,7 @@ const Main = () => {
       </div>
 
       {/* Кнопка админа по центру слева */}
-      {!(showWardrobe || showAvatar || showInventory || showSettings || showOverlay) && user?.isAdmin && (
+      {!(showWardrobe || showAvatar || showInventory || showSettings || showOverlay) && user?.role === 'admin' && (
         <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10">
           <div
             className="flex flex-col items-center cursor-pointer"

@@ -372,7 +372,7 @@ exports.addItemToShop = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin && !brandId) {
+    if (user.role !== 'admin' && !brandId) {
       return res.status(403).json({ message: 'У вас нет прав для добавления товаров в магазин' });
     }
     
@@ -386,7 +386,7 @@ exports.addItemToShop = async (req, res) => {
         }
       });
       
-      if (!isBrandMember && !user.isAdmin) {
+      if (!isBrandMember && user.role !== 'admin') {
         return res.status(403).json({ message: 'У вас нет прав для добавления товаров от имени этого бренда' });
       }
     }
@@ -440,7 +440,7 @@ exports.updateItem = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       if (item.brandId) {
         const isBrandMember = await sequelize.models.BrandMember.findOne({
           where: {
@@ -494,7 +494,7 @@ exports.createPack = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin && !brandId) {
+    if (user.role !== 'admin' && !brandId) {
       return res.status(403).json({ message: 'У вас нет прав для создания паков' });
     }
     
@@ -508,7 +508,7 @@ exports.createPack = async (req, res) => {
         }
       });
       
-      if (!isBrandMember && !user.isAdmin) {
+      if (!isBrandMember && user.role !== 'admin') {
         return res.status(403).json({ message: 'У вас нет прав для создания паков от имени этого бренда' });
       }
     }

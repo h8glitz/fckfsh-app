@@ -187,7 +187,7 @@ exports.moderateNews = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для модерации новостей' });
     }
     
@@ -263,7 +263,7 @@ exports.getNewsForModeration = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для просмотра новостей на модерации' });
     }
     
@@ -315,7 +315,7 @@ exports.updateNews = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (news.createdBy !== userId && !user.isAdmin) {
+    if (news.createdBy !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для обновления этой новости' });
     }
     
@@ -351,7 +351,7 @@ exports.deleteNews = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (news.createdBy !== userId && !user.isAdmin) {
+    if (news.createdBy !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для удаления этой новости' });
     }
     
@@ -713,7 +713,7 @@ exports.updateNewsNoApprove = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для редактирования новостей на модерации' });
     }
     

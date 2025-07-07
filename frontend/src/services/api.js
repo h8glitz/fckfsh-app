@@ -975,6 +975,49 @@ export const adminService = {
   // Удаление новости
   deleteNews: async (newsId) => {
     return authFetch(`/news/${newsId}`, { method: 'DELETE' });
+  },
+
+  // Методы для работы с пользователями
+  
+  // Получение всех пользователей
+  getAllUsers: async (page = 1, limit = 20, search = '') => {
+    const params = new URLSearchParams({ page, limit, search });
+    return authFetch(`/admin/users?${params}`);
+  },
+  
+  // Изменение роли пользователя
+  changeUserRole: async (userId, role) => {
+    return authFetch(`/admin/users/${userId}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role })
+    });
+  },
+  
+  // Бан пользователя
+  banUser: async (userId, reason, duration) => {
+    return authFetch(`/admin/users/${userId}/ban`, {
+      method: 'POST',
+      body: JSON.stringify({ reason, duration })
+    });
+  },
+  
+  // Разбан пользователя
+  unbanUser: async (userId) => {
+    return authFetch(`/admin/users/${userId}/unban`, {
+      method: 'POST'
+    });
+  },
+  
+  // Удаление пользователя
+  deleteUser: async (userId) => {
+    return authFetch(`/admin/users/${userId}`, {
+      method: 'DELETE'
+    });
+  },
+  
+  // Получение статистики пользователей
+  getUserStats: async () => {
+    return authFetch('/admin/users/stats');
   }
 };
 

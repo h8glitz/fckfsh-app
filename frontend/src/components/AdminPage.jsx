@@ -18,6 +18,13 @@ const AdminPage = () => {
   const [quantityToGive, setQuantityToGive] = useState(1);
   const [giveItemStatus, setGiveItemStatus] = useState({ message: '', isError: false });
   
+  // Состояния для управления пользователями
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [showUserModal, setShowUserModal] = useState(false);
+  const [userAction, setUserAction] = useState(''); // 'edit', 'ban', 'delete'
+  const [banReason, setBanReason] = useState('');
+  const [banDuration, setBanDuration] = useState(24); // часы
+  
   // Состояния для создания новой вещи
   const [newItem, setNewItem] = useState({
     name: '',
@@ -74,22 +81,18 @@ const AdminPage = () => {
   const fetchUsers = async () => {
     setIsLoading(true);
     try {
-      // В реальном приложении здесь будет запрос к API
-      // const response = await axios.get('/api/admin/users');
-      // setUsers(response.data);
-      
-      // Заглушка для демонстрации
-      setTimeout(() => {
-        setUsers([
-          { id: 1, username: 'admin', role: 'Администратор' },
-          { id: 2, username: 'user1', role: 'Пользователь' },
-          { id: 3, username: 'user2', role: 'Модератор' }
-        ]);
-        setIsLoading(false);
-      }, 500);
+      const response = await adminService.getAllUsers();
+      setUsers(response.users || []);
+      setIsLoading(false);
     } catch (error) {
       console.error('Ошибка при загрузке пользователей:', error);
       setIsLoading(false);
+      // Заглушка при ошибке
+      setUsers([
+        { id: 1, username: 'admin', role: 'admin', telegramId: '123456789' },
+        { id: 2, username: 'user1', role: 'user', telegramId: '987654321' },
+        { id: 3, username: 'user2', role: 'moderator', telegramId: '456789123' }
+      ]);
     }
   };
 
@@ -657,6 +660,68 @@ const AdminPage = () => {
     }
   };
 
+  // Функции для управления пользователями
+  const openUserModal = (user, action) => {
+    setSelectedUser(user);
+    setUserAction(action);
+    setShowUserModal(true);
+    setBanReason('');
+    setBanDuration(24);
+  };
+
+  const handleUserAction = async () => {
+    if (!selectedUser) return;
+    
+    setIsLoading(true);
+    try {
+      switch (userAction) {
+        case 'ban':
+          await adminService.banUser(selectedUser.id, banReason, banDuration);
+          alert(`Пользователь ${selectedUser.username} заблокирован`);
+          break;
+        case 'unban':
+          await adminService.unbanUser(selectedUser.id);
+          alert(`Пользователь ${selectedUser.username} разблокирован`);
+          break;
+        case 'delete':
+          if (window.confirm(`Вы уверены, что хотите удалить пользователя ${selectedUser.username}?`)) {
+            await adminService.deleteUser(selectedUser.id);
+            alert(`Пользователь ${selectedUser.username} удален`);
+          }
+          break;
+      }
+      fetchUsers(); // Обновляем список пользователей
+      setShowUserModal(false);
+    } catch (error) {
+      console.error('Ошибка при выполнении действия:', error);
+      alert('Ошибка: ' + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRoleChange = async (userId, newRole) => {
+    try {
+      await adminService.changeUserRole(userId, newRole);
+      alert('Роль пользователя успешно изменена');
+      fetchUsers(); // Обновляем список пользователей
+    } catch (error) {
+      console.error('Ошибка при изменении роли:', error);
+      alert('Ошибка при изменении роли: ' + error.message);
+    }
+  };
+
+  // Функция для получения отображаемого названия роли
+  const getRoleDisplayName = (role) => {
+    const roleNames = {
+      'admin': 'Администратор',
+      'moderator': 'Модератор', 
+      'editor': 'Редактор',
+      'user': 'Пользователь'
+    };
+    return roleNames[role] || role;
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold mb-6">Административная панель</h1>
@@ -705,7 +770,9 @@ const AdminPage = () => {
                     <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
                       <th className="py-3 px-6 text-left">ID</th>
                       <th className="py-3 px-6 text-left">Имя пользователя</th>
+                      <th className="py-3 px-6 text-left">Telegram ID</th>
                       <th className="py-3 px-6 text-left">Роль</th>
+                      <th className="py-3 px-6 text-left">Статус</th>
                       <th className="py-3 px-6 text-center">Действия</th>
                     </tr>
                   </thead>
@@ -714,16 +781,127 @@ const AdminPage = () => {
                       <tr key={user.id} className="border-b border-gray-200 hover:bg-gray-50">
                         <td className="py-3 px-6 text-left">{user.id}</td>
                         <td className="py-3 px-6 text-left">{user.username}</td>
-                        <td className="py-3 px-6 text-left">{user.role}</td>
+                        <td className="py-3 px-6 text-left">{user.telegramId}</td>
+                        <td className="py-3 px-6 text-left">
+                          <select 
+                            value={user.role} 
+                            onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                            className="px-2 py-1 border border-gray-300 rounded text-sm"
+                          >
+                            <option value="user">Пользователь</option>
+                            <option value="editor">Редактор</option>
+                            <option value="moderator">Модератор</option>
+                            <option value="admin">Администратор</option>
+                          </select>
+                        </td>
+                        <td className="py-3 px-6 text-left">
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            user.isBanned ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+                          }`}>
+                            {user.isBanned ? 'Заблокирован' : 'Активен'}
+                          </span>
+                        </td>
                         <td className="py-3 px-6 text-center">
-                          <button className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1">Редактировать</button>
-                          <button className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1">Удалить</button>
+                          {user.isBanned ? (
+                            <button 
+                              onClick={() => openUserModal(user, 'unban')}
+                              className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                            >
+                              Разблокировать
+                            </button>
+                          ) : (
+                            <button 
+                              onClick={() => openUserModal(user, 'ban')}
+                              className="bg-yellow-500 text-white active:bg-yellow-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                            >
+                              Заблокировать
+                            </button>
+                          )}
+                          <button 
+                            onClick={() => openUserModal(user, 'delete')}
+                            className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                          >
+                            Удалить
+                          </button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              
+              {/* Модальное окно для действий с пользователями */}
+              {showUserModal && selectedUser && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                  <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
+                    <h3 className="text-lg font-semibold mb-4">
+                      {userAction === 'ban' && 'Заблокировать пользователя'}
+                      {userAction === 'unban' && 'Разблокировать пользователя'}
+                      {userAction === 'delete' && 'Удалить пользователя'}
+                    </h3>
+                    
+                    <p className="mb-4">
+                      Пользователь: <strong>{selectedUser.username}</strong>
+                    </p>
+                    
+                    {userAction === 'ban' && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Причина блокировки:
+                        </label>
+                        <textarea
+                          value={banReason}
+                          onChange={(e) => setBanReason(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                          rows="3"
+                          placeholder="Укажите причину блокировки"
+                        />
+                        
+                        <label className="block text-sm font-medium text-gray-700 mb-2 mt-4">
+                          Длительность (часы):
+                        </label>
+                        <input
+                          type="number"
+                          value={banDuration}
+                          onChange={(e) => setBanDuration(parseInt(e.target.value))}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                          min="1"
+                          max="8760"
+                        />
+                      </div>
+                    )}
+                    
+                    {userAction === 'delete' && (
+                      <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded">
+                        <p className="text-red-800 text-sm">
+                          ⚠️ Внимание! Это действие нельзя отменить. Все данные пользователя будут удалены.
+                        </p>
+                      </div>
+                    )}
+                    
+                    <div className="flex justify-end space-x-2">
+                      <button
+                        onClick={() => setShowUserModal(false)}
+                        className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                      >
+                        Отмена
+                      </button>
+                      <button
+                        onClick={handleUserAction}
+                        className={`px-4 py-2 rounded-md text-white font-medium ${
+                          userAction === 'delete' ? 'bg-red-600 hover:bg-red-700' :
+                          userAction === 'ban' ? 'bg-yellow-600 hover:bg-yellow-700' :
+                          'bg-green-600 hover:bg-green-700'
+                        }`}
+                      >
+                        {userAction === 'ban' && 'Заблокировать'}
+                        {userAction === 'unban' && 'Разблокировать'}
+                        {userAction === 'delete' && 'Удалить'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
           
