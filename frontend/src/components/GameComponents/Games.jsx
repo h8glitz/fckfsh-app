@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from "../../context/AuthContext";
 import { getGameCooldowns, startMiniGame } from "../../services/api";
 import { useTranslation } from "../../utils/i18n";
+import { useSettings } from "../../context/SettingsContext";
 
 const games = [
   { 
@@ -40,6 +41,7 @@ const Games = () => {
   const [gameCooldowns, setGameCooldowns] = useState({});
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
+  const { language } = useSettings();
   
   // Loading cooldown data from server
   const fetchCooldowns = async () => {
@@ -182,9 +184,18 @@ const Games = () => {
 
   const formatTimeRemaining = (hours, minutes) => {
     if (hours > 0) {
-      return `${hours}${t('miniGames.hoursShort')} ${minutes}${t('miniGames.minutesShort')}`;
+      if (language === 'ru') {
+        return `${hours}ч ${minutes}м`;
+      } else {
+        return `${hours}h ${minutes}m`;
+      }
     }
-    return `${minutes}${t('miniGames.minutesShort')}`;
+    
+    if (language === 'ru') {
+      return `${minutes}м`;
+    } else {
+      return `${minutes}m`;
+    }
   };
 
   return (
@@ -192,7 +203,7 @@ const Games = () => {
       <div className="w-full min-h-screen pt-5 px-5 pb-28 flex flex-col">
         <h1 className="text-[28px] font-gill-bold text-center mb-5 pt-[50px]">{t('miniGames')}</h1>
         {loading ? (
-          <div className="text-center mt-10">{t('miniGames.loading')}</div>
+          <div className="text-center mt-10">{language === 'ru' ? "Загрузка..." : "Loading..."}</div>
         ) : (
           <div className="grid grid-cols-2 gap-6">
             {games.map((game) => (
@@ -215,7 +226,7 @@ const Games = () => {
                     </button>
                   ) : (
                     <div className="w-full bg-[#a0a0a0] text-white font-bold text-sm py-2 px-3 rounded-2xl text-center">
-                      {t('miniGames.availableIn')} {formatTimeRemaining(
+                      {language === 'ru' ? "Доступно через:" : "Available in:"} {formatTimeRemaining(
                         gameCooldowns[game.id]?.remainingHours || 0,
                         gameCooldowns[game.id]?.remainingMinutes || 0
                       )}
