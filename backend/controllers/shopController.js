@@ -581,7 +581,7 @@ exports.purchaseSapphires = async (req, res) => {
     
     // Маппинг ID сапфиров на количество и цену (звезды Телеграм)
     const sapphirePacks = {
-      "s1": { amount: 20, price: 49 },
+      "s1": { amount: 20, price: 1 },
       "s2": { amount: 50, price: 99 },
       "s3": { amount: 100, price: 159 },
       "s4": { amount: 150, price: 229 },
@@ -711,7 +711,7 @@ exports.processTelegramPayment = async (req, res) => {
     
     // Маппинг ID сапфиров на количество
     const sapphirePacks = {
-      "s1": { amount: 20, price: 49 },
+      "s1": { amount: 20, price: 1 },
       "s2": { amount: 50, price: 99 },
       "s3": { amount: 100, price: 159 },
       "s4": { amount: 150, price: 229 },

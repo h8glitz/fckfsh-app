@@ -11,7 +11,7 @@ import { useTranslation } from "../../utils/i18n";
 
 // Пример данных для сапфиров (замените пути к изображениям на реальные)
 const sapphirePacks = [
-  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "49" },
+  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "1" },
   { id: "s2", image: "/icons/sapphire/x50.svg", amount: 50, price: "99" },
   { id: "s3", image: "/icons/sapphire/x100.svg", amount: 100, price: "159" },
   { id: "s4", image: "/icons/sapphire/x150.svg", amount: 150, price: "229" },
