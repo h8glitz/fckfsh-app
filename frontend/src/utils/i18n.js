@@ -32,6 +32,13 @@ const translations = {
   }
 };
 
+// Отладочная информация для проверки загрузки переводов
+console.log('Loaded translations for miniGames:', {
+  ru_availableIn: translations.ru.miniGames?.availableIn,
+  ru_hoursShort: translations.ru.miniGames?.hoursShort,
+  ru_minutesShort: translations.ru.miniGames?.minutesShort
+});
+
 export const useTranslation = () => {
   const { language } = useSettings();
 
