@@ -16,7 +16,7 @@
   "production": {
     "username": "postgres",
     "password": "9044",
-    "database": "fckfsh_prod",
+    "database": "fckfsh",
     "host": "localhost",
     "dialect": "postgres"
   }

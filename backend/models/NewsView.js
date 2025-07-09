@@ -22,6 +22,11 @@ const NewsView = sequelize.define('NewsView', {
   viewedAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
+  },
+  isDetailedView: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
   }
 }, {
   timestamps: true,

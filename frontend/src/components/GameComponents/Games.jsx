@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getGameCooldowns, startMiniGame } from "../../services/api";
 import { useTranslation } from "../../utils/i18n";
 import { useSettings } from "../../context/SettingsContext";
+import ModalWindow from "../../components/ModalWindows";
 
 const games = [
   { 

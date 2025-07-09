@@ -105,10 +105,40 @@ const Typer = () => {
   const [isGameOver, setIsGameOver] = useState(false);
   const [glamReward, setGlamReward] = useState(0);
   const [isRewardClaimed, setIsRewardClaimed] = useState(false);
+  const [isExited, setIsExited] = useState(false);
   const nextId = useRef(1);
   const timerRef = useRef(null);
   const spawnRef = useRef(null);
   const freezeTimeoutRef = useRef(null);
+
+  // Настройка обработчика для кнопки "назад" Telegram WebApp
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (tg && tg.BackButton) {
+      // Сохраняем оригинальный обработчик
+      const originalBackHandler = tg.BackButton.onClick;
+      
+      // Устанавливаем свой обработчик
+      tg.BackButton.onClick(() => {
+        if (!isGameOver && !isExited) {
+          // Остановка таймеров и спавна при выходе
+          clearInterval(timerRef.current);
+          clearInterval(spawnRef.current);
+          clearTimeout(freezeTimeoutRef.current);
+          setIsExited(true);
+        } else {
+          navigate(-1);
+        }
+      });
+      
+      // Восстанавливаем оригинальный обработчик при размонтировании компонента
+      return () => {
+        if (tg && tg.BackButton) {
+          tg.BackButton.onClick(originalBackHandler || (() => window.history.back()));
+        }
+      };
+    }
+  }, [isGameOver, isExited, navigate]);
 
   // Timer countdown - останавливается во время заморозки
   useEffect(() => {
@@ -175,16 +205,19 @@ const Typer = () => {
   // Finish game and get reward
   useEffect(() => {
     const handleGameEnd = async () => {
-      if (isGameOver && !isRewardClaimed) {
+      if ((isGameOver || isExited) && !isRewardClaimed) {
         try {
           // ID для Typer (кликер) = 1, как указано в Games.jsx
           const gameId = 1;
           // Расчет награды: 2 очка = 1 глэм
-          const earnedGlams = Math.floor(score / POINTS_PER_GLAM);
+          // При выходе из игры начисляем меньше глэмов
+          const earnedGlams = isExited 
+            ? Math.max(5, Math.floor(score / (POINTS_PER_GLAM * 2))) 
+            : Math.floor(score / POINTS_PER_GLAM);
           // Расчет процента выполнения для API (100 очков = 100%)
           const normalizedScore = Math.min(100, score);
           
-          console.log(`Завершаем игру Typer: gameId=${gameId}, score=${normalizedScore}, ожидаемые глэмы=${earnedGlams}`);
+          console.log(`${isExited ? 'Выход из' : 'Завершаем'} игру Typer: gameId=${gameId}, score=${normalizedScore}, ожидаемые глэмы=${earnedGlams}`);
           
           const response = await finishMiniGame(gameId, normalizedScore);
           console.log('Награда получена:', response.data);
@@ -201,7 +234,9 @@ const Typer = () => {
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
           // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
-          const earnedGlams = Math.floor(score / POINTS_PER_GLAM);
+          const earnedGlams = isExited 
+            ? Math.max(5, Math.floor(score / (POINTS_PER_GLAM * 2))) 
+            : Math.floor(score / POINTS_PER_GLAM);
           setGlamReward(earnedGlams);
           setIsRewardClaimed(true);
         }
@@ -209,7 +244,20 @@ const Typer = () => {
     };
     
     handleGameEnd();
-  }, [isGameOver, isRewardClaimed, score]);
+  }, [isGameOver, isExited, isRewardClaimed, score]);
+
+  // Обработчик выхода из игры
+  const handleExit = () => {
+    if (!isGameOver && !isExited) {
+      // Остановка таймеров и спавна при выходе
+      clearInterval(timerRef.current);
+      clearInterval(spawnRef.current);
+      clearTimeout(freezeTimeoutRef.current);
+      setIsExited(true);
+    } else {
+      navigate(-1);
+    }
+  };
 
   return (
     <div 
@@ -277,10 +325,10 @@ const Typer = () => {
 
       {/* Используем компонент GameResultModal */}
       <GameResultModal 
-        isOpen={isGameOver}
+        isOpen={isGameOver || isExited}
         score={score}
         glamReward={glamReward}
-        title="Игра завершена"
+        title={isExited ? "Вы вышли из игры" : "Игра завершена"}
       />
     </div>
   );

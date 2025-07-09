@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { newsService } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { getImageUrl } from "../../utils/urlConfig";
+import Footer from "../Footer";
 
 const NewsDetails = () => {
   const navigate = useNavigate();
@@ -41,8 +42,8 @@ const NewsDetails = () => {
         const news = await newsService.getNewsById(id);
         setNewsData(news);
         
-        // Увеличиваем счетчик просмотров
-        await newsService.incrementViews(id);
+        // Увеличиваем счетчик просмотров с пометкой детального просмотра
+        await newsService.incrementViews(id, true);
         
         // Проверяем, поставил ли пользователь лайк
         if (isAuthenticated) {
@@ -458,6 +459,9 @@ const NewsDetails = () => {
           </div>
         </div>
       </div>
+      
+      {/* Добавляем нижнюю панель навигации */}
+      <Footer />
     </div>
   );
 };

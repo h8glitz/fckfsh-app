@@ -108,9 +108,35 @@ const Match = () => {
   const [isGameOver, setIsGameOver] = useState(false);
   const [glamReward, setGlamReward] = useState(0);
   const [isRewardClaimed, setIsRewardClaimed] = useState(false);
+  const [isExited, setIsExited] = useState(false);
 
   const levels = useMemo(() => generateLevels(LEVELS_TO_GENERATE), []);
   const symbols = useMemo(() => Array.from({ length: ICON_COUNT }, (_, i) => i), []);
+
+  // Настройка обработчика для кнопки "назад" Telegram WebApp
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (tg && tg.BackButton) {
+      // Сохраняем оригинальный обработчик
+      const originalBackHandler = tg.BackButton.onClick;
+      
+      // Устанавливаем свой обработчик
+      tg.BackButton.onClick(() => {
+        if (!isGameOver && !isExited) {
+          setIsExited(true);
+        } else {
+          navigate(-1);
+        }
+      });
+      
+      // Восстанавливаем оригинальный обработчик при размонтировании компонента
+      return () => {
+        if (tg && tg.BackButton) {
+          tg.BackButton.onClick(originalBackHandler || (() => window.history.back()));
+        }
+      };
+    }
+  }, [isGameOver, isExited, navigate]);
 
   const startLevel = useCallback(() => {
     const raw = [...levels[level % levels.length]];
@@ -270,16 +296,16 @@ const Match = () => {
   // Обработка получения награды при завершении игры
   useEffect(() => {
     const handleGameEnd = async () => {
-      if (isGameOver && !isRewardClaimed) {
+      if ((isGameOver || isExited) && !isRewardClaimed) {
         try {
           // ID для Match (маджонг) = 2, как указано в Games.jsx
           const gameId = 2;
           // Расчет награды: используем накопленные coins как глэмы
-          const earnedGlams = coins;
+          const earnedGlams = isExited ? Math.max(5, Math.floor(coins / 2)) : coins; // Меньше глэмов при выходе
           // Расчет процента выполнения для API (до 100%)
           const normalizedScore = Math.min(100, score);
           
-          console.log(`Завершаем игру Match: gameId=${gameId}, score=${normalizedScore}, ожидаемые глэмы=${earnedGlams}`);
+          console.log(`${isExited ? 'Выход из' : 'Завершаем'} игру Match: gameId=${gameId}, score=${normalizedScore}, ожидаемые глэмы=${earnedGlams}`);
           
           const response = await finishMiniGame(gameId, normalizedScore);
           console.log('Награда получена:', response.data);
@@ -296,23 +322,32 @@ const Match = () => {
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
           // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
-          setGlamReward(coins);
+          setGlamReward(isExited ? Math.max(5, Math.floor(coins / 2)) : coins);
           setIsRewardClaimed(true);
         }
       }
     };
     
     handleGameEnd();
-  }, [isGameOver, isRewardClaimed, score, coins]);
+  }, [isGameOver, isExited, isRewardClaimed, score, coins]);
+
+  // Обработчик выхода из игры
+  const handleExit = () => {
+    if (!isGameOver && !isExited) {
+      setIsExited(true);
+    } else {
+      navigate(-1);
+    }
+  };
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-[#e1e1e1] p-5 font-sans relativ pt-[90px]">
       {/* Модальное окно с результатами - размещаем на верхнем уровне */}
       <GameResultModal 
-        isOpen={isGameOver}
+        isOpen={isGameOver || isExited}
         score={score}
         glamReward={glamReward}
-        title="Игра завершена"
+        title={isExited ? "Вы вышли из игры" : "Игра завершена"}
       />
       
       <div className="text-lg mb-1">Очки: {score}</div>

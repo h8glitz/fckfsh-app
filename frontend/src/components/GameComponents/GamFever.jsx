@@ -15,12 +15,72 @@ const GemFever = () => {
   const [discoveredGemTypes, setDiscoveredGemTypes] = useState([INITIAL_GEM_TYPES[0]]);
   const [rewardClaimed, setRewardClaimed] = useState(false);
   const [rewardAmount, setRewardAmount] = useState(0);
+  const [isExited, setIsExited] = useState(false);
   const boardRef = useRef(null);
   
   const BOARD_WIDTH = 100; // Ширина поля в процентах
   const BOARD_HEIGHT = 100; // Высота поля в процентах
   const GEM_SIZE = 100; // Размер кристалла в процентах от ширины поля
   
+  // Настройка обработчика для кнопки "назад" Telegram WebApp
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (tg && tg.BackButton) {
+      // Сохраняем оригинальный обработчик
+      const originalBackHandler = tg.BackButton.onClick;
+      
+      // Устанавливаем свой обработчик
+      tg.BackButton.onClick(() => {
+        if (!isGameOver && !isGameWon && !isExited) {
+          setIsExited(true);
+          
+          // Рассчитываем награду при выходе (меньше, чем при завершении игры)
+          const exitReward = Math.max(10, Math.floor(score / 10));
+          
+          // Начисление глэмов при выходе из игры
+          const handleExitReward = async () => {
+            try {
+              // ID для GemFever = 3, как указано в Games.jsx
+              const gameId = 3;
+              // Расчет процента выполнения для API (до 100%)
+              const normalizedScore = Math.min(100, score);
+              
+              console.log(`Выход из игры GemFever: gameId=${gameId}, score=${normalizedScore}`);
+              
+              const response = await finishMiniGame(gameId, normalizedScore);
+              console.log('Награда при выходе получена:', response.data);
+              
+              // Устанавливаем значение глэмов после получения ответа от сервера
+              if (response.data && typeof response.data.earnedCoins === 'number') {
+                setRewardAmount(response.data.earnedCoins);
+              } else {
+                setRewardAmount(exitReward);
+              }
+              
+              setRewardClaimed(true);
+            } catch (error) {
+              console.error('Ошибка при получении награды при выходе:', error);
+              // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
+              setRewardAmount(exitReward);
+              setRewardClaimed(true);
+            }
+          };
+          
+          handleExitReward();
+        } else {
+          navigate(-1);
+        }
+      });
+      
+      // Восстанавливаем оригинальный обработчик при размонтировании компонента
+      return () => {
+        if (tg && tg.BackButton) {
+          tg.BackButton.onClick(originalBackHandler || (() => window.history.back()));
+        }
+      };
+    }
+  }, [isGameOver, isGameWon, isExited, navigate, score]);
+
   const generateRandomGemType = useCallback(() => {
     return INITIAL_GEM_TYPES[Math.floor(Math.random() * INITIAL_GEM_TYPES.length)];
   }, []);
@@ -351,15 +411,59 @@ const GemFever = () => {
     setDiscoveredGemTypes([INITIAL_GEM_TYPES[0]]);
     setRewardClaimed(false);
     setRewardAmount(0);
+    setIsExited(false);
     addNewCurrentGem();
+  };
+
+  // Обработчик выхода из игры
+  const handleExit = () => {
+    if (!isGameOver && !isGameWon && !isExited) {
+      setIsExited(true);
+      
+      // Рассчитываем награду при выходе (меньше, чем при завершении игры)
+      const exitReward = Math.max(10, Math.floor(score / 10));
+      
+      // Начисление глэмов при выходе из игры
+      const handleExitReward = async () => {
+        try {
+          // ID для GemFever = 3, как указано в Games.jsx
+          const gameId = 3;
+          // Расчет процента выполнения для API (до 100%)
+          const normalizedScore = Math.min(100, score);
+          
+          console.log(`Выход из игры GemFever: gameId=${gameId}, score=${normalizedScore}`);
+          
+          const response = await finishMiniGame(gameId, normalizedScore);
+          console.log('Награда при выходе получена:', response.data);
+          
+          // Устанавливаем значение глэмов после получения ответа от сервера
+          if (response.data && typeof response.data.earnedCoins === 'number') {
+            setRewardAmount(response.data.earnedCoins);
+          } else {
+            setRewardAmount(exitReward);
+          }
+          
+          setRewardClaimed(true);
+        } catch (error) {
+          console.error('Ошибка при получении награды при выходе:', error);
+          // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
+          setRewardAmount(exitReward);
+          setRewardClaimed(true);
+        }
+      };
+      
+      handleExitReward();
+    } else {
+      navigate(-1);
+    }
   };
 
   return (
     <div className="flex flex-col items-center justify-start min-h-screen bg-[#e8e8e8] text-white select-none relative">
       {/* Модальные окна с результатами - размещаем на верхнем уровне с высоким z-index */}
-      {(isGameOver || isGameWon) && (
+      {(isGameOver || isGameWon || isExited) && (
         <div className="fixed inset-0 z-[9999]">
-          {isGameOver && (
+          {isGameOver && !isExited && (
             <GameResultModal 
               isOpen={true}
               score={score}
@@ -368,12 +472,21 @@ const GemFever = () => {
             />
           )}
           
-          {isGameWon && (
+          {isGameWon && !isExited && (
             <GameResultModal 
               isOpen={true}
               score={score}
               glamReward={rewardAmount}
               title="Победа!"
+            />
+          )}
+          
+          {isExited && (
+            <GameResultModal 
+              isOpen={true}
+              score={score}
+              glamReward={rewardAmount}
+              title="Вы вышли из игры"
             />
           )}
         </div>
@@ -384,7 +497,7 @@ const GemFever = () => {
         <div className="w-full px-4 py-4 flex items-center justify-between z-10 pt-[120px]">
           {/* Back button */}
           <button 
-            onClick={() => navigate(-1)}
+            onClick={handleExit}
             className="w-10 h-10 flex items-center justify-center"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

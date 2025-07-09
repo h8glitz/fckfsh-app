@@ -4,6 +4,7 @@ import { newsService } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { getImageUrl } from "../../utils/urlConfig";
+import Footer from "../Footer";
 
 const News = () => {
   const navigate = useNavigate();
@@ -148,7 +149,7 @@ const News = () => {
       </div>
 
       {/* Контейнер для скроллинга */}
-      <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-4 pb-20">
+      <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-210px)] px-4 pb-20">
         {/* Индикатор обновления для последующих загрузок */}
         {isLoading('newsList') && news.length > 0 && !isRefreshing && (
           <div className="w-full max-w-md mb-4 bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-center mx-auto">
@@ -212,6 +213,9 @@ const News = () => {
           </div>
         )}
       </div>
+      
+      {/* Добавляем нижнюю панель навигации */}
+      <Footer />
     </div>
   );
 };

@@ -329,7 +329,7 @@ export const DataProvider = ({ children }) => {
         }
         
         // Увеличиваем счетчик просмотров, но не ждем его завершения
-        newsService.incrementViews(id).catch(err => {
+        newsService.incrementViews(id, false).catch(err => {
           console.warn('Ошибка увеличения счетчика просмотров:', err);
         });
         

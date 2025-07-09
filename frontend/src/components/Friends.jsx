@@ -55,7 +55,7 @@ const Friends = () => {
         setError(null);
       } catch (err) {
         console.error("Ошибка при загрузке друзей:", err);
-        setError("Не удалось загрузить список друзей");
+        setError("errorLoading");
       }
     };
 
@@ -82,7 +82,7 @@ const Friends = () => {
       setError(null);
     } catch (err) {
       console.error("Ошибка при обновлении друзей:", err);
-      setError("Не удалось обновить список друзей");
+      setError("errorRefresh");
     } finally {
       setIsRefreshing(false);
     }
@@ -240,7 +240,7 @@ const Friends = () => {
           {/* Входящие запросы дружбы */}
           {pendingRequests.length > 0 && (
             <div className="w-11/12 mt-6">
-              <h3 className="text-lg font-bold mb-3">Входящие запросы</h3>
+              <h3 className="text-lg font-bold mb-3">{t("incomingRequests")}</h3>
               <div className="bg-white rounded-lg p-4">
                 {pendingRequests.map((request) => (
                   <div key={request.id} className="flex items-center justify-between mb-3 p-3 border-b last:border-0">
@@ -257,13 +257,13 @@ const Friends = () => {
                         onClick={() => handleAcceptFriend(request.userId)}
                         className="px-3 py-1 bg-green-500 text-white rounded-md text-sm"
                       >
-                        Принять
+                        {t("accept")}
                       </button>
                       <button
                         onClick={() => handleRejectFriend(request.userId)}
                         className="px-3 py-1 bg-red-500 text-white rounded-md text-sm"
                       >
-                        Отклонить
+                        {t("reject")}
                       </button>
                     </div>
                   </div>
@@ -275,7 +275,7 @@ const Friends = () => {
           {/* Список друзей */}
           {friends.length > 0 ? (
             <div className="w-11/12 mt-6">
-              <h3 className="text-[24px] text-[#424242] font-bold mb-3 text-center font-gill-bold">Доход</h3>
+              <h3 className="text-[24px] text-[#424242] font-bold mb-3 text-center font-gill-bold">{t("income")}</h3>
               <div className="rounded-lg p-4">
                 {friends.map((friend) => (
                   <div key={friend.id} className="flex items-center justify-between mb-3 pb-3 border-b last:border-0 bg-white rounded-full p-3">
@@ -287,7 +287,9 @@ const Friends = () => {
                       />
                       <div className="ml-3">
                         <div className="font-gill-bold text-[20px] text-[#424242]">{friend.name}</div>
-                        <div className="text-sm text-green-600">{friend.status}</div>
+                        <div className="text-sm text-green-600">
+                          {friend.isReferral ? t("referral") : t("friend")}
+                        </div>
                       </div>
                     </div>
                     {friend.income > 0 && (
@@ -300,7 +302,7 @@ const Friends = () => {
           ) : (
             <div className="w-11/12 mt-6 text-center text-gray-500">
               {!error && t("noFriends")}
-              {error && <div className="text-red-500">{error}</div>}
+              {error && <div className="text-red-500">{t(error)}</div>}
             </div>
           )}
         </div>

@@ -373,6 +373,7 @@ exports.incrementViews = async (req, res) => {
     const { id } = req.params;
     const userId = req.user ? req.user.id : null;
     const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    const isDetailedView = req.query.detailed === 'true'; // Параметр для определения детального просмотра
     
     // Получение новости
     const news = await News.findByPk(id);
@@ -381,8 +382,9 @@ exports.incrementViews = async (req, res) => {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
 
-    // Проверяем, просматривал ли этот пользователь/IP новость в течение последнего часа
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000); // 1 час назад
+    // Время ограничения между просмотрами: 30 минут для списка и 10 минут для детальной страницы
+    const timeLimit = isDetailedView ? 10 * 60 * 1000 : 30 * 60 * 1000; // 10 или 30 минут в миллисекундах
+    const timeLimitAgo = new Date(Date.now() - timeLimit);
     
     const existingView = await NewsView.findOne({
       where: {
@@ -390,19 +392,20 @@ exports.incrementViews = async (req, res) => {
         ...(userId ? { userId } : {}), // Если пользователь авторизован, добавляем userId
         ipAddress,
         viewedAt: {
-          [Op.gt]: oneHourAgo // Просмотры после даты "час назад"
+          [Op.gt]: timeLimitAgo // Просмотры после указанного времени
         }
       }
     });
     
-    // Если не было просмотра за последний час, засчитываем новый
+    // Если не было просмотра за указанный период, засчитываем новый
     if (!existingView) {
       // Создаем запись о просмотре
       await NewsView.create({
         newsId: id,
         userId,
         ipAddress,
-        viewedAt: new Date()
+        viewedAt: new Date(),
+        isDetailedView // Сохраняем тип просмотра
       });
       
       // Увеличиваем счетчик просмотров
@@ -412,14 +415,16 @@ exports.incrementViews = async (req, res) => {
       res.status(200).json({
         message: 'Счетчик просмотров увеличен',
         views: news.views,
-        isNewView: true
+        isNewView: true,
+        viewType: isDetailedView ? 'detailed' : 'list'
       });
     } else {
       // Если просмотр уже был, возвращаем текущее количество просмотров без увеличения
       res.status(200).json({
-        message: 'Просмотр уже засчитан в последний час',
+        message: `Просмотр уже засчитан в последние ${isDetailedView ? '10 минут' : '30 минут'}`,
         views: news.views,
-        isNewView: false
+        isNewView: false,
+        viewType: isDetailedView ? 'detailed' : 'list'
       });
     }
   } catch (error) {
