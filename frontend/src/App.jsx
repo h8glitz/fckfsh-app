@@ -67,7 +67,7 @@ const TelegramEntrypoint = () => {
 
 function AppContent() {
   const location = useLocation();
-  const { loginByTelegramId, isAuthenticated, loading } = useAuth();
+  const { loginByTelegramId, isAuthenticated, loading, isNewReferral, setIsNewReferral } = useAuth();
   const [authAttempted, setAuthAttempted] = useState(false);
   const hideFooterRoutes = ['/news-details', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
   // Состояние для загрузочного экрана
@@ -105,13 +105,23 @@ function AppContent() {
             const referralCode = getReferralCode();
             console.log('Реферальный код при авторизации:', referralCode);
             
+            // Добавляем информацию о платформе для отладки
+            const platform = navigator.platform || 'unknown';
+            const userAgent = navigator.userAgent || 'unknown';
+            const isIOS = /iPad|iPhone|iPod/.test(userAgent) || 
+                         (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            
+            console.log('Платформа:', platform, 'iOS:', isIOS);
+            
             await loginByTelegramId(id, username, {
               firstName: first_name,
               lastName: last_name,
               photoUrl: photo_url,
               languageCode: language_code,
               isPremium: is_premium,
-              referralCode: referralCode // Передаем реферальный код
+              referralCode: referralCode, // Передаем реферальный код
+              platform: platform,
+              isIOS: isIOS
             });
           } else {
             console.warn('Данные пользователя Telegram не найдены, вход не выполнен.');
@@ -134,14 +144,17 @@ function AppContent() {
       if (referralCode) {
         console.log('Очищаем реферальный код после авторизации');
         clearReferralCode();
-        
-        // Показываем уведомление пользователю
-        if (window.Telegram?.WebApp?.showAlert) {
-          window.Telegram.WebApp.showAlert('🎉 Вы успешно присоединились по приглашению друга!');
-        }
+      }
+      
+      // Показываем уведомление только если есть новая реферальная связь
+      if (isNewReferral && window.Telegram?.WebApp?.showAlert) {
+        console.log('Показываем уведомление о новой реферальной связи');
+        window.Telegram.WebApp.showAlert('🎉 Вы успешно присоединились по приглашению друга!');
+        // Сбрасываем флаг, чтобы уведомление показывалось только один раз
+        setIsNewReferral(false);
       }
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, isNewReferral, setIsNewReferral]);
 
   // Если идет загрузка, показываем загрузочный экран
   if (isInitialLoading) {

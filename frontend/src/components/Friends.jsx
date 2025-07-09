@@ -103,20 +103,103 @@ const Friends = () => {
       setGeneratingReferral(true);
       const response = await authService.generateFriendReferralLink();
       
-      // Автоматически копируем ссылку в буфер обмена
-      await navigator.clipboard.writeText(response.referralLink);
-      
-      // Используем Telegram WebApp уведомление
       const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Реферальная ссылка скопирована в буфер обмена!");
-      } else {
-        // Fallback для браузера
-        alert("Реферальная ссылка скопирована в буфер обмена!");
-      }
       
-      // Оптимистично обновляем кэш - добавляем потенциального нового друга
-      // (это создаст ощущение мгновенного отклика)
+      // Проверяем доступность API буфера обмена
+      const clipboardAvailable = navigator.clipboard && typeof navigator.clipboard.writeText === 'function';
+      
+      if (clipboardAvailable) {
+        try {
+          // Пробуем использовать стандартный API буфера обмена
+          await navigator.clipboard.writeText(response.referralLink);
+          
+          if (tg && tg.showAlert) {
+            tg.showAlert("Реферальная ссылка скопирована в буфер обмена!");
+          } else {
+            alert("Реферальная ссылка скопирована в буфер обмена!");
+          }
+        } catch (clipboardErr) {
+          console.error("Ошибка при копировании в буфер обмена:", clipboardErr);
+          
+          // Если не удалось скопировать, показываем модальное окно с кнопками
+          if (tg) {
+            try {
+              // Показываем модальное окно с несколькими кнопками
+              tg.showPopup({
+                title: "Пригласите друга",
+                message: "Поделитесь ссылкой с друзьями и получайте бонусы за их активность!",
+                buttons: [
+                  { id: "share", type: "default", text: "Поделиться в Telegram" },
+                  { id: "copy", type: "default", text: "Копировать ссылку" }
+                ]
+              }, (buttonId) => {
+                if (buttonId === "share") {
+                  // Открываем стандартный диалог шаринга Telegram
+                  window.location.href = `https://t.me/share/url?url=${encodeURIComponent(response.referralLink)}&text=${encodeURIComponent('Присоединяйся ко мне в FCK Fashion!')}`;
+                } else if (buttonId === "copy") {
+                  // Пытаемся скопировать текст еще раз
+                  const textArea = document.createElement("textarea");
+                  textArea.value = response.referralLink;
+                  document.body.appendChild(textArea);
+                  textArea.focus();
+                  textArea.select();
+                  try {
+                    document.execCommand('copy');
+                    tg.showAlert("Ссылка скопирована!");
+                  } catch (e) {
+                    tg.showAlert("Не удалось скопировать ссылку.");
+                  }
+                  document.body.removeChild(textArea);
+                }
+              });
+            } catch (tgErr) {
+              console.error("Ошибка при использовании Telegram API:", tgErr);
+              alert("Не удалось создать реферальную ссылку");
+            }
+          } else {
+            alert("Не удалось скопировать реферальную ссылку");
+          }
+        }
+      } else {
+        // Если API буфера обмена недоступен
+        if (tg) {
+          try {
+            // Показываем модальное окно с несколькими кнопками
+            tg.showPopup({
+              title: "Пригласите друга",
+              message: "Поделитесь ссылкой с друзьями и получайте бонусы за их активность!",
+              buttons: [
+                { id: "share", type: "default", text: "Поделиться в Telegram" },
+                { id: "copy", type: "default", text: "Копировать ссылку" }
+              ]
+            }, (buttonId) => {
+              if (buttonId === "share") {
+                // Открываем стандартный диалог шаринга Telegram
+                window.location.href = `https://t.me/share/url?url=${encodeURIComponent(response.referralLink)}&text=${encodeURIComponent('Присоединяйся ко мне в FCK Fashion!')}`;
+              } else if (buttonId === "copy") {
+                // Пытаемся скопировать текст через альтернативный метод
+                const textArea = document.createElement("textarea");
+                textArea.value = response.referralLink;
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                  document.execCommand('copy');
+                  tg.showAlert("Ссылка скопирована!");
+                } catch (e) {
+                  tg.showAlert("Не удалось скопировать ссылку.");
+                }
+                document.body.removeChild(textArea);
+              }
+            });
+          } catch (tgErr) {
+            console.error("Ошибка при использовании Telegram API:", tgErr);
+            alert("Не удалось создать реферальную ссылку");
+          }
+        } else {
+          alert("Не удалось создать реферальную ссылку");
+        }
+      }
     } catch (err) {
       console.error("Ошибка при генерации реферальной ссылки:", err);
       const tg = window.Telegram?.WebApp;
@@ -129,8 +212,6 @@ const Friends = () => {
       setGeneratingReferral(false);
     }
   };
-
-
 
   return (
     <div className="min-h-screen w-full flex justify-center bg-[#e3e2e3] overflow-y-auto">

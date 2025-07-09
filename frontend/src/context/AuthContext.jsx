@@ -10,6 +10,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => getToken());
   const [loading, setLoading] = useState(true);
+  const [isNewReferral, setIsNewReferral] = useState(false);
   const isAuthenticating = useRef(false);
   const isCheckingAuth = useRef(false);
 
@@ -99,6 +100,12 @@ export const AuthProvider = ({ children }) => {
         // Обновляем состояние
         setToken(receivedToken);
         setUser(data.user);
+        
+        // Сохраняем флаг новой реферальной связи
+        if (data.isNewReferral) {
+          console.log('Обнаружена новая реферальная связь');
+          setIsNewReferral(true);
+        }
         
         console.log('Авторизация успешна, пользователь установлен:', data.user.username);
         
@@ -190,6 +197,8 @@ export const AuthProvider = ({ children }) => {
         updateUserData,
         updateUser,
         isAuthenticated: !!token && !!user,
+        isNewReferral,
+        setIsNewReferral
       }}
     >
       {children}

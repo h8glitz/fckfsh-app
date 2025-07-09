@@ -488,10 +488,46 @@ export const initTelegramWebApp = () => {
 
     // Обработка реферального кода
     let referralCode = null;
-    const param = tg.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('tgWebAppStartParam');
-    if (param?.startsWith('ref_')) {
-      referralCode = param.substring(4);
-      sessionStorage.setItem('referral_code', referralCode);
+    
+    // Проверяем все возможные источники реферального кода
+    // 1. Прямой параметр в start_param
+    const startParam = tg.initDataUnsafe?.start_param;
+    // 2. Параметр в URL
+    const urlParam = new URLSearchParams(window.location.search).get('tgWebAppStartParam') || 
+                    new URLSearchParams(window.location.search).get('startapp') ||
+                    new URLSearchParams(window.location.search).get('start');
+    
+    // Выбираем первый доступный параметр
+    const param = startParam || urlParam;
+    
+    console.log('Обнаружен параметр запуска:', param);
+    
+    if (param) {
+      // Обрабатываем разные форматы реферальных кодов
+      if (param.startsWith('ref_')) {
+        referralCode = param.substring(4);
+      } else if (param.includes('ref_')) {
+        // Если код содержится внутри другого параметра
+        const match = param.match(/ref_([a-zA-Z0-9]+)/);
+        if (match && match[1]) {
+          referralCode = match[1];
+        }
+      } else {
+        // Пробуем использовать весь параметр как реферальный код
+        referralCode = param;
+      }
+      
+      if (referralCode) {
+        console.log('Сохраняем реферальный код:', referralCode);
+        sessionStorage.setItem('referral_code', referralCode);
+        
+        // Дублируем в localStorage для надежности (особенно важно для iOS)
+        try {
+          localStorage.setItem('referral_code_backup', referralCode);
+        } catch (e) {
+          console.error('Не удалось сохранить резервную копию реферального кода:', e);
+        }
+      }
     }
 
     return { available: true, user: getTelegramUserData(), tg, referralCode };
@@ -539,17 +575,47 @@ export const isRunningInTelegram = () => !!window.Telegram?.WebApp;
 export const isMobile = isMobileDevice;
 
 /**
- * Получает реферальный код из sessionStorage
+ * Получает реферальный код из sessionStorage или localStorage
  * @returns {string|null}
  */
 export const getReferralCode = () => {
-  try { return sessionStorage.getItem('referral_code'); } catch { return null; }
+  try {
+    // Пробуем получить из sessionStorage (основное хранилище)
+    const sessionCode = sessionStorage.getItem('referral_code');
+    if (sessionCode) {
+      console.log('Получен реферальный код из sessionStorage:', sessionCode);
+      return sessionCode;
+    }
+    
+    // Если в sessionStorage нет, пробуем из localStorage (резервное хранилище)
+    const localCode = localStorage.getItem('referral_code_backup');
+    if (localCode) {
+      console.log('Получен реферальный код из localStorage:', localCode);
+      // Восстанавливаем в sessionStorage
+      sessionStorage.setItem('referral_code', localCode);
+      return localCode;
+    }
+    
+    // Если нигде нет, возвращаем null
+    return null;
+  } catch (e) {
+    console.error('Ошибка при получении реферального кода:', e);
+    return null;
+  }
 };
 
 /**
  * Очищает сохраненный реферальный код
  */
-export const clearReferralCode = () => { try { sessionStorage.removeItem('referral_code'); } catch {} };
+export const clearReferralCode = () => {
+  try {
+    console.log('Очищаем реферальный код');
+    sessionStorage.removeItem('referral_code');
+    localStorage.removeItem('referral_code_backup');
+  } catch (e) {
+    console.error('Ошибка при очистке реферального кода:', e);
+  }
+};
 
 /**
  * Принудительно включает защиту от свайпа

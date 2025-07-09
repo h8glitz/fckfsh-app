@@ -25,17 +25,39 @@ const createUserResponse = (user) => {
 };
 
 const handleReferral = async (user, referralCode) => {
-  if (!referralCode) return;
+  if (!referralCode) {
+    console.log('Реферальный код не указан для пользователя:', user.id);
+    return;
+  }
+  
+  console.log(`Обработка реферального кода "${referralCode}" для пользователя ${user.id}`);
   
   try {
+    // Проверяем, не был ли пользователь уже приглашен
+    if (user.referredBy) {
+      console.log(`Пользователь ${user.id} уже был приглашен пользователем ${user.referredBy}`);
+      return;
+    }
+    
+    // Находим пользователя по реферальному коду
     let referrer = await User.findOne({ where: { referralCode } });
     
     // Обратная совместимость - поиск по ID
     if (!referrer && /^\d+$/.test(referralCode)) {
+      console.log('Поиск реферера по ID:', referralCode);
       referrer = await User.findByPk(parseInt(referralCode));
     }
     
-    if (referrer && referrer.id !== user.id) {
+    if (referrer) {
+      console.log(`Найден реферер: ${referrer.id} (${referrer.username})`);
+      
+      // Проверяем, что пользователь не пытается пригласить сам себя
+      if (referrer.id === user.id) {
+        console.log(`Пользователь ${user.id} пытается пригласить сам себя`);
+        return;
+      }
+      
+      // Обновляем информацию о новом пользователе
       await user.update({ referredBy: referrer.id });
       
       // Создаем двустороннюю связь
@@ -44,7 +66,9 @@ const handleReferral = async (user, referralCode) => {
         Friend.create({ userId: user.id, friendId: referrer.id, status: 'accepted', isReferral: true })
       ]);
       
-      console.log(`Реферальная связь: ${user.id} -> ${referrer.id}`);
+      console.log(`Реферальная связь успешно создана: ${user.id} -> ${referrer.id}`);
+    } else {
+      console.log(`Реферер не найден по коду: ${referralCode}`);
     }
   } catch (error) {
     console.error('Ошибка реферальной системы:', error);
@@ -156,13 +180,24 @@ exports.telegramLogin = async (req, res) => {
       ? req.body.telegramId 
       : req.body;
     
-    const { telegramId, username, firstName, photoUrl, languageCode, referralCode } = telegramData;
+    const { telegramId, username, firstName, photoUrl, languageCode, referralCode, platform, isIOS } = telegramData;
     
     if (!telegramId) {
       return res.status(400).json({ message: 'Telegram ID обязателен' });
     }
     
+    // Логируем информацию о платформе
+    if (platform || isIOS !== undefined) {
+      console.log(`Авторизация с платформы: ${platform}, iOS: ${isIOS}`);
+    }
+    
+    // Логируем реферальный код
+    if (referralCode) {
+      console.log(`Получен реферальный код при авторизации: ${referralCode}`);
+    }
+    
     let user = await User.findOne({ where: { telegramId: telegramId.toString() } });
+    let isNewReferral = false; // Флаг для отслеживания новой реферальной связи
     
     if (!user) {
       // Создание нового пользователя
@@ -175,20 +210,38 @@ exports.telegramLogin = async (req, res) => {
       if (languageCode) userData.language = languageCode;
       
       try {
+        console.log('Создание нового пользователя:', userData);
         user = await User.create(userData);
-        await handleReferral(user, referralCode);
+        
+        if (referralCode) {
+          console.log('Обработка реферального кода для нового пользователя:', referralCode);
+          await handleReferral(user, referralCode);
+          isNewReferral = true; // Устанавливаем флаг, что это новая реферальная связь
+        }
+        
         console.log('Новый пользователь создан:', user.id);
       } catch (createError) {
         if (createError.name === 'SequelizeUniqueConstraintError') {
+          console.error('Ошибка уникальности при создании пользователя:', createError.message);
           user = await User.findOne({ where: { telegramId: telegramId.toString() } });
           if (!user) {
             return res.status(500).json({ message: 'Ошибка создания пользователя' });
           }
         } else {
+          console.error('Ошибка при создании пользователя:', createError);
           return res.status(500).json({ message: 'Ошибка создания пользователя' });
         }
       }
     } else {
+      console.log('Найден существующий пользователь:', user.id);
+      
+      // Если у существующего пользователя еще нет реферера, и передан реферальный код
+      if (referralCode && !user.referredBy) {
+        console.log('Обработка реферального кода для существующего пользователя без реферера:', referralCode);
+        await handleReferral(user, referralCode);
+        isNewReferral = true; // Устанавливаем флаг, что это новая реферальная связь
+      }
+      
       // Обновление существующего пользователя
       const updateData = {};
       
@@ -197,7 +250,8 @@ exports.telegramLogin = async (req, res) => {
       if (languageCode && user.language !== languageCode) updateData.language = languageCode;
       
       if (Object.keys(updateData).length > 0) {
-        await user.update(updateData).catch(console.error);
+        console.log('Обновление данных пользователя:', updateData);
+        await user.update(updateData).catch(err => console.error('Ошибка при обновлении пользователя:', err));
       }
     }
     
@@ -208,7 +262,11 @@ exports.telegramLogin = async (req, res) => {
       { expiresIn: '30d' }
     );
     
-    res.json({ token, user: createUserResponse(user) });
+    res.json({ 
+      token, 
+      user: createUserResponse(user),
+      isNewReferral // Добавляем флаг в ответ
+    });
   } catch (error) {
     console.error('Ошибка авторизации Telegram:', error);
     res.status(500).json({ message: 'Ошибка сервера' });

@@ -156,14 +156,98 @@ export default function RequestsInterface() {
   };
 
   const handleCopyReferralLink = () => {
-    navigator.clipboard.writeText(referralLink)
-      .then(() => {
-        alert("Ссылка скопирована в буфер обмена!");
-      })
-      .catch(err => {
-        console.error("Ошибка при копировании ссылки:", err);
-        alert("Не удалось скопировать ссылку");
-      });
+    const clipboardAvailable = navigator.clipboard && typeof navigator.clipboard.writeText === 'function';
+    const tg = window.Telegram?.WebApp;
+    
+    if (clipboardAvailable) {
+      navigator.clipboard.writeText(referralLink)
+        .then(() => {
+          if (tg && tg.showAlert) {
+            tg.showAlert("Ссылка скопирована в буфер обмена!");
+          } else {
+            alert("Ссылка скопирована в буфер обмена!");
+          }
+        })
+        .catch(err => {
+          console.error("Ошибка при копировании ссылки:", err);
+          
+          // Если стандартное API не сработало, показываем модальное окно с кнопками
+          if (tg) {
+            try {
+              tg.showPopup({
+                title: "Пригласите участника",
+                message: "Поделитесь ссылкой и пригласите нового участника в ваш бренд!",
+                buttons: [
+                  { id: "share", type: "default", text: "Поделиться в Telegram" },
+                  { id: "copy", type: "default", text: "Копировать ссылку" }
+                ]
+              }, (buttonId) => {
+                if (buttonId === "share") {
+                  // Открываем стандартный диалог шаринга Telegram
+                  window.location.href = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Присоединяйся к моему бренду в FCK Fashion!')}`;
+                } else if (buttonId === "copy") {
+                  // Пытаемся скопировать текст через альтернативный метод
+                  const textArea = document.createElement("textarea");
+                  textArea.value = referralLink;
+                  document.body.appendChild(textArea);
+                  textArea.focus();
+                  textArea.select();
+                  try {
+                    document.execCommand('copy');
+                    tg.showAlert("Ссылка скопирована!");
+                  } catch (e) {
+                    tg.showAlert("Не удалось скопировать ссылку.");
+                  }
+                  document.body.removeChild(textArea);
+                }
+              });
+            } catch (tgErr) {
+              console.error("Ошибка при использовании Telegram API:", tgErr);
+              alert("Не удалось создать реферальную ссылку");
+            }
+          } else {
+            alert("Не удалось скопировать ссылку");
+          }
+        });
+    } else {
+      // Если API буфера обмена недоступен
+      if (tg) {
+        try {
+          tg.showPopup({
+            title: "Пригласите участника",
+            message: "Поделитесь ссылкой и пригласите нового участника в ваш бренд!",
+            buttons: [
+              { id: "share", type: "default", text: "Поделиться в Telegram" },
+              { id: "copy", type: "default", text: "Копировать ссылку" }
+            ]
+          }, (buttonId) => {
+            if (buttonId === "share") {
+              // Открываем стандартный диалог шаринга Telegram
+              window.location.href = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Присоединяйся к моему бренду в FCK Fashion!')}`;
+            } else if (buttonId === "copy") {
+              // Пытаемся скопировать текст через альтернативный метод
+              const textArea = document.createElement("textarea");
+              textArea.value = referralLink;
+              document.body.appendChild(textArea);
+              textArea.focus();
+              textArea.select();
+              try {
+                document.execCommand('copy');
+                tg.showAlert("Ссылка скопирована!");
+              } catch (e) {
+                tg.showAlert("Не удалось скопировать ссылку.");
+              }
+              document.body.removeChild(textArea);
+            }
+          });
+        } catch (tgErr) {
+          console.error("Ошибка при использовании Telegram API:", tgErr);
+          alert("Не удалось создать реферальную ссылку");
+        }
+      } else {
+        alert("Не удалось создать реферальную ссылку");
+      }
+    }
   };
 
   const handleShareInTelegram = () => {
@@ -171,13 +255,21 @@ export default function RequestsInterface() {
     
     if (tg) {
       try {
-        // Используем Telegram WebApp API для отправки ссылки внутри Telegram
-        tg.switchInlineQuery(referralLink, ['users', 'groups', 'channels']);
+        // Используем прямую ссылку для шаринга
+        window.location.href = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Присоединяйся к моему бренду в FCK Fashion!')}`;
       } catch (error) {
-        console.error('Ошибка при использовании Telegram WebApp API:', error);
+        console.error('Ошибка при открытии ссылки для шаринга:', error);
         
-        // Запасной вариант - открыть общую ссылку для Telegram
-        window.open(`https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Присоединяйся к моему бренду в FCK Fashion!')}`, '_blank');
+        // Запасной вариант - показываем сообщение
+        if (tg.showPopup) {
+          tg.showPopup({
+            title: "Не удалось поделиться",
+            message: "Попробуйте скопировать ссылку и отправить её вручную",
+            buttons: [{ type: "ok" }]
+          });
+        } else {
+          alert("Не удалось поделиться ссылкой");
+        }
       }
     } else {
       // Для тестирования в браузере или если WebApp недоступен
@@ -267,7 +359,7 @@ export default function RequestsInterface() {
       {showReferralModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
-            <h3 className="text-lg font-bold mb-4">Пригласи участника в бренд</h3>
+            <h3 className="text-lg font-bold mb-4">Пригласите участника в бренд</h3>
             
             {/* Выбор роли */}
             <div className="mb-4">
@@ -286,8 +378,10 @@ export default function RequestsInterface() {
               </select>
             </div>
             
-            <div className="border border-gray-300 rounded-lg p-2 mb-4 bg-gray-50">
-              <span className="block text-sm font-medium overflow-hidden">{referralLink}</span>
+            <div className="border border-gray-300 rounded-lg p-3 mb-4 bg-gray-50 text-center">
+              <p className="text-sm font-medium">
+                Поделитесь ссылкой и пригласите нового участника в ваш бренд!
+              </p>
             </div>
             
             <div className="flex flex-col space-y-3">
