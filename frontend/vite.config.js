@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       host: true,
       origin: env.VITE_ORIGIN || 'http://localhost:5173',
       cors: true,
-      allowedHosts: (env.VITE_ALLOWED_HOSTS || 'localhost').split(','),
+      allowedHosts: [...(env.VITE_ALLOWED_HOSTS || 'localhost').split(','), 'anime-hub.ru'],
       proxy: {
         '/api': {
           target: 'http://localhost:5000',
