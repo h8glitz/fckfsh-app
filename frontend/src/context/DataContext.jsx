@@ -19,6 +19,7 @@ export const DataProvider = ({ children }) => {
     newsDetails: { data: {}, timestamp: {}, loading: {} }, // Объект для хранения данных по ID новости
     newsComments: { data: {}, timestamp: {}, loading: {} }, // Объект для хранения комментариев по ID новости
     userBalance: { data: null, timestamp: null, loading: false }, // Данные о балансе пользователя
+    referralLink: { data: null, timestamp: null, loading: false }, // Ссылка для приглашения
     // Добавляем другие типы данных по необходимости
   });
   
@@ -33,6 +34,7 @@ export const DataProvider = ({ children }) => {
     newsDetails: 10 * 60 * 1000, // 10 минут
     newsComments: 1 * 60 * 1000, // 1 минута (комментарии обновляются чаще)
     userBalance: 30 * 1000, // 30 секунд (баланс обновляется очень часто)
+    referralLink: 24 * 60 * 60 * 1000, // 24 часа
   };
   
   // Интервалы для фоновых обновлений
@@ -258,6 +260,14 @@ export const DataProvider = ({ children }) => {
   
   const getReferralStats = useCallback((forceRefresh = false) => {
     return fetchWithCache('referralStats', authService.getReferralStats, forceRefresh);
+  }, [fetchWithCache]);
+
+  const getReferralLink = useCallback((forceRefresh = false) => {
+    const fetchLink = async () => {
+      const response = await authService.generateFriendReferralLink();
+      return response.referralLink;
+    };
+    return fetchWithCache('referralLink', fetchLink, forceRefresh);
   }, [fetchWithCache]);
 
   // Функции для работы с брендами
@@ -630,6 +640,7 @@ export const DataProvider = ({ children }) => {
         newsDetails: { data: {}, timestamp: {}, loading: {} },
         newsComments: { data: {}, timestamp: {}, loading: {} },
         userBalance: { data: null, timestamp: null, loading: false },
+        referralLink: { data: null, timestamp: null, loading: false },
       });
     }
   }, [isAuthenticated]);
@@ -638,6 +649,7 @@ export const DataProvider = ({ children }) => {
     // Функции получения данных
     getFriends,
     getReferralStats,
+    getReferralLink,
     getAllBrands,
     getUserBrands,
     getBrandDetails,

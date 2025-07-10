@@ -540,7 +540,7 @@ export const newsService = {
   
   // Метод для увеличения счетчика просмотров
   incrementViews: async (newsId) => {
-    return fetch(`${baseUrl}/news/${newsId}/view`, {
+    return fetch(`${API_BASE_URL}/news/${newsId}/view`, {
       method: 'POST',
     }).then(response => {
       if (!response.ok) {

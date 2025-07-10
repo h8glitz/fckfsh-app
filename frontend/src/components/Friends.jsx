@@ -7,12 +7,13 @@ import { useTranslation } from "../utils/i18n";
 
 const Friends = () => {
   const { user } = useAuth();
-  const { getFriends, getCachedData, isLoading, updateCacheData } = useData();
+  const { getFriends, getCachedData, isLoading, getReferralLink } = useData();
   const [friends, setFriends] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
   const [error, setError] = useState(null);
   const [generatingReferral, setGeneratingReferral] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [referralLink, setReferralLink] = useState(''); // Новое состояние для ссылки
   const { t } = useTranslation();
 
   const friendsInfo = [
@@ -62,6 +63,49 @@ const Friends = () => {
     loadFriends();
   }, [getFriends, getCachedData]);
 
+  useEffect(() => {
+    const loadReferralLink = async () => {
+      try {
+        setGeneratingReferral(true);
+        const link = await getReferralLink();
+        setReferralLink(link);
+      } catch (err) {
+        console.error("Ошибка при загрузке реферальной ссылки:", err);
+        setError("Не удалось загрузить реферальную ссылку");
+      } finally {
+        setGeneratingReferral(false);
+      }
+    };
+
+    loadReferralLink();
+  }, [getReferralLink]);
+
+  const handleCopyLink = async () => {
+    if (!referralLink) return; // Не копировать, если ссылки нет
+
+    const tg = window.Telegram?.WebApp;
+    try {
+      if (tg && tg.copyText) {
+        tg.copyText(referralLink);
+      } else {
+        await navigator.clipboard.writeText(referralLink);
+      }
+
+      if (tg && tg.showAlert) {
+        tg.showAlert("Реферальная ссылка скопирована!");
+      } else {
+        alert("Реферальная ссылка скопирована!");
+      }
+    } catch (err) {
+      console.error("Ошибка при копировании:", err);
+      if (tg && tg.showAlert) {
+        tg.showAlert("Не удалось скопировать ссылку.");
+      } else {
+        alert("Не удалось скопировать ссылку.");
+      }
+    }
+  };
+
   // Функция для принудительного обновления
   const handleRefresh = async () => {
     if (isRefreshing) return;
@@ -98,38 +142,6 @@ const Friends = () => {
     console.log('rejectFriend deprecated');
   };
 
-  const handleGenerateReferralLink = async () => {
-    try {
-      setGeneratingReferral(true);
-      const response = await authService.generateFriendReferralLink();
-      
-      // Автоматически копируем ссылку в буфер обмена
-      await navigator.clipboard.writeText(response.referralLink);
-      
-      // Используем Telegram WebApp уведомление
-      const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Реферальная ссылка скопирована в буфер обмена!");
-      } else {
-        // Fallback для браузера
-        alert("Реферальная ссылка скопирована в буфер обмена!");
-      }
-      
-      // Оптимистично обновляем кэш - добавляем потенциального нового друга
-      // (это создаст ощущение мгновенного отклика)
-    } catch (err) {
-      console.error("Ошибка при генерации реферальной ссылки:", err);
-      const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Не удалось создать реферальную ссылку");
-      } else {
-        alert("Не удалось создать реферальную ссылку");
-      }
-    } finally {
-      setGeneratingReferral(false);
-    }
-  };
-
 
 
   return (
@@ -149,8 +161,8 @@ const Friends = () => {
 
           {/* Кнопка "Пригласить друга" */}
           <button
-            onClick={handleGenerateReferralLink}
-            disabled={generatingReferral}
+            onClick={handleCopyLink}
+            disabled={generatingReferral || !referralLink}
             className="block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {generatingReferral ? t("generatingLink") : t("inviteFriend")}

@@ -1,43 +1,45 @@
 import React, { useState, useEffect } from "react";
-import { authService } from "../../services/api";
+import { authService, userService } from "../../services/api"; // Добавлен userService
 import { useTranslation } from "../../utils/i18n";
 
 const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
-  const [friends, setFriends] = useState([]);
+  const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { t } = useTranslation();
 
   useEffect(() => {
-    const fetchFriends = async () => {
+    const fetchData = async () => { // Изменено название функции
       try {
         setLoading(true);
-        const friendsData = await authService.getFriends();
+        let data;
+        if (searchText) {
+          // Если есть текст поиска, ищем среди всех игроков
+          data = await userService.searchUsers(searchText);
+        } else {
+          // Если текст поиска пуст, показываем друзей
+          data = await authService.getFriends();
+        }
         
         // Преобразуем данные в нужный формат
-        const formattedFriends = friendsData.map(friend => ({
-          id: friend.id,
-          name: friend.username,
-          avatar: friend.avatar || "/icons/avatar.svg",
-          status: friend.isReferral ? "Реферал" : "Друг"
+        const formattedPlayers = data.map(player => ({
+          id: player.id,
+          name: player.username,
+          avatar: player.avatar || "/icons/avatar.svg",
+          status: player.isReferral ? "Реферал" : "Пользователь" // Статус может быть нерелевантен для всех игроков, но пока оставим
         }));
         
-        setFriends(formattedFriends);
+        setPlayers(formattedPlayers);
       } catch (err) {
-        console.error("Ошибка при загрузке друзей:", err);
-        setError("Не удалось загрузить список друзей");
+        console.error("Ошибка при загрузке или поиске игроков:", err);
+        setError("Не удалось загрузить или найти игроков");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchFriends();
-  }, []);
-
-  // Фильтруем друзей на основе текста поиска
-  const displayedFriends = friends.filter(friend => 
-    friend.name.toLowerCase().includes(searchText.toLowerCase())
-  );
+    fetchData();
+  }, [searchText]); // Зависимость от searchText
 
   if (loading) {
     return (
@@ -50,7 +52,7 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
   if (error) {
     return (
       <div className="w-full max-w-[340px] mt-[50px] flex flex-col items-center pt-[50px]">
-        <p className="text-center text-red-500">{t('playerSelect.error')}</p>
+        <p className="text-center text-red-500">{error}</p>
       </div>
     );
   }
@@ -64,32 +66,33 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
         </div>
       )}
       
-      {/* Список друзей */}
+      {/* Список игроков */}
       <div className="w-full">
+        {/* Заголовок "Друзья" показываем только если нет поиска */}
         {searchText.length === 0 && (
           <h3 className="text-center text-[24px] font-bold text-black mb-4">
             {t('playerSelect.friendsTitle')}
           </h3>
         )}
-        {displayedFriends.length > 0 ? (
-          displayedFriends.map((friend) => (
-            <div 
-              key={friend.id}
+        {players.length > 0 ? (
+          players.map((player) => (
+            <div
+              key={player.id}
               className="bg-white rounded-full py-3 px-4 mb-4 flex items-center cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => handlePlayerSelect(friend)}
+              onClick={() => handlePlayerSelect(player)}
             >
               <div className="w-[40px] h-[40px] rounded-full bg-gray-300 overflow-hidden mr-3">
-                <img src={friend.avatar} alt={friend.name} className="w-full h-full object-cover" />
+                <img src={player.avatar} alt={player.name} className="w-full h-full object-cover" />
               </div>
               <div>
-                <p className="font-bold">{friend.name}</p>
-                <p className="text-sm text-gray-500">{friend.status}</p>
+                <p className="font-bold">{player.name}</p>
+                <p className="text-sm text-gray-500">{player.status}</p>
               </div>
             </div>
           ))
         ) : (
           <p className="text-center text-gray-500">
-            {searchText.length > 0 
+            {searchText.length > 0
               ? t('playerSelect.noFriendsQuery')
               : t('playerSelect.noFriends')}
           </p>
@@ -99,4 +102,4 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
   );
 };
 
-export default PlayerSelect; 
+export default PlayerSelect;
