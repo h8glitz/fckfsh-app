@@ -289,6 +289,22 @@ const Main = () => {
     }
   }, [isAuthenticated]);
 
+  // Управление свайпами Telegram Web App
+  useEffect(() => {
+    if (window.Telegram && window.Telegram.WebApp) {
+      if (showWardrobe || showAvatar) {
+        window.Telegram.WebApp.disableVerticalSwipes(true);
+      } else {
+        window.Telegram.WebApp.disableVerticalSwipes(false);
+      }
+    }
+    return () => {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.disableVerticalSwipes(false); // Убедимся, что свайпы включены при размонтировании
+      }
+    };
+  }, [showWardrobe, showAvatar]);
+
   // Babylon.js setup
   useEffect(() => {
     // Если 3D-модели ещё не загружены, ждём загрузки
