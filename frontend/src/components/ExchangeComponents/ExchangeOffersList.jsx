@@ -98,7 +98,6 @@ const ExchangeOffersList = ({
                 <img src="/icons/trade.svg" alt="Trade Disabled" className="w-[22px] h-[22px]" />
                 <span>{t('exchange.disabledOffers')}</span>
               </div>
-              <span className="text-[14px]">{t('exchange.noOffersSuffix')}</span>
             </>
           )}
         </div>

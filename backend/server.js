@@ -8,13 +8,15 @@ const sequelize = require('./config/db');
 const { ensureJwtSecret } = require('./utils/jwtHelper');
 const { startBot } = require('./utils/telegramBot');
 const { startClient } = require('./utils/telegramNewsBot');
-const { startDailyReferralBonusJob } = require('./scripts/dailyReferralBonuses');
 
 // Инициализация JWT Secret
 ensureJwtSecret();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Настройка доверия к прокси для правильного получения IP адресов
+app.set('trust proxy', true);
 
 // Настройка CORS
 const corsOptions = {
@@ -87,9 +89,7 @@ const startServer = async () => {
       } else {
         console.log('TELEGRAM_API_ID или TELEGRAM_API_HASH не указаны. Парсер новостей не запущен.');
       }
-      
-      // Запуск задачи ежедневных реферальных бонусов
-      startDailyReferralBonusJob();
+
     });
   } catch (error) {
     console.error('Ошибка при запуске сервера:', error);
@@ -97,4 +97,4 @@ const startServer = async () => {
   }
 };
 
-startServer(); 
+startServer();

@@ -150,22 +150,32 @@ export const authService = {
 
   // Методы для работы с друзьями (реферальная система)
   getFriends: async () => {
-    return await authFetch('/friends/list');
+    return await authFetch('/referral/friends');
   },
 
   generateFriendReferralLink: async () => {
-    return await authFetch('/friends/referral-link');
+    const response = await authFetch('/referral/code');
+    // Формируем реферальную ссылку в формате Telegram мини-приложения
+    const botUsername = import.meta.env.VITE_TELEGRAM_BOT_USERNAME;
+    const appName = import.meta.env.VITE_TELEGRAM_APP_NAME;
+    // Передаем реферальный код напрямую в параметре startapp
+    const telegramLink = `https://t.me/${botUsername}/${appName}?startapp=${response.referralCode}`;
+    console.log('Сгенерированная реферальная ссылка:', telegramLink);
+    return {
+      referralLink: telegramLink,
+      referralCode: response.referralCode
+    };
   },
 
   processReferral: async (referralCode) => {
-    return await authFetch('/friends/process-referral', {
+    return await authFetch('/referral/apply', {
       method: 'POST',
       body: JSON.stringify({ referralCode }),
     });
   },
 
   getReferralStats: async () => {
-    return await authFetch('/friends/referral-stats');
+    return await authFetch('/referral/stats');
   },
 
   // Заглушки для совместимости со старым API
@@ -358,6 +368,8 @@ export const brandService = {
   },
 };
 
+
+
 // Сервис для работы с магазином
 export const shopService = {
   getShopItems: async (filters = {}) => {
@@ -365,10 +377,6 @@ export const shopService = {
     return authFetch(`/shop/items${queryParams ? `?${queryParams}` : ''}`);
   },
   
-  getShopPacks: async (brandId) => {
-    const queryParams = brandId ? `?brandId=${brandId}` : '';
-    return authFetch(`/shop/packs${queryParams}`);
-  },
   
   purchaseItem: async (itemId, quantity, currencyType = "coins") => {
     return authFetch('/shop/purchase/item', {
@@ -408,6 +416,18 @@ export const shopService = {
   
   getItemDetails: async (itemId) => {
     return authFetch(`/shop/item/${itemId}`);
+  },
+  
+  // Метод для получения статуса магазина (например, время следующего обновления)
+  getShopStatus: async () => {
+    return authFetch('/shop/status');
+  },
+  
+  // Метод для обновления товаров магазина (только для админов)
+  adminRefreshShopItems: async () => {
+    return authFetch('/shop/admin/refresh-items', {
+      method: 'POST'
+    });
   },
   
   addItemToShop: async (itemData) => {
@@ -540,8 +560,19 @@ export const newsService = {
   
   // Метод для увеличения счетчика просмотров
   incrementViews: async (newsId) => {
+    const token = getToken();
+    const headers = {
+      'Content-Type': 'application/json'
+    };
+    
+    // Добавляем токен авторизации, если пользователь авторизован
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
     return fetch(`${API_BASE_URL}/news/${newsId}/view`, {
       method: 'POST',
+      headers
     }).then(response => {
       if (!response.ok) {
         throw new Error('Ошибка при увеличении счетчика просмотров');
@@ -645,6 +676,18 @@ export const userService = {
   
   checkRewardStatus: async () => {
     return await authFetch('/users/reward-status');
+  },
+  
+  // Методы для работы со статусом трейдов
+  updateTradeStatus: async (canReceiveTrades) => {
+    return await authFetch('/users/trade-status', {
+      method: 'POST',
+      body: JSON.stringify({ canReceiveTrades }),
+    });
+  },
+  
+  getTradeStatus: async () => {
+    return await authFetch('/users/trade-status');
   }
 };
 

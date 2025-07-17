@@ -1,9 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { adminService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const AdminPage = () => {
-  const [activeTab, setActiveTab] = useState('users');
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState(user?.role === 'editor' ? 'news' : 'users');
+  
+  // Определяем доступные вкладки в зависимости от роли
+  const availableTabs = {
+    admin: ['users', 'items', 'news'],
+    moderator: ['items'],
+    editor: ['news']
+  };
+  
+  const currentTabs = availableTabs[user?.role] || [];
+  
+  // Если текущая активная вкладка не доступна для роли, переключаем на первую доступную
+  useEffect(() => {
+    if (!currentTabs.includes(activeTab) && currentTabs.length > 0) {
+      setActiveTab(currentTabs[0]);
+    }
+  }, [user?.role]);
   const [users, setUsers] = useState([]);
   const [items, setItems] = useState([]);
   const [brands, setBrands] = useState([]);
@@ -733,25 +751,38 @@ const AdminPage = () => {
       
       {/* Меню навигации */}
       <div className="flex mb-6 border-b border-gray-200">
-        <button 
-          onClick={() => setActiveTab('users')} 
-          className={`px-4 py-2 font-medium ${activeTab === 'users' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
-        >
-          Пользователи
-        </button>
-        <button 
-          onClick={() => setActiveTab('items')} 
-          className={`px-4 py-2 font-medium ${activeTab === 'items' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
-        >
-          Вещи
-        </button>
-        <button 
-          onClick={() => setActiveTab('news')} 
-          className={`px-4 py-2 font-medium ${activeTab === 'news' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
-        >
-          Новости
-        </button>
+        {currentTabs.includes('users') && (
+          <button 
+            onClick={() => setActiveTab('users')} 
+            className={`px-4 py-2 font-medium ${activeTab === 'users' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
+          >
+            Пользователи
+          </button>
+        )}
+        {currentTabs.includes('items') && (
+          <button 
+            onClick={() => setActiveTab('items')} 
+            className={`px-4 py-2 font-medium ${activeTab === 'items' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
+          >
+            Вещи
+          </button>
+        )}
+        {currentTabs.includes('news') && (
+          <button 
+            onClick={() => setActiveTab('news')} 
+            className={`px-4 py-2 font-medium ${activeTab === 'news' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
+          >
+            Новости
+          </button>
+        )}
       </div>
+      
+      {!currentTabs.includes(activeTab) && (
+        <div className="text-center py-8">
+          <h3 className="text-xl font-semibold">Доступ запрещен</h3>
+          <p className="text-gray-600">У вас нет прав для просмотра этого раздела</p>
+        </div>
+      )}
       
       {isLoading ? (
         <div className="flex justify-center items-center py-8">
@@ -910,12 +941,14 @@ const AdminPage = () => {
             <div className="mb-8">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold">Управление вещами</h2>
-                <button 
-                  onClick={() => setShowNewItemForm(!showNewItemForm)}
-                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md"
-                >
-                  {showNewItemForm ? 'Отмена' : 'Добавить вещь'}
-                </button>
+                {user?.role === 'admin' && (
+                  <button 
+                    onClick={() => setShowNewItemForm(!showNewItemForm)}
+                    className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md"
+                  >
+                    {showNewItemForm ? 'Отмена' : 'Добавить вещь'}
+                  </button>
+                )}
               </div>
               
               {/* Форма для добавления новой вещи */}
@@ -1251,12 +1284,14 @@ const AdminPage = () => {
             <div className="mb-8">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold">Управление новостями</h2>
-                <button 
-                  onClick={() => setShowNewNewsForm(!showNewNewsForm)}
-                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md"
-                >
-                  {showNewNewsForm ? 'Отмена' : 'Создать новость'}
-                </button>
+                {user?.role !== 'moderator' && (
+                  <button 
+                    onClick={() => setShowNewNewsForm(!showNewNewsForm)}
+                    className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md"
+                  >
+                    {showNewNewsForm ? 'Отмена' : 'Создать новость'}
+                  </button>
+                )}
               </div>
               
               {/* Форма для создания новой новости */}
@@ -1645,4 +1680,4 @@ const AdminPage = () => {
   );
 };
 
-export default AdminPage; 
+export default AdminPage;

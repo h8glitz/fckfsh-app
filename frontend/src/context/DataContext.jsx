@@ -14,10 +14,7 @@ export const DataProvider = ({ children }) => {
     allBrands: { data: null, timestamp: null, loading: false },
     userBrands: { data: null, timestamp: null, loading: false },
     brandDetails: { data: {}, timestamp: {}, loading: {} }, // Объект для хранения данных по ID бренда
-    // Добавляем типы данных для новостей
-    newsList: { data: null, timestamp: null, loading: false },
-    newsDetails: { data: {}, timestamp: {}, loading: {} }, // Объект для хранения данных по ID новости
-    newsComments: { data: {}, timestamp: {}, loading: {} }, // Объект для хранения комментариев по ID новости
+
     userBalance: { data: null, timestamp: null, loading: false }, // Данные о балансе пользователя
     referralLink: { data: null, timestamp: null, loading: false }, // Ссылка для приглашения
     // Добавляем другие типы данных по необходимости
@@ -30,9 +27,7 @@ export const DataProvider = ({ children }) => {
     allBrands: 15 * 60 * 1000, // 15 минут
     userBrands: 3 * 60 * 1000, // 3 минуты
     brandDetails: 5 * 60 * 1000, // 5 минут
-    newsList: 3 * 60 * 1000, // 3 минуты
-    newsDetails: 10 * 60 * 1000, // 10 минут
-    newsComments: 1 * 60 * 1000, // 1 минута (комментарии обновляются чаще)
+
     userBalance: 30 * 1000, // 30 секунд (баланс обновляется очень часто)
     referralLink: 24 * 60 * 60 * 1000, // 24 часа
   };
@@ -306,176 +301,67 @@ export const DataProvider = ({ children }) => {
   }, [fetchWithCache]);
 
   // Функции для работы с новостями
-  const getNewsList = useCallback((limit = 10, offset = 0, brandId = null, forceRefresh = false) => {
-    // Создаем функцию-обертку для передачи в fetchWithCache
-    const fetchNewsList = async () => {
+  const getNewsList = useCallback(async (limit = 10, offset = 0, brandId = null, forceRefresh = false) => {
+    try {
       const response = await newsService.getAllNews(limit, offset, brandId);
       return response.news || response; // Обрабатываем разные форматы ответа API
-    };
+    } catch (error) {
+      console.error('Ошибка при загрузке новостей:', error);
+      throw error;
+    }
+  }, []);
 
-    return fetchWithCache('newsList', fetchNewsList, forceRefresh);
-  }, [fetchWithCache]);
-
-  const getNewsDetails = useCallback((newsId, forceRefresh = false) => {
+  const getNewsDetails = useCallback(async (newsId, forceRefresh = false) => {
     if (!newsId) {
       console.error('getNewsDetails: не указан ID новости');
       return Promise.reject('Не указан ID новости');
     }
     
-    // Создаем функцию-обертку для передачи в fetchWithCache
-    const fetchNewsDetails = async (id) => {
-      try {
-        const newsData = await newsService.getNewsById(id);
-        
-        // Если авторизован, проверяем лайк пользователя
-        let liked = false;
-        if (isAuthenticated) {
-          try {
-            const likeData = await newsService.checkUserLike(id);
-            liked = likeData.liked;
-          } catch (err) {
-            console.warn('Ошибка проверки лайка:', err);
-          }
+    try {
+      const newsData = await newsService.getNewsById(newsId);
+      
+      // Если авторизован, проверяем лайк пользователя
+      let liked = false;
+      if (isAuthenticated) {
+        try {
+          const likeData = await newsService.checkUserLike(newsId);
+          liked = likeData.liked;
+        } catch (err) {
+          console.warn('Ошибка проверки лайка:', err);
         }
-        
-        // Увеличиваем счетчик просмотров, но не ждем его завершения
-        newsService.incrementViews(id).catch(err => {
-          console.warn('Ошибка увеличения счетчика просмотров:', err);
-        });
-        
-        return {
-          ...newsData,
-          liked
-        };
-      } catch (error) {
-        console.error('Ошибка загрузки новости:', error);
-        throw error;
       }
-    };
-    
-    return fetchWithCache('newsDetails', fetchNewsDetails, forceRefresh, newsId);
-  }, [fetchWithCache, isAuthenticated]);
+      
+      return {
+        ...newsData,
+        liked
+      };
+    } catch (error) {
+      console.error('Ошибка загрузки новости:', error);
+      throw error;
+    }
+  }, [isAuthenticated]);
   
-  const getNewsComments = useCallback((newsId, forceRefresh = false) => {
+  const getNewsComments = useCallback(async (newsId, forceRefresh = false) => {
     if (!newsId) {
       console.error('getNewsComments: не указан ID новости');
       return Promise.reject('Не указан ID новости');
     }
     
-    // Создаем функцию-обертку для передачи в fetchWithCache
-    const fetchNewsComments = async (id) => {
-      try {
-        const response = await newsService.getComments(id);
-        return response.comments || response; // Обрабатываем разные форматы ответа API
-      } catch (error) {
-        console.error('Ошибка загрузки комментариев:', error);
-        throw error;
-      }
-    };
-    
-    return fetchWithCache('newsComments', fetchNewsComments, forceRefresh, newsId);
-  }, [fetchWithCache]);
-
-  // Функция для обновления кэша комментариев при добавлении нового комментария
-  const addCommentAndUpdateCache = useCallback(async (newsId, content, parentId = null) => {
     try {
-      const addedComment = await newsService.addComment(newsId, content, parentId);
-      
-      // Обновляем кэш комментариев
-      setCache(prev => {
-        const currentComments = prev.newsComments?.data?.[newsId] || [];
-        return {
-          ...prev,
-          newsComments: {
-            ...prev.newsComments,
-            data: {
-              ...prev.newsComments.data,
-              [newsId]: [addedComment, ...currentComments]
-            }
-          }
-        };
-      });
-      
-      // Обновляем счетчик комментариев в деталях новости
-      setCache(prev => {
-        const newsData = prev.newsDetails?.data?.[newsId];
-        if (newsData) {
-          return {
-            ...prev,
-            newsDetails: {
-              ...prev.newsDetails,
-              data: {
-                ...prev.newsDetails.data,
-                [newsId]: {
-                  ...newsData,
-                  commentsCount: (newsData.commentsCount || 0) + 1
-                }
-              }
-            }
-          };
-        }
-        return prev;
-      });
-      
-      return addedComment;
+      const response = await newsService.getComments(newsId);
+      return response.comments || response; // Обрабатываем разные форматы ответа API
     } catch (error) {
-      console.error('Ошибка при добавлении комментария:', error);
+      console.error('Ошибка загрузки комментариев:', error);
       throw error;
     }
   }, []);
 
-  // Функция для обновления кэша при установке/снятии лайка
+
+
+  // Функция для переключения лайка новости (без кэширования)
   const toggleNewsLikeAndUpdateCache = useCallback(async (newsId) => {
     try {
       const response = await newsService.toggleLikeNews(newsId);
-      
-      // Обновляем информацию о лайке в кэше
-      setCache(prev => {
-        const newsData = prev.newsDetails?.data?.[newsId];
-        if (newsData) {
-          return {
-            ...prev,
-            newsDetails: {
-              ...prev.newsDetails,
-              data: {
-                ...prev.newsDetails.data,
-                [newsId]: {
-                  ...newsData,
-                  liked: response.liked,
-                  likes: response.likes
-                }
-              }
-            }
-          };
-        }
-        return prev;
-      });
-      
-      // Также обновляем в общем списке новостей
-      setCache(prev => {
-        if (prev.newsList?.data) {
-          const updatedNewsList = prev.newsList.data.map(newsItem => {
-            if (newsItem.id === newsId) {
-              return {
-                ...newsItem,
-                liked: response.liked,
-                likes: response.likes
-              };
-            }
-            return newsItem;
-          });
-          
-          return {
-            ...prev,
-            newsList: {
-              ...prev.newsList,
-              data: updatedNewsList
-            }
-          };
-        }
-        return prev;
-      });
-      
       return response;
     } catch (error) {
       console.error('Ошибка при обновлении лайка:', error);
@@ -575,10 +461,7 @@ export const DataProvider = ({ children }) => {
         console.warn('Ошибка предзагрузки брендов пользователя:', err)
       );
 
-      // Предзагружаем новости
-      getNewsList().catch(err => 
-        console.warn('Ошибка предзагрузки новостей:', err)
-      );
+
     }
   }, [isAuthenticated, user, getUserBalance, getFriends, getReferralStats, getUserBrands, getNewsList]);
   
@@ -614,12 +497,7 @@ export const DataProvider = ({ children }) => {
       );
     }, 3 * 60 * 1000);
 
-    // Фоновое обновление списка новостей каждые 5 минут
-    intervals.current.newsList = setInterval(() => {
-      getNewsList(10, 0, null, true).catch(err => 
-        console.warn('Ошибка фонового обновления новостей:', err)
-      );
-    }, 5 * 60 * 1000);
+
     
     return () => {
       Object.values(intervals.current).forEach(clearInterval);
@@ -636,9 +514,7 @@ export const DataProvider = ({ children }) => {
         allBrands: { data: null, timestamp: null, loading: false },
         userBrands: { data: null, timestamp: null, loading: false },
         brandDetails: { data: {}, timestamp: {}, loading: {} },
-        newsList: { data: null, timestamp: null, loading: false },
-        newsDetails: { data: {}, timestamp: {}, loading: {} },
-        newsComments: { data: {}, timestamp: {}, loading: {} },
+
         userBalance: { data: null, timestamp: null, loading: false },
         referralLink: { data: null, timestamp: null, loading: false },
       });
@@ -659,7 +535,6 @@ export const DataProvider = ({ children }) => {
     getUserBalance,
     
     // Функции для работы с новостями
-    addCommentAndUpdateCache,
     toggleNewsLikeAndUpdateCache,
     
     // Утилиты кэша

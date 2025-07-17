@@ -14,4 +14,8 @@ router.get('/reward-status', authMiddleware, userController.checkRewardStatus);
 router.post('/welcome-modal', authMiddleware, userController.updateWelcomeModalStatus);
 router.get('/welcome-modal', authMiddleware, userController.getWelcomeModalStatus);
 
+// Маршруты для статуса трейдов
+router.post('/trade-status', authMiddleware, userController.updateTradeStatus);
+router.get('/trade-status', authMiddleware, userController.getTradeStatus);
+
 module.exports = router;

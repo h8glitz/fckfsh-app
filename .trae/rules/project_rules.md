@@ -1,0 +1,1 @@
+Не запускай проект в powershell, backend + frontend запущены уже

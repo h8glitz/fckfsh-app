@@ -42,6 +42,14 @@ const Item = sequelize.define('Item', {
     defaultValue: 0,
   },
   // Поле brandId удалено
+  shopPriceType: {
+    type: DataTypes.ENUM('coins', 'donate_coins'),
+    defaultValue: 'coins',
+  },
+  lastShopUpdate: {
+    type: DataTypes.DATE,
+    defaultValue: null,
+  },
   isAvailableInShop: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,

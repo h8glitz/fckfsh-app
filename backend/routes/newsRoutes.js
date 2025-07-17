@@ -31,7 +31,7 @@ router.put('/moderation/:id', authMiddleware, uploadMiddleware.single('image'), 
 router.get('/moderation/pending', authMiddleware, newsController.getNewsForModeration);
 
 // Увеличение счетчика просмотров новости
-router.post('/:id/view', newsController.incrementViews);
+router.post('/:id/view', optionalAuthMiddleware, newsController.incrementViews);
 
 // Поставить/убрать лайк новости (требует аутентификацию)
 router.post('/:id/like', authMiddleware, newsController.toggleLikeNews);
@@ -52,4 +52,4 @@ router.put('/comments/:id', authMiddleware, commentController.updateComment);
 // Удаление комментария (требует аутентификацию)
 router.delete('/comments/:id', authMiddleware, commentController.deleteComment);
 
-module.exports = router; 
+module.exports = router;

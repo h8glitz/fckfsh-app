@@ -372,7 +372,7 @@ exports.incrementViews = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user ? req.user.id : null;
-    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
     
     // Получение новости
     const news = await News.findByPk(id);
@@ -751,4 +751,4 @@ exports.updateNewsNoApprove = async (req, res) => {
     console.error('Ошибка при обновлении новости на модерации:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении новости на модерации', error: error.message });
   }
-}; 
+};

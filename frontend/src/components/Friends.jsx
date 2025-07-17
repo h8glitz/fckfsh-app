@@ -14,6 +14,7 @@ const Friends = () => {
   const [generatingReferral, setGeneratingReferral] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [referralLink, setReferralLink] = useState(''); // Новое состояние для ссылки
+  const [isAnimating, setIsAnimating] = useState(false); // Новое состояние для анимации кнопки
   const { t } = useTranslation();
 
   const friendsInfo = [
@@ -28,7 +29,7 @@ const Friends = () => {
       try {
         // Сначала показываем кэшированные данные если есть
         const cachedFriends = getCachedData('friends');
-        if (cachedFriends) {
+        if (cachedFriends && Array.isArray(cachedFriends)) {
           const acceptedFriends = cachedFriends.map(friend => ({
             id: friend.id,
             name: friend.username,
@@ -43,15 +44,19 @@ const Friends = () => {
         const friendsData = await getFriends();
         
         // Преобразуем новый формат данных в старый для совместимости
-        const acceptedFriends = friendsData.map(friend => ({
-          id: friend.id,
-          name: friend.username,
-          avatar: friend.avatar || "/icons/avatar.svg",
-          income: friend.potentialBonus || 0,
-          isReferral: friend.isReferral
-        }));
-        
-        setFriends(acceptedFriends);
+        if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
+          const acceptedFriends = friendsData.friends.map(friend => ({
+            id: friend.id,
+            name: friend.username,
+            avatar: friend.avatar || "/icons/avatar.svg",
+            income: friend.potentialBonus || 0,
+            isReferral: friend.isReferral
+          }));
+          
+          setFriends(acceptedFriends);
+        } else {
+          setFriends([]);
+        }
         setPendingRequests([]); // В новой системе нет pending запросов
         setError(null);
       } catch (err) {
@@ -106,6 +111,14 @@ const Friends = () => {
     }
   };
 
+  const handlePressStartAnimation = () => {
+    setIsAnimating(true);
+  };
+
+  const handlePressEndAnimation = () => {
+    setIsAnimating(false);
+  };
+
   // Функция для принудительного обновления
   const handleRefresh = async () => {
     if (isRefreshing) return;
@@ -114,15 +127,19 @@ const Friends = () => {
       setIsRefreshing(true);
       const friendsData = await getFriends(true); // Принудительное обновление
       
-      const acceptedFriends = friendsData.map(friend => ({
-        id: friend.id,
-        name: friend.username,
-        avatar: friend.avatar || "/icons/avatar.svg",
-        income: friend.potentialBonus || 0,
-        isReferral: friend.isReferral
-      }));
-      
-      setFriends(acceptedFriends);
+      if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
+        const acceptedFriends = friendsData.friends.map(friend => ({
+          id: friend.id,
+          name: friend.username,
+          avatar: friend.avatar || "/icons/avatar.svg",
+          income: friend.potentialBonus || 0,
+          isReferral: friend.isReferral
+        }));
+        
+        setFriends(acceptedFriends);
+      } else {
+        setFriends([]);
+      }
       setError(null);
     } catch (err) {
       console.error("Ошибка при обновлении друзей:", err);
@@ -162,8 +179,12 @@ const Friends = () => {
           {/* Кнопка "Пригласить друга" */}
           <button
             onClick={handleCopyLink}
+            onMouseDown={handlePressStartAnimation}
+            onMouseUp={handlePressEndAnimation}
+            onTouchStart={handlePressStartAnimation}
+            onTouchEnd={handlePressEndAnimation}
             disabled={generatingReferral || !referralLink}
-            className="block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 ease-in-out ${isAnimating ? 'scale-95' : 'scale-100'}`}
           >
             {generatingReferral ? t("generatingLink") : t("inviteFriend")}
           </button>

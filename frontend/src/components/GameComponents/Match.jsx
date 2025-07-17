@@ -7,7 +7,7 @@ const ICON_COUNT = 10;
 const MAX_SLOT = 6;
 const STACK_OFFSET = 10;
 const LEVELS_TO_GENERATE = 10;
-const INITIAL_TILES = 9;
+const INITIAL_TILES = 12; // Увеличили базовое количество тайлов
 
 const getRandomInt = (n) => Math.floor(Math.random() * n);
 const shuffleArray = (arr) => {
@@ -22,37 +22,140 @@ const shuffleArray = (arr) => {
 const generateLevels = (count) => {
   const levels = [];
   for (let levelIndex = 0; levelIndex < count; levelIndex++) {
+    const tilesSet = new Set(); // Для отслеживания уникальных позиций
     const tiles = [];
     const baseSize = 3 + Math.floor((levelIndex + 3) / 2);
     const layers = Math.min(2, Math.floor(levelIndex / 2));
     const minTiles = Math.max(INITIAL_TILES, INITIAL_TILES + levelIndex * 3);
+    
+    // ИСПРАВЛЕНИЕ: Убедимся, что minTiles кратно 3 И кратно 6 для лучшего баланса
+    let targetMinTiles = Math.ceil(minTiles / 6) * 6;
+    
+    // Если получилось слишком мало тайлов, увеличим до следующего числа кратного 6
+    if (targetMinTiles < 12) {
+      targetMinTiles = 12;
+    }
 
+    console.log(`Level ${levelIndex}: baseSize=${baseSize}, layers=${layers}, targetMinTiles=${targetMinTiles}`);
+
+    // Генерируем начальные тайлы
     for (let z = 0; z < layers; z++) {
       for (let x = 0; x < baseSize - z; x++) {
         for (let y = 0; y < baseSize - z; y++) {
-          const threshold = 0.3 + z * 0.1 - levelIndex * 0.02;
-          if (Math.random() > threshold) tiles.push({ x, y, z });
+          const baseThreshold = 0.3 + z * 0.1 - levelIndex * 0.02;
+          const threshold = z === 0 ? 0.05 : baseThreshold;
+          if (Math.random() > threshold) {
+            const key = `${x},${y},${z}`;
+            if (!tilesSet.has(key)) {
+              tiles.push({ x, y, z });
+              tilesSet.add(key);
+            }
+          }
         }
       }
     }
 
-    while (tiles.length < minTiles || tiles.length % 3 !== 0) {
-      if (tiles.length < minTiles) {
-        const x = getRandomInt(baseSize);
-        const y = getRandomInt(baseSize);
-        if (!tiles.some((t) => t.x === x && t.y === y && t.z === 0)) {
-          tiles.push({ x, y, z: 0 });
+    // ИСПРАВЛЕНИЕ: Добавляем тайлы до достижения targetMinTiles
+    while (tiles.length < targetMinTiles) {
+      let attempts = 0;
+      const maxAttempts = 1000;
+      let addedUnique = false;
+      
+      while (!addedUnique && attempts < maxAttempts) {
+        const newX = getRandomInt(baseSize);
+        const newY = getRandomInt(baseSize);
+        const newZ = 0; // Добавляем на базовый слой
+        const key = `${newX},${newY},${newZ}`;
+        
+        if (!tilesSet.has(key)) {
+          tiles.push({ x: newX, y: newY, z: newZ });
+          tilesSet.add(key);
+          addedUnique = true;
         }
-      } else {
-        const sorted = [...tiles].sort((a, b) => b.z - a.z);
-        const removable = sorted[0];
+        attempts++;
+      }
+      
+      if (!addedUnique) {
+        // Если не можем найти уникальную позицию, расширим базовый размер
+        const expandedSize = baseSize + 1;
+        const newX = getRandomInt(expandedSize);
+        const newY = getRandomInt(expandedSize);
+        const newZ = 0;
+        const key = `${newX},${newY},${newZ}`;
+        
+        if (!tilesSet.has(key)) {
+          tiles.push({ x: newX, y: newY, z: newZ });
+          tilesSet.add(key);
+        } else {
+          // В крайнем случае добавляем тайл в расширенную область
+          tiles.push({ x: expandedSize, y: expandedSize, z: 0 });
+          tilesSet.add(`${expandedSize},${expandedSize},0`);
+        }
+      }
+    }
+
+    // ИСПРАВЛЕНИЕ: Удаляем лишние тайлы, если их больше чем нужно
+    // Но только если количество остается кратным 6
+    while (tiles.length > targetMinTiles && (tiles.length - 6) >= targetMinTiles) {
+      // Удаляем тайлы с самого верхнего слоя и с краев
+      const sorted = [...tiles].sort((a, b) => 
+        b.z - a.z || // Сначала по z (верхние слои)
+        (b.x + b.y) - (a.x + a.y) || // Потом по удаленности от начала координат
+        b.y - a.y || 
+        b.x - a.x
+      );
+      
+      // Удаляем по 6 тайлов за раз, чтобы сохранить кратность
+      for (let i = 0; i < 6 && tiles.length > targetMinTiles; i++) {
+        const removable = sorted[i];
         const idx = tiles.findIndex(
           (t) => t.x === removable.x && t.y === removable.y && t.z === removable.z
         );
-        if (idx > -1) tiles.splice(idx, 1);
+        if (idx > -1) {
+          const removed = tiles.splice(idx, 1)[0];
+          tilesSet.delete(`${removed.x},${removed.y},${removed.z}`);
+        }
       }
     }
 
+    // Финальная проверка кратности 3
+    while (tiles.length % 3 !== 0) {
+      if (tiles.length % 3 === 1) {
+        // Добавляем 2 тайла
+        for (let i = 0; i < 2; i++) {
+          const newX = getRandomInt(baseSize + 2);
+          const newY = getRandomInt(baseSize + 2);
+          const newZ = 0;
+          const key = `${newX},${newY},${newZ}`;
+          
+          if (!tilesSet.has(key)) {
+            tiles.push({ x: newX, y: newY, z: newZ });
+            tilesSet.add(key);
+          } else {
+            tiles.push({ x: newX + i, y: newY + i, z: newZ });
+            tilesSet.add(`${newX + i},${newY + i},${newZ}`);
+          }
+        }
+      } else if (tiles.length % 3 === 2) {
+        // Добавляем 1 тайл
+        const newX = getRandomInt(baseSize + 2);
+        const newY = getRandomInt(baseSize + 2);
+        const newZ = 0;
+        const key = `${newX},${newY},${newZ}`;
+        
+        if (!tilesSet.has(key)) {
+          tiles.push({ x: newX, y: newY, z: newZ });
+          tilesSet.add(key);
+        } else {
+          tiles.push({ x: newX + 1, y: newY + 1, z: newZ });
+          tilesSet.add(`${newX + 1},${newY + 1},${newZ}`);
+        }
+      }
+    }
+
+    console.log(`Level ${levelIndex} generated: ${tiles.length} tiles (${tiles.length / 3} triples)`);
+
+    // Нормализуем координаты (сдвигаем к началу координат)
     const minX = Math.min(...tiles.map((t) => t.x));
     const minY = Math.min(...tiles.map((t) => t.y));
     tiles.forEach((t) => {
@@ -112,54 +215,80 @@ const Match = () => {
   const levels = useMemo(() => generateLevels(LEVELS_TO_GENERATE), []);
   const symbols = useMemo(() => Array.from({ length: ICON_COUNT }, (_, i) => i), []);
 
-  const startLevel = useCallback(() => {
-    const raw = [...levels[level % levels.length]];
-    if (!raw.length) {
-      console.error('No tiles to render for level', level);
-      return;
-    }
+const startLevel = useCallback(() => {
+  const raw = [...levels[level % levels.length]];
+  if (!raw.length) {
+    console.error('No tiles to render for level', level);
+    return;
+  }
 
-    const tripleCount = raw.length / 3;
-    // Генерируем pool, повторяя символы по модулю длины массива
-    const shuffledSymbols = shuffleArray(symbols);
-    const pool = Array.from({ length: tripleCount }, (_, i) => shuffledSymbols[i % shuffledSymbols.length]);
-    const symbolsList = shuffleArray(pool.flatMap((s) => [s, s, s]));
+  const tripleCount = raw.length / 3;
+  
+  // ИСПРАВЛЕНИЕ: Создаем pool правильно, чтобы каждый символ встречался ровно столько раз, сколько нужно
+  const shuffledSymbols = shuffleArray(symbols);
+  const pool = [];
+  
+  // Заполняем pool символами, распределяя их равномерно
+  for (let i = 0; i < tripleCount; i++) {
+    pool.push(shuffledSymbols[i % shuffledSymbols.length]);
+  }
+  
+  // Создаем список символов, где каждый символ из pool повторяется ровно 3 раза
+  const symbolsList = [];
+  pool.forEach(symbol => {
+    symbolsList.push(symbol, symbol, symbol);
+  });
+  
+  // Перемешиваем финальный список
+  const finalSymbolsList = shuffleArray(symbolsList);
+  
+  console.log('Level', level, 'tripleCount:', tripleCount, 'pool:', pool, 'finalSymbolsList length:', finalSymbolsList.length);
+  
+  // Проверим правильность распределения
+  const symbolCounts = finalSymbolsList.reduce((acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {});
+  console.log('Symbol distribution:', symbolCounts);
+  
+  // Убедимся, что каждый символ встречается кратно 3
+  const isValid = Object.values(symbolCounts).every(count => count % 3 === 0);
+  if (!isValid) {
+    console.error('Invalid symbol distribution! Some symbols are not multiples of 3:', symbolCounts);
+  }
 
-    const { width: cw, height: ch } = gameRef.current.getBoundingClientRect();
-    const maxX = Math.max(...raw.map((t) => t.x));
-    const maxY = Math.max(...raw.map((t) => t.y));
-    const maxZ = Math.max(...raw.map((t) => t.z));
+  const { width: cw, height: ch } = gameRef.current.getBoundingClientRect();
+  const maxX = Math.max(...raw.map((t) => t.x));
+  const maxY = Math.max(...raw.map((t) => t.y));
+  const maxZ = Math.max(...raw.map((t) => t.z));
 
-    let tileSize = Math.min(
-      (cw - STACK_OFFSET * maxZ) / (maxX + 1.5),
-      (ch - STACK_OFFSET * maxZ) / (maxY + 1.5),
-      60
-    ) || 40;
+  let tileSize = Math.min(
+    (cw - STACK_OFFSET * maxZ) / (maxX + 1.5),
+    (ch - STACK_OFFSET * maxZ) / (maxY + 1.5),
+    60
+  ) || 40;
 
-    const gridW = (maxX + 1) * tileSize;
-    const gridH = (maxY + 1) * tileSize;
-    const shiftX = (cw - gridW) / 2;
-    const shiftY = (ch - gridH) / 2 + (STACK_OFFSET * maxZ) / 2;
+  const gridW = (maxX + 1) * tileSize;
+  const gridH = (maxY + 1) * tileSize;
+  const shiftX = (cw - gridW) / 2;
+  const shiftY = (ch - gridH) / 2 + (STACK_OFFSET * maxZ) / 2;
 
-    const tiles = raw.map((pos, idx) => {
-      const { x, y, z } = pos;
-      const dx = (z * STACK_OFFSET) / 2;
-      const dy = (-z * STACK_OFFSET) / 2;
-      return {
-        ...pos,
-        id: idx,
-        symbol: symbolsList[idx],
-        visible: true,
-        width: tileSize,
-        height: tileSize,
-        left: shiftX + x * tileSize + dx,
-        top: shiftY + y * tileSize + dy,
-        zIndex: z * 100 + y,
-      };
-    });
+  const tiles = raw.map((pos, idx) => {
+    const { x, y, z } = pos;
+    const dx = (z * STACK_OFFSET) / 2;
+    const dy = (-z * STACK_OFFSET) / 2;
+    return {
+      ...pos,
+      id: idx,
+      symbol: finalSymbolsList[idx],
+      visible: true,
+      width: tileSize,
+      height: tileSize,
+      left: shiftX + x * tileSize + dx,
+      top: shiftY + y * tileSize + dy,
+      zIndex: z * 100 + y,
+    };
+  });
 
-    setLayout(annotateTiles(tiles));
-  }, [level, levels, symbols]);
+  setLayout(annotateTiles(tiles));
+}, [level, levels, symbols]);
 
   useEffect(startLevel, [startLevel]);
 
@@ -245,10 +374,12 @@ const Match = () => {
     console.log('end-check: visibleTiles=', visibleTiles.length);
     const unblocked = visibleTiles.filter((t) => !t.isLocked);
     console.log('end-check: unblocked=', unblocked.length);
-    const symbolCounts = [...layout, ...slot].reduce(
-      (acc, t) => ({ ...acc, [t.symbol]: (acc[t.symbol] || 0) + 1 }), {}
+    // Подсчитываем только видимые на поле и находящиеся в слоте символы
+    const visibleSymbols = visibleTiles.map(t => t.symbol);
+    const allSymbolsToConsider = [...visibleSymbols, ...slot];
+    const symbolCounts = allSymbolsToConsider.reduce(
+      (acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {}
     );
-    console.log('end-check: symbolCounts=', symbolCounts);
     const noTriple = !Object.values(symbolCounts).some((c) => c >= 3);
     console.log('end-check: noTriple=', noTriple);
 
@@ -260,7 +391,8 @@ const Match = () => {
       setLevel((l) => l + 1);
       return;
     }
-    if (slot.length >= MAX_SLOT || unblocked.length === 0 || noTriple) {
+    // Условие проигрыша: слот заполнен, ИЛИ нет доступных ходов (но поле не пустое), ИЛИ не осталось троек
+    if (slot.length >= MAX_SLOT || (unblocked.length === 0 && visibleTiles.length > 0) || noTriple) {
       console.log('Game lost, setting modal=lose');
       setModal('lose');
       setIsGameOver(true);

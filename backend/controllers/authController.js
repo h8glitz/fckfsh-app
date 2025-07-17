@@ -1,4 +1,4 @@
-const { User, Friend } = require('../models');
+const { User, Referral } = require('../models');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { getJwtSecret } = require('../utils/jwtHelper');
@@ -12,7 +12,11 @@ const createUserResponse = (user) => {
     role: user.role,
     role: user.role || 'user',
     coins: user.coins || 0,
-    level: user.level || 1
+    level: user.level || 1,
+    isBanned: user.isBanned || false,
+    banReason: user.banReason || null,
+    bannedAt: user.bannedAt || null,
+    banExpiresAt: user.banExpiresAt || null,
   };
   
   // Добавляем опциональные поля
@@ -25,7 +29,12 @@ const createUserResponse = (user) => {
 };
 
 const handleReferral = async (user, referralCode) => {
-  if (!referralCode) return;
+  console.log('handleReferral вызвана с параметрами:', { userId: user.id, username: user.username, referralCode });
+  
+  if (!referralCode) {
+    console.log('Реферальный код отсутствует, пропускаем обработку');
+    return;
+  }
   
   try {
     let referrer = await User.findOne({ where: { referralCode } });
@@ -36,15 +45,32 @@ const handleReferral = async (user, referralCode) => {
     }
     
     if (referrer && referrer.id !== user.id) {
-      await user.update({ referredBy: referrer.id });
+      // Проверяем, не использовал ли пользователь уже реферальный код
+      const existingReferral = await Referral.findOne({
+        where: { referredUserId: user.id }
+      });
       
-      // Создаем двустороннюю связь
-      await Promise.all([
-        Friend.create({ userId: referrer.id, friendId: user.id, status: 'accepted', isReferral: true }),
-        Friend.create({ userId: user.id, friendId: referrer.id, status: 'accepted', isReferral: true })
-      ]);
-      
-      console.log(`Реферальная связь: ${user.id} -> ${referrer.id}`);
+      if (!existingReferral) {
+        await user.update({ referredBy: referrer.id });
+        
+        // Создаем запись о реферале
+        await Referral.create({
+          referrerId: referrer.id,
+          referredUserId: user.id,
+          status: 'active'
+        });
+        
+        // Даем бонусы
+        const newUserBonus = 50;
+        const referrerBonus = 100;
+        
+        await Promise.all([
+          User.increment('coins', { by: newUserBonus, where: { id: user.id } }),
+          User.increment('coins', { by: referrerBonus, where: { id: referrer.id } })
+        ]);
+        
+        console.log(`Реферальная связь создана: ${user.id} -> ${referrer.id}`);
+      }
     }
   } catch (error) {
     console.error('Ошибка реферальной системы:', error);
@@ -96,7 +122,19 @@ exports.getProfile = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
     
-    res.json(user);
+    // Проверяем, истек ли срок бана
+    if (user.isBanned && user.banExpiresAt && new Date() > new Date(user.banExpiresAt)) {
+      await user.update({
+        isBanned: false,
+        banReason: null,
+        bannedAt: null,
+        bannedBy: null,
+        banExpiresAt: null,
+      });
+      console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован.`);
+    }
+
+    res.json(createUserResponse(user));
   } catch (error) {
     console.error('Ошибка получения профиля:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
@@ -121,26 +159,52 @@ exports.getUserProfile = async (req, res) => {
   }
 };
 
-// Получение друзей
+// Получение друзей (теперь только рефералы)
 exports.getFriends = async (req, res) => {
   try {
-    const { status } = req.query;
-    const whereCondition = status && status !== 'all' ? { status } : {};
+    const userId = req.user.id;
     
-    const [sentRequests, receivedRequests] = await Promise.all([
-      Friend.findAll({
-        where: { userId: req.user.id, ...whereCondition },
-        include: [{ model: User, as: 'friend', attributes: ['id', 'username', 'avatar'] }]
-      }),
-      Friend.findAll({
-        where: { friendId: req.user.id, ...whereCondition },
-        include: [{ model: User, as: 'user', attributes: ['id', 'username', 'avatar'] }]
-      })
-    ]);
+    // Получаем рефералов пользователя
+    const myReferrals = await Referral.findAll({
+      where: { referrerId: userId },
+      include: [{
+        model: User,
+        as: 'referredUser',
+        attributes: ['id', 'username', 'avatar', 'coins', 'level']
+      }]
+    });
+    
+    // Получаем информацию о том, кто пригласил текущего пользователя
+    const myReferrer = await Referral.findOne({
+      where: { referredUserId: userId },
+      include: [{
+        model: User,
+        as: 'referrer',
+        attributes: ['id', 'username', 'avatar', 'coins', 'level']
+      }]
+    });
+    
+    const friends = myReferrals.map(r => ({
+      id: r.referredUser.id,
+      username: r.referredUser.username,
+      avatar: r.referredUser.avatar,
+      coins: r.referredUser.coins,
+      level: r.referredUser.level,
+      isReferral: true,
+      joinedAt: r.createdAt,
+      potentialBonus: r.totalEarnings || 0
+    }));
     
     res.json({
-      sent: sentRequests.map(req => ({ id: req.id, status: req.status, user: req.friend, createdAt: req.createdAt })),
-      received: receivedRequests.map(req => ({ id: req.id, status: req.status, user: req.user, createdAt: req.createdAt }))
+      friends: friends,
+      referrer: myReferrer ? {
+        id: myReferrer.referrer.id,
+        username: myReferrer.referrer.username,
+        avatar: myReferrer.referrer.avatar,
+        coins: myReferrer.referrer.coins,
+        level: myReferrer.referrer.level
+      } : null,
+      hasReferrals: friends.length > 0
     });
   } catch (error) {
     console.error('Ошибка получения друзей:', error);
@@ -157,6 +221,8 @@ exports.telegramLogin = async (req, res) => {
       : req.body;
     
     const { telegramId, username, firstName, photoUrl, languageCode, referralCode } = telegramData;
+    
+    console.log('Данные авторизации:', { telegramId, username, firstName, photoUrl, languageCode, referralCode });
     
     if (!telegramId) {
       return res.status(400).json({ message: 'Telegram ID обязателен' });
@@ -208,6 +274,18 @@ exports.telegramLogin = async (req, res) => {
       { expiresIn: '30d' }
     );
     
+    // Проверяем, истек ли срок бана при авторизации
+    if (user.isBanned && user.banExpiresAt && new Date() > new Date(user.banExpiresAt)) {
+      await user.update({
+        isBanned: false,
+        banReason: null,
+        bannedAt: null,
+        bannedBy: null,
+        banExpiresAt: null,
+      });
+      console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при входе.`);
+    }
+
     res.json({ token, user: createUserResponse(user) });
   } catch (error) {
     console.error('Ошибка авторизации Telegram:', error);
@@ -224,11 +302,23 @@ exports.checkTelegramUser = async (req, res) => {
       return res.status(400).json({ message: 'Telegram ID обязателен' });
     }
     
-    const user = await User.findOne({ 
+    const user = await User.findOne({
       where: { telegramId: telegramId.toString() },
-      attributes: ['id', 'telegramId', 'username', 'avatar', 'role', 'coins', 'level', 'donate_coins', 'experience', 'language']
+      attributes: ['id', 'telegramId', 'username', 'avatar', 'role', 'coins', 'level', 'donate_coins', 'experience', 'language', 'isBanned', 'banReason', 'bannedAt', 'banExpiresAt']
     });
     
+    // Проверяем, истек ли срок бана при проверке пользователя
+    if (user && user.isBanned && user.banExpiresAt && new Date() > new Date(user.banExpiresAt)) {
+      await user.update({
+        isBanned: false,
+        banReason: null,
+        bannedAt: null,
+        bannedBy: null,
+        banExpiresAt: null,
+      });
+      console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при проверке.`);
+    }
+
     res.json(user ? { exists: true, user: createUserResponse(user) } : { exists: false });
   } catch (error) {
     console.error('Ошибка проверки пользователя:', error);

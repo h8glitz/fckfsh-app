@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Очистка кэша друзей</title>
+</head>
+<body>
+    <h1>Очистка кэша друзей</h1>
+    <button onclick="clearCache()">Очистить кэш</button>
+    <div id="result"></div>
+    
+    <script>
+        function clearCache() {
+            // Очищаем localStorage
+            localStorage.clear();
+            
+            // Очищаем sessionStorage
+            sessionStorage.clear();
+            
+            // Очищаем IndexedDB если используется
+            if ('indexedDB' in window) {
+                indexedDB.deleteDatabase('DataContext');
+            }
+            
+            document.getElementById('result').innerHTML = '<p style="color: green;">Кэш очищен! Перезагрузите приложение.</p>';
+            
+            console.log('Кэш очищен');
+        }
+        
+        // Показываем текущее содержимое localStorage
+        console.log('Текущий localStorage:', localStorage);
+        console.log('Текущий sessionStorage:', sessionStorage);
+    </script>
+</body>
+</html>

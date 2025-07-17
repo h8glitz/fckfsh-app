@@ -15,7 +15,5 @@ router.get('/profile', authMiddleware, authController.getProfile);
 router.put('/profile', [authMiddleware, uploadMiddleware.single('avatar')], authController.updateProfile);
 router.get('/user/:userId', authMiddleware, authController.getUserProfile);
 
-// Маршруты для работы с друзьями
-router.get('/friends', authMiddleware, authController.getFriends);
 
 module.exports = router; 

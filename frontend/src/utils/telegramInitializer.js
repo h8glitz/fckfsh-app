@@ -489,9 +489,21 @@ export const initTelegramWebApp = () => {
     // Обработка реферального кода
     let referralCode = null;
     const param = tg.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('tgWebAppStartParam');
+    console.log('Обработка реферального кода - param:', param);
+    console.log('URL search params:', window.location.search);
+    console.log('tgWebAppStartParam:', new URLSearchParams(window.location.search).get('tgWebAppStartParam'));
+    
     if (param?.startsWith('ref_')) {
       referralCode = param.substring(4);
       sessionStorage.setItem('referral_code', referralCode);
+      console.log('Реферальный код сохранен в sessionStorage (старый формат):', referralCode);
+    } else if (param) {
+      // Новый формат для Telegram мини-приложений - параметр передается напрямую как реферальный код
+      referralCode = param;
+      sessionStorage.setItem('referral_code', referralCode);
+      console.log('Реферальный код сохранен в sessionStorage (новый формат):', referralCode);
+    } else {
+      console.log('Параметр start_param не найден');
     }
 
     return { available: true, user: getTelegramUserData(), tg, referralCode };
