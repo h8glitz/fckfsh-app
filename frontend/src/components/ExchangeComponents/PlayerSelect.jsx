@@ -22,11 +22,20 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
         }
         
         // Преобразуем данные в нужный формат
-        const formattedPlayers = data.map(player => ({
+        let playersToFormat = [];
+        if (searchText) {
+          // Если есть текст поиска, data уже является массивом пользователей
+          playersToFormat = data;
+        } else {
+          // Если текст поиска пуст, data - это объект с полем 'friends'
+          playersToFormat = data.friends || [];
+        }
+
+        const formattedPlayers = playersToFormat.map(player => ({
           id: player.id,
           name: player.username,
           avatar: player.avatar || "/icons/avatar.svg",
-          status: player.isReferral ? "Реферал" : "Пользователь" // Статус может быть нерелевантен для всех игроков, но пока оставим
+          status: player.isReferral ? t('playerSelect.referralStatus') : t('playerSelect.userStatus')
         }));
         
         setPlayers(formattedPlayers);

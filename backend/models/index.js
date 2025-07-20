@@ -22,6 +22,7 @@ const ShowParticipation = require('./ShowParticipation');
 const ShowStage = require('./ShowStage');
 const NewsView = require('./NewsView');
 const Referral = require('./Referral');
+const Shop = require('./Shop');
 
 // Связи между User и Brand через BrandMember
 User.belongsToMany(Brand, { through: BrandMember, foreignKey: 'userId' });
@@ -146,6 +147,10 @@ ShowParticipation.belongsTo(User, { foreignKey: 'userId' });
 Show.hasMany(ShowParticipation, { foreignKey: 'showId' });
 ShowParticipation.belongsTo(Show, { foreignKey: 'showId' });
 
+// Связь для Shop
+Shop.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+Item.hasMany(Shop, { foreignKey: 'itemId' });
+
 module.exports = {
   User,
   Brand,
@@ -170,5 +175,6 @@ module.exports = {
   ShowStage,
   NewsView,
   Referral,
+  Shop,
   sequelize
 };

@@ -36,6 +36,9 @@
     "instruction": "Выберите игрока для обмена",
     "friendsTitle": "Друзья",
     "loading": "Загрузка игрока...",
-    "noFriendsQuery": "Нет друзей по запросу"
+    "noFriendsQuery": "Нет друзей по запросу",
+    "referralStatus": "Реферал",
+    "userStatus": "Пользователь",
+    "noFriends": "У вас пока нет друзей."
   }
 }

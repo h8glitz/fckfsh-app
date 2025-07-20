@@ -663,16 +663,39 @@ const Main = () => {
       }
     } catch (error) {
       console.error("Ошибка при получении награды:", error);
+
+      let errorMessage = t("errorClaim");
+      if (error.response && error.response.data && error.response.data.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
       
       // Показываем сообщение об ошибке
       if (window.Telegram?.WebApp) {
+        let buttons;
+        // Если сообщение об ошибке указывает на необходимость подписки, показываем только кнопку "Перейти в канал".
+        if (errorMessage.includes('@fckfsh')) {
+          buttons = [{
+            id: 'go_to_channel',
+            text: 'Перейти в канал',
+          }];
+        } else {
+          // Для всех остальных ошибок показываем стандартную кнопку "Ok".
+          buttons = [{ type: "ok" }];
+        }
+
         window.Telegram.WebApp.showPopup({
           title: t("error"),
-          message: error.message || t("errorClaim"),
-          buttons: [{ type: "ok" }]
+          message: errorMessage,
+          buttons: buttons
+        }, (buttonId) => {
+          if (buttonId === 'go_to_channel') {
+            window.Telegram.WebApp.openTelegramLink('https://t.me/fckfsh');
+          }
         });
       } else {
-        alert(error.message || t("errorClaim"));
+        alert(errorMessage);
       }
     } finally {
       setClaimLoading(false);
