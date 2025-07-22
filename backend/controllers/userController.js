@@ -2,6 +2,7 @@
 const { User } = require('../models');
 const { Op } = require('sequelize');
 const { calculateReferralEarnings } = require('./referralController');
+const { isUserSubscribedToChannel } = require('../utils/telegramHelper');
 
 // Поиск пользователей по username
 exports.searchUsers = async (req, res) => {
@@ -36,6 +37,23 @@ exports.claimReward = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
 
+    // Проверяем подписку на Telegram канал
+    if (!user.telegramId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Для получения награды необходимо привязать Telegram аккаунт.'
+      });
+    }
+
+    const isSubscribed = await isUserSubscribedToChannel(user.telegramId);
+    if (!isSubscribed) {
+      return res.status(403).json({
+        success: false,
+        message: 'Для получения награды необходимо подписаться на наш Telegram канал @fckfsh.'
+      });
+    }
+
+
     const now = new Date();
     const REWARD_COOLDOWN_HOURS = 3; // Кулдаун в часах
     const REWARD_AMOUNT = 10; // Количество глэмов
@@ -51,7 +69,7 @@ exports.claimReward = async (req, res) => {
         const hours = Math.floor(remainingMinutes / 60);
         const minutes = remainingMinutes % 60;
         
-        return res.status(400).json({ 
+        return res.status(400).json({
           success: false,
           message: 'Вы еще не можете получить награду',
           nextReward: {

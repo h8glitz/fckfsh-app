@@ -8,6 +8,8 @@ const sequelize = require('./config/db');
 const { ensureJwtSecret } = require('./utils/jwtHelper');
 const { startBot } = require('./utils/telegramBot');
 const { startClient } = require('./utils/telegramNewsBot');
+const cron = require('node-cron');
+const { updateShop } = require('./controllers/shopController');
 
 // Инициализация JWT Secret
 ensureJwtSecret();
@@ -89,6 +91,12 @@ const startServer = async () => {
       } else {
         console.log('TELEGRAM_API_ID или TELEGRAM_API_HASH не указаны. Парсер новостей не запущен.');
       }
+
+      // Запуск задачи обновления магазина каждые 3 дня
+      cron.schedule('0 0 */3 * *', () => {
+        console.log('Запуск планового обновления магазина...');
+        updateShop();
+      });
 
     });
   } catch (error) {
