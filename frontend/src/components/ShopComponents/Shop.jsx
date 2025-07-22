@@ -11,7 +11,7 @@ import { useTranslation } from "../../utils/i18n";
 
 // Пример данных для сапфиров (замените пути к изображениям на реальные)
 const sapphirePacks = [
-  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "49" },
+  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "1" },
   { id: "s2", image: "/icons/sapphire/x50.svg", amount: 50, price: "99" },
   { id: "s3", image: "/icons/sapphire/x100.svg", amount: 100, price: "159" },
   { id: "s4", image: "/icons/sapphire/x150.svg", amount: 150, price: "229" },
@@ -35,8 +35,6 @@ const mockShopItems = {
   ]
 };
 
-const mockShopPacks = [];
-const mockPackItems = {};
 
 const Shop = () => {
   const { user, updateUser } = useAuth();
@@ -49,87 +47,84 @@ const Shop = () => {
   const [selectedPack, setSelectedPack] = useState(null);
   const [showPackAnimation, setShowPackAnimation] = useState(false);
   const [packContents, setPackContents] = useState([]);
-  const [nextUpdateTime, setNextUpdateTime] = useState(() => {
-    // Устанавливаем время обновления на 3 дня вперед от текущей даты
-    const now = new Date();
-    const threeDaysLater = new Date(now);
-    threeDaysLater.setDate(threeDaysLater.getDate() + 3);
-    threeDaysLater.setHours(0, 0, 0, 0);
-    return threeDaysLater.getTime();
-  });
+  const [nextUpdateTime, setNextUpdateTime] = useState(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { t } = useTranslation();
 
   // Загрузка товаров из API
-  useEffect(() => {
-    const fetchShopItems = async () => {
-      try {
-        setLoading(true);
-        
-        // Получаем товары и паки через API
-        const items = await shopService.getShopItems();
-        const packs = await shopService.getShopPacks();
-        
-        // Фильтруем товары по валюте
-        const glamItemsList = [];
-        const sapphireItemsList = [];
-        
-        if (items && Array.isArray(items)) {
-          items.forEach(item => {
-            // Исправленный способ обработки путей к изображениям
-            let imageUrl = item.image;
-            // Если путь начинается с /uploads/, то мы не добавляем базовый URL
-            if (imageUrl && !imageUrl.startsWith('/icons/')) {
-              // Убираем лишний слеш в начале, если он есть
-              imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
-            }
-            
-            const processedItem = { ...item, image: imageUrl };
-            
-            // Распределяем товары в зависимости от валюты
-            if (item.name === "FASHION KILLA" || item.currency === "donate_coins") {
-              // Элементы за сапфиры (donate_coins)
-              sapphireItemsList.push({
-                ...processedItem,
-                currency: "donate_coins" // Явно указываем валюту
-              });
-            } else {
-              // Элементы за гламы (coins)
-              glamItemsList.push({
-                ...processedItem,
-                currency: "coins" // Явно указываем валюту
-              });
-            }
-          });
-        }
-        
-        // Ограничиваем количество товаров (1 за сапфиры, 4 за гламы)
-        setSapphireItems(sapphireItemsList.slice(0, 1));
-        setGlamItems(glamItemsList.slice(0, 4));
-        
-        // Формируем правильные URL для изображений паков
-        if (packs && Array.isArray(packs)) {
-          const updatedPacks = packs.map(pack => {
-            let imageUrl = pack.image;
-            // Если путь начинается с /uploads/, то мы не добавляем базовый URL
-            if (imageUrl && !imageUrl.startsWith('/icons/')) {
-              // Убираем лишний слеш в начале, если он есть
-              imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
-            }
-            
-            return { ...pack, image: imageUrl };
-          });
-          
-          setShopPacks(updatedPacks);
-        }
-        
-      } catch (err) {
-        console.error("Ошибка при загрузке товаров:", err);
-        setError("Не удалось загрузить товары. Пожалуйста, попробуйте позже.");
-      } finally {
-        setLoading(false);
+  const fetchShopItems = async () => {
+    try {
+      setLoading(true);
+      
+      // Получаем товары и паки через API
+      const items = await shopService.getShopItems();
+      const shopStatus = await shopService.getShopStatus();
+      if (shopStatus && shopStatus.nextUpdateTime) {
+        setNextUpdateTime(shopStatus.nextUpdateTime);
       }
-    };
+      
+      // Фильтруем товары по валюте
+      const glamItemsList = [];
+      const sapphireItemsList = [];
+      
+      if (items && Array.isArray(items)) {
+        items.forEach(item => {
+          // Исправленный способ обработки путей к изображениям
+          let imageUrl = item.image;
+          // Если путь начинается с /uploads/, то мы не добавляем базовый URL
+          if (imageUrl && !imageUrl.startsWith('/icons/')) {
+            // Убираем лишний слеш в начале, если он есть
+            imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
+          }
+          
+          const processedItem = { ...item, image: imageUrl };
+          
+          // Распределяем товары в зависимости от валюты
+          if (item.shopPriceType === "donate_coins") {
+            // Элементы за сапфиры (donate_coins)
+            sapphireItemsList.push({
+              ...processedItem,
+              currency: "donate_coins" // Явно указываем валюту
+            });
+          } else {
+            // Элементы за гламы (coins)
+            glamItemsList.push({
+              ...processedItem,
+              currency: "coins" // Явно указываем валюту
+            });
+          }
+        });
+      }
+      
+      // Ограничиваем количество товаров (1 за сапфиры, 4 за гламы)
+      setSapphireItems(sapphireItemsList.slice(0, 1));
+      setGlamItems(glamItemsList.slice(0, 4));
+      
+    } catch (err) {
+      console.error("Ошибка при загрузке товаров:", err);
+      setError("Не удалось загрузить товары. Пожалуйста, попробуйте позже.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // Функция для обновления товаров админом
+  const handleAdminRefresh = async () => {
+    try {
+      setIsRefreshing(true);
+      // Вызываем API для обновления товаров на сервере
+      await shopService.adminRefreshShopItems();
+      // После успешного обновления на сервере загружаем новые данные
+      await fetchShopItems();
+    } catch (err) {
+      console.error("Ошибка при обновлении товаров:", err);
+      alert("Ошибка при обновлении товаров: " + err.message);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
     fetchShopItems();
   }, []);
 
@@ -190,9 +185,10 @@ const Shop = () => {
         }
         
         // Принудительное обновление баланса из API
-        getUserBalance(true).catch(err => 
+        getUserBalance(true).catch(err =>
           console.warn('Ошибка обновления баланса пользователя:', err)
         );
+        fetchShopItems(); // Перезагружаем список товаров
       } else {
         alert(result.message || "Произошла ошибка при покупке товара");
       }
@@ -202,74 +198,6 @@ const Shop = () => {
       alert("Не удалось совершить покупку. Попробуйте позже.");
     }
   };
-
-  // Обработка покупки и открытия пака
-  const handlePurchasePack = async (packId, price) => {
-    try {
-      if (!user) {
-        alert("Необходимо авторизоваться для совершения покупки");
-        return;
-      }
-
-      if (price > 0 && user.coins < price) {
-        alert("Недостаточно монет для покупки");
-        return;
-      }
-
-      // Запоминаем выбранный пак для анимации
-      const pack = shopPacks.find(p => p.id === packId);
-      setSelectedPack(pack);
-      
-      try {
-        // API запрос на покупку пака
-        const result = await shopService.purchasePack(packId);
-        
-        // Подготовка данных для анимации открытия пака
-        const items = result.items || [];
-        // Исправляем пути к изображениям для предметов в паке
-        const processedItems = items.map(item => {
-          let imageUrl = item.image;
-          // Если путь начинается с /uploads/, то мы не добавляем базовый URL
-          if (imageUrl && !imageUrl.startsWith('/icons/')) {
-            // Убираем лишний слеш в начале, если он есть
-            imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
-          }
-          return { ...item, image: imageUrl };
-        });
-        
-        setPackContents(processedItems);
-        
-        // Обновляем баланс пользователя в контексте
-        if (result.success && result.newBalance !== undefined) {
-          updateUser({ ...user, coins: result.newBalance });
-        }
-        
-        // Принудительное обновление баланса из API
-        getUserBalance(true).catch(err => 
-          console.warn('Ошибка обновления баланса пользователя:', err)
-        );
-      } catch (err) {
-        console.error("Ошибка при обращении к API для покупки пака:", err);
-        // В случае ошибки используем пустой массив
-        setPackContents([]);
-      }
-      
-      // Показываем анимацию
-      setShowPackAnimation(true);
-      
-    } catch (err) {
-      console.error("Ошибка при покупке пака:", err);
-      alert("Не удалось совершить покупку. Попробуйте позже.");
-    }
-  };
-
-  // Обработка закрытия анимации
-  const handleClosePackAnimation = () => {
-    setShowPackAnimation(false);
-    setSelectedPack(null);
-    setPackContents([]);
-  };
-
   // Показываем загрузку
   if (loading) {
     return <Loading onLoadingComplete={() => setLoading(false)} />;
@@ -286,11 +214,31 @@ const Shop = () => {
         }}>
         {/* Таймер обновления товаров */}
         {nextUpdateTime && (
-          <Timer 
-            updateText={t("shop.updateIn")}
-            endTime={nextUpdateTime}
-            onTimerEnd={() => window.location.reload()} // Перезагрузка страницы при истечении таймера
-          />
+          <div className="flex items-center justify-center">
+            <Timer
+              updateText={t("shop.updateIn")}
+              endTime={nextUpdateTime}
+              onTimerEnd={() => window.location.reload()} // Перезагрузка страницы при истечении таймера
+            />
+            {user && user.role === 'admin' && (
+              <button
+                onClick={handleAdminRefresh}
+                disabled={isRefreshing}
+                className={`ml-2 p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-400 ${
+                  isRefreshing 
+                    ? 'bg-gray-300 cursor-not-allowed' 
+                    : 'bg-gray-200 hover:bg-gray-300'
+                }`}
+                title={t("shop.manualUpdate")}
+              >
+                <img 
+                  src="/icons/refresh.svg" 
+                  alt="Обновить" 
+                  className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} 
+                />
+              </button>
+            )}
+          </div>
         )}
 
         {/* Товары за сапфиры (FASHION KILLA) */}
@@ -332,26 +280,6 @@ const Shop = () => {
             ))}
           </div>
         )}
-
-        {/* Пакеты */}
-        {shopPacks && shopPacks.length > 0 && (
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.packs")}</h2>
-            {shopPacks.map((pack) => (
-              <ItemCard
-                key={pack.id}
-                image={pack.image}
-                title={pack.name}
-                description={pack.description}
-                price={pack.price}
-                isFree={pack.price === 0}
-                currency="coins"
-                onBuy={() => handlePurchasePack(pack.id, pack.price)}
-              />
-            ))}
-          </div>
-        )}
-
         {/* Сапфиры */}
         <div className="mt-16 px-[20px] pb-8">
           <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.sapphires")}</h2>

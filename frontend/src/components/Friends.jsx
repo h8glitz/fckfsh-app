@@ -7,12 +7,14 @@ import { useTranslation } from "../utils/i18n";
 
 const Friends = () => {
   const { user } = useAuth();
-  const { getFriends, getCachedData, isLoading, updateCacheData } = useData();
+  const { getFriends, getCachedData, isLoading, getReferralLink } = useData();
   const [friends, setFriends] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
   const [error, setError] = useState(null);
   const [generatingReferral, setGeneratingReferral] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [referralLink, setReferralLink] = useState(''); // Новое состояние для ссылки
+  const [isAnimating, setIsAnimating] = useState(false); // Новое состояние для анимации кнопки
   const { t } = useTranslation();
 
   const friendsInfo = [
@@ -27,7 +29,7 @@ const Friends = () => {
       try {
         // Сначала показываем кэшированные данные если есть
         const cachedFriends = getCachedData('friends');
-        if (cachedFriends) {
+        if (cachedFriends && Array.isArray(cachedFriends)) {
           const acceptedFriends = cachedFriends.map(friend => ({
             id: friend.id,
             name: friend.username,
@@ -42,15 +44,19 @@ const Friends = () => {
         const friendsData = await getFriends();
         
         // Преобразуем новый формат данных в старый для совместимости
-        const acceptedFriends = friendsData.map(friend => ({
-          id: friend.id,
-          name: friend.username,
-          avatar: friend.avatar || "/icons/avatar.svg",
-          income: friend.potentialBonus || 0,
-          isReferral: friend.isReferral
-        }));
-        
-        setFriends(acceptedFriends);
+        if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
+          const acceptedFriends = friendsData.friends.map(friend => ({
+            id: friend.id,
+            name: friend.username,
+            avatar: friend.avatar || "/icons/avatar.svg",
+            income: friend.potentialBonus || 0,
+            isReferral: friend.isReferral
+          }));
+          
+          setFriends(acceptedFriends);
+        } else {
+          setFriends([]);
+        }
         setPendingRequests([]); // В новой системе нет pending запросов
         setError(null);
       } catch (err) {
@@ -62,6 +68,57 @@ const Friends = () => {
     loadFriends();
   }, [getFriends, getCachedData]);
 
+  useEffect(() => {
+    const loadReferralLink = async () => {
+      try {
+        setGeneratingReferral(true);
+        const link = await getReferralLink();
+        setReferralLink(link);
+      } catch (err) {
+        console.error("Ошибка при загрузке реферальной ссылки:", err);
+        setError("Не удалось загрузить реферальную ссылку");
+      } finally {
+        setGeneratingReferral(false);
+      }
+    };
+
+    loadReferralLink();
+  }, [getReferralLink]);
+
+  const handleCopyLink = async () => {
+    if (!referralLink) return; // Не копировать, если ссылки нет
+
+    const tg = window.Telegram?.WebApp;
+    try {
+      if (tg && tg.copyText) {
+        tg.copyText(referralLink);
+      } else {
+        await navigator.clipboard.writeText(referralLink);
+      }
+
+      if (tg && tg.showAlert) {
+        tg.showAlert("Реферальная ссылка скопирована!");
+      } else {
+        alert("Реферальная ссылка скопирована!");
+      }
+    } catch (err) {
+      console.error("Ошибка при копировании:", err);
+      if (tg && tg.showAlert) {
+        tg.showAlert("Не удалось скопировать ссылку.");
+      } else {
+        alert("Не удалось скопировать ссылку.");
+      }
+    }
+  };
+
+  const handlePressStartAnimation = () => {
+    setIsAnimating(true);
+  };
+
+  const handlePressEndAnimation = () => {
+    setIsAnimating(false);
+  };
+
   // Функция для принудительного обновления
   const handleRefresh = async () => {
     if (isRefreshing) return;
@@ -70,15 +127,19 @@ const Friends = () => {
       setIsRefreshing(true);
       const friendsData = await getFriends(true); // Принудительное обновление
       
-      const acceptedFriends = friendsData.map(friend => ({
-        id: friend.id,
-        name: friend.username,
-        avatar: friend.avatar || "/icons/avatar.svg",
-        income: friend.potentialBonus || 0,
-        isReferral: friend.isReferral
-      }));
-      
-      setFriends(acceptedFriends);
+      if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
+        const acceptedFriends = friendsData.friends.map(friend => ({
+          id: friend.id,
+          name: friend.username,
+          avatar: friend.avatar || "/icons/avatar.svg",
+          income: friend.potentialBonus || 0,
+          isReferral: friend.isReferral
+        }));
+        
+        setFriends(acceptedFriends);
+      } else {
+        setFriends([]);
+      }
       setError(null);
     } catch (err) {
       console.error("Ошибка при обновлении друзей:", err);
@@ -96,38 +157,6 @@ const Friends = () => {
   const handleRejectFriend = async (userId) => {
     // Заглушка для совместимости
     console.log('rejectFriend deprecated');
-  };
-
-  const handleGenerateReferralLink = async () => {
-    try {
-      setGeneratingReferral(true);
-      const response = await authService.generateFriendReferralLink();
-      
-      // Автоматически копируем ссылку в буфер обмена
-      await navigator.clipboard.writeText(response.referralLink);
-      
-      // Используем Telegram WebApp уведомление
-      const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Реферальная ссылка скопирована в буфер обмена!");
-      } else {
-        // Fallback для браузера
-        alert("Реферальная ссылка скопирована в буфер обмена!");
-      }
-      
-      // Оптимистично обновляем кэш - добавляем потенциального нового друга
-      // (это создаст ощущение мгновенного отклика)
-    } catch (err) {
-      console.error("Ошибка при генерации реферальной ссылки:", err);
-      const tg = window.Telegram?.WebApp;
-      if (tg && tg.showAlert) {
-        tg.showAlert("Не удалось создать реферальную ссылку");
-      } else {
-        alert("Не удалось создать реферальную ссылку");
-      }
-    } finally {
-      setGeneratingReferral(false);
-    }
   };
 
 
@@ -149,9 +178,13 @@ const Friends = () => {
 
           {/* Кнопка "Пригласить друга" */}
           <button
-            onClick={handleGenerateReferralLink}
-            disabled={generatingReferral}
-            className="block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={handleCopyLink}
+            onMouseDown={handlePressStartAnimation}
+            onMouseUp={handlePressEndAnimation}
+            onTouchStart={handlePressStartAnimation}
+            onTouchEnd={handlePressEndAnimation}
+            disabled={generatingReferral || !referralLink}
+            className={`block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 ease-in-out ${isAnimating ? 'scale-95' : 'scale-100'}`}
           >
             {generatingReferral ? t("generatingLink") : t("inviteFriend")}
           </button>

@@ -2,6 +2,7 @@ const { Item, UserItem, ItemHistory, User, Transaction } = require('../models');
 const sequelize = require('../config/db');
 const fs = require('fs');
 const path = require('path');
+const { calculateReferralEarnings } = require('./referralController');
 
 // Получение всех предметов
 exports.getAllItems = async (req, res) => {
@@ -315,6 +316,9 @@ exports.buyItem = async (req, res) => {
 
       // Подтверждение транзакции
       await t.commit();
+      
+      // Начисляем реферальный доход (1% от потраченной суммы)
+      await calculateReferralEarnings(userId, totalCost);
 
       res.status(200).json({
         message: 'Предмет успешно куплен',
@@ -620,4 +624,4 @@ exports.giveItemToUser = async (req, res) => {
     console.error('Ошибка при выдаче предмета пользователю:', error);
     res.status(500).json({ message: 'Ошибка сервера при выдаче предмета' });
   }
-}; 
+};

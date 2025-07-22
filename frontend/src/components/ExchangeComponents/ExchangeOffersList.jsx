@@ -89,9 +89,8 @@ const ExchangeOffersList = ({
             <>
               <div className="flex items-center justify-center gap-2 text-sm mb-[-4px]">
                 <img src="/icons/trade.svg" alt="No Trade" className="w-[22px] h-[22px]" />
-                <span>{t('exchange.noOffers')}</span>
+                <span className="text-[14px]">{t('exchange.noOffersSuffix')}</span>
               </div>
-              <span className="text-[14px]">{t('exchange.noOffersSuffix')}</span>
             </>
           ) : (
             <>
@@ -99,7 +98,6 @@ const ExchangeOffersList = ({
                 <img src="/icons/trade.svg" alt="Trade Disabled" className="w-[22px] h-[22px]" />
                 <span>{t('exchange.disabledOffers')}</span>
               </div>
-              <span className="text-[14px]">{t('exchange.noOffersSuffix')}</span>
             </>
           )}
         </div>

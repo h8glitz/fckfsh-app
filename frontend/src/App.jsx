@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from './context/AuthContext';
-import { getReferralCode, clearReferralCode } from './utils/telegramInitializer';
+import { getReferralCode, clearReferralCode, initTelegramWebApp } from './utils/telegramInitializer';
 import { authService } from './services/api';
 import Layout from './components/Layout';
 import Footer from './components/Footer';
@@ -98,12 +98,18 @@ function AppContent() {
           const tg = window.Telegram.WebApp;
           tg.ready();
           
+          // Сначала инициализируем Telegram WebApp для обработки реферального кода
+          const initResult = initTelegramWebApp();
+          console.log('Результат инициализации Telegram WebApp:', initResult);
+          
           if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
             const { id, username, first_name, last_name, photo_url, language_code, is_premium } = tg.initDataUnsafe.user;
             
-            // Получаем реферальный код, если он есть
+            // Получаем реферальный код после инициализации
             const referralCode = getReferralCode();
             console.log('Реферальный код при авторизации:', referralCode);
+            console.log('Telegram initDataUnsafe:', tg.initDataUnsafe);
+            console.log('Start param:', tg.initDataUnsafe?.start_param);
             
             await loginByTelegramId(id, username, {
               firstName: first_name,

@@ -22,5 +22,11 @@
   "inventory.legs": "Нижняя одежда",
   "inventory.feet": "Обувь",
   "inventory.face": "Очки",
-  "inventory.back": "Рюкзак"
-} 
+  "inventory.back": "Рюкзак",
+  "bannedTitle": "Вы заблокированы",
+  "banReason": "Причина",
+  "defaultBanReason": "Не указана",
+  "banExpires": "Срок истечения",
+  "indefinite": "Бессрочно",
+  "contactSupport": "Пожалуйста, свяжитесь со службой поддержки для получения дополнительной информации."
+}

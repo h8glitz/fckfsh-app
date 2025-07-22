@@ -196,7 +196,7 @@ exports.deleteComment = async (req, res) => {
     
     // Проверка прав доступа (только автор может удалять)
     const user = await User.findByPk(userId);
-    if (comment.userId !== userId && !user.isAdmin) {
+    if (comment.userId !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для удаления этого комментария' });
     }
     

@@ -1,67 +1,120 @@
-const { User, Friend } = require('../models');
-const bcrypt = require('bcryptjs');
+const { User, Referral } = require('../models');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { getJwtSecret } = require('../utils/jwtHelper');
 
-// Обновление профиля пользователя
+// Вспомогательные функции
+const createUserResponse = (user) => {
+  const userData = {
+    id: user.id,
+    telegramId: user.telegramId,
+    username: user.username,
+    role: user.role,
+    role: user.role || 'user',
+    coins: user.coins || 0,
+    level: user.level || 1,
+    isBanned: user.isBanned || false,
+    banReason: user.banReason || null,
+    bannedAt: user.bannedAt || null,
+    banExpiresAt: user.banExpiresAt || null,
+  };
+  
+  // Добавляем опциональные поля
+  if (user.avatar) userData.avatar = user.avatar;
+  if (user.donate_coins !== undefined) userData.donate_coins = user.donate_coins;
+  if (user.experience !== undefined) userData.experience = user.experience;
+  if (user.language) userData.language = user.language;
+  
+  return userData;
+};
+
+const handleReferral = async (user, referralCode) => {
+  console.log('handleReferral вызвана с параметрами:', { userId: user.id, username: user.username, referralCode });
+  
+  if (!referralCode) {
+    console.log('Реферальный код отсутствует, пропускаем обработку');
+    return;
+  }
+  
+  try {
+    let referrer = await User.findOne({ where: { referralCode } });
+    
+    // Обратная совместимость - поиск по ID
+    if (!referrer && /^\d+$/.test(referralCode)) {
+      referrer = await User.findByPk(parseInt(referralCode));
+    }
+    
+    if (referrer && referrer.id !== user.id) {
+      // Проверяем, не использовал ли пользователь уже реферальный код
+      const existingReferral = await Referral.findOne({
+        where: { referredUserId: user.id }
+      });
+      
+      if (!existingReferral) {
+        await user.update({ referredBy: referrer.id });
+        
+        // Создаем запись о реферале
+        await Referral.create({
+          referrerId: referrer.id,
+          referredUserId: user.id,
+          status: 'active'
+        });
+        
+        // Даем бонусы
+        const newUserBonus = 50;
+        const referrerBonus = 100;
+        
+        await Promise.all([
+          User.increment('coins', { by: newUserBonus, where: { id: user.id } }),
+          User.increment('coins', { by: referrerBonus, where: { id: referrer.id } })
+        ]);
+        
+        console.log(`Реферальная связь создана: ${user.id} -> ${referrer.id}`);
+      }
+    }
+  } catch (error) {
+    console.error('Ошибка реферальной системы:', error);
+  }
+};
+
+// Обновление профиля
 exports.updateProfile = async (req, res) => {
   try {
-    const userId = req.user.id;
     const { username } = req.body;
+    const user = await User.findByPk(req.user.id);
     
-    // Проверка существования пользователя с таким же username
-    if (username) {
+    if (username && username !== user.username) {
       const existingUser = await User.findOne({
-        where: {
-          [Op.and]: [
-            { id: { [Op.ne]: userId } },
-            { username }
-          ]
-        }
+        where: { username, id: { [Op.ne]: user.id } }
       });
       
       if (existingUser) {
         return res.status(400).json({ message: 'Пользователь с таким именем уже существует' });
       }
+      
+      user.username = username;
     }
     
-    // Поиск пользователя
-    const user = await User.findByPk(userId);
-    
-    // Обновление полей
-    if (username) user.username = username;
-    
-    // Обработка загрузки аватара
     if (req.file) {
       user.avatar = `/avatars/${req.file.filename}`;
     }
     
     await user.save();
     
-    res.status(200).json({
-      message: 'Профиль успешно обновлен',
-      user: {
-        id: user.id,
-        username: user.username,
-        avatar: user.avatar,
-        coins: user.coins,
-        isAdmin: user.isAdmin
-      }
+    res.json({
+      message: 'Профиль обновлен',
+      user: createUserResponse(user)
     });
   } catch (error) {
-    console.error('Ошибка при обновлении профиля:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении профиля' });
+    console.error('Ошибка обновления профиля:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
 
-// Получение профиля текущего пользователя
+// Получение профиля
 exports.getProfile = async (req, res) => {
   try {
-    const userId = req.user.id;
-    
-    // Поиск пользователя со связанными данными
-    const user = await User.findByPk(userId, {
+    const user = await User.findByPk(req.user.id, {
       attributes: { exclude: ['password'] }
     });
     
@@ -69,20 +122,29 @@ exports.getProfile = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
     
-    res.status(200).json(user);
+    // Проверяем, истек ли срок бана
+    if (user.isBanned && user.banExpiresAt && new Date() > new Date(user.banExpiresAt)) {
+      await user.update({
+        isBanned: false,
+        banReason: null,
+        bannedAt: null,
+        bannedBy: null,
+        banExpiresAt: null,
+      });
+      console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован.`);
+    }
+
+    res.json(createUserResponse(user));
   } catch (error) {
-    console.error('Ошибка при получении профиля:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении профиля' });
+    console.error('Ошибка получения профиля:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
 
-// Получение профиля пользователя по ID
+// Получение профиля по ID
 exports.getUserProfile = async (req, res) => {
   try {
-    const { userId } = req.params;
-    
-    // Поиск пользователя
-    const user = await User.findByPk(userId, {
+    const user = await User.findByPk(req.params.userId, {
       attributes: ['id', 'username', 'avatar', 'createdAt']
     });
     
@@ -90,284 +152,176 @@ exports.getUserProfile = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
     
-    res.status(200).json(user);
+    res.json(user);
   } catch (error) {
-    console.error('Ошибка при получении профиля пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении профиля пользователя' });
+    console.error('Ошибка получения профиля пользователя:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
 
-// Получение списка друзей
+// Получение друзей (теперь только рефералы)
 exports.getFriends = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { status } = req.query; // 'accepted', 'pending', 'all'
     
-    // Формирование условий поиска
-    const whereCondition = {};
-    if (status && status !== 'all') {
-      whereCondition.status = status;
-    }
-    
-    // Получение исходящих запросов
-    const sentRequests = await Friend.findAll({
-      where: {
-        userId,
-        ...whereCondition
-      },
-      include: [
-        {
-          model: User,
-          as: 'friend',
-          attributes: ['id', 'username', 'avatar']
-        }
-      ]
+    // Получаем рефералов пользователя
+    const myReferrals = await Referral.findAll({
+      where: { referrerId: userId },
+      include: [{
+        model: User,
+        as: 'referredUser',
+        attributes: ['id', 'username', 'avatar', 'coins', 'level']
+      }]
     });
     
-    // Получение входящих запросов
-    const receivedRequests = await Friend.findAll({
-      where: {
-        friendId: userId,
-        ...whereCondition
-      },
-      include: [
-        {
-          model: User,
-          as: 'user',
-          attributes: ['id', 'username', 'avatar']
-        }
-      ]
+    // Получаем информацию о том, кто пригласил текущего пользователя
+    const myReferrer = await Referral.findOne({
+      where: { referredUserId: userId },
+      include: [{
+        model: User,
+        as: 'referrer',
+        attributes: ['id', 'username', 'avatar', 'coins', 'level']
+      }]
     });
     
-    // Форматирование данных
-    const friends = {
-      sent: sentRequests.map(request => ({
-        id: request.id,
-        status: request.status,
-        user: request.friend,
-        createdAt: request.createdAt
-      })),
-      received: receivedRequests.map(request => ({
-        id: request.id,
-        status: request.status,
-        user: request.user,
-        createdAt: request.createdAt
-      }))
-    };
+    const friends = myReferrals.map(r => ({
+      id: r.referredUser.id,
+      username: r.referredUser.username,
+      avatar: r.referredUser.avatar,
+      coins: r.referredUser.coins,
+      level: r.referredUser.level,
+      isReferral: true,
+      joinedAt: r.createdAt,
+      potentialBonus: r.totalEarnings || 0
+    }));
     
-    res.status(200).json(friends);
+    res.json({
+      friends: friends,
+      referrer: myReferrer ? {
+        id: myReferrer.referrer.id,
+        username: myReferrer.referrer.username,
+        avatar: myReferrer.referrer.avatar,
+        coins: myReferrer.referrer.coins,
+        level: myReferrer.referrer.level
+      } : null,
+      hasReferrals: friends.length > 0
+    });
   } catch (error) {
-    console.error('Ошибка при получении списка друзей:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении списка друзей' });
+    console.error('Ошибка получения друзей:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
 
-// Авторизация через Telegram ID
+// Авторизация через Telegram
 exports.telegramLogin = async (req, res) => {
   try {
-    console.log('Попытка авторизации через Telegram:', JSON.stringify(req.body));
+    // Извлекаем данные (поддержка разных форматов)
+    const telegramData = req.body.telegramId && typeof req.body.telegramId === 'object' 
+      ? req.body.telegramId 
+      : req.body;
     
-    // Проверяем структуру входных данных и извлекаем телеграм-данные
-    let telegramData;
+    const { telegramId, username, firstName, photoUrl, languageCode, referralCode } = telegramData;
     
-    // Проверка, приходят ли данные как вложенный объект в поле telegramId
-    if (req.body.telegramId && typeof req.body.telegramId === 'object') {
-      telegramData = req.body.telegramId;
-    } else {
-      telegramData = req.body;
-    }
-    
-    const { telegramId, username, firstName, lastName, photoUrl, languageCode, isPremium, referralCode } = telegramData;
+    console.log('Данные авторизации:', { telegramId, username, firstName, photoUrl, languageCode, referralCode });
     
     if (!telegramId) {
-      console.log('Ошибка: отсутствует telegramId');
       return res.status(400).json({ message: 'Telegram ID обязателен' });
     }
     
-    console.log('Поиск пользователя с telegramId:', telegramId);
+    let user = await User.findOne({ where: { telegramId: telegramId.toString() } });
     
-    try {
-      // Ищем пользователя с таким telegramId
-      let user = await User.findOne({ where: { telegramId: telegramId.toString() } });
-      
-      // Если пользователь не найден, создаем нового
-      if (!user) {
-        console.log('Создание нового пользователя с Telegram ID:', telegramId);
-        
-        // Формируем уникальное имя пользователя
-        const usernameFinal = username || firstName || `user_${telegramId}`;
-        
-        // Подготавливаем данные для создания пользователя
-        const userData = {
-          telegramId: telegramId.toString(),
-          username: usernameFinal,
-        };
-        
-        // Добавляем дополнительные поля, только если они определены
-        if (photoUrl) userData.avatar = photoUrl;
-        if (languageCode) userData.language = languageCode;
-        
-        console.log('Данные для создания пользователя:', userData);
-        
-        try {
-          user = await User.create(userData);
-          console.log('Новый пользователь создан:', user.id);
-          
-          // Обрабатываем реферальный код, если он был передан
-          if (referralCode) {
-            console.log('Обработка реферального кода для нового пользователя:', referralCode);
-            
-            try {
-              let referrer = null;
-              
-              // Сначала пытаемся найти пользователя по реферальному коду
-              referrer = await User.findOne({ where: { referralCode } });
-              
-              // Если не найден, пытаемся найти по ID (для обратной совместимости)
-              if (!referrer && /^\d+$/.test(referralCode)) {
-                console.log('Пытаемся найти пользователя по ID:', referralCode);
-                referrer = await User.findByPk(parseInt(referralCode));
-              }
-              
-              if (referrer && referrer.id !== user.id) {
-                // Обновляем информацию о новом пользователе
-                await user.update({ referredBy: referrer.id });
-                
-                // Создаем запись о дружбе
-                await Friend.create({
-                  userId: referrer.id,
-                  friendId: user.id,
-                  status: 'accepted',
-                  isReferral: true
-                });
-                
-                // Создаем обратную запись о дружбе
-                await Friend.create({
-                  userId: user.id,
-                  friendId: referrer.id,
-                  status: 'accepted',
-                  isReferral: true
-                });
-                
-                console.log(`Реферальная связь установлена: ${user.id} -> ${referrer.id} (${referrer.username})`);
-              } else {
-                console.log('Реферальный код недействителен или принадлежит самому пользователю');
-              }
-            } catch (referralError) {
-              console.error('Ошибка при обработке реферального кода:', referralError);
-              // Не прерываем создание пользователя из-за ошибки реферала
-            }
-          }
-        } catch (createError) {
-          console.error('Ошибка при создании пользователя:', createError);
-          
-          // Если ошибка связана с уникальным ключом, пытаемся найти существующего пользователя
-          if (createError.name === 'SequelizeUniqueConstraintError') {
-            console.log('Пользователь уже существует, ищем его в базе данных...');
-            user = await User.findOne({ where: { telegramId: telegramId.toString() } });
-            
-            if (!user) {
-              console.error('Не удалось найти пользователя после ошибки уникального ключа');
-              return res.status(500).json({ message: 'Ошибка при создании пользователя' });
-            }
-            
-            console.log('Найден существующий пользователь:', user.id);
-          } else {
-            return res.status(500).json({ message: 'Ошибка при создании пользователя', error: createError.message });
-          }
-        }
-      } else {
-        // Обновляем данные пользователя при последующих входах
-        let needUpdate = false;
-        const updateData = {};
-        
-        // Проверяем, нужно ли обновить имя пользователя
-        if (username && user.username !== username) {
-          updateData.username = username;
-          needUpdate = true;
-        }
-        
-        // Проверяем, нужно ли обновить аватар (только если он был передан)
-        if (photoUrl && user.avatar !== photoUrl) {
-          updateData.avatar = photoUrl;
-          needUpdate = true;
-        }
-        
-        // Проверяем, нужно ли обновить язык
-        if (languageCode && user.language !== languageCode) {
-          updateData.language = languageCode;
-          needUpdate = true;
-        }
-        
-        // Если есть что обновить, делаем это
-        if (needUpdate) {
-          console.log('Обновление данных пользователя:', updateData);
-          try {
-            await user.update(updateData);
-          } catch (updateError) {
-            console.error('Ошибка при обновлении данных пользователя:', updateError);
-            // Не прерываем выполнение, продолжаем с имеющимися данными
-          }
-        }
-      }
-      
-      // Создаем JWT токен
-      const token = jwt.sign(
-        { id: user.id, telegramId: user.telegramId },
-        getJwtSecret(),
-        { expiresIn: '30d' }
-      );
-      
-      console.log('Авторизация успешна для пользователя:', user.id);
-      
-      // Подготавливаем объект с данными пользователя для ответа
+    if (!user) {
+      // Создание нового пользователя
       const userData = {
-        id: user.id,
-        telegramId: user.telegramId,
-        username: user.username,
-        isAdmin: user.isAdmin,
-        coins: user.coins || 0,
-        level: user.level || 1,
+        telegramId: telegramId.toString(),
+        username: username || firstName || `user_${telegramId}`
       };
       
-      // Добавляем опциональные поля, только если они есть
-      if (user.avatar) userData.avatar = user.avatar;
-      if (user.donate_coins !== undefined) userData.donate_coins = user.donate_coins;
-      if (user.experience !== undefined) userData.experience = user.experience;
-      if (user.language) userData.language = user.language;
+      if (photoUrl) userData.avatar = photoUrl;
+      if (languageCode) userData.language = languageCode;
       
-      // Отправляем токен и данные пользователя
-      res.status(200).json({ token, user: userData });
-    } catch (error) {
-      console.error('Ошибка входа через Telegram:', error);
-      res.status(500).json({ message: 'Ошибка сервера при авторизации через Telegram', error: error.message });
+      try {
+        user = await User.create(userData);
+        await handleReferral(user, referralCode);
+        console.log('Новый пользователь создан:', user.id);
+      } catch (createError) {
+        if (createError.name === 'SequelizeUniqueConstraintError') {
+          user = await User.findOne({ where: { telegramId: telegramId.toString() } });
+          if (!user) {
+            return res.status(500).json({ message: 'Ошибка создания пользователя' });
+          }
+        } else {
+          return res.status(500).json({ message: 'Ошибка создания пользователя' });
+        }
+      }
+    } else {
+      // Обновление существующего пользователя
+      const updateData = {};
+      
+      if (username && user.username !== username) updateData.username = username;
+      if (photoUrl && user.avatar !== photoUrl) updateData.avatar = photoUrl;
+      if (languageCode && user.language !== languageCode) updateData.language = languageCode;
+      
+      if (Object.keys(updateData).length > 0) {
+        await user.update(updateData).catch(console.error);
+      }
     }
+    
+    // Создание токена
+    const token = jwt.sign(
+      { id: user.id, telegramId: user.telegramId },
+      getJwtSecret(),
+      { expiresIn: '30d' }
+    );
+    
+    // Проверяем, истек ли срок бана при авторизации
+    if (user.isBanned && user.banExpiresAt && new Date() > new Date(user.banExpiresAt)) {
+      await user.update({
+        isBanned: false,
+        banReason: null,
+        bannedAt: null,
+        bannedBy: null,
+        banExpiresAt: null,
+      });
+      console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при входе.`);
+    }
+
+    res.json({ token, user: createUserResponse(user) });
   } catch (error) {
-    console.error('Ошибка при авторизации через Telegram:', error);
-    res.status(500).json({ message: 'Ошибка сервера при авторизации через Telegram', error: error.message });
+    console.error('Ошибка авторизации Telegram:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
 
-// Проверка существования пользователя с определенным Telegram ID
+// Проверка существования пользователя по Telegram ID
 exports.checkTelegramUser = async (req, res) => {
   try {
-    const { telegramId } = req.params;
+    const { telegramId } = req.body;
     
     if (!telegramId) {
       return res.status(400).json({ message: 'Telegram ID обязателен' });
     }
     
-    const user = await User.findOne({ 
+    const user = await User.findOne({
       where: { telegramId: telegramId.toString() },
-      attributes: ['id', 'username', 'avatar'] 
+      attributes: ['id', 'telegramId', 'username', 'avatar', 'role', 'coins', 'level', 'donate_coins', 'experience', 'language', 'isBanned', 'banReason', 'bannedAt', 'banExpiresAt']
     });
     
-    res.status(200).json({
-      exists: !!user,
-      user: user || null
-    });
+    // Проверяем, истек ли срок бана при проверке пользователя
+    if (user && user.isBanned && user.banExpiresAt && new Date() > new Date(user.banExpiresAt)) {
+      await user.update({
+        isBanned: false,
+        banReason: null,
+        bannedAt: null,
+        bannedBy: null,
+        banExpiresAt: null,
+      });
+      console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при проверке.`);
+    }
+
+    res.json(user ? { exists: true, user: createUserResponse(user) } : { exists: false });
   } catch (error) {
-    console.error('Ошибка при проверке пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера при проверке пользователя' });
+    console.error('Ошибка проверки пользователя:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
   }
 };

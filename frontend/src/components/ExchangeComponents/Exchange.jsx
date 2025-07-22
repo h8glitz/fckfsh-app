@@ -32,12 +32,24 @@ const Exchange = () => {
   const { user } = useAuth();
   const { t } = useTranslation();
 
-  // Загрузка предложений обмена при первом рендере компонента
+  // Загрузка предложений обмена и статуса трейдов при первом рендере компонента
   useEffect(() => {
     if (user && user.id) {
       fetchExchangeOffers();
+      fetchTradeStatus();
     }
   }, [user]);
+
+  // Загрузка статуса трейдов из базы данных
+  const fetchTradeStatus = async () => {
+    try {
+      const response = await userService.getTradeStatus();
+      setIsToggled(response.canReceiveTrades);
+    } catch (error) {
+      console.error('Ошибка при загрузке статуса трейдов:', error);
+      // Оставляем значение по умолчанию (true)
+    }
+  };
 
   const fetchExchangeOffers = async () => {
     try {
@@ -127,7 +139,7 @@ const Exchange = () => {
   };
 
   // Обработчик переключения статуса трейда
-  const handleToggleExchange = () => {
+  const handleToggleExchange = async () => {
     console.log('Попытка переключения статуса трейда');
     
     if (isToggled) {
@@ -140,12 +152,24 @@ const Exchange = () => {
         setShowWarningModal(true);
       } else {
         console.log('Выключаем трейд');
-        setIsToggled(false);
+        await updateTradeStatus(false);
       }
     } else {
       // Включение всегда разрешено
       console.log('Включаем трейд');
-      setIsToggled(true);
+      await updateTradeStatus(true);
+    }
+  };
+
+  // Обновление статуса трейдов в базе данных
+  const updateTradeStatus = async (canReceiveTrades) => {
+    try {
+      await userService.updateTradeStatus(canReceiveTrades);
+      setIsToggled(canReceiveTrades);
+      console.log('Статус трейдов обновлен:', canReceiveTrades);
+    } catch (error) {
+      console.error('Ошибка при обновлении статуса трейдов:', error);
+      // В случае ошибки не меняем состояние переключателя
     }
   };
 
@@ -419,7 +443,13 @@ const Exchange = () => {
       )}
 
       {showWarningModal && (
-        <WarningModal onClose={handleCloseWarningModal} />
+        <WarningModal 
+          onClose={handleCloseWarningModal}
+          onForceDisable={async () => {
+            await updateTradeStatus(false);
+            setShowWarningModal(false);
+          }}
+        />
       )}
     </div>
   );

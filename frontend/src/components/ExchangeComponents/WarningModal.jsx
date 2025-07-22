@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "../../utils/i18n";
 
-const WarningModal = ({ onClose }) => {
+const WarningModal = ({ onClose, onForceDisable }) => {
   const { t } = useTranslation();
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -14,15 +14,26 @@ const WarningModal = ({ onClose }) => {
           <p>{t('exchange.warningText2')}</p>
         </div>
         
-        <button 
-          className="bg-[#333] text-white font-bold py-3 px-4 rounded-full w-full"
-          onClick={onClose}
-        >
-          {t('exchange.ok')}
-        </button>
+        <div className="flex flex-col gap-3 w-full">
+          <button 
+            className="bg-[#333] text-white font-bold py-3 px-4 rounded-full w-full"
+            onClick={onClose}
+          >
+            {t('exchange.ok')}
+          </button>
+          
+          {onForceDisable && (
+            <button 
+              className="bg-red-500 text-white font-bold py-3 px-4 rounded-full w-full"
+              onClick={onForceDisable}
+            >
+              {t('exchange.forceDisable') || 'Отключить принудительно'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
-export default WarningModal; 
+export default WarningModal;

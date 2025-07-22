@@ -187,7 +187,7 @@ exports.moderateNews = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для модерации новостей' });
     }
     
@@ -263,7 +263,7 @@ exports.getNewsForModeration = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для просмотра новостей на модерации' });
     }
     
@@ -315,7 +315,7 @@ exports.updateNews = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (news.createdBy !== userId && !user.isAdmin) {
+    if (news.createdBy !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для обновления этой новости' });
     }
     
@@ -351,7 +351,7 @@ exports.deleteNews = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (news.createdBy !== userId && !user.isAdmin) {
+    if (news.createdBy !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для удаления этой новости' });
     }
     
@@ -372,7 +372,7 @@ exports.incrementViews = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user ? req.user.id : null;
-    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
     
     // Получение новости
     const news = await News.findByPk(id);
@@ -713,7 +713,7 @@ exports.updateNewsNoApprove = async (req, res) => {
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
-    if (!user.isAdmin) {
+    if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для редактирования новостей на модерации' });
     }
     
@@ -751,4 +751,4 @@ exports.updateNewsNoApprove = async (req, res) => {
     console.error('Ошибка при обновлении новости на модерации:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении новости на модерации', error: error.message });
   }
-}; 
+};

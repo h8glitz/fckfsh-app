@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { newsService } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
@@ -11,21 +11,89 @@ const News = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [viewedNews, setViewedNews] = useState(new Set());
   const { isAuthenticated } = useAuth();
-  const { getNewsList, getCachedData, isLoading, toggleNewsLikeAndUpdateCache } = useData();
+  const { getNewsList, isLoading, toggleNewsLikeAndUpdateCache } = useData();
+  const observerRef = useRef(null);
+
+  // Функция для увеличения просмотров
+  const incrementNewsViews = useCallback(async (newsId) => {
+    if (viewedNews.has(newsId)) return;
+    
+    try {
+      const response = await newsService.incrementViews(newsId);
+      setViewedNews(prev => new Set([...prev, newsId]));
+      
+      // Обновляем счетчик просмотров в локальном состоянии
+      // После успешного увеличения, получаем актуальное значение просмотров с сервера
+      // (или обновляем NewsList, если этот метод возвращает актуальные данные)
+      // В данном случае, newsService.incrementViews уже возвращает актуальное количество просмотров
+      // { message: 'Счетчик просмотров увеличен', views: news.views, isNewView: true }
+      // используем его для обновления state
+      if (response.isNewView) {
+        setNews(prevNews =>
+          prevNews.map(item =>
+            item.id === newsId
+              ? { ...item, views: response.views }
+              : item
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Ошибка при увеличении просмотров:", err);
+    }
+  }, [viewedNews]);
+
+  // Intersection Observer для отслеживания видимости новостей
+  useEffect(() => {
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            const newsId = parseInt(entry.target.dataset.newsId);
+            if (newsId && !viewedNews.has(newsId)) {
+              incrementNewsViews(newsId);
+            }
+          }
+        });
+      },
+      {
+        threshold: 0.5, // Новость считается просмотренной когда видно 50% её содержимого
+        rootMargin: '0px'
+      }
+    );
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
+  }, [incrementNewsViews, viewedNews]);
+
+  // Наблюдение за элементами новостей после рендера
+  useEffect(() => {
+    if (!observerRef.current) return;
+
+    const newsElements = document.querySelectorAll('[data-news-id]');
+    newsElements.forEach(element => {
+      observerRef.current.observe(element);
+    });
+
+    return () => {
+      if (observerRef.current) {
+        newsElements.forEach(element => {
+          observerRef.current.unobserve(element);
+        });
+      }
+    };
+  }, [news]);
 
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        // Сначала используем кэшированные данные, если они есть
-        const cachedNews = getCachedData('newsList');
-        if (cachedNews) {
-          setNews(cachedNews);
-          setLoading(false);
-        }
-        
-        // Затем загружаем актуальные данные
-        const response = await getNewsList(10, 0);
+        setLoading(true);
+        // Всегда загружаем свежие данные с сервера
+        const response = await getNewsList(10, 0, null, true);
         setNews(response || []);
         setError(null);
       } catch (err) {
@@ -37,7 +105,7 @@ const News = () => {
     };
 
     fetchNews();
-  }, [isAuthenticated, getNewsList, getCachedData]);
+  }, [isAuthenticated, getNewsList]);
 
   // Функция принудительного обновления новостей
   const handleRefresh = async () => {
@@ -166,7 +234,11 @@ const News = () => {
               let imageUrl = getImageUrl(item.image);
 
               return (
-                <div key={item.id} className="bg-white rounded-[2.3rem] w-full max-w-md overflow-hidden mb-6 shadow-lg">
+                <div 
+                  key={item.id} 
+                  className="bg-white rounded-[2.3rem] w-full max-w-md overflow-hidden mb-6 shadow-lg"
+                  data-news-id={item.id}
+                >
                   <div className="relative cursor-pointer" onClick={() => handleCommentsClick(item.id)}>
                     <img
                       src={imageUrl}

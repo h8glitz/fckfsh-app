@@ -8,10 +8,11 @@ const {
   changeUserRole,
   getUserStats
 } = require('../controllers/adminUserController');
-const { authenticateToken, requireAdmin } = require('../middlewares/auth');
+const authMiddleware = require('../middlewares/authMiddleware');
+const { requireAdmin } = require('../middlewares/roleMiddleware');
 
 // Все маршруты требуют аутентификации и прав администратора
-router.use(authenticateToken);
+router.use(authMiddleware);
 router.use(requireAdmin);
 
 // Получить всех пользователей

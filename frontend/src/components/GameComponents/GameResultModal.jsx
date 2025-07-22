@@ -46,8 +46,8 @@ const GameResultModal = ({ isOpen, score, glamReward, title = "Игра заве
           )}
 
           {/* Кнопка возврата */}
-          <button 
-            onClick={() => navigate('/games')}
+          <button
+            onClick={() => navigate('/', { replace: true })}
             className="w-full bg-[#6a6a6a] hover:bg-[#555] text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center transition-colors mt-6"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="mr-2">

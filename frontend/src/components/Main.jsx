@@ -13,6 +13,7 @@ import Avatar from './Avatar'; // импорт компонента аватар
 import LightingControl from './LightingControl'; // импорт компонента управления светом
 import Footer from './Footer'; // импорт футера
 import ModalWindow from './ModalWindows'; // импорт модального окна
+import BanScreen from './BanScreen'; // импорт компонента экрана бана
 import { useNavigate } from 'react-router-dom'; // импорт навигатора
 import { userItemService, userService, preloadService, authService } from '../services/api'; // сервис предметов пользователя и пользовательский сервис
 import { useTranslation } from '../utils/i18n'; // импорт функции перевода
@@ -75,11 +76,21 @@ const Main = () => {
   const hemisphericLightRef = useRef(null);
   const pointLightRef = useRef(null);
   // Настройки света
-  const [lightSettings, setLightSettings] = useState({
-    hemisphericIntensity: 0.7,
-    pointIntensity: 0.5,
-    pointPositionY: 5,
-    ambientColor: '#ffffff'
+  const [lightSettings, setLightSettings] = useState(() => {
+    try {
+      const savedSettings = localStorage.getItem('lightSettings');
+      if (savedSettings) {
+        return JSON.parse(savedSettings);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки настроек света:', error);
+    }
+    return { // Default settings if nothing is found or an error occurs
+      hemisphericIntensity: 0.7,
+      pointIntensity: 0.5,
+      pointPositionY: 5,
+      ambientColor: '#ffffff'
+    };
   });
   const [showModalWindow, setShowModalWindow] = useState(false); // состояние для отображения модального окна
 
@@ -257,18 +268,6 @@ const Main = () => {
     updateSceneLighting();
   };
 
-  // Загрузка сохраненных настроек света
-  useEffect(() => {
-    try {
-      const savedSettings = localStorage.getItem('lightSettings');
-      if (savedSettings) {
-        const parsedSettings = JSON.parse(savedSettings);
-        setLightSettings(parsedSettings);
-      }
-    } catch (error) {
-      console.error('Ошибка загрузки настроек света:', error);
-    }
-  }, []);
 
   // Проверяем статус модального окна
   useEffect(() => {
@@ -289,6 +288,22 @@ const Main = () => {
     }
   }, [isAuthenticated]);
 
+  // Управление свайпами Telegram Web App
+  useEffect(() => {
+    if (window.Telegram && window.Telegram.WebApp) {
+      if (showWardrobe || showAvatar) {
+        window.Telegram.WebApp.disableVerticalSwipes(true);
+      } else {
+        window.Telegram.WebApp.disableVerticalSwipes(false);
+      }
+    }
+    return () => {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.disableVerticalSwipes(false); // Убедимся, что свайпы включены при размонтировании
+      }
+    };
+  }, [showWardrobe, showAvatar]);
+
   // Babylon.js setup
   useEffect(() => {
     // Если 3D-модели ещё не загружены, ждём загрузки
@@ -299,6 +314,10 @@ const Main = () => {
     
     // Создаём новый движок и сцену - использование существующих может вызывать проблемы с контекстами
     console.log('Создаём новые объекты Babylon.js в Main');
+    if (!canvasRef.current) {
+      console.error('Canvas element is not available for Babylon.js initialization.');
+      return;
+    }
     const engine = new BABYLON.Engine(canvasRef.current, true);
     const scene = new BABYLON.Scene(engine);
     
@@ -331,14 +350,8 @@ const Main = () => {
       applyDefaultCameraPosition();
     }, 100);
 
-    // Создание основного света с учетом сохраненных настроек
+    // Создание основного света (изначально без учета lightSettings, чтобы не пересоздавать сцену)
     const light = new BABYLON.HemisphericLight('light', new BABYLON.Vector3(0, 1, 0), scene);
-    light.intensity = lightSettings.hemisphericIntensity || 0.7;
-    if (lightSettings.ambientColor) {
-      light.diffuse = BABYLON.Color3.FromHexString(lightSettings.ambientColor);
-      light.groundColor = BABYLON.Color3.FromHexString(lightSettings.ambientColor).scale(0.5);
-      light.specular = BABYLON.Color3.FromHexString(lightSettings.ambientColor).scale(0.7);
-    }
     hemisphericLightRef.current = light;
     
     // Всегда загружаем модель напрямую, а не используем кэш
@@ -370,15 +383,12 @@ const Main = () => {
           createSkybox: false
         });
 
-        // Добавляем точечный свет с учетом сохраненных настроек
+        // Добавляем точечный свет (изначально без учета lightSettings)
         const pointLight = new BABYLON.PointLight(
-          "pointLight", 
-          new BABYLON.Vector3(0, lightSettings.pointPositionY || 5, 0), 
+          "pointLight",
+          new BABYLON.Vector3(0, 5, 0),
           scene
         );
-        pointLight.intensity = lightSettings.pointIntensity || 0.5;
-        pointLight.diffuse = BABYLON.Color3.White();
-        pointLight.specular = BABYLON.Color3.White();
         pointLightRef.current = pointLight;
 
         // Применяем освещение ко всем мешам после загрузки модели
@@ -433,7 +443,28 @@ const Main = () => {
         }, 0);
       }
     };
-  }, [initialLoadComplete, lightSettings, user.id]);
+  }, [initialLoadComplete, user.id]); // Убрана зависимость от lightSettings
+
+  // Отдельный useEffect для обновления света при изменении lightSettings
+  useEffect(() => {
+    if (hemisphericLightRef.current && pointLightRef.current) {
+      hemisphericLightRef.current.intensity = lightSettings.hemisphericIntensity || 0.7;
+      if (lightSettings.ambientColor) {
+        hemisphericLightRef.current.diffuse = BABYLON.Color3.FromHexString(lightSettings.ambientColor);
+        hemisphericLightRef.current.groundColor = BABYLON.Color3.FromHexString(lightSettings.ambientColor).scale(0.5);
+        hemisphericLightRef.current.specular = BABYLON.Color3.FromHexString(lightSettings.ambientColor).scale(0.7);
+      }
+      pointLightRef.current.intensity = lightSettings.pointIntensity || 0.5;
+      pointLightRef.current.position.y = lightSettings.pointPositionY || 5;
+      // Обновляем освещение всех объектов сцены
+      updateSceneLighting();
+    }
+  }, [lightSettings]); // Зависимость только от lightSettings
+
+  // Сохранение lightSettings в localStorage при их изменении
+  useEffect(() => {
+    localStorage.setItem('lightSettings', JSON.stringify(lightSettings));
+  }, [lightSettings]);
 
   // Добавляем обработчик для клавиши "E"
   useEffect(() => {
@@ -632,16 +663,39 @@ const Main = () => {
       }
     } catch (error) {
       console.error("Ошибка при получении награды:", error);
+
+      let errorMessage = t("errorClaim");
+      if (error.response && error.response.data && error.response.data.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
       
       // Показываем сообщение об ошибке
       if (window.Telegram?.WebApp) {
+        let buttons;
+        // Если сообщение об ошибке указывает на необходимость подписки, показываем только кнопку "Перейти в канал".
+        if (errorMessage.includes('@fckfsh')) {
+          buttons = [{
+            id: 'go_to_channel',
+            text: 'Перейти в канал',
+          }];
+        } else {
+          // Для всех остальных ошибок показываем стандартную кнопку "Ok".
+          buttons = [{ type: "ok" }];
+        }
+
         window.Telegram.WebApp.showPopup({
           title: t("error"),
-          message: error.message || t("errorClaim"),
-          buttons: [{ type: "ok" }]
+          message: errorMessage,
+          buttons: buttons
+        }, (buttonId) => {
+          if (buttonId === 'go_to_channel') {
+            window.Telegram.WebApp.openTelegramLink('https://t.me/fckfsh');
+          }
         });
       } else {
-        alert(error.message || t("errorClaim"));
+        alert(errorMessage);
       }
     } finally {
       setClaimLoading(false);
@@ -709,176 +763,182 @@ const Main = () => {
       onTouchStart={!(showWardrobe || showAvatar) ? handlePressStart : undefined}
       onTouchEnd={!(showWardrobe || showAvatar) ? handlePressEnd : undefined}
     >
-      {/* Canvas с 3D моделью всегда показывается */}
-      <div className="center-content absolute inset-0 w-full h-full">
-        <div className="character-container w-full h-full">
-          <div id="avatar-3d-container" className="w-full h-full relative">
-            <canvas ref={canvasRef} className="w-full h-full" />
-          </div>
-        </div>
-      </div>
-
-      {/* Кнопка админа по центру слева */}
-      {!(showWardrobe || showAvatar || showInventory || showSettings || showOverlay) && user?.isAdmin && (
-        <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10">
-          <div
-            className="flex flex-col items-center cursor-pointer"
-            onClick={() => navigate('/admin')}
-          >
-            <div className="w-12 h-12 bg-red-600 rounded-full flex justify-center items-center shadow-md">
-              <img src="/icons/brand-invite.svg" alt="Admin" className="w-6 h-6 text-white" />
-            </div>
-            <span className="mt-1 text-[#515151] text-[12px] font-gill-bold px-2 font-bold rounded-full">
-              Admin
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Кнопка "Забрать!" справа по центру */}
-      {!(showWardrobe || showAvatar || showInventory || showSettings || showOverlay) && (
-        <div className="absolute top-1/2 right-1 transform -translate-y-1/2 z-10 mt-custom mr-custom">
-          <div
-            className={`flex flex-col items-center cursor-pointer pb-32 ${!canClaim ? 'opacity-70' : ''}`}
-            onClick={handleClaim}
-          >
-            <div className={`w-14 h-14 bg-white rounded-full flex flex-col justify-center items-center ml-12 shadow-md border-2 ${canClaim ? 'border-[#111]' : 'border-[#666]'}`}>
-              <img src="/icons/free.svg" alt={t("claim")} className={`w-10 h-10 ${claimLoading ? 'animate-pulse' : ''}`} />
-            </div>
-            <span className="mt-1 ml-12 text-[#515151] text-[16px] font-gill-bold px-2 font-bold rounded-full">
-              {canClaim ? t("claim") : rewardTimer}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Интерфейс показывается только когда не открыты специальные окна */}
-      {!(showWardrobe || showAvatar) && (
+      {user?.isBanned ? (
+        <BanScreen />
+      ) : (
         <>
-          {showInventory ? (
-            <div className="absolute inset-0 z-50">
-              <Inventory onClose={() => setShowInventory(false)} onEquip={handleEquipItem} title={t('inventory')} />
-            </div>
-          ) : (
-            <>
-      {!showOverlay && !showSettings && (
-        <header className="top-bar w-full fixed top-0 left-0 flex justify-between items-center p-[70px_20px] box-border z-10">
-          {/* Header */}
-          <div className="left-section flex items-center">
-            <div className="avatar-wrapper relative grid transform translate-y-5 items-center justify-center">
-              <img
-                src={displayAvatar}
-                alt="User Avatar"
-                className="avatar w-20 h-20 rounded-full border-2 border-[#111] shadow-lg"
-              />
-              <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-[#797979] text-black text-base px-2 py-0.5 rounded-xl shadow-sm">
-                @{displayName}
-              </span>
-              <div className="level-circle w-7 h-7 bg-black rounded-full flex items-center justify-center text-white font-bold z-2 ml-auto text-xs -mt-5">
-                {userLevel}
+          {/* Canvas с 3D моделью всегда показывается */}
+          <div className="center-content absolute inset-0 w-full h-full">
+            <div className="character-container w-full h-full">
+              <div id="avatar-3d-container" className="w-full h-full relative">
+                <canvas ref={canvasRef} className="w-full h-full" />
               </div>
             </div>
           </div>
-          <div className="right-section flex items-center gap-2.5">
-            {/* Индикатор обновления баланса */}
-            {userCurrency.isLoading || isLoading('userBalance') ? (
-              <div className="absolute -top-4 right-0 text-xs text-gray-500 animate-pulse">
-                Обновление...
-              </div>
-            ) : null}
-            
-            {/* Баланс донат-монет (сапфиры) */}
-            <div 
-              className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative"
-              onClick={fetchUserBalance}
-            >
-              <img className="money-icon w-8 h-5" src="/icons/saphire.svg" alt="Saphire" />
-              <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.donateCoins}</span>
-            </div>
-            
-            {/* Баланс обычных монет (гламы) */}
-            <div 
-              className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative"
-              onClick={fetchUserBalance}
-            >
-              <img className="money-icon w-7 h-5" src="/icons/glam.svg" alt="Money" />
-              <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.coins}</span>
-            </div>
-            
-            <div
-              onClick={() => setShowSettings(true)}
-              className="settings-icon w-12 h-12 bg-black rounded-full flex justify-center items-center translate-y-1 cursor-pointer shadow-md"
-            >
-              <img src="/icons/settings.svg" alt="Settings" className="w-[70%] h-[100%]" />
-            </div>
-          </div>
-        </header>
-      )}
 
-            {showOverlay && (
-              <>
-                  <div className="absolute top-1/2 left-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
-                    <IconWithLabel 
-                      label={t("wardrobe")}
-                      icon="/icons/wardrobe.svg" 
-                      onClick={handleOpenWardrobe}
-                    />
-                    <IconWithLabel 
-                      label={t("inventory")}
-                      icon="/icons/inventory.svg" 
-                      onClick={handleOpenInventory}
-                    />
-                    <IconWithLabel 
-                      label={t("background")}
-                      icon="/icons/background.svg" 
-                      onClick={handleOpenBackground}
-                    />
-                  </div>
-                  <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
-                    <IconWithLabel label={t("hide")} icon="/icons/hide.svg" onClick={() => setShowOverlay(false)} />
-                    <IconWithLabel 
-                      label={t("avatar")}
-                      icon="/icons/avatar.svg" 
-                      onClick={handleOpenAvatar}
-                    />
+          {/* Кнопка админа по центру слева */}
+{!(showWardrobe || showAvatar || showInventory || showSettings || showOverlay) && (user?.role === 'admin' || user?.role === 'moderator' || user?.role === 'editor') && (
+            <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10">
+              <div
+                className="flex flex-col items-center cursor-pointer"
+                onClick={() => navigate('/admin')}
+              >
+                <div className="w-12 h-12 bg-red-600 rounded-full flex justify-center items-center shadow-md">
+                  <img src="/icons/brand-invite.svg" alt="Admin" className="w-6 h-6 text-white" />
                 </div>
-              </>
-            )}
+<span className="mt-1 text-[#515151] text-[12px] font-gill-bold px-2 font-bold rounded-full">
+  {user?.role === 'admin' ? 'Admin' : user?.role === 'moderator' ? 'Moderator' : 'Editor'}
+</span>
+              </div>
+            </div>
+          )}
 
-            {showSettings && <SettingsMenu onClose={() => setShowSettings(false)} />}
+          {/* Кнопка "Забрать!" справа по центру */}
+          {!(showWardrobe || showAvatar || showInventory || showSettings || showOverlay) && (
+            <div className="absolute top-1/2 right-1 transform -translate-y-1/2 z-10 mt-custom mr-custom">
+              <div
+                className={`flex flex-col items-center cursor-pointer pb-32 ${!canClaim ? 'opacity-70' : ''}`}
+                onClick={handleClaim}
+              >
+                <div className={`w-14 h-14 bg-white rounded-full flex flex-col justify-center items-center ml-12 shadow-md border-2 ${canClaim ? 'border-[#111]' : 'border-[#666]'}`}>
+                  <img src="/icons/free.svg" alt={t("claim")} className={`w-10 h-10 ${claimLoading ? 'animate-pulse' : ''}`} />
+                </div>
+                <span className="mt-1 ml-12 text-[#515151] text-[16px] font-gill-bold px-2 font-bold rounded-full">
+                  {canClaim ? t("claim") : rewardTimer}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Интерфейс показывается только когда не открыты специальные окна */}
+          {!(showWardrobe || showAvatar) && (
+            <>
+              {showInventory ? (
+                <div className="absolute inset-0 z-50">
+                  <Inventory onClose={() => setShowInventory(false)} onEquip={handleEquipItem} title={t('inventory')} />
+                </div>
+              ) : (
+                <>
+          {!showOverlay && !showSettings && (
+            <header className="top-bar w-full fixed top-0 left-0 flex justify-between items-center p-[70px_20px] box-border z-10">
+              {/* Header */}
+              <div className="left-section flex items-center">
+                <div className="avatar-wrapper relative grid transform translate-y-5 items-center justify-center">
+                  <img
+                    src={displayAvatar}
+                    alt="User Avatar"
+                    className="avatar w-20 h-20 rounded-full border-2 border-[#111] shadow-lg"
+                  />
+                  <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-[#797979] text-black text-base px-2 py-0.5 rounded-xl shadow-sm">
+                    @{displayName}
+                  </span>
+                  <div className="level-circle w-7 h-7 bg-black rounded-full flex items-center justify-center text-white font-bold z-2 ml-auto text-xs -mt-5">
+                    {userLevel}
+                  </div>
+                </div>
+              </div>
+              <div className="right-section flex items-center gap-2.5">
+                {/* Индикатор обновления баланса */}
+                {userCurrency.isLoading || isLoading('userBalance') ? (
+                  <div className="absolute -top-4 right-0 text-xs text-gray-500 animate-pulse">
+                    Обновление...
+                  </div>
+                ) : null}
+                
+                {/* Баланс донат-монет (сапфиры) */}
+                <div
+                  className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative"
+                  onClick={fetchUserBalance}
+                >
+                  <img className="money-icon w-8 h-5" src="/icons/saphire.svg" alt="Saphire" />
+                  <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.donateCoins}</span>
+                </div>
+                
+                {/* Баланс обычных монет (гламы) */}
+                <div
+                  className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative"
+                  onClick={fetchUserBalance}
+                >
+                  <img className="money-icon w-7 h-5" src="/icons/glam.svg" alt="Money" />
+                  <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.coins}</span>
+                </div>
+                
+                <div
+                  onClick={() => setShowSettings(true)}
+                  className="settings-icon w-12 h-12 bg-black rounded-full flex justify-center items-center translate-y-1 cursor-pointer shadow-md"
+                >
+                  <img src="/icons/settings.svg" alt="Settings" className="w-[70%] h-[100%]" />
+                </div>
+              </div>
+            </header>
+          )}
+
+                {showOverlay && (
+                  <>
+                      <div className="absolute top-1/2 left-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
+                        <IconWithLabel
+                          label={t("wardrobe")}
+                          icon="/icons/wardrobe.svg"
+                          onClick={handleOpenWardrobe}
+                        />
+                        <IconWithLabel
+                          label={t("inventory")}
+                          icon="/icons/inventory.svg"
+                          onClick={handleOpenInventory}
+                        />
+                        <IconWithLabel
+                          label={t("background")}
+                          icon="/icons/background.svg"
+                          onClick={handleOpenBackground}
+                        />
+                      </div>
+                      <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
+                        <IconWithLabel label={t("hide")} icon="/icons/hide.svg" onClick={() => setShowOverlay(false)} />
+                        <IconWithLabel
+                          label={t("avatar")}
+                          icon="/icons/avatar.svg"
+                          onClick={handleOpenAvatar}
+                        />
+                    </div>
+                  </>
+                )}
+
+                {showSettings && <SettingsMenu onClose={() => setShowSettings(false)} />}
+                </>
+              )}
+              
+              {/* Футер рендерится только когда не показан инвентарь */}
+              {!showInventory && <Footer />}
             </>
           )}
           
-          {/* Футер рендерится только когда не показан инвентарь */}
-          {!showInventory && <Footer />}
+          {/* Гардероб показывается поверх всего, но только 3D модель остается видимой */}
+          {showWardrobe && (
+            <div className="absolute inset-0 z-50">
+              <Wardrobe onClose={handleCloseWardrobe} />
+              </div>
+          )}
+
+          {/* Аватар показывается поверх всего, но только 3D модель остается видимой */}
+          {showAvatar && (
+            <div className="absolute inset-0 z-50">
+              <Avatar
+                onClose={handleCloseAvatar}
+                lightingControl={
+                  <LightingControl
+                    hemisphericLight={hemisphericLightRef.current}
+                    pointLight={pointLightRef.current}
+                    updateLightSettings={updateLightSettings}
+                  />
+                }
+              />
+            </div>
+          )}
+
+          {/* Модальное окно при первом посещении */}
+          <ModalWindow isOpen={showModalWindow} onClose={handleCloseModalWindow} />
         </>
       )}
-      
-      {/* Гардероб показывается поверх всего, но только 3D модель остается видимой */}
-      {showWardrobe && (
-        <div className="absolute inset-0 z-50">
-          <Wardrobe onClose={handleCloseWardrobe} />
-          </div>
-      )}
-
-      {/* Аватар показывается поверх всего, но только 3D модель остается видимой */}
-      {showAvatar && (
-        <div className="absolute inset-0 z-50">
-          <Avatar 
-            onClose={handleCloseAvatar} 
-            lightingControl={
-              <LightingControl
-                hemisphericLight={hemisphericLightRef.current}
-                pointLight={pointLightRef.current}
-                updateLightSettings={updateLightSettings}
-              />
-            }
-          />
-        </div>
-      )}
-
-      {/* Модальное окно при первом посещении */}
-      <ModalWindow isOpen={showModalWindow} onClose={handleCloseModalWindow} />
     </div>
   );
 };

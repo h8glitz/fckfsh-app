@@ -21,7 +21,7 @@ const getAllUsers = async (req, res) => {
       order: [['createdAt', 'DESC']],
       attributes: [
         'id', 'username', 'telegramId', 'avatar', 'coins', 'donate_coins',
-        'level', 'experience', 'isAdmin', 'isBanned', 'banReason', 
+        'level', 'experience', 'role', 'isBanned', 'banReason', 
         'bannedAt', 'bannedBy', 'banExpiresAt', 'createdAt', 'updatedAt'
       ]
     });
@@ -62,7 +62,7 @@ const banUser = async (req, res) => {
       return res.status(404).json({ error: 'Пользователь не найден' });
     }
 
-    if (user.isAdmin) {
+    if (user.role === 'admin') {
       return res.status(403).json({ error: 'Нельзя забанить администратора' });
     }
 
@@ -144,7 +144,7 @@ const deleteUser = async (req, res) => {
       return res.status(404).json({ error: 'Пользователь не найден' });
     }
 
-    if (user.isAdmin) {
+    if (user.role === 'admin') {
       return res.status(403).json({ error: 'Нельзя удалить администратора' });
     }
 
@@ -161,25 +161,33 @@ const deleteUser = async (req, res) => {
   }
 };
 
-// Изменить роль пользователя (сделать/убрать админа)
+// Изменить роль пользователя
 const changeUserRole = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { isAdmin } = req.body;
+    const { role } = req.body;
 
     const user = await User.findByPk(userId);
     if (!user) {
       return res.status(404).json({ error: 'Пользователь не найден' });
     }
 
-    await user.update({ isAdmin });
+    // Валидация роли
+    const validRoles = ['admin', 'moderator', 'editor', 'user'];
+    if (role && !validRoles.includes(role)) {
+      return res.status(400).json({ error: 'Недопустимая роль' });
+    }
+
+    if (role) {
+      await user.update({ role });
+    }
 
     res.json({ 
-      message: `Пользователь ${isAdmin ? 'назначен' : 'снят с должности'} администратора`,
+      message: `Роль пользователя изменена на ${user.role}`,
       user: {
         id: user.id,
         username: user.username,
-        isAdmin: user.isAdmin
+        role: user.role
       }
     });
   } catch (error) {
@@ -193,7 +201,7 @@ const getUserStats = async (req, res) => {
   try {
     const totalUsers = await User.count();
     const bannedUsers = await User.count({ where: { isBanned: true } });
-    const adminUsers = await User.count({ where: { isAdmin: true } });
+    const adminUsers = await User.count({ where: { role: 'admin' } });
     const activeUsers = await User.count({ 
       where: { 
         updatedAt: { 

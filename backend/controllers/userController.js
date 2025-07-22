@@ -1,6 +1,8 @@
 // Controller для работы с пользователями
 const { User } = require('../models');
 const { Op } = require('sequelize');
+const { calculateReferralEarnings } = require('./referralController');
+const { isUserSubscribedToChannel } = require('../utils/telegramHelper');
 
 // Поиск пользователей по username
 exports.searchUsers = async (req, res) => {
@@ -35,9 +37,26 @@ exports.claimReward = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
 
+    // Проверяем подписку на Telegram канал
+    if (!user.telegramId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Для получения награды необходимо привязать Telegram аккаунт.'
+      });
+    }
+
+    const isSubscribed = await isUserSubscribedToChannel(user.telegramId);
+    if (!isSubscribed) {
+      return res.status(403).json({
+        success: false,
+        message: 'Для получения награды необходимо подписаться на наш Telegram канал @fckfsh.'
+      });
+    }
+
+
     const now = new Date();
     const REWARD_COOLDOWN_HOURS = 3; // Кулдаун в часах
-    const REWARD_AMOUNT = 40; // Количество глэмов
+    const REWARD_AMOUNT = 10; // Количество глэмов
     
     // Проверяем, прошло ли достаточно времени с последнего получения награды
     if (user.lastClaimed) {
@@ -50,7 +69,7 @@ exports.claimReward = async (req, res) => {
         const hours = Math.floor(remainingMinutes / 60);
         const minutes = remainingMinutes % 60;
         
-        return res.status(400).json({ 
+        return res.status(400).json({
           success: false,
           message: 'Вы еще не можете получить награду',
           nextReward: {
@@ -66,6 +85,9 @@ exports.claimReward = async (req, res) => {
     user.coins += REWARD_AMOUNT;
     user.lastClaimed = now;
     await user.save();
+    
+    // Начисляем реферальный доход (1% от полученной суммы)
+    await calculateReferralEarnings(userId, REWARD_AMOUNT);
     
     // Возвращаем успешный ответ с информацией
     res.json({
@@ -173,5 +195,54 @@ exports.getWelcomeModalStatus = async (req, res) => {
   } catch (error) {
     console.error('Ошибка при получении статуса модального окна:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении статуса' });
+  }
+};
+
+// Обновление статуса возможности получать трейды
+exports.updateTradeStatus = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { canReceiveTrades } = req.body;
+    
+    if (typeof canReceiveTrades !== 'boolean') {
+      return res.status(400).json({ message: 'Некорректное значение canReceiveTrades' });
+    }
+
+    const user = await User.findByPk(userId);
+    
+    if (!user) {
+      return res.status(404).json({ message: 'Пользователь не найден' });
+    }
+
+    user.canReceiveTrades = canReceiveTrades;
+    await user.save();
+    
+    res.json({
+      success: true,
+      canReceiveTrades: user.canReceiveTrades,
+      message: 'Статус трейдов обновлен'
+    });
+  } catch (error) {
+    console.error('Ошибка при обновлении статуса трейдов:', error);
+    res.status(500).json({ message: 'Ошибка сервера при обновлении статуса трейдов' });
+  }
+};
+
+// Получение статуса возможности получать трейды
+exports.getTradeStatus = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findByPk(userId);
+    
+    if (!user) {
+      return res.status(404).json({ message: 'Пользователь не найден' });
+    }
+
+    res.json({
+      canReceiveTrades: user.canReceiveTrades
+    });
+  } catch (error) {
+    console.error('Ошибка при получении статуса трейдов:', error);
+    res.status(500).json({ message: 'Ошибка сервера при получении статуса трейдов' });
   }
 };

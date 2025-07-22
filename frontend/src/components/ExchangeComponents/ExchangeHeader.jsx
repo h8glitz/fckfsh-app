@@ -51,4 +51,4 @@ const ExchangeHeader = ({
   );
 };
 
-export default ExchangeHeader; 
+export default ExchangeHeader;

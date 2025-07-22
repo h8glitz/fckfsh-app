@@ -11,7 +11,7 @@ const COIN_SCORE = 1;
 const BOMB_PENALTY = 20;              // bomb costs 20 points
 const SPAWN_RATES = { coin: 0.85, bomb: 0.10, freeze: 0.05 };
 const FREEZE_DURATION = 3000;         // freeze lasts 3000ms (3s)
-const POINTS_PER_GLAM = 2;            // 2 очка = 1 глэм
+const POINTS_PER_GLAM = 10;           // 10 очков = 1 глэм
 
 // Pick a random object type based on probabilities
 const pickType = () => {
@@ -34,6 +34,13 @@ const FallingObject = React.memo(({ obj, onClick, paused }) => {
     
     setIsClicked(true);
     onClick(obj.id, obj.type);
+
+    // Легкая вибрация при любом клике (для Telegram Mini App или обычного браузера)
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+      window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+    } else if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
   }, [obj.id, obj.type, onClick, isClicked]);
 
   // Handle both mouse and touch events
@@ -47,7 +54,7 @@ const FallingObject = React.memo(({ obj, onClick, paused }) => {
 
   return (
     <div 
-      className={`absolute ${paused ? 'animate-paused' : 'animate-falling'} ${isClicked ? 'opacity-50' : ''}`}
+      className={`absolute animate-drop ${paused ? '[animation-play-state:paused]' : ''} ${isClicked ? 'opacity-50' : ''}`}
       style={{
         left: `${obj.x}%`,
         animationDuration: `${obj.duration}s`,
@@ -59,37 +66,21 @@ const FallingObject = React.memo(({ obj, onClick, paused }) => {
     >
       <div 
         ref={objRef}
-        className="w-[18vw] h-[18vw] max-w-[90px] max-h-[90px] cursor-pointer relative"
-        style={{
-          touchAction: 'manipulation',
-          userSelect: 'none',
-          WebkitUserSelect: 'none',
-          WebkitTouchCallout: 'none',
-          WebkitTapHighlightColor: 'transparent',
-        }}
+        className="w-[18vw] h-[18vw] max-w-[90px] max-h-[90px] cursor-pointer relative touch-manipulation select-none [-webkit-user-select:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
         onContextMenu={(e) => e.preventDefault()}
       >
         {/* Увеличенная область клика */}
         <div 
-          className="absolute inset-0 -m-3 rounded-full"
-          style={{ 
-            background: 'transparent',
-            minWidth: '60px',
-            minHeight: '60px',
-          }}
+          className="absolute inset-0 -m-3 rounded-full bg-transparent min-w-[60px] min-h-[60px]"
         />
         
         <img
           src={`/icons/typer/${obj.type}.svg`}
           alt={obj.type}
-          className="w-full h-full select-none pointer-events-none"
+          className={`w-full h-full select-none pointer-events-none ${isClicked ? 'brightness-150' : ''} ![image-rendering:crisp-edges]`}
           draggable={false}
-          style={{
-            imageRendering: 'crisp-edges',
-            filter: isClicked ? 'brightness(1.5)' : 'none',
-          }}
         />
       </div>
     </div>
@@ -105,6 +96,8 @@ const Typer = () => {
   const [isGameOver, setIsGameOver] = useState(false);
   const [glamReward, setGlamReward] = useState(0);
   const [isRewardClaimed, setIsRewardClaimed] = useState(false);
+  const [showDamageEffect, setShowDamageEffect] = useState(false);
+  const [showFreezeEffect, setShowFreezeEffect] = useState(false);
   const nextId = useRef(1);
   const timerRef = useRef(null);
   const spawnRef = useRef(null);
@@ -159,18 +152,43 @@ const Typer = () => {
         break;
       case 'bomb':
         setScore(s => Math.max(0, s - BOMB_PENALTY));
+        // Сильная вибрация при нажатии на бомбу (для Telegram Mini App или обычного браузера)
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+          window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
+          // Интенсивная вибрация для Telegram
+          window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy');
+        } else if (navigator.vibrate) {
+          // Улучшенная вибрация для браузера
+          navigator.vibrate([300, 100, 200, 100, 300]);
+        }
+        setShowDamageEffect(true); // Показываем эффект урона
         break;
       case 'freeze':
         if (!isFrozen) {
           setIsFrozen(true);
+          setShowFreezeEffect(true);
           clearTimeout(freezeTimeoutRef.current);
-          freezeTimeoutRef.current = setTimeout(() => setIsFrozen(false), FREEZE_DURATION);
+          freezeTimeoutRef.current = setTimeout(() => {
+            setIsFrozen(false);
+            setShowFreezeEffect(false);
+          }, FREEZE_DURATION);
         }
         break;
       default:
         break; // miss
     }
   }, [isFrozen]);
+
+  // Эффект для сброса состояния showDamageEffect
+  useEffect(() => {
+    let timeoutId;
+    if (showDamageEffect) {
+      timeoutId = setTimeout(() => {
+        setShowDamageEffect(false);
+      }, 1000); // Эффект длится 1 секунду
+    }
+    return () => clearTimeout(timeoutId);
+  }, [showDamageEffect]);
 
   // Finish game and get reward
   useEffect(() => {
@@ -181,21 +199,17 @@ const Typer = () => {
           const gameId = 1;
           // Расчет награды: 2 очка = 1 глэм
           const earnedGlams = Math.floor(score / POINTS_PER_GLAM);
-          // Расчет процента выполнения для API (100 очков = 100%)
-          const normalizedScore = Math.min(100, score);
+          console.log(`Завершаем игру Typer: gameId=${gameId}, score=${score}, ожидаемые глэмы=${earnedGlams}`);
           
-          console.log(`Завершаем игру Typer: gameId=${gameId}, score=${normalizedScore}, ожидаемые глэмы=${earnedGlams}`);
-          
-          const response = await finishMiniGame(gameId, normalizedScore);
+          const response = await finishMiniGame(gameId, score);
           console.log('Награда получена:', response.data);
           
-          // Устанавливаем значение глэмов после получения ответа от сервера
-          // Используем earnedCoins из ответа сервера, если доступно, иначе используем наш расчет
-          if (response.data && typeof response.data.earnedCoins === 'number') {
-            setGlamReward(response.data.earnedCoins);
-          } else {
-            setGlamReward(earnedGlams);
-          }
+          // Всегда используем клиентский расчет (score / 10)
+          console.log(`Начисляем глэмы по клиентскому расчету: ${earnedGlams}`);
+          setGlamReward(earnedGlams);
+          
+          // Логируем ответ сервера, но не используем его
+          console.log('Ответ сервера (игнорируется):', response.data);
           
           setIsRewardClaimed(true);
         } catch (error) {
@@ -213,59 +227,26 @@ const Typer = () => {
 
   return (
     <div 
-      className={`relative w-full h-screen overflow-hidden bg-[#ededed] ${isFrozen ? 'frozen' : ''}`}
-      style={{
-        touchAction: 'manipulation',
-        userSelect: 'none',
-        WebkitUserSelect: 'none',
-        WebkitTouchCallout: 'none',
-        WebkitTapHighlightColor: 'transparent',
-      }}
+      className={`relative w-full h-screen overflow-hidden bg-[#ededed] touch-manipulation select-none [-webkit-user-select:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] ${isFrozen ? '[&>*]:[animation-play-state:paused!important]' : ''}`}
     >
-      <style jsx>{`
-        @keyframes drop { 
-          to { transform: translateY(calc(100vh + 25vw)); } 
-        }
-        .animate-falling { 
-          animation-name: drop; 
-          animation-timing-function: linear; 
-          animation-fill-mode: forwards; 
-        }
-        .animate-paused { 
-          animation-name: drop; 
-          animation-timing-function: linear; 
-          animation-fill-mode: forwards; 
-          animation-play-state: paused; 
-        }
-        
-        /* Улучшенные стили для мобильных */
-        @media (max-width: 768px) {
-          .falling-object { 
-            width: 22vw; 
-            height: 22vw; 
-            max-width: 100px;
-            max-height: 100px;
-          }
-        }
-        
-        /* Отключаем выделение на всех элементах */
-        * {
-          -webkit-touch-callout: none;
-          -webkit-user-select: none;
-          -khtml-user-select: none;
-          -moz-user-select: none;
-          -ms-user-select: none;
-          user-select: none;
-          -webkit-tap-highlight-color: transparent;
-        }
-        
-        /* Улучшенная анимация заморозки */
-        .frozen * {
-          animation-play-state: paused !important;
-        }
-      `}</style>
 
-      <div className="absolute top-4 left-4 flex gap-8 text-xl font-bold z-10 pointer-events-none">
+      {(showDamageEffect || showFreezeEffect) && (
+        <div className={`absolute inset-0 z-50 pointer-events-none overflow-hidden ${
+          showDamageEffect ? 'animate-screen-shake' : ''
+        }`}>
+          {/* Оверлей */}
+          <div className={`absolute inset-0 animate-fade-in-out ${
+            showDamageEffect ? 'bg-red-500/20 backdrop-blur-sm' : 'bg-blue-500/20'
+          }`}></div>
+          
+          {/* Центральный прямоугольник */}
+          <div className={`absolute inset-0 ${
+            showDamageEffect ? 'bg-gray-400/30 backdrop-blur-md' : 'bg-blue-400/30'
+          }`}></div>
+        </div>
+      )}
+
+      <div className="absolute top-4 left-4 flex gap-8 text-xl font-bold z-10 pointer-events-none pt-24">
         <span className="bg-white/80 px-3 py-1 rounded">Time: {timeLeft}</span>
         <span className="bg-white/80 px-3 py-1 rounded">Score: {score}</span>
         {isFrozen && <span className="bg-blue-500 text-white px-3 py-1 rounded">FROZEN!</span>}
@@ -276,7 +257,7 @@ const Typer = () => {
       ))}
 
       {/* Используем компонент GameResultModal */}
-      <GameResultModal 
+      <GameResultModal
         isOpen={isGameOver}
         score={score}
         glamReward={glamReward}

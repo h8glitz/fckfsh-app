@@ -45,10 +45,11 @@ const User = sequelize.define('User', {
     defaultValue: true,
     allowNull: false,
   },
-  isAdmin: {
-    type: DataTypes.BOOLEAN,
-    defaultValue: false,
+  
+  role: {
+    type: DataTypes.ENUM('admin', 'moderator', 'editor', 'user'),
     allowNull: false,
+    defaultValue: 'user',
   },
   hasSeenWelcomeModal: {
     type: DataTypes.BOOLEAN,
@@ -117,4 +118,4 @@ const User = sequelize.define('User', {
   underscored: false,
 });
 
-module.exports = User; 
+module.exports = User;

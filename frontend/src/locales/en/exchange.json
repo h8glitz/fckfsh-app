@@ -1,0 +1,42 @@
+{
+  "exchange": {
+    "title": "Exchange",
+    "description": "Exchange items with friends",
+    "noOffers": "No offers",
+    "noOffersSuffix": "No exchange offers yet.",
+    "disabledOffers": "Exchanges are disabled",
+    "inputPlaceholder": "Search for a player...",
+    "sendOffer": "Send Offer",
+    "user": "User",
+    "successAccept": "Exchange offer accepted successfully!",
+    "failAccept": "Failed to accept exchange offer.",
+    "successReject": "Exchange offer rejected successfully!",
+    "failReject": "Failed to reject exchange offer.",
+    "successCancel": "Exchange offer canceled successfully!",
+    "failCancel": "Failed to cancel exchange offer.",
+    "itemNotAvailable": "The item you selected is not available.",
+    "playerItemNotAvailable": "The player's item is not available.",
+    "failItemCheck": "Error checking items.",
+    "failCreateTrade": "Failed to create exchange offer.",
+    "failServerCreateTrade": "Server error while creating exchange offer.",
+    "failCreateExchange": "An error occurred while creating the exchange.",
+    "failCreateExchangeSuggestion": " Please try again later or contact support.",
+    "myInventory": "My Inventory",
+    "playerInventory": "Player's Inventory",
+    "selectItemToGive": "Select an item you want to give",
+    "selectItem": "Select Item",
+    "selectItemToGet": "Select an item you want to receive",
+    "cancel": "Cancel",
+    "sending": "Sending...",
+    "exchange": "Exchange"
+  },
+  "playerSelect": {
+    "instruction": "Select a player to exchange with",
+    "friendsTitle": "Friends",
+    "loading": "Loading player...",
+    "noFriendsQuery": "No friends found for your query",
+    "referralStatus": "Referral",
+    "userStatus": "User",
+    "noFriends": "You have no friends yet."
+  }
+}

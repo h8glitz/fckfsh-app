@@ -7,13 +7,15 @@ const brandRoutes = require('./brandRoutes');
 const shopRoutes = require('./shopRoutes');
 const userItemRoutes = require('./userItemRoutes');
 const newsRoutes = require('./newsRoutes');
-const gamesRoutes = require('./gamesRoutes');
+const gameRoutes = require('./gameRoutes');
+
 const tradeRoutes = require('./tradeRoutes');
 const userRoutes = require('./userRoutes');
 const adminRoutes = require('./adminRoutes');
 const adminUserRoutes = require('./adminUserRoutes');
 const showRoutes = require('./showRoutes');
-const friendRoutes = require('./friendRoutes');
+const referralRoutes = require('./referralRoutes');
+
 
 // Подключаем маршруты
 router.use('/auth', authRoutes);
@@ -21,13 +23,15 @@ router.use('/brands', brandRoutes);
 router.use('/shop', shopRoutes);
 router.use('/user-items', userItemRoutes);
 router.use('/news', newsRoutes);
-router.use('/games', gamesRoutes);
+router.use('/games', gameRoutes);
+
 router.use('/trades', tradeRoutes);
 router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/users', adminUserRoutes);
 router.use('/shows', showRoutes);
-router.use('/friends', friendRoutes);
+router.use('/referral', referralRoutes);
+
 // Добавляем маршрут items для поддержки загрузки моделей
 router.use('/items', userItemRoutes);
 
@@ -36,4 +40,4 @@ router.get('/', (req, res) => {
   res.json({ message: 'Добро пожаловать в API!' });
 });
 
-module.exports = router; 
+module.exports = router;

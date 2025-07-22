@@ -12,6 +12,8 @@ import ruFriends from '../locales/ru/friends.json';
 import enBrands from '../locales/en/brands.json';
 import ruBrands from '../locales/ru/brands.json';
 
+import ruExchange from '../locales/ru/exchange.json';
+
 // Объединение всех файлов локализации
 const translations = {
   en: {
@@ -28,7 +30,8 @@ const translations = {
     ...ruFooter,
     ...ruMain,
     ...ruFriends,
-    ...ruBrands
+    ...ruBrands,
+    ...ruExchange
   }
 };
 
