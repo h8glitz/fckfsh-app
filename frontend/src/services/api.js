@@ -1,7 +1,6 @@
 import { getReferralCode, clearReferralCode } from '../utils/telegramInitializer.js';
 import { getToken, removeToken } from './tokenService';
 import axios from 'axios';
-import * as BABYLON from '@babylonjs/core';
 
 import { API_BASE_URL } from '../utils/urlConfig';
 
