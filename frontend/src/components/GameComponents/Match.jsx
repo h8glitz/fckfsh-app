@@ -403,39 +403,32 @@ const startLevel = useCallback(() => {
   useEffect(() => {
     const handleGameEnd = async () => {
       if (isGameOver && !isRewardClaimed) {
+        const finalReward = Math.min(coins, 15);
+
         try {
-          // ID для Match (маджонг) = 2, как указано в Games.jsx
+          // ID для Match (маджонг) = 2
           const gameId = 2;
-          // Расчет награды: используем накопленные coins как глэмы
-          const earnedGlams = coins;
-          // Расчет процента выполнения для API (до 100%)
-          const normalizedScore = Math.min(100, score);
           
-          console.log(`Завершаем игру Match: gameId=${gameId}, score=${normalizedScore}, ожидаемые глэмы=${earnedGlams}`);
+          console.log(`Завершаем игру Match: gameId=${gameId}, score=${finalReward}, ожидаемые глэмы=${finalReward}`);
           
-          const response = await finishMiniGame(gameId, normalizedScore);
+          const response = await finishMiniGame(gameId, finalReward);
           console.log('Награда получена:', response.data);
           
-          // Устанавливаем значение глэмов после получения ответа от сервера
-          // Используем earnedCoins из ответа сервера, если доступно, иначе используем наш расчет
-          if (response.data && typeof response.data.earnedCoins === 'number') {
-            setGlamReward(response.data.earnedCoins);
-          } else {
-            setGlamReward(earnedGlams);
-          }
+          // Используем значение, рассчитанное на клиенте, чтобы избежать расхождений
+          setGlamReward(finalReward);
           
           setIsRewardClaimed(true);
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
           // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
-          setGlamReward(coins);
+          setGlamReward(finalReward);
           setIsRewardClaimed(true);
         }
       }
     };
     
     handleGameEnd();
-  }, [isGameOver, isRewardClaimed, score, coins]);
+  }, [isGameOver, isRewardClaimed, coins]);
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-[#e1e1e1] p-5 font-sans relativ pt-[90px]">

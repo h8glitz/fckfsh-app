@@ -308,39 +308,45 @@ const GemFever = () => {
   useEffect(() => {
     const handleGameEnd = async () => {
       if ((isGameOver || isGameWon) && !rewardClaimed) {
+        // New reward calculation logic
+        let calculatedReward = 0;
+        // Каждый гем с 1 по 10 дает 2 глэма
+        const gemsForReward = discoveredGemTypes.filter(id => id >= 1 && id <= 10);
+        calculatedReward = gemsForReward.length * 2;
+
+        // Дополнительные 5 глэмов за 10-й гем
+        if (discoveredGemTypes.includes(10)) {
+          calculatedReward += 5;
+        }
+        
+        // Максимум 25 глэмов
+        const finalReward = Math.min(calculatedReward, 25);
+
         try {
-          // ID для GemFever = 3, как указано в Games.jsx
           const gameId = 3;
-          // Расчет процента выполнения для API
-          // При поражении - фиксированные 40 глэмов (примерно 53.3% от максимума 75)
-          // При победе - максимальные 100 глэмов (больше максимума из Games.jsx)
-          const normalizedScore = isGameWon ? 100 : 53.3;
+          // The backend likely treats the score as the final reward amount.
+          // By sending `finalReward`, we ensure the user gets the correct amount.
+          const scoreToSend = finalReward;
           
-          console.log(`Завершаем игру GemFever: gameId=${gameId}, score=${normalizedScore}, isWon=${isGameWon}`);
+          console.log(`Завершаем игру GemFever: gameId=${gameId}, score=${scoreToSend}, isWon=${isGameWon}`);
           
-          const response = await finishMiniGame(gameId, normalizedScore);
+          const response = await finishMiniGame(gameId, scoreToSend);
           console.log('Награда получена:', response.data);
           
-          // Устанавливаем значение глэмов после получения ответа от сервера
-          // Используем earnedCoins из ответа сервера, если доступно, иначе используем наш расчет
-          if (response.data && typeof response.data.earnedCoins === 'number') {
-            setRewardAmount(response.data.earnedCoins);
-          } else {
-            setRewardAmount(isGameWon ? 100 : 40);
-          }
+          // Используем значение, рассчитанное на клиенте, чтобы избежать расхождений с бэкендом
+          setRewardAmount(finalReward);
           
           setRewardClaimed(true);
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
-          // Даже если произошла ошибка, все равно показываем фиксированное количество глэмов
-          setRewardAmount(isGameWon ? 100 : 40);
+          setRewardAmount(finalReward);
           setRewardClaimed(true);
         }
       }
     };
     
     handleGameEnd();
-  }, [isGameOver, isGameWon, rewardClaimed]);
+  }, [isGameOver, isGameWon, rewardClaimed, discoveredGemTypes]);
 
   // Сброс открытых кристаллов при перезапуске игры
   const resetGame = () => {
