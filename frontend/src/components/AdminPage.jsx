@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { adminService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import ShopManagement from './AdminComponents/ShopManagement';
 
 const AdminPage = () => {
   const { user } = useAuth();
@@ -9,7 +10,7 @@ const AdminPage = () => {
   
   // Определяем доступные вкладки в зависимости от роли
   const availableTabs = {
-    admin: ['users', 'items', 'news'],
+    admin: ['users', 'items', 'shop', 'news'],
     moderator: ['items'],
     editor: ['news']
   };
@@ -51,6 +52,7 @@ const AdminPage = () => {
     slot: 'head', // По умолчанию головной убор
     rarity: 'common',
     price: '',
+    shopPriceType: 'coins',
     isAvailableInShop: true,
     isLimited: false,
     totalAvailable: ''
@@ -300,6 +302,7 @@ const AdminPage = () => {
         slot: 'head',
         rarity: 'common',
         price: '',
+        shopPriceType: 'coins',
         isAvailableInShop: true,
         isLimited: false,
         totalAvailable: ''
@@ -767,6 +770,14 @@ const AdminPage = () => {
             Вещи
           </button>
         )}
+        {currentTabs.includes('shop') && (
+          <button 
+            onClick={() => setActiveTab('shop')} 
+            className={`px-4 py-2 font-medium ${activeTab === 'shop' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
+          >
+            Магазин
+          </button>
+        )}
         {currentTabs.includes('news') && (
           <button 
             onClick={() => setActiveTab('news')} 
@@ -1037,6 +1048,19 @@ const AdminPage = () => {
                       />
                     </div>
                     
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Тип валюты в магазине</label>
+                      <select 
+                        name="shopPriceType" 
+                        value={newItem.shopPriceType} 
+                        onChange={handleNewItemChange} 
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                      >
+                        <option value="coins">Глэмы (coins)</option>
+                        <option value="donate_coins">Сапфиры (donate_coins)</option>
+                      </select>
+                    </div>
+                    
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Описание</label>
                       <textarea 
@@ -1277,6 +1301,11 @@ const AdminPage = () => {
                 </div>
               )}
             </div>
+          )}
+          
+          {/* Вкладка Магазин */}
+          {activeTab === 'shop' && (
+            <ShopManagement />
           )}
           
           {/* Вкладка Новости */}

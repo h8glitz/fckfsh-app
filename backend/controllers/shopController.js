@@ -1,45 +1,58 @@
-const { Shop, Item, sequelize } = require('../models');
+const { Shop, Item, User, Transaction, sequelize } = require('../models');
 const { Op } = require('sequelize');
+const { createInvoiceLink } = require('../utils/telegramBot');
 
 const updateShop = async () => {
   try {
-    console.log('Запуск обновления магазина...');
-
-    // Очистка текущего ассортимента магазина
+    // Очищаем текущий ассортимент
     await Shop.destroy({ where: {} });
-
-    // Получение 4 случайных товаров для продажи за глэмы
-    const glamItems = await Item.findAll({
-      order: sequelize.random(),
-      limit: 4
+    
+    // Получаем предметы для продажи за coins
+    const coinsItems = await Item.findAll({
+      where: { shopPriceType: 'coins' }
     });
-
-    for (const item of glamItems) {
-      await Shop.create({
-        itemId: item.id,
-        priceType: 'glam',
-        price: Math.floor(Math.random() * 1000) + 100, // Случайная цена
-      });
-    }
-
-    // Получение 1 случайного эксклюзивного товара для продажи за сапфиры
-    const sapphireItem = await Item.findOne({
-      where: {
-        id: { [Op.notIn]: glamItems.map(i => i.id) }
-      },
-      order: sequelize.random()
+    
+    // Получаем предметы для продажи за donate_coins
+    const donateCoinsItems = await Item.findAll({
+      where: { shopPriceType: 'donate_coins' }
     });
-
-    if (sapphireItem) {
-      await Shop.create({
-        itemId: sapphireItem.id,
-        priceType: 'sapphire',
-        price: Math.floor(Math.random() * 50) + 10, // Случайная цена
-      });
+    
+    const shopItems = [];
+    
+    // Выбираем до 4 случайных предметов для продажи за coins
+    if (coinsItems.length > 0) {
+      const shuffledCoinsItems = coinsItems.sort(() => 0.5 - Math.random());
+      const selectedCoinsItems = shuffledCoinsItems.slice(0, Math.min(4, coinsItems.length));
+      
+      for (const item of selectedCoinsItems) {
+        shopItems.push({
+          itemId: item.id,
+          priceType: 'coins',
+          price: item.price || 100 // Используем цену из таблицы items
+        });
+      }
     }
-
-    console.log('Магазин успешно обновлен.');
-
+    
+    // Выбираем до 1 случайного предмета для продажи за donate_coins
+    if (donateCoinsItems.length > 0) {
+      const shuffledDonateItems = donateCoinsItems.sort(() => 0.5 - Math.random());
+      const selectedDonateItems = shuffledDonateItems.slice(0, 1);
+      
+      for (const item of selectedDonateItems) {
+        shopItems.push({
+          itemId: item.id,
+          priceType: 'donate_coins',
+          price: item.price || 10 // Используем цену из таблицы items
+        });
+      }
+    }
+    
+    // Создаем записи в магазине
+    if (shopItems.length > 0) {
+      await Shop.bulkCreate(shopItems);
+    }
+    
+    console.log(`Магазин обновлен! Добавлено ${shopItems.length} предметов`);
   } catch (error) {
     console.error('Ошибка при обновлении магазина:', error);
   }
@@ -50,12 +63,36 @@ const getShopItems = async (req, res) => {
         const items = await Shop.findAll({
             include: [{ model: Item, as: 'item' }]
         });
-        res.json(items);
-    } catch (error) {
-        console.error('Ошибка при получении товаров магазина:', error);
-        res.status(500).json({ message: 'Внутренняя ошибка сервера' });
-    }
-};
+        
+        // Преобразуем данные для удобства использования во frontend
+        const formattedItems = items.map(shopItem => ({
+            id: shopItem.id,
+            itemId: shopItem.itemId,
+            priceType: shopItem.priceType,
+            price: shopItem.price,
+            isActive: shopItem.isActive,
+            addedAt: shopItem.addedAt,
+            lastUpdated: shopItem.lastUpdated,
+            sortOrder: shopItem.sortOrder,
+            // Вложенный объект item
+            item: shopItem.item ? {
+                id: shopItem.item.id,
+                name: shopItem.item.name,
+                description: shopItem.item.description,
+                image: shopItem.item.image,
+                rarity: shopItem.item.rarity,
+                type: shopItem.item.type,
+                slot: shopItem.item.slot,
+                stats: shopItem.item.stats
+            } : null
+        }));
+        
+        res.json(formattedItems);
+     } catch (error) {
+         console.error('Ошибка при получении товаров магазина:', error);
+         res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+     }
+ };
 
 
 const getShopStatus = async (req, res) => {
@@ -86,9 +123,253 @@ const forceUpdateShop = async (req, res) => {
     }
 };
 
+// Создание инвойса для покупки сапфиров через Telegram Stars
+const createStarsInvoice = async (req, res) => {
+    try {
+        const { packageType } = req.body;
+        const userId = req.user.id;
+        
+        if (!packageType) {
+            return res.status(400).json({ message: 'Не указан тип пакета' });
+        }
+        
+        // Определяем пакеты сапфиров
+        const packages = {
+            s1: { stars: 49, sapphires: 20, title: 'Стартовый пакет', description: '20 сапфиров за 49 звезд' },
+            s2: { stars: 99, sapphires: 50, title: 'Малый пакет', description: '50 сапфиров за 99 звезд' },
+            s3: { stars: 159, sapphires: 100, title: 'Базовый пакет', description: '100 сапфиров за 159 звезд' },
+            s4: { stars: 229, sapphires: 150, title: 'Средний пакет', description: '150 сапфиров за 229 звезд' },
+            s5: { stars: 299, sapphires: 200, title: 'Продвинутый пакет', description: '200 сапфиров за 299 звезд' },
+            s6: { stars: 499, sapphires: 500, title: 'Большой пакет', description: '500 сапфиров за 499 звезд' },
+            s7: { stars: 699, sapphires: 700, title: 'Премиум пакет', description: '700 сапфиров за 699 звезд' },
+            s8: { stars: 899, sapphires: 1000, title: 'Мега пакет', description: '1000 сапфиров за 899 звезд' },
+            s9: { stars: 1999, sapphires: 3000, title: 'Ультра пакет', description: '3000 сапфиров за 1999 звезд' }
+        };
+        
+        const selectedPackage = packages[packageType];
+        if (!selectedPackage) {
+            return res.status(400).json({ message: 'Неизвестный тип пакета' });
+        }
+        
+        // Создаем уникальный payload
+        const timestamp = Date.now();
+        const payload = `stars_purchase_${userId}_${packageType}_${timestamp}`;
+        
+        // Создаем инвойс-ссылку
+        const invoiceUrl = await createInvoiceLink(
+            selectedPackage.title,
+            selectedPackage.description,
+            payload,
+            [{ label: selectedPackage.title, amount: selectedPackage.stars }]
+        );
+        
+        res.json({
+            success: true,
+            invoice: {
+                url: invoiceUrl,
+                payload: payload,
+                package: selectedPackage
+            }
+        });
+        
+    } catch (error) {
+        console.error('Ошибка при создании Stars инвойса:', error);
+        res.status(500).json({ message: 'Ошибка при создании платежа' });
+    }
+};
+
+// Обработка webhook от Telegram для Stars платежей
+const handleStarsWebhook = async (req, res) => {
+    try {
+        const update = req.body;
+        
+        // Проверяем на успешный платеж
+        if (update.message && update.message.successful_payment) {
+            const payment = update.message.successful_payment;
+            const userTelegramId = update.message.from.id;
+            
+            console.log('Получен Stars платеж:', payment);
+            
+            // Парсим payload
+            const payloadParts = payment.invoice_payload.split('_');
+            
+            if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
+                const userId = parseInt(payloadParts[2]);
+                const packageType = payloadParts[3];
+                
+                // Определяем количество сапфиров для начисления
+                const packages = {
+                    s1: 20,
+                    s2: 50,
+                    s3: 100,
+                    s4: 150,
+                    s5: 200,
+                    s6: 500,
+                    s7: 700,
+                    s8: 1000,
+                    s9: 3000
+                };
+                
+                const sapphiresToAdd = packages[packageType];
+                if (!sapphiresToAdd) {
+                    console.error('Неизвестный тип пакета:', packageType);
+                    return res.status(400).json({ message: 'Неизвестный тип пакета' });
+                }
+                
+                // Начинаем транзакцию
+                const t = await sequelize.transaction();
+                
+                try {
+                    // Находим пользователя
+                    const user = await User.findByPk(userId, { transaction: t });
+                    if (!user) {
+                        await t.rollback();
+                        return res.status(404).json({ message: 'Пользователь не найден' });
+                    }
+                    
+                    // Проверяем, не был ли этот платеж уже обработан
+                    const existingTransaction = await Transaction.findOne({
+                        where: { telegramPaymentChargeId: payment.telegram_payment_charge_id },
+                        transaction: t
+                    });
+                    
+                    if (existingTransaction) {
+                        await t.rollback();
+                        console.log('Платеж уже был обработан:', payment.telegram_payment_charge_id);
+                        return res.json({ success: true, message: 'Платеж уже обработан' });
+                    }
+                    
+                    // Логируем состояние пользователя до начисления
+                    console.log(`Пользователь ${userId} до начисления: donate_coins = ${user.donate_coins}`);
+                    
+                    // Начисляем сапфиры
+                    await user.increment('donate_coins', { by: sapphiresToAdd, transaction: t });
+                    
+                    // Перезагружаем пользователя для проверки
+                    await user.reload({ transaction: t });
+                    console.log(`Пользователь ${userId} после начисления: donate_coins = ${user.donate_coins}`);
+                    
+                    // Создаем запись о транзакции
+                    await Transaction.create({
+                        userId: userId,
+                        type: 'donate_coins_purchase',
+                        amount: sapphiresToAdd,
+                        description: `Покупка ${sapphiresToAdd} сапфиров через Telegram Stars (${packageType})`,
+                        telegramPaymentChargeId: payment.telegram_payment_charge_id,
+                        invoicePayload: payment.invoice_payload
+                    }, { transaction: t });
+                    
+                    await t.commit();
+                    
+                    console.log(`Успешно начислено ${sapphiresToAdd} сапфиров пользователю ${userId}. Итого: ${user.donate_coins}`);
+                    
+                } catch (error) {
+                    await t.rollback();
+                    throw error;
+                }
+            }
+        }
+        
+        res.json({ success: true });
+        
+    } catch (error) {
+        console.error('Ошибка при обработке Stars webhook:', error);
+        res.status(500).json({ message: 'Ошибка обработки платежа' });
+    }
+};
+
+// Получение доступных пакетов Stars
+const getStarsPackages = async (req, res) => {
+    try {
+        const packages = [
+            {
+                id: 's1',
+                title: 'Стартовый пакет',
+                description: '20 сапфиров',
+                stars: 49,
+                sapphires: 20,
+                popular: false
+            },
+            {
+                id: 's2',
+                title: 'Малый пакет',
+                description: '50 сапфиров',
+                stars: 99,
+                sapphires: 50,
+                popular: false
+            },
+            {
+                id: 's3',
+                title: 'Базовый пакет',
+                description: '100 сапфиров',
+                stars: 159,
+                sapphires: 100,
+                popular: false
+            },
+            {
+                id: 's4',
+                title: 'Средний пакет',
+                description: '150 сапфиров',
+                stars: 229,
+                sapphires: 150,
+                popular: true
+            },
+            {
+                id: 's5',
+                title: 'Продвинутый пакет',
+                description: '200 сапфиров',
+                stars: 299,
+                sapphires: 200,
+                popular: false
+            },
+            {
+                id: 's6',
+                title: 'Большой пакет',
+                description: '500 сапфиров',
+                stars: 499,
+                sapphires: 500,
+                popular: false
+            },
+            {
+                id: 's7',
+                title: 'Премиум пакет',
+                description: '700 сапфиров',
+                stars: 699,
+                sapphires: 700,
+                popular: false
+            },
+            {
+                id: 's8',
+                title: 'Мега пакет',
+                description: '1000 сапфиров',
+                stars: 899,
+                sapphires: 1000,
+                popular: false
+            },
+            {
+                id: 's9',
+                title: 'Ультра пакет',
+                description: '3000 сапфиров',
+                stars: 1999,
+                sapphires: 3000,
+                popular: false
+            }
+        ];
+        
+        res.json({ packages });
+        
+    } catch (error) {
+        console.error('Ошибка при получении пакетов Stars:', error);
+        res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+    }
+};
+
 module.exports = {
   updateShop,
   getShopItems,
   getShopStatus,
-  forceUpdateShop
+  forceUpdateShop,
+  createStarsInvoice,
+  handleStarsWebhook,
+  getStarsPackages
 };

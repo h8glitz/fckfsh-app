@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { shopService } from '../../services/api';
+import { telegramStarsService } from '../../services/api';
 // Импортируем SDK напрямую с правильной проверкой в useEffect
 import * as TelegramWebAppSDK from '@twa-dev/sdk';
 
@@ -49,8 +49,8 @@ const SapphireCard = ({ id, amount, price, image }) => {
     try {
       console.log(`Отправка запроса на покупку сапфиров с ID пака ${id}`);
       
-      // Получаем данные инвойса от сервера
-      const response = await shopService.purchaseSapphires(id);
+      // Получаем данные инвойса от сервера через Telegram Stars API
+      const response = await telegramStarsService.createInvoice(id);
       
       // Выводим полученный ответ для диагностики
       console.log("Ответ от сервера при запросе инвойса:", response);
@@ -109,12 +109,12 @@ const SapphireCard = ({ id, amount, price, image }) => {
                 
                 console.log("Отправляем запрос на подтверждение платежа:", {
                   telegramPaymentChargeId: paymentId,
-                  sapphirePackId: id,
+                  donateCoinsPackId: id,
                   payload: invoice.payload
                 });
                 
                 // Асинхронно выполняем запрос и не блокируем интерфейс
-                shopService.confirmTelegramPayment(paymentId, id, invoice.payload)
+                telegramStarsService.checkPaymentStatus(paymentId)
                   .then(response => {
                     console.log("Ответ от сервера при подтверждении платежа:", response);
                     
@@ -211,11 +211,11 @@ const SapphireCard = ({ id, amount, price, image }) => {
         const mockPaymentId = `dev_test_${Date.now()}`;
         console.log('Отправка запроса на подтверждение в режиме разработки:', {
           telegramPaymentChargeId: mockPaymentId,
-          sapphirePackId: id,
+          donateCoinsPackId: id,
           payload: invoice.payload
         });
         
-        const response = await shopService.confirmTelegramPayment(mockPaymentId, id, invoice.payload);
+        const response = await telegramStarsService.checkPaymentStatus(mockPaymentId);
         console.log('Ответ от сервера в режиме разработки:', response);
         
         alert(`Разработка: Успешно добавлено ${amount} сапфиров`);
@@ -267,4 +267,4 @@ const SapphireCard = ({ id, amount, price, image }) => {
   );
 };
 
-export default SapphireCard; 
+export default SapphireCard;
