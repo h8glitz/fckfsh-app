@@ -1,4 +1,4 @@
-const TelegramBot = require('node-telegram-bot-api');
+const { Telegraf } = require('telegraf');
 const axios = require('axios');
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -16,11 +16,11 @@ function startBot() {
     return;
   }
 
-  bot = new TelegramBot(token, { polling: true });
+  bot = new Telegraf(token);
 
-  bot.onText(/\/start(?: (.+))?/, (msg, match) => {
-    const chatId = msg.chat.id;
-    const refCode = match[1]; // Получаем реферальный код из команды
+  bot.start((ctx) => {
+    const chatId = ctx.chat.id;
+    const refCode = ctx.payload; // Получаем реферальный код из payload
 
     const welcomeMessage = "Добро пожаловать в FCKFSH! Откройте Mini App, чтобы начать.";
 
@@ -32,14 +32,14 @@ function startBot() {
       }
     };
 
-    bot.sendMessage(chatId, welcomeMessage, options);
+    ctx.reply(welcomeMessage, options);
   });
 
   // Обработчик успешных платежей
-  bot.on('successful_payment', async (msg) => {
+  bot.on('successful_payment', async (ctx) => {
     try {
-      const payment = msg.successful_payment;
-      const userTelegramId = msg.from.id;
+      const payment = ctx.message.successful_payment;
+      const userTelegramId = ctx.from.id;
       
       console.log('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
       console.log('Payload платежа:', payment.invoice_payload);
@@ -69,7 +69,7 @@ function startBot() {
         // console.log('Ответ от API:', response.data);
         
         // Отправляем сообщение об успешной покупке
-        bot.sendMessage(userTelegramId, `Спасибо за покупку! Вы успешно приобрели сапфиры.`);
+        ctx.reply(`Спасибо за покупку! Вы успешно приобрели сапфиры.`);
       } else {
         console.error('Некорректный формат payload:', payment.invoice_payload);
       }
@@ -79,16 +79,21 @@ function startBot() {
   });
 
   // Обработка предварительной проверки платежа
-  bot.on('pre_checkout_query', (query) => {
-    console.log('Получен pre_checkout_query:', query);
-    bot.answerPreCheckoutQuery(query.id, true);
+  bot.on('pre_checkout_query', (ctx) => {
+    console.log('Получен pre_checkout_query:', ctx.preCheckoutQuery);
+    ctx.answerPreCheckoutQuery(true);
   });
 
-  bot.on('polling_error', (error) => {
-    console.error(`Polling error: ${error.code} - ${error.message}`);
+  bot.catch((err, ctx) => {
+    console.error(`Ошибка для ${ctx.updateType}:`, err);
   });
 
+  bot.launch();
   console.log('Telegram бот успешно запущен.');
+
+  // Graceful stop
+  process.once('SIGINT', () => bot.stop('SIGINT'));
+  process.once('SIGTERM', () => bot.stop('SIGTERM'));
   
   // Для отладки: проверка, что бот настроен на прием платежей
   // Запрос к BotFather для получения информации о платежах
@@ -162,7 +167,7 @@ async function createInvoice(chatId, title, description, payload, prices) {
   }
   
   try {
-    const response = await bot.sendInvoice(chatId, title, description, payload, '', 'XTR', prices, {
+    const response = await bot.telegram.sendInvoice(chatId, title, description, payload, '', 'XTR', prices, {
       is_flexible: false,
       need_name: false,
       need_phone_number: false,
@@ -191,4 +196,4 @@ module.exports = {
   createInvoice,
   createInvoiceLink,
   getBot: () => bot
-}; 
+};
