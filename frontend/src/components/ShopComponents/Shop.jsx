@@ -9,9 +9,9 @@ import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { useTranslation } from "../../utils/i18n";
 
-// Пример данных для сапфиров (замените пути к изображениям на реальные)
+// Пакеты сапфиров для покупки за Telegram Stars
 const sapphirePacks = [
-  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "1" },
+  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "49" },
   { id: "s2", image: "/icons/sapphire/x50.svg", amount: 50, price: "99" },
   { id: "s3", image: "/icons/sapphire/x100.svg", amount: 100, price: "159" },
   { id: "s4", image: "/icons/sapphire/x150.svg", amount: 150, price: "229" },
@@ -68,19 +68,33 @@ const Shop = () => {
       const sapphireItemsList = [];
       
       if (items && Array.isArray(items)) {
-        items.forEach(item => {
+        items.forEach(shopItem => {
+          // Извлекаем данные из вложенного объекта item
+          const itemData = shopItem.item;
+          if (!itemData) return; // Пропускаем, если нет данных о предмете
+          
           // Исправленный способ обработки путей к изображениям
-          let imageUrl = item.image;
+          let imageUrl = itemData.image;
           // Если путь начинается с /uploads/, то мы не добавляем базовый URL
           if (imageUrl && !imageUrl.startsWith('/icons/')) {
             // Убираем лишний слеш в начале, если он есть
             imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
           }
           
-          const processedItem = { ...item, image: imageUrl };
+          const processedItem = {
+            id: shopItem.id,
+            itemId: shopItem.itemId,
+            name: itemData.name,
+            description: itemData.description,
+            image: imageUrl,
+            rarity: itemData.rarity,
+            type: itemData.type,
+            price: shopItem.price,
+            priceType: shopItem.priceType
+          };
           
           // Распределяем товары в зависимости от валюты
-          if (item.shopPriceType === "donate_coins") {
+          if (shopItem.priceType === "donate_coins") {
             // Элементы за сапфиры (donate_coins)
             sapphireItemsList.push({
               ...processedItem,

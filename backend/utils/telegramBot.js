@@ -44,32 +44,57 @@ function startBot() {
       console.log('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
       console.log('Payload платежа:', payment.invoice_payload);
       console.log('ID транзакции:', payment.telegram_payment_charge_id);
+      console.log('Валюта:', payment.currency);
+      console.log('Сумма:', payment.total_amount);
       
-      // Проверяем формат payload (должен быть sapphire_purchase_USER_ID_TIMESTAMP)
+      // Проверяем формат payload для Stars платежей
       const payloadParts = payment.invoice_payload.split('_');
       
-      if (payloadParts.length >= 4 && payloadParts[0] === 'sapphire' && payloadParts[1] === 'purchase') {
+      if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
         const userId = parseInt(payloadParts[2]);
-        console.log('Извлечен ID пользователя из payload:', userId);
+        const packageType = payloadParts[3];
+        console.log('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
         
-        // Здесь можно добавить дополнительную логику для обработки платежа
-        // Например, вызов вашего API для начисления сапфиров
-        const paymentData = {
-          telegramPaymentChargeId: payment.telegram_payment_charge_id,
-          payload: payment.invoice_payload,
-          userId,
-          currency: payment.currency,
-          totalAmount: payment.total_amount
-        };
-        
-        console.log('Данные платежа для обработки:', paymentData);
-        
-        // Здесь можно было бы отправить запрос на ваш API
-        // const response = await axios.post(`${process.env.API_URL}/shop/telegram/payment/webhook`, paymentData);
-        // console.log('Ответ от API:', response.data);
-        
-        // Отправляем сообщение об успешной покупке
-        ctx.reply(`Спасибо за покупку! Вы успешно приобрели сапфиры.`);
+        try {
+          // Отправляем webhook на наш сервер для обработки
+          const webhookData = {
+            message: {
+              successful_payment: payment,
+              from: { id: userTelegramId }
+            }
+          };
+          
+          const apiUrl = process.env.API_URL || 'http://localhost:5000';
+          const response = await axios.post(`${apiUrl}/api/shop/stars/webhook`, webhookData);
+          
+          if (response.data.success) {
+            // Определяем количество сапфиров по типу пакета
+            const packages = {
+              s1: 20,
+              s2: 50,
+              s3: 100,
+              s4: 150,
+              s5: 200,
+              s6: 500,
+              s7: 700,
+              s8: 1000,
+              s9: 3000
+            };
+            
+            const sapphires = packages[packageType] || 0;
+            ctx.reply(`🎉 Спасибо за покупку! Вам начислено ${sapphires} сапфиров через Telegram Stars!`);
+          } else {
+            ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
+          }
+        } catch (apiError) {
+          console.error('Ошибка при вызове API webhook:', apiError.message);
+          ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
+        }
+      } else if (payloadParts.length >= 4 && payloadParts[0] === 'donate_coins' && payloadParts[1] === 'purchase') {
+        // Обработка старых платежей (для совместимости)
+        const userId = parseInt(payloadParts[2]);
+        console.log('Извлечен ID пользователя из payload (старый формат):', userId);
+        ctx.reply(`Спасибо за покупку! Вы успешно приобрели донат-монеты.`);
       } else {
         console.error('Некорректный формат payload:', payment.invoice_payload);
       }
