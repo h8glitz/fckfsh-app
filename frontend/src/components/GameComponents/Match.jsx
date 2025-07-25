@@ -6,7 +6,7 @@ import GameResultModal from './GameResultModal';
 const ICON_COUNT = 10;
 const MAX_SLOT = 6;
 const STACK_OFFSET = 10;
-const LEVELS_TO_GENERATE = 10;
+const LEVELS_TO_GENERATE = 6; // Изменено с 10 на 6 (уровни 0-5)
 const INITIAL_TILES = 12; // Увеличили базовое количество тайлов
 
 const getRandomInt = (n) => Math.floor(Math.random() * n);
@@ -202,7 +202,8 @@ const Match = () => {
   const navigate = useNavigate();
   const gameRef = useRef(null);
 
-  const [level, setLevel] = useState(0);
+  // Изменяем начальный уровень на null, чтобы контролировать инициализацию
+  const [level, setLevel] = useState(0); // Изменено с null на 0
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
   const [slot, setSlot] = useState([]);
@@ -211,84 +212,91 @@ const Match = () => {
   const [isGameOver, setIsGameOver] = useState(false);
   const [glamReward, setGlamReward] = useState(0);
   const [isRewardClaimed, setIsRewardClaimed] = useState(false);
+  const [levelsCompleted, setLevelsCompleted] = useState(0);
 
   const levels = useMemo(() => generateLevels(LEVELS_TO_GENERATE), []);
   const symbols = useMemo(() => Array.from({ length: ICON_COUNT }, (_, i) => i), []);
 
-const startLevel = useCallback(() => {
-  const raw = [...levels[level % levels.length]];
-  if (!raw.length) {
-    console.error('No tiles to render for level', level);
-    return;
-  }
+  // Добавляем проверку максимального уровня в startLevel
+  const startLevel = useCallback(() => {
+    if (level >= LEVELS_TO_GENERATE) {
+      setIsGameOver(true);
+      return;
+    }
+    
+    const raw = [...levels[level]];
+    if (!raw.length) {
+      console.error('No tiles to render for level', level);
+      return;
+    }
 
-  const tripleCount = raw.length / 3;
-  
-  // ИСПРАВЛЕНИЕ: Создаем pool правильно, чтобы каждый символ встречался ровно столько раз, сколько нужно
-  const shuffledSymbols = shuffleArray(symbols);
-  const pool = [];
-  
-  // Заполняем pool символами, распределяя их равномерно
-  for (let i = 0; i < tripleCount; i++) {
-    pool.push(shuffledSymbols[i % shuffledSymbols.length]);
-  }
-  
-  // Создаем список символов, где каждый символ из pool повторяется ровно 3 раза
-  const symbolsList = [];
-  pool.forEach(symbol => {
-    symbolsList.push(symbol, symbol, symbol);
-  });
-  
-  // Перемешиваем финальный список
-  const finalSymbolsList = shuffleArray(symbolsList);
-  
-  console.log('Level', level, 'tripleCount:', tripleCount, 'pool:', pool, 'finalSymbolsList length:', finalSymbolsList.length);
-  
-  // Проверим правильность распределения
-  const symbolCounts = finalSymbolsList.reduce((acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {});
-  console.log('Symbol distribution:', symbolCounts);
-  
-  // Убедимся, что каждый символ встречается кратно 3
-  const isValid = Object.values(symbolCounts).every(count => count % 3 === 0);
-  if (!isValid) {
-    console.error('Invalid symbol distribution! Some symbols are not multiples of 3:', symbolCounts);
-  }
+    const tripleCount = raw.length / 3;
+    
+    // ИСПРАВЛЕНИЕ: Создаем pool правильно, чтобы каждый символ встречался ровно столько раз, сколько нужно
+    const shuffledSymbols = shuffleArray(symbols);
+    const pool = [];
+    
+    // Заполняем pool символами, распределяя их равномерно
+    for (let i = 0; i < tripleCount; i++) {
+      pool.push(shuffledSymbols[i % shuffledSymbols.length]);
+    }
+    
+    // Создаем список символов, где каждый символ из pool повторяется ровно 3 раза
+    const symbolsList = [];
+    pool.forEach(symbol => {
+      symbolsList.push(symbol, symbol, symbol);
+    });
+    
+    // Перемешиваем финальный список
+    const finalSymbolsList = shuffleArray(symbolsList);
+    
+    console.log('Level', level, 'tripleCount:', tripleCount, 'pool:', pool, 'finalSymbolsList length:', finalSymbolsList.length);
+    
+    // Проверим правильность распределения
+    const symbolCounts = finalSymbolsList.reduce((acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {});
+    console.log('Symbol distribution:', symbolCounts);
+    
+    // Убедимся, что каждый символ встречается кратно 3
+    const isValid = Object.values(symbolCounts).every(count => count % 3 === 0);
+    if (!isValid) {
+      console.error('Invalid symbol distribution! Some symbols are not multiples of 3:', symbolCounts);
+    }
 
-  const { width: cw, height: ch } = gameRef.current.getBoundingClientRect();
-  const maxX = Math.max(...raw.map((t) => t.x));
-  const maxY = Math.max(...raw.map((t) => t.y));
-  const maxZ = Math.max(...raw.map((t) => t.z));
+    const { width: cw, height: ch } = gameRef.current.getBoundingClientRect();
+    const maxX = Math.max(...raw.map((t) => t.x));
+    const maxY = Math.max(...raw.map((t) => t.y));
+    const maxZ = Math.max(...raw.map((t) => t.z));
 
-  let tileSize = Math.min(
-    (cw - STACK_OFFSET * maxZ) / (maxX + 1.5),
-    (ch - STACK_OFFSET * maxZ) / (maxY + 1.5),
-    60
-  ) || 40;
+    let tileSize = Math.min(
+      (cw - STACK_OFFSET * maxZ) / (maxX + 1.5),
+      (ch - STACK_OFFSET * maxZ) / (maxY + 1.5),
+      60
+    ) || 40;
 
-  const gridW = (maxX + 1) * tileSize;
-  const gridH = (maxY + 1) * tileSize;
-  const shiftX = (cw - gridW) / 2;
-  const shiftY = (ch - gridH) / 2 + (STACK_OFFSET * maxZ) / 2;
+    const gridW = (maxX + 1) * tileSize;
+    const gridH = (maxY + 1) * tileSize;
+    const shiftX = (cw - gridW) / 2;
+    const shiftY = (ch - gridH) / 2 + (STACK_OFFSET * maxZ) / 2;
 
-  const tiles = raw.map((pos, idx) => {
-    const { x, y, z } = pos;
-    const dx = (z * STACK_OFFSET) / 2;
-    const dy = (-z * STACK_OFFSET) / 2;
-    return {
-      ...pos,
-      id: idx,
-      symbol: finalSymbolsList[idx],
-      visible: true,
-      width: tileSize,
-      height: tileSize,
-      left: shiftX + x * tileSize + dx,
-      top: shiftY + y * tileSize + dy,
-      zIndex: z * 100 + y,
-    };
-  });
+    const tiles = raw.map((pos, idx) => {
+      const { x, y, z } = pos;
+      const dx = (z * STACK_OFFSET) / 2;
+      const dy = (-z * STACK_OFFSET) / 2;
+      return {
+        ...pos,
+        id: idx,
+        symbol: finalSymbolsList[idx],
+        visible: true,
+        width: tileSize,
+        height: tileSize,
+        left: shiftX + x * tileSize + dx,
+        top: shiftY + y * tileSize + dy,
+        zIndex: z * 100 + y,
+      };
+    });
 
-  setLayout(annotateTiles(tiles));
-}, [level, levels, symbols]);
+    setLayout(annotateTiles(tiles));
+  }, [level, levels, symbols]);
 
   useEffect(startLevel, [startLevel]);
 
@@ -367,14 +375,16 @@ const startLevel = useCallback(() => {
     checkSlotForTriples(nextSlot);
   };
 
+  // Изменяем useEffect для проверки завершения уровня
   useEffect(() => {
     console.log('end-check useEffect: layout=', layout.length, 'slot=', slot.length, 'modal=', modal, 'level=', level);
-    if (modal) return;
+    if (modal || !layout.length) return;
+
     const visibleTiles = layout.filter((t) => t.visible);
     console.log('end-check: visibleTiles=', visibleTiles.length);
     const unblocked = visibleTiles.filter((t) => !t.isLocked);
     console.log('end-check: unblocked=', unblocked.length);
-    // Подсчитываем только видимые на поле и находящиеся в слоте символы
+    
     const visibleSymbols = visibleTiles.map(t => t.symbol);
     const allSymbolsToConsider = [...visibleSymbols, ...slot];
     const symbolCounts = allSymbolsToConsider.reduce(
@@ -383,52 +393,62 @@ const startLevel = useCallback(() => {
     const noTriple = !Object.values(symbolCounts).some((c) => c >= 3);
     console.log('end-check: noTriple=', noTriple);
 
+    // Проверяем, есть ли хотя бы один видимый тайл перед началом уровня
+    if (level === null && visibleTiles.length > 0) {
+      setLevel(0);
+      return;
+    }
+
+    // Проверка на завершение игры
+    if (level >= LEVELS_TO_GENERATE - 1) {
+      if (visibleTiles.length === 0) {
+        setModal('win');
+        setIsGameOver(true);
+        return;
+      }
+    }
+
+    // Проверка на завершение уровня
     if (visibleTiles.length === 0) {
-      console.log('All tiles removed, advancing from level', level, 'to', level + 1);
+      console.log('Level completed, advancing from level', level, 'to', level + 1);
       setCoins((c) => c + 20);
       setSlot([]);
       setModal(null);
       setLevel((l) => l + 1);
+      setLevelsCompleted((prev) => prev + 1);
       return;
     }
-    // Условие проигрыша: слот заполнен, ИЛИ нет доступных ходов (но поле не пустое), ИЛИ не осталось троек
-    if (slot.length >= MAX_SLOT || (unblocked.length === 0 && visibleTiles.length > 0) || noTriple) {
+
+    // Проверка на проигрыш
+    const noValidMoves = slot.length >= MAX_SLOT || 
+                        (unblocked.length === 0 && visibleTiles.length > 0);
+
+    if (noValidMoves) {
       console.log('Game lost, setting modal=lose');
       setModal('lose');
       setIsGameOver(true);
     }
-  }, [layout, slot, modal, level, levels.length]);
-  
+  }, [layout, slot, modal, level]);
+
   // Обработка получения награды при завершении игры
   useEffect(() => {
     const handleGameEnd = async () => {
       if (isGameOver && !isRewardClaimed) {
-        const finalReward = Math.min(coins, 15);
-
         try {
-          // ID для Match (маджонг) = 2
           const gameId = 2;
-          
-          console.log(`Завершаем игру Match: gameId=${gameId}, score=${finalReward}, ожидаемые глэмы=${finalReward}`);
-          
-          const response = await finishMiniGame(gameId, finalReward);
+          const response = await finishMiniGame(gameId, levelsCompleted * 5);
+          const earnedCoins = response.data.earnedCoins;
           console.log('Награда получена:', response.data);
-          
-          // Используем значение, рассчитанное на клиенте, чтобы избежать расхождений
-          setGlamReward(finalReward);
-          
+          setGlamReward(earnedCoins); // Устанавливаем точное количество полученных глэмов
           setIsRewardClaimed(true);
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
-          // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
-          setGlamReward(finalReward);
           setIsRewardClaimed(true);
         }
       }
     };
-    
     handleGameEnd();
-  }, [isGameOver, isRewardClaimed, coins]);
+  }, [isGameOver, isRewardClaimed, levelsCompleted]);
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-[#e1e1e1] p-5 font-sans relativ pt-[90px]">

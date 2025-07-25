@@ -12,7 +12,7 @@ const games = [
     image: "icons/Tapper.svg", 
     route: "/typer",
     cooldown: 4, // hours
-    maxReward: 100,
+    maxReward: 15,
     gameKey: "typer"
   },
   { 
@@ -21,7 +21,7 @@ const games = [
     image: "icons/MatchGame.svg", 
     route: "/match",
     cooldown: 2, // hours
-    maxReward: 50,
+    maxReward: 20,
     gameKey: "match"
   },
   { 
@@ -30,7 +30,7 @@ const games = [
     image: "icons/gemfever.svg", 
     route: "/gemfever",
     cooldown: 6, // hours
-    maxReward: 75,
+    maxReward: 25,
     gameKey: "gemFever"
   },
 ];
