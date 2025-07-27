@@ -18,7 +18,7 @@ Shop.init({
     }
   },
   priceType: {
-    type: DataTypes.ENUM('glam', 'sapphire'),
+    type: DataTypes.ENUM('coins', 'donate_coins'),
     allowNull: false
   },
   price: {

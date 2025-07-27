@@ -3,7 +3,7 @@ const config = require('../config/config');
 /**
  * Формирует полный URL на основе базового URL API и переданного пути
  * @param {string} path - Относительный путь (например, '/api/users')
- * @returns {string} - Полный URL (например, 'https://fckfsh.ru/api/users')
+ * @returns {string} - Полный URL (например, 'https://asdajfjasdasldal.ru/api/users')
  */
 const getApiUrl = (path) => {
   const baseUrl = config.api.baseUrl;
@@ -39,7 +39,7 @@ const getImageUrl = (imagePath) => {
 
 /**
  * Получает базовый URL домена
- * @returns {string} - Базовый URL (например, 'https://fckfsh.ru')
+ * @returns {string} - Базовый URL (например, 'https://asdajfjasdasldal.ru')
  */
 const getBaseUrl = () => {
   return config.api.baseUrl;
@@ -49,4 +49,4 @@ module.exports = {
   getApiUrl,
   getImageUrl,
   getBaseUrl
-}; 
+};

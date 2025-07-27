@@ -9,9 +9,9 @@ import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { useTranslation } from "../../utils/i18n";
 
-// Пример данных для сапфиров (замените пути к изображениям на реальные)
+// Пакеты сапфиров для покупки за Telegram Stars
 const sapphirePacks = [
-  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "1" },
+  { id: "s1", image: "/icons/sapphire/x20.svg", amount: 20, price: "49" },
   { id: "s2", image: "/icons/sapphire/x50.svg", amount: 50, price: "99" },
   { id: "s3", image: "/icons/sapphire/x100.svg", amount: 100, price: "159" },
   { id: "s4", image: "/icons/sapphire/x150.svg", amount: 150, price: "229" },
@@ -68,26 +68,40 @@ const Shop = () => {
       const sapphireItemsList = [];
       
       if (items && Array.isArray(items)) {
-        items.forEach(item => {
+        items.forEach(shopItem => {
+          // Извлекаем данные из вложенного объекта item
+          const itemData = shopItem.item;
+          if (!itemData) return; // Пропускаем, если нет данных о предмете
+          
           // Исправленный способ обработки путей к изображениям
-          let imageUrl = item.image;
+          let imageUrl = itemData.image;
           // Если путь начинается с /uploads/, то мы не добавляем базовый URL
           if (imageUrl && !imageUrl.startsWith('/icons/')) {
             // Убираем лишний слеш в начале, если он есть
             imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
           }
           
-          const processedItem = { ...item, image: imageUrl };
+          const processedItem = {
+            id: shopItem.id,
+            itemId: shopItem.itemId,
+            name: itemData.name,
+            description: itemData.description,
+            image: imageUrl,
+            rarity: itemData.rarity,
+            type: itemData.type,
+            price: shopItem.price,
+            priceType: shopItem.priceType
+          };
           
           // Распределяем товары в зависимости от валюты
-          if (item.shopPriceType === "donate_coins") {
+          if (shopItem.priceType === "donate_coins") {
             // Элементы за сапфиры (donate_coins)
             sapphireItemsList.push({
               ...processedItem,
               currency: "donate_coins" // Явно указываем валюту
             });
           } else {
-            // Элементы за гламы (coins)
+            // Элементы за глэмы (coins)
             glamItemsList.push({
               ...processedItem,
               currency: "coins" // Явно указываем валюту
@@ -96,7 +110,7 @@ const Shop = () => {
         });
       }
       
-      // Ограничиваем количество товаров (1 за сапфиры, 4 за гламы)
+      // Ограничиваем количество товаров (1 за сапфиры, 4 за глэмы)
       setSapphireItems(sapphireItemsList.slice(0, 1));
       setGlamItems(glamItemsList.slice(0, 4));
       
@@ -170,8 +184,8 @@ const Shop = () => {
         return;
       }
 
-      // Передаем дополнительный параметр currencyType
-      const result = await shopService.purchaseItem(itemId, 1, currencyType);
+      // Передаем itemId из выбранного предмета и дополнительный параметр currencyType
+      const result = await shopService.purchaseItem(selectedItem.itemId, 1, currencyType);
       
       // Обновляем баланс пользователя
       if (result.success) {
@@ -261,7 +275,7 @@ const Shop = () => {
           </div>
         )}
 
-        {/* Товары за гламы */}
+        {/* Товары за глэмы */}
         {glamItems.length > 0 && (
           <div className="mt-8">
             <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.itemsForGlams")}</h2>

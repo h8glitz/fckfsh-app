@@ -1,4 +1,4 @@
-const TelegramBot = require('node-telegram-bot-api');
+const { Telegraf } = require('telegraf');
 const axios = require('axios');
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -16,11 +16,11 @@ function startBot() {
     return;
   }
 
-  bot = new TelegramBot(token, { polling: true });
+  bot = new Telegraf(token);
 
-  bot.onText(/\/start(?: (.+))?/, (msg, match) => {
-    const chatId = msg.chat.id;
-    const refCode = match[1]; // Получаем реферальный код из команды
+  bot.start((ctx) => {
+    const chatId = ctx.chat.id;
+    const refCode = ctx.payload; // Получаем реферальный код из payload
 
     const welcomeMessage = "Добро пожаловать в FCKFSH! Откройте Mini App, чтобы начать.";
 
@@ -32,44 +32,69 @@ function startBot() {
       }
     };
 
-    bot.sendMessage(chatId, welcomeMessage, options);
+    ctx.reply(welcomeMessage, options);
   });
 
   // Обработчик успешных платежей
-  bot.on('successful_payment', async (msg) => {
+  bot.on('successful_payment', async (ctx) => {
     try {
-      const payment = msg.successful_payment;
-      const userTelegramId = msg.from.id;
+      const payment = ctx.message.successful_payment;
+      const userTelegramId = ctx.from.id;
       
       console.log('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
       console.log('Payload платежа:', payment.invoice_payload);
       console.log('ID транзакции:', payment.telegram_payment_charge_id);
+      console.log('Валюта:', payment.currency);
+      console.log('Сумма:', payment.total_amount);
       
-      // Проверяем формат payload (должен быть sapphire_purchase_USER_ID_TIMESTAMP)
+      // Проверяем формат payload для Stars платежей
       const payloadParts = payment.invoice_payload.split('_');
       
-      if (payloadParts.length >= 4 && payloadParts[0] === 'sapphire' && payloadParts[1] === 'purchase') {
+      if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
         const userId = parseInt(payloadParts[2]);
-        console.log('Извлечен ID пользователя из payload:', userId);
+        const packageType = payloadParts[3];
+        console.log('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
         
-        // Здесь можно добавить дополнительную логику для обработки платежа
-        // Например, вызов вашего API для начисления сапфиров
-        const paymentData = {
-          telegramPaymentChargeId: payment.telegram_payment_charge_id,
-          payload: payment.invoice_payload,
-          userId,
-          currency: payment.currency,
-          totalAmount: payment.total_amount
-        };
-        
-        console.log('Данные платежа для обработки:', paymentData);
-        
-        // Здесь можно было бы отправить запрос на ваш API
-        // const response = await axios.post(`${process.env.API_URL}/shop/telegram/payment/webhook`, paymentData);
-        // console.log('Ответ от API:', response.data);
-        
-        // Отправляем сообщение об успешной покупке
-        bot.sendMessage(userTelegramId, `Спасибо за покупку! Вы успешно приобрели сапфиры.`);
+        try {
+          // Отправляем webhook на наш сервер для обработки
+          const webhookData = {
+            message: {
+              successful_payment: payment,
+              from: { id: userTelegramId }
+            }
+          };
+          
+          const apiUrl = process.env.API_URL || 'http://localhost:5000';
+          const response = await axios.post(`${apiUrl}/api/shop/stars/webhook`, webhookData);
+          
+          if (response.data.success) {
+            // Определяем количество сапфиров по типу пакета
+            const packages = {
+              s1: 20,
+              s2: 50,
+              s3: 100,
+              s4: 150,
+              s5: 200,
+              s6: 500,
+              s7: 700,
+              s8: 1000,
+              s9: 3000
+            };
+            
+            const sapphires = packages[packageType] || 0;
+            ctx.reply(`🎉 Спасибо за покупку! Вам начислено ${sapphires} сапфиров через Telegram Stars!`);
+          } else {
+            ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
+          }
+        } catch (apiError) {
+          console.error('Ошибка при вызове API webhook:', apiError.message);
+          ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
+        }
+      } else if (payloadParts.length >= 4 && payloadParts[0] === 'donate_coins' && payloadParts[1] === 'purchase') {
+        // Обработка старых платежей (для совместимости)
+        const userId = parseInt(payloadParts[2]);
+        console.log('Извлечен ID пользователя из payload (старый формат):', userId);
+        ctx.reply(`Спасибо за покупку! Вы успешно приобрели донат-монеты.`);
       } else {
         console.error('Некорректный формат payload:', payment.invoice_payload);
       }
@@ -79,16 +104,21 @@ function startBot() {
   });
 
   // Обработка предварительной проверки платежа
-  bot.on('pre_checkout_query', (query) => {
-    console.log('Получен pre_checkout_query:', query);
-    bot.answerPreCheckoutQuery(query.id, true);
+  bot.on('pre_checkout_query', (ctx) => {
+    console.log('Получен pre_checkout_query:', ctx.preCheckoutQuery);
+    ctx.answerPreCheckoutQuery(true);
   });
 
-  bot.on('polling_error', (error) => {
-    console.error(`Polling error: ${error.code} - ${error.message}`);
+  bot.catch((err, ctx) => {
+    console.error(`Ошибка для ${ctx.updateType}:`, err);
   });
 
+  bot.launch();
   console.log('Telegram бот успешно запущен.');
+
+  // Graceful stop
+  process.once('SIGINT', () => bot.stop('SIGINT'));
+  process.once('SIGTERM', () => bot.stop('SIGTERM'));
   
   // Для отладки: проверка, что бот настроен на прием платежей
   // Запрос к BotFather для получения информации о платежах
@@ -162,7 +192,7 @@ async function createInvoice(chatId, title, description, payload, prices) {
   }
   
   try {
-    const response = await bot.sendInvoice(chatId, title, description, payload, '', 'XTR', prices, {
+    const response = await bot.telegram.sendInvoice(chatId, title, description, payload, '', 'XTR', prices, {
       is_flexible: false,
       need_name: false,
       need_phone_number: false,
@@ -191,4 +221,4 @@ module.exports = {
   createInvoice,
   createInvoiceLink,
   getBot: () => bot
-}; 
+};

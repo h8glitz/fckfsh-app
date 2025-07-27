@@ -1,7 +1,6 @@
 import { getReferralCode, clearReferralCode } from '../utils/telegramInitializer.js';
 import { getToken, removeToken } from './tokenService';
 import axios from 'axios';
-import * as BABYLON from '@babylonjs/core';
 
 import { API_BASE_URL } from '../utils/urlConfig';
 
@@ -399,18 +398,18 @@ export const shopService = {
     });
   },
   
-  purchaseSapphires: async (sapphirePackId) => {
-    return authFetch('/shop/purchase/sapphires', {
+  purchaseDonateCoins: async (donateCoinsPackId) => {
+    return authFetch('/shop/purchase/donate-coins', {
       method: 'POST',
-      body: JSON.stringify({ sapphirePackId }),
+      body: JSON.stringify({ donateCoinsPackId }),
     });
   },
   
   // Новый метод для подтверждения платежа Telegram Stars
-  confirmTelegramPayment: async (telegramPaymentChargeId, sapphirePackId, payload) => {
+  confirmTelegramPayment: async (telegramPaymentChargeId, donateCoinsPackId, payload) => {
     return authFetch('/shop/telegram/payment/webhook', {
       method: 'POST',
-      body: JSON.stringify({ telegramPaymentChargeId, sapphirePackId, payload }),
+      body: JSON.stringify({ telegramPaymentChargeId, donateCoinsPackId, payload }),
     });
   },
   
@@ -1502,6 +1501,27 @@ export const preloadService = {
 // Экспортируем authFetch для использования в других сервисах
 export { authFetch };
 
+// Сервис для работы с Telegram Stars
+export const telegramStarsService = {
+  // Получение доступных пакетов Stars
+  getPackages: async () => {
+    return authFetch('/shop/stars/packages');
+  },
+  
+  // Создание инвойса для покупки
+  createInvoice: async (packageType) => {
+    return authFetch('/shop/stars/create-invoice', {
+      method: 'POST',
+      body: JSON.stringify({ packageType }),
+    });
+  },
+  
+  // Проверка статуса платежа (если нужно)
+  checkPaymentStatus: async (paymentId) => {
+    return authFetch(`/shop/stars/payment-status/${paymentId}`);
+  }
+};
+
 // Экспортируем все сервисы
 export const api = {
   authService,
@@ -1512,7 +1532,8 @@ export const api = {
   gameService,
   tradeService,
   userService,
-  adminService
+  adminService,
+  telegramStarsService
 };
 
 // Экспорт по умолчанию для обратной совместимости

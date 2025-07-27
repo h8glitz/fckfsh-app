@@ -854,7 +854,7 @@ const Main = () => {
                   <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.donateCoins}</span>
                 </div>
                 
-                {/* Баланс обычных монет (гламы) */}
+                {/* Баланс обычных монет (глэмы) */}
                 <div
                   className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative"
                   onClick={fetchUserBalance}
