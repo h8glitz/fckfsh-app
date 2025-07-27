@@ -51,17 +51,28 @@ const preventSwipeClose = () => {
     const deltaX = touchX - touchStartX;
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
-    // Проверяем, находимся ли мы на странице магазина
-    const isShopPage = window.location.pathname.includes('/shop') || 
-                      document.querySelector('.shop-container') !== null || 
-                      document.querySelector('[data-page="shop"]') !== null;
+    // Проверяем, находимся ли мы на странице с оптимизированным скроллом
+    const isOptimizedScrollPage = window.location.pathname.includes('/shop') || 
+                                 window.location.pathname.includes('/news') ||
+                                 window.location.pathname === '/' ||
+                                 window.location.pathname.includes('/menu') ||
+                                 document.querySelector('.shop-container') !== null || 
+                                 document.querySelector('.news-container') !== null ||
+                                 document.querySelector('.menu-container') !== null ||
+                                 document.querySelector('[data-page="shop"]') !== null ||
+                                 document.querySelector('[data-page="news"]') !== null ||
+                                 document.querySelector('[data-page="menu"]') !== null;
+
+    // Проверяем, происходит ли touch внутри скроллируемого контейнера
+    const target = e.target;
+    const scrollableContainer = target.closest('[style*="overflow-y: auto"], [style*="overflow-y:auto"], .overflow-y-auto');
 
     if (Math.abs(deltaY) > Math.abs(deltaX)) {
       isScrolling = true;
       
-      // Не блокируем скролл вверх на странице магазина
-      if (isShopPage && deltaY < 0) {
-        return true; // Разрешаем скролл вверх
+      // Не блокируем скролл на страницах с оптимизированным скроллом или внутри скроллируемых контейнеров
+      if (isOptimizedScrollPage || scrollableContainer) {
+        return true; // Разрешаем любой скролл
       }
       
       // Обычная логика для других страниц
@@ -92,13 +103,20 @@ const preventSwipeClose = () => {
   const handleTouchEnd = () => {
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
     
-    // Проверяем, находимся ли мы на странице магазина
-    const isShopPage = window.location.pathname.includes('/shop') || 
-                      document.querySelector('.shop-container') !== null || 
-                      document.querySelector('[data-page="shop"]') !== null;
+    // Проверяем, находимся ли мы на странице с оптимизированным скроллом
+    const isOptimizedScrollPage = window.location.pathname.includes('/shop') || 
+                                 window.location.pathname.includes('/news') ||
+                                 window.location.pathname === '/' ||
+                                 window.location.pathname.includes('/menu') ||
+                                 document.querySelector('.shop-container') !== null || 
+                                 document.querySelector('.news-container') !== null ||
+                                 document.querySelector('.menu-container') !== null ||
+                                 document.querySelector('[data-page="shop"]') !== null ||
+                                 document.querySelector('[data-page="news"]') !== null ||
+                                 document.querySelector('[data-page="menu"]') !== null;
     
-    // Не сбрасываем скролл автоматически на странице магазина
-    if (!isShopPage && currentScrollTop > 0 && currentScrollTop < 30) {
+    // Не сбрасываем скролл автоматически на страницах с оптимизированным скроллом
+    if (!isOptimizedScrollPage && currentScrollTop > 0 && currentScrollTop < 30) {
       setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
     }
     
@@ -109,13 +127,24 @@ const preventSwipeClose = () => {
   const handleScroll = (e) => {
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
     
-    // Проверяем, находимся ли мы на странице магазина
-    const isShopPage = window.location.pathname.includes('/shop') || 
-                      document.querySelector('.shop-container') !== null || 
-                      document.querySelector('[data-page="shop"]') !== null;
+    // Проверяем, находимся ли мы на странице с оптимизированным скроллом
+    const isOptimizedScrollPage = window.location.pathname.includes('/shop') || 
+                                 window.location.pathname.includes('/news') ||
+                                 window.location.pathname === '/' ||
+                                 window.location.pathname.includes('/menu') ||
+                                 document.querySelector('.shop-container') !== null || 
+                                 document.querySelector('.news-container') !== null ||
+                                 document.querySelector('.menu-container') !== null ||
+                                 document.querySelector('[data-page="shop"]') !== null ||
+                                 document.querySelector('[data-page="news"]') !== null ||
+                                 document.querySelector('[data-page="menu"]') !== null;
     
-    // Не блокируем скролл на странице магазина
-    if (isShopPage) {
+    // Проверяем, происходит ли скролл внутри скроллируемого контейнера
+    const target = e.target;
+    const scrollableContainer = target.closest && target.closest('[style*="overflow-y: auto"], [style*="overflow-y:auto"], .overflow-y-auto');
+    
+    // Не блокируем скролл на страницах с оптимизированным скроллом или внутри скроллируемых контейнеров
+    if (isOptimizedScrollPage || scrollableContainer) {
       return true;
     }
     

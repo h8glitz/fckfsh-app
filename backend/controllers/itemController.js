@@ -228,18 +228,28 @@ exports.deleteItem = async (req, res) => {
 // Покупка предмета пользователем
 exports.buyItem = async (req, res) => {
   try {
-    const { itemId, quantity = 1 } = req.body;
+    const { itemId, quantity = 1, currency = 'coins' } = req.body;
     const userId = req.user.id;
 
-    // Проверка существования предмета
-    const item = await Item.findByPk(itemId);
+    // Проверка существования предмета в магазине
+    const { Shop } = require('../models');
+    const shopItem = await Shop.findOne({
+      where: { itemId },
+      include: [{ model: Item, as: 'item' }]
+    });
+    
+    if (!shopItem) {
+      return res.status(404).json({ message: 'Предмет не найден в магазине' });
+    }
+
+    const item = shopItem.item;
     if (!item) {
       return res.status(404).json({ message: 'Предмет не найден' });
     }
 
-    // Проверка доступности в магазине
-    if (!item.isAvailableInShop) {
-      return res.status(400).json({ message: 'Этот предмет недоступен для покупки' });
+    // Проверка соответствия валюты
+    if (shopItem.priceType !== currency) {
+      return res.status(400).json({ message: 'Неверная валюта для покупки этого предмета' });
     }
 
     // Проверка ограниченной доступности
@@ -253,10 +263,22 @@ exports.buyItem = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
 
-    // Проверка достаточности средств
-    const totalCost = item.price * quantity;
-    if (user.coins < totalCost) {
-      return res.status(400).json({ message: 'Недостаточно монет для покупки' });
+    // Проверка достаточности средств в зависимости от валюты
+    const totalCost = shopItem.price * quantity;
+    let currencyField, currencyName;
+    
+    if (currency === 'donate_coins') {
+      currencyField = 'donate_coins';
+      currencyName = 'сапфиров';
+      if (user.donate_coins < totalCost) {
+        return res.status(400).json({ message: 'Недостаточно сапфиров для покупки' });
+      }
+    } else {
+      currencyField = 'coins';
+      currencyName = 'глэмов';
+      if (user.coins < totalCost) {
+        return res.status(400).json({ message: 'Недостаточно глэмов для покупки' });
+      }
     }
 
     // Начало транзакции
@@ -269,8 +291,8 @@ exports.buyItem = async (req, res) => {
         await item.save({ transaction: t });
       }
 
-      // Списание монет с пользователя
-      user.coins -= totalCost;
+      // Списание валюты с пользователя
+      user[currencyField] -= totalCost;
       await user.save({ transaction: t });
 
       // Проверка, есть ли уже такой предмет у пользователя
@@ -301,7 +323,7 @@ exports.buyItem = async (req, res) => {
         type: 'purchase',
         amount: totalCost,
         itemId,
-        description: `Покупка предмета "${item.name}" (${quantity} шт.)`
+        description: `Покупка предмета "${item.name}" (${quantity} шт.) за ${totalCost} ${currencyName}`
       }, { transaction: t });
 
       // Логирование действия
@@ -310,7 +332,7 @@ exports.buyItem = async (req, res) => {
         userId,
         action: 'buy',
         quantity,
-        details: `Покупка в магазине за ${totalCost} монет`,
+        details: `Покупка в магазине за ${totalCost} ${currencyName}`,
         transactionId: transaction.id
       }, { transaction: t });
 
@@ -323,7 +345,8 @@ exports.buyItem = async (req, res) => {
       res.status(200).json({
         message: 'Предмет успешно куплен',
         userItem,
-        transaction
+        transaction,
+        newBalance: user[currencyField]
       });
     } catch (error) {
       // Откат транзакции в случае ошибки
