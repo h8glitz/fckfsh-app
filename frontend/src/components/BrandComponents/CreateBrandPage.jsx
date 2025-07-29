@@ -117,20 +117,6 @@ const CreateBrandPage = () => {
         description: brandDescription,
       };
       
-      console.log("Данные бренда для отправки:", brandData);
-      
-      // Формируем FormData для отправки на сервер
-      const formData = new FormData();
-      formData.append("name", brandName);
-      
-      if (brandDescription.trim()) {
-        formData.append("description", brandDescription);
-      }
-      
-      if (logoFile) {
-        formData.append("logo", logoFile);
-      }
-
       // Отправляем запрос на создание бренда
       const response = await brandService.createBrand({
         name: brandName,
