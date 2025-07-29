@@ -101,7 +101,7 @@ const Shop = () => {
               currency: "donate_coins" // Явно указываем валюту
             });
           } else {
-            // Элементы за гламы (coins)
+            // Элементы за глэмы (coins)
             glamItemsList.push({
               ...processedItem,
               currency: "coins" // Явно указываем валюту
@@ -110,7 +110,7 @@ const Shop = () => {
         });
       }
       
-      // Ограничиваем количество товаров (1 за сапфиры, 4 за гламы)
+      // Ограничиваем количество товаров (1 за сапфиры, 4 за глэмы)
       setSapphireItems(sapphireItemsList.slice(0, 1));
       setGlamItems(glamItemsList.slice(0, 4));
       
@@ -184,8 +184,8 @@ const Shop = () => {
         return;
       }
 
-      // Передаем дополнительный параметр currencyType
-      const result = await shopService.purchaseItem(itemId, 1, currencyType);
+      // Передаем itemId из выбранного предмета и дополнительный параметр currencyType
+      const result = await shopService.purchaseItem(selectedItem.itemId, 1, currencyType);
       
       // Обновляем баланс пользователя
       if (result.success) {
@@ -275,7 +275,7 @@ const Shop = () => {
           </div>
         )}
 
-        {/* Товары за гламы */}
+        {/* Товары за глэмы */}
         {glamItems.length > 0 && (
           <div className="mt-8">
             <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t("shop.itemsForGlams")}</h2>

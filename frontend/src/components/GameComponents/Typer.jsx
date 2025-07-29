@@ -198,7 +198,7 @@ const Typer = () => {
           // ID для Typer (кликер) = 1, как указано в Games.jsx
           const gameId = 1;
           // Расчет награды: 2 очка = 1 глэм
-          const earnedGlams = Math.floor(score / POINTS_PER_GLAM);
+          const earnedGlams = Math.floor(score / POINTS_PER_GLAM) * 2; // Умножаем на 2 для соответствия серверному расчету
           console.log(`Завершаем игру Typer: gameId=${gameId}, score=${score}, ожидаемые глэмы=${earnedGlams}`);
           
           const response = await finishMiniGame(gameId, score);
@@ -215,7 +215,7 @@ const Typer = () => {
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
           // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
-          const earnedGlams = Math.floor(score / POINTS_PER_GLAM);
+          const earnedGlams = Math.floor(score / POINTS_PER_GLAM) * 2; // Умножаем на 2 для соответствия серверному расчету
           setGlamReward(earnedGlams);
           setIsRewardClaimed(true);
         }
