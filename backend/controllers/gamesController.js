@@ -388,8 +388,8 @@ exports.performBrandGameAction = async (req, res) => {
         game.completedAt = new Date();
         await game.save({ transaction: t });
         
-        // Награда для участника
-        const reward = Math.floor(participant.score / 5);
+        // Награда для участника (2 глэма за каждые 10 очков)
+        const reward = Math.floor(participant.score / 10) * 2;
         const user = await User.findByPk(userId);
         user.coins += reward;
         await user.save({ transaction: t });
@@ -666,17 +666,17 @@ exports.finishMiniGame = async (req, res) => {
     
     if (gameIdNum === 1) {
       // Typer (кликер)
-      maxReward = 100;
+      maxReward = 20;
       gameType = 'typer';
       lastPlayedField = 'lastTyperGame';
     } else if (gameIdNum === 2) {
       // Match (маджонг)
-      maxReward = 50;
+      maxReward = 20;
       gameType = 'match';
       lastPlayedField = 'lastMatchGame';
     } else if (gameIdNum === 3) {
       // GemFever (merge)
-      maxReward = 75;
+      maxReward = 25;
       gameType = 'gemfever';
       lastPlayedField = 'lastGemFeverGame';
       

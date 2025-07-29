@@ -12,7 +12,7 @@ const games = [
     image: "icons/Tapper.svg", 
     route: "/typer",
     cooldown: 4, // hours
-    maxReward: 15,
+    maxReward: 20,
     gameKey: "typer"
   },
   { 
