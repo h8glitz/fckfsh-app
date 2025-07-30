@@ -163,17 +163,13 @@ exports.finishMiniGame = async (req, res) => {
       const levelsCompleted = rawScore > 0 ? rawScore / 5 : 0;
       description = `Награда за игру ${gameType} (пройдено уровней: ${levelsCompleted})`;
 
-    } else if (gameIdNum === 3) { // GemFever (merge) - имеет свою логику с return
+    } else if (gameIdNum === 3) { // GemFever (merge)
       gameType = 'gemfever';
       lastPlayedField = 'lastGemFeverGame';
       
-      if (rawScore >= 99) { // Победа
-        reward = 100;
-        description = `Награда за победу в игре GemFever`;
-      } else { // Поражение или другой исход
-        reward = 40;
-        description = `Награда за участие в игре GemFever`;
-      }
+      // Награда полностью рассчитывается на клиенте и передается в score
+      reward = Math.max(0, rawScore);
+      description = `Награда за игру GemFever (счет ${rawScore})`;
       
       user.coins += reward;
       user[lastPlayedField] = new Date();
