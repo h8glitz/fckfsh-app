@@ -3,6 +3,7 @@ import * as BABYLON from '@babylonjs/core';
 import { useAuth } from '../context/AuthContext';
 import { useModels } from '../context/ModelContext';
 import { preloadService } from '../services/api';
+import DesktopRedirect from './DesktopRedirect';
 
 const LOADING_MESSAGES = {
   INIT: 'Инициализация приложения...',
@@ -27,8 +28,9 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
   const [message, setMessage] = useState(LOADING_MESSAGES.INIT);
   const [loadingErrors, setLoadingErrors] = useState([]);
   const [retryCount, setRetryCount] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
   const loadedModels = useRef(new Map());
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const loadingComplete = useRef(false);
   
   // Получаем доступ к контексту моделей
@@ -95,13 +97,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
           saveState(100, loadedModels.current);
           
           // Завершаем загрузку даже если что-то не загрузилось
-          setTimeout(() => {
-            loadingComplete.current = true;
-            completeInitialLoad();
-            if (onLoadingComplete) {
-              onLoadingComplete();
-            }
-          }, 1000);
+          handleLoadingComplete();
         }
       ).catch(error => {
         console.warn('Ошибка загрузки моделей, но продолжаем работу:', error);
@@ -111,24 +107,14 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
         setMessage(LOADING_MESSAGES.COMPLETE);
         
         // Небольшая задержка перед завершением
-        setTimeout(() => {
-          loadingComplete.current = true;
-          completeInitialLoad();
-          if (onLoadingComplete) {
-            onLoadingComplete();
-          }
-        }, 1000);
+        handleLoadingComplete();
       });
     } catch (error) {
       console.error('Ошибка инициализации загрузки:', error);
       setMessage('Критическая ошибка загрузки!');
       
       // При критической ошибке все равно пытаемся продолжить через 3 секунды
-      setTimeout(() => {
-        if (onLoadingComplete) {
-          onLoadingComplete();
-        }
-      }, 3000);
+      handleLoadingComplete();
     }
   };
 
@@ -153,16 +139,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
           saveState(100, loadedModels.current);
           
           // Задержка перед завершением
-          setTimeout(() => {
-            loadingComplete.current = true;
-            
-            // Помечаем загрузку как завершенную в контексте
-            completeInitialLoad();
-            
-            if (onLoadingComplete) {
-              onLoadingComplete();
-            }
-          }, 1000);
+          handleLoadingComplete();
         }
       );
     } catch (error) {
@@ -172,11 +149,34 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
       if (retryCount >= MAX_RETRY_COUNT) {
         setMessage('Не удалось загрузить все ресурсы. Продолжить?');
         // Позволяем пользователю продолжить даже с ошибками после макс. попыток
-        setTimeout(() => {
-          if (!loadingComplete.current && onLoadingComplete) {
-            onLoadingComplete();
-          }
-        }, 3000);
+        if (!loadingComplete.current) {
+          handleLoadingComplete();
+        }
+      }
+    }
+  };
+
+  const handleLoadingComplete = () => {
+    if (loadingComplete.current) return;
+
+    // Пропускаем проверку для всех, кроме обычных пользователей
+    if (user && user.role !== 'user') {
+      loadingComplete.current = true;
+      completeInitialLoad();
+      if (onLoadingComplete) {
+        onLoadingComplete();
+      }
+      return;
+    }
+
+    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+    if (!/android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase())) {
+      setIsDesktop(true);
+    } else {
+      loadingComplete.current = true;
+      completeInitialLoad();
+      if (onLoadingComplete) {
+        onLoadingComplete();
       }
     }
   };
@@ -223,22 +223,24 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
       
       // Автоматически продолжаем после завершения загрузки
       if (progress >= 100) {
-        setTimeout(() => {
-          if (!loadingComplete.current && onLoadingComplete) {
-            onLoadingComplete();
-          }
-        }, 1500);
+        if (!loadingComplete.current) {
+          handleLoadingComplete();
+        }
       }
     }
   }, [progress, onLoadingComplete]);
 
+  if (isDesktop) {
+    return <DesktopRedirect />;
+  }
+
   return (
     <div className="flex flex-col items-center justify-center h-screen w-full bg-[#121212] text-white fixed top-0 left-0 z-[9999]">
       <div className="mb-6">
-        <img 
-          src="/icons/LoadingLogo.svg" 
-          alt="FCK FSH" 
-          className="w-[250px] animate-pulse" 
+        <img
+          src="/icons/LoadingLogo.svg"
+          alt="FCK FSH"
+          className="w-[250px] animate-pulse"
         />
       </div>
       <p className="text-xl mb-2 font-gill-light">{message}</p>
@@ -248,7 +250,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
         </p>
       )}
       <div className="w-[250px] h-[10px] bg-[#333] rounded-md overflow-hidden">
-        <div 
+        <div
           className="h-full bg-white transition-all duration-300 ease-in-out"
           style={{ width: `${progress}%` }}
         />
