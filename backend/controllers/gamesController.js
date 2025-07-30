@@ -135,122 +135,76 @@ exports.finishMiniGame = async (req, res) => {
   try {
     const userId = req.user.id;
     const { gameId, score } = req.body;
-    
-    // Преобразуем gameId в число для корректного сравнения
     const gameIdNum = parseInt(gameId, 10);
-    
-    console.log(`Завершение игры gameId=${gameId} (${gameIdNum}), score=${score} для пользователя ID=${userId}`);
-    
-    // Получаем данные пользователя
+    const rawScore = score || 0;
+
+    console.log(`Завершение игры gameId=${gameId} (${gameIdNum}), score=${rawScore} для пользователя ID=${userId}`);
+
     const user = await User.findByPk(userId);
     if (!user) {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
-    
-    // Определяем тип игры, максимальную награду и поле кулдауна
-    let maxReward, gameType, lastPlayedField;
-    
-    if (gameIdNum === 1) {
-      // Typer (кликер)
-      maxReward = 30;
+
+    let reward = 0;
+    let gameType = '';
+    let lastPlayedField = '';
+    let description = '';
+
+    if (gameIdNum === 1) { // Typer (кликер)
       gameType = 'typer';
       lastPlayedField = 'lastTyperGame';
-    } else if (gameIdNum === 2) {
-      // Match (маджонг)
-      maxReward = 20;
+      reward = Math.floor((Math.max(0, rawScore) / 10) * 2);
+      description = `Награда за игру ${gameType} (счет ${rawScore})`;
+
+    } else if (gameIdNum === 2) { // Match (маджонг)
       gameType = 'match';
       lastPlayedField = 'lastMatchGame';
-    } else if (gameIdNum === 3) {
-      // GemFever (merge)
-      maxReward = 25;
+      reward = Math.max(0, rawScore); // Награда уже рассчитана на клиенте
+      const levelsCompleted = rawScore > 0 ? rawScore / 5 : 0;
+      description = `Награда за игру ${gameType} (пройдено уровней: ${levelsCompleted})`;
+
+    } else if (gameIdNum === 3) { // GemFever (merge)
       gameType = 'gemfever';
       lastPlayedField = 'lastGemFeverGame';
       
-      // Особая обработка для GemFever - фиксированные награды
-      // Если score примерно 53.3, это поражение - даем 40 глэмов
-      // Если score примерно 100, это победа - даем 100 глэмов
-      if (score >= 99) {
-        // Победа - 100 глэмов
-        user.coins += 100;
-        // Устанавливаем кулдаун после завершения игры
-        user[lastPlayedField] = new Date();
-        await user.save();
-        
-        // Запись транзакции для GemFever - победа
-        await Transaction.create({
-          userId,
-          type: 'game_reward',
-          amount: 100,
-          description: `Награда за победу в игре GemFever`
-        });
-        
-        console.log(`Игра GemFever завершена (победа). Установлен кулдаун в поле ${lastPlayedField}`);
-        
-        return res.status(200).json({
-          message: 'Победа в игре GemFever',
-          earnedCoins: 100,
-          newBalance: user.coins
-        });
-      } else if (Math.abs(score - 53.3) < 1) {
-        // Поражение - 40 глэмов
-        user.coins += 40;
-        // Устанавливаем кулдаун после завершения игры
-        user[lastPlayedField] = new Date();
-        await user.save();
-        
-        // Запись транзакции для GemFever - поражение
-        await Transaction.create({
-          userId,
-          type: 'game_reward',
-          amount: 40,
-          description: `Награда за поражение в игре GemFever`
-        });
-        
-        console.log(`Игра GemFever завершена (поражение). Установлен кулдаун в поле ${lastPlayedField}`);
-        
-        return res.status(200).json({
-          message: 'Поражение в игре GemFever',
-          earnedCoins: 40,
-          newBalance: user.coins
-        });
-      }
+      // Награда полностью рассчитывается на клиенте и передается в score
+      reward = Math.max(0, rawScore);
+      description = `Награда за игру GemFever (счет ${rawScore})`;
+      
+      user.coins += reward;
+      user[lastPlayedField] = new Date();
+      await user.save();
+
+      await Transaction.create({ userId, type: 'game_reward', amount: reward, description });
+
+      console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
+      return res.status(200).json({
+        message: `Игра GemFever завершена`,
+        earnedCoins: reward,
+        newBalance: user.coins
+      });
+
     } else {
-      console.log(`Неизвестный ID игры: ${gameId} (${gameIdNum})`);
       return res.status(400).json({ message: 'Неизвестный ID игры' });
     }
-    
-    // Расчет награды (score обычно передается как процент успеха от 0 до 100)
-    // Ограничиваем score до диапазона 0-100
-    const normalizedScore = Math.max(0, Math.min(100, score || 0));
-    let reward = Math.floor((normalizedScore / 100) * maxReward);
 
-    // Особая логика для Typer по требованию
-    if (gameIdNum === 1) {
-      reward = Math.floor((Math.max(0, score || 0) / 10) * 2);
-    }
-    
-    console.log(`Расчет награды: score=${normalizedScore}%, maxReward=${maxReward}, reward=${reward}`);
-    
-    // Начисление монет пользователю и установка кулдауна
+    // --- Общий блок для Typer и Match ---
+    console.log(`Расчет награды для ${gameType}: score=${rawScore}, reward=${reward}`);
+
     user.coins += reward;
     user[lastPlayedField] = new Date();
     await user.save();
-    
-    // Запись транзакции для обычной награды
-    await Transaction.create({
-      userId,
-      type: 'game_reward',
-      amount: reward,
-      description: `Награда за игру ${gameType} (${normalizedScore}% успеха)`
-    });
-    
+
+    await Transaction.create({ userId, type: 'game_reward', amount: reward, description });
+
     console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
-    
+
     res.status(200).json({
       message: 'Игра успешно завершена',
       earnedCoins: reward,
       newBalance: user.coins
     });
+
   } catch (error) {
     console.error('Ошибка при завершении мини-игры:', error);
     res.status(500).json({ message: 'Ошибка сервера при завершении мини-игры' });
