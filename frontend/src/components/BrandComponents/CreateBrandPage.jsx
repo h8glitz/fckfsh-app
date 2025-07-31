@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Loading from "../Loading"; // Используем новый компонент Loading
 import { brandService } from "../../services/api";
 import { useTranslation } from "../../utils/i18n";
+import ModalWindow from "../ModalWindows";
+import ErrorModal from "./ErrorModal";
 
 const CreateBrandPage = () => {
   const navigate = useNavigate();
@@ -12,6 +14,7 @@ const CreateBrandPage = () => {
   const [brandDescription, setBrandDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const { t } = useTranslation();
   
   // Проверка наличия бренда при загрузке компонента
@@ -62,8 +65,12 @@ const CreateBrandPage = () => {
 
   const handleCreateBrand = async () => {
     // Валидация формы
-    if (!brandName.trim()) {
-      setError("Введите название бренда");
+    if (!brandName.trim() || !brandDescription.trim()) {
+      setModalError({ message: "", type: "text" });
+      return;
+    }
+    if (!logoFile) {
+      setModalError({ message: "Фотография не может быть пустой. Пожалуйста, добавьте фотографию бренда.", type: undefined });
       return;
     }
     
@@ -233,6 +240,7 @@ const CreateBrandPage = () => {
 
   return (
     <div className="screen-create-brand font-sans bg-[#e2e2e2] min-h-screen flex">
+      <ErrorModal isOpen={!!modalError} onClose={() => setModalError("")} message={modalError?.message} type={modalError?.type} />
       <div className="bg-[#e3e3e2] w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-8 py-6 pt-[100px]">
         {/* Кнопка назад */}
         <button 
