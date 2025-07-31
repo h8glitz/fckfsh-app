@@ -73,9 +73,46 @@ const CreateBrandPage = () => {
       return;
     }
     
+    // Проверка минимальной длины названия бренда
+    if (brandName.trim().length < 3) {
+      setError("Название бренда должно содержать минимум 3 символа");
+      return;
+    }
+    
+    // Проверка описания бренда
+    if (!brandDescription.trim()) {
+      setError("Введите описание бренда");
+      return;
+    }
+    
     // Проверка длины описания бренда
     if (brandDescription.trim().length > 15) {
       setError("Описание бренда не должно превышать 15 символов");
+      return;
+    }
+    
+    // Проверка минимальной длины описания бренда
+    if (brandDescription.trim().length < 3) {
+      setError("Описание бренда должно содержать минимум 3 символа");
+      return;
+    }
+    
+    // Проверка наличия логотипа
+    if (!logoFile) {
+      setError("Загрузите логотип бренда");
+      return;
+    }
+    
+    // Проверка формата логотипа
+    const allowedFormats = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (logoFile && !allowedFormats.includes(logoFile.type)) {
+      setError("Недопустимый формат логотипа. Разрешены: JPEG, PNG, GIF, WEBP");
+      return;
+    }
+    
+    // Проверка размера логотипа (не более 2MB)
+    if (logoFile && logoFile.size > 2 * 1024 * 1024) {
+      setError("Размер логотипа не должен превышать 2MB");
       return;
     }
 
