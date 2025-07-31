@@ -15,9 +15,6 @@ const getAllUsers = async (req, res) => {
       ]
     } : {};
 
-    // Логируем параметры поиска для отладки
-    console.log('searchQuery:', search);
-    console.log('whereClause:', JSON.stringify(whereClause));
 
     const { count, rows: users } = await User.findAndCountAll({
       where: whereClause,
