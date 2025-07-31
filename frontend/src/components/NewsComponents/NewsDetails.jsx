@@ -193,7 +193,7 @@ const NewsDetails = () => {
             return prevComments;
           }
           
-          return [addedComment, ...prevComments];
+          return [...prevComments, addedComment];
         });
         
         setNewComment("");
@@ -366,7 +366,7 @@ const NewsDetails = () => {
           {comments.length === 0 ? (
             <p className="text-center text-gray-500">Комментариев пока нет. Будьте первым!</p>
           ) : (
-            comments.map((comment) => {
+            comments.slice().reverse().map((comment) => {
               // Если это ответ на другой комментарий, пропускаем (они будут показаны внутри родительских комментариев)
               if (comment.parentId) return null;
               
@@ -386,22 +386,10 @@ const NewsDetails = () => {
 
                   {/* Карточка комментария */}
                   <div className="ml-3 bg-white rounded-[2.3rem] p-4 w-[80%] min-h-[80px]">
-                    <div
-                      className="font-gill-semibold text-[18px] text-gray-800 mb-2 cursor-pointer"
-                      onClick={() => handleCommentClick(comment.id)}
-                    >
-                      {comment.User?.username || "Пользователь"}
-                    </div>
-
-                    {/* Текст комментария */}
-                    <div style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] break-words whitespace-pre-line">
-                      {comment.content}
-                    </div>
-                    
                     {/* Ответы на этот комментарий */}
                     {comment.replies && comment.replies.length > 0 && (
-                      <div className="mt-4 ml-4 space-y-4">
-                        {comment.replies.map(reply => (
+                      <div className="mb-4 ml-4 space-y-4">
+                        {comment.replies.slice().reverse().map(reply => (
                           <div key={reply.id} className="bg-gray-100 rounded-[1.5rem] p-3">
                             <div className="font-gill-semibold text-[16px] text-gray-800">
                               {reply.User?.username || "Пользователь"}
@@ -413,6 +401,16 @@ const NewsDetails = () => {
                         ))}
                       </div>
                     )}
+                    <div
+                      className="font-gill-semibold text-[18px] text-gray-800 mb-2 cursor-pointer"
+                      onClick={() => handleCommentClick(comment.id)}
+                    >
+                      {comment.User?.username || "Пользователь"}
+                    </div>
+                    {/* Текст комментария */}
+                    <div style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] break-words whitespace-pre-line">
+                      {comment.content}
+                    </div>
                   </div>
                 </div>
               );
