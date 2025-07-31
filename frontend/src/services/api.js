@@ -148,8 +148,9 @@ export const authService = {
   },
 
   // Методы для работы с друзьями (реферальная система)
-  getFriends: async () => {
-    return await authFetch('/referral/friends');
+  getFriends: async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await authFetch(`/referral/friends?${query}`);
   },
 
   generateFriendReferralLink: async () => {
