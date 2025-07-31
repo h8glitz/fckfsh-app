@@ -6,5 +6,6 @@
   "inviteFriend": "Пригласить друга",
   "generatingLink": "Генерация ссылки...",
   "noFriends": "У вас пока нет друзей",
-  "searchReferralPlaceholder": "Поиск пользователя"
+  "searchReferralPlaceholder": "Поиск пользователя",
+  "friendStatus": "Реферал"
 }
