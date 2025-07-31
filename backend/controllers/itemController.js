@@ -3,13 +3,16 @@ const sequelize = require('../config/db');
 const fs = require('fs');
 const path = require('path');
 const { calculateReferralEarnings } = require('./referralController');
+const { Op } = require('sequelize');
 
 // Получение всех предметов
 exports.getAllItems = async (req, res) => {
   try {
-    const { type, rarity, slot, isAvailableInShop } = req.query;
-    const where = {};
+    let { page = 1, limit = 10, search = '', type, rarity, slot, isAvailableInShop } = req.query;
+    search = search.trim();
+    const offset = (page - 1) * limit;
 
+    const where = {};
     if (type) where.type = type;
     if (rarity) where.rarity = rarity;
     if (slot) where.slot = slot;
@@ -17,12 +20,24 @@ exports.getAllItems = async (req, res) => {
       where.isAvailableInShop = isAvailableInShop === 'true';
     }
 
-    const items = await Item.findAll({
+    // Добавляем поиск по названию предмета
+    if (search) {
+      where.name = { [Op.iLike]: `%${search}%` };
+    }
+
+    const { count, rows: items } = await Item.findAndCountAll({
       where,
+      limit: parseInt(limit),
+      offset: parseInt(offset),
       order: [['createdAt', 'DESC']]
     });
 
-    res.status(200).json(items);
+    res.status(200).json({
+      items,
+      totalItems: count,
+      totalPages: Math.ceil(count / limit),
+      currentPage: parseInt(page)
+    });
   } catch (error) {
     console.error('Ошибка при получении предметов:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении предметов' });
