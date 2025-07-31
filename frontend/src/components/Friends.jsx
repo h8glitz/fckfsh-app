@@ -273,7 +273,6 @@ const Friends = () => {
           {/* Список друзей */}
           {friends.length > 0 ? (
             <div className="w-11/12 mt-6">
-              <h3 className="text-[24px] text-[#424242] font-bold mb-3 text-center font-gill-bold">Доход</h3>
               <div className="rounded-lg p-4">
                 {friends.map((friend) => (
                   <div key={friend.id} className="flex items-center justify-between mb-3 pb-3 border-b last:border-0 bg-white rounded-full p-3">
@@ -285,12 +284,9 @@ const Friends = () => {
                       />
                       <div className="ml-3">
                         <div className="font-gill-bold text-[20px] text-[#424242]">{friend.name}</div>
-                        <div className="text-sm text-green-600">{friend.status}</div>
+                        <div className="text-sm text-gray-500">{t("friendStatus")}</div>
                       </div>
                     </div>
-                    {friend.income > 0 && (
-                      <div className="text-green-600 font-gill-semibold text-xl">+{friend.income}</div>
-                    )}
                   </div>
                 ))}
               </div>
