@@ -240,10 +240,14 @@ const Typer = () => {
         </div>
       )}
 
-      <div className="absolute top-4 left-4 flex gap-8 text-xl font-bold z-10 pointer-events-none pt-24">
-        <span className="bg-white/80 px-3 py-1 rounded">Time: {timeLeft}</span>
-        <span className="bg-white/80 px-3 py-1 rounded">Score: {score}</span>
-        {isFrozen && <span className="bg-blue-500 text-white px-3 py-1 rounded">FROZEN!</span>}
+      <div className="absolute top-4 left-0 right-0 flex justify-between items-center px-4 text-xl font-gill-bold z-10 pointer-events-none pt-24">
+        <div className="flex flex-col items-start">
+          <span className="text-black">Время: {timeLeft}</span>
+        </div>
+        <div className="flex flex-col items-end">
+          <span className="text-black">Очки: {score}</span>
+        </div>
+        {isFrozen && <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white px-3 py-1 rounded">FROZEN!</span>}
       </div>
 
       {objects.map(obj => (
