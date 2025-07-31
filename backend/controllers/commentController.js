@@ -39,7 +39,7 @@ exports.getCommentsByNewsId = async (req, res) => {
           attributes: ['id', 'username', 'avatar']
         }
       ],
-      order: [['createdAt', 'ASC']]
+      order: [['createdAt', 'DESC']] // Изменяем порядок сортировки ответов на DESC
     });
     
     // Группируем ответы по parentId
