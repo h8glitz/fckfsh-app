@@ -98,15 +98,6 @@ const Friends = () => {
     loadReferralLink();
   }, [getReferralLink]);
 
-  // Фоновое обновление списка друзей
-  useEffect(() => {
-    const interval = setInterval(() => {
-      handleRefresh();
-    }, 30000); // 30 секунд
-
-    return () => clearInterval(interval);
-  }, []);
-
   const handleCopyLink = async () => {
     if (!referralLink) return; // Не копировать, если ссылки нет
 
