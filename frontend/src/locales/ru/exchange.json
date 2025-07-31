@@ -34,11 +34,12 @@
   },
   "playerSelect": {
     "instruction": "Выберите игрока для обмена",
-    "friendsTitle": "Друзья",
+    "friendsTitle": "Рефералы",
     "loading": "Загрузка игрока...",
-    "noFriendsQuery": "Нет друзей по запросу",
+    "noFriendsQuery": "Нет пользователей по запросу",
     "referralStatus": "Реферал",
     "userStatus": "Пользователь",
-    "noFriends": "У вас пока нет друзей."
+    "noFriends": "У вас пока нет рефералов.",
+    "loadingMore": "Загрузка..."
   }
 }

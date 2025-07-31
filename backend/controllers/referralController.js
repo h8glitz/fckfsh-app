@@ -235,7 +235,7 @@ exports.calculateReferralEarnings = async (userId, amount) => {
 exports.getFriends = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { limit = 10, offset = 0, search = '' } = req.query;
+    const { limit, offset = 0, search = '' } = req.query;
 
     const whereCondition = {
       referrerId: userId,
@@ -253,14 +253,19 @@ exports.getFriends = async (req, res) => {
     }];
 
     // Получаем рефералов пользователя с пагинацией и поиском
-    const { count, rows: myReferrals } = await Referral.findAndCountAll({
+    const findOptions = {
       where: whereCondition,
       include: includeOptions,
-      limit: parseInt(limit),
       offset: parseInt(offset),
       order: [['totalEarnings', 'DESC']],
       distinct: true,
-    });
+    };
+
+    if (limit) {
+      findOptions.limit = parseInt(limit);
+    }
+
+    const { count, rows: myReferrals } = await Referral.findAndCountAll(findOptions);
 
     // Получаем информацию о том, кто пригласил текущего пользователя
     const myReferrer = await Referral.findOne({
