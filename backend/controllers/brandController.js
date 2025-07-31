@@ -58,16 +58,27 @@ exports.createBrand = async (req, res) => {
     const { name, description } = req.body;
     const userId = req.user.id;
     
+    // Проверка обязательных полей
     if (!name) {
       return res.status(400).json({ message: 'Название бренда обязательно' });
     }
 
-    const logo = handleFileUpload(req, '/logos/default.png');
+    // Получаем логотип из запроса или используем дефолтный
+    const logo = req.file 
+      ? handleFileUpload(req, '/logos/default.png') 
+      : '/uploads/logos/default.png';
 
     // Проверка на существование бренда с таким именем
     const existingBrand = await Brand.findOne({ where: { name } });
     if (existingBrand) {
-      return res.status(400).json({ message: 'Бренд с таким именем уже существует' });
+      // Проверяем, является ли пользователь создателем или руководителем этого бренда
+      const isOwner = existingBrand.creatorId === userId;
+      const isLeader = await BrandMember.findOne({ where: { brandId: existingBrand.id, userId, role: ['руководитель', 'admin'] } });
+      if (isOwner || isLeader) {
+        return res.status(200).json({ message: 'Этот бренд уже ваш', brand: createBrandResponse(existingBrand) });
+      } else {
+        return res.status(400).json({ message: 'Бренд с таким именем уже существует' });
+      }
     }
 
     const t = await sequelize.transaction();
