@@ -9,6 +9,11 @@ const Friends = () => {
   const { user } = useAuth();
   const { getFriends, getCachedData, isLoading, getReferralLink } = useData();
   const [friends, setFriends] = useState([]);
+  const [totalFriends, setTotalFriends] = useState(0);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(5); // 5 друзей на странице
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showSearch, setShowSearch] = useState(false); // Новое состояние для отображения поиска
   const [pendingRequests, setPendingRequests] = useState([]);
   const [error, setError] = useState(null);
   const [generatingReferral, setGeneratingReferral] = useState(false);
@@ -17,20 +22,20 @@ const Friends = () => {
   const [isAnimating, setIsAnimating] = useState(false); // Новое состояние для анимации кнопки
   const { t } = useTranslation();
 
-  const friendsInfo = [
-    { icon: "/icons/invite/mailing.svg", text: t("shareReferral") },
-    { icon: "/icons/invite/present.svg", text: t("playTogether") },
-    { icon: "/icons/invite/percent.svg", text: t("getPercent") },
-  ];
-
-  // Загрузка данных с использованием кэша
+  // Эффект для загрузки друзей при изменении страницы, поиска или лимита
   useEffect(() => {
     const loadFriends = async () => {
       try {
+        const params = {
+          limit,
+          offset: (page - 1) * limit,
+          search: searchTerm,
+        };
+
         // Сначала показываем кэшированные данные если есть
-        const cachedFriends = getCachedData('friends');
-        if (cachedFriends && Array.isArray(cachedFriends)) {
-          const acceptedFriends = cachedFriends.map(friend => ({
+        const cachedData = getCachedData(`friends_${JSON.stringify(params)}`);
+        if (cachedData && Array.isArray(cachedData.friends)) {
+          const acceptedFriends = cachedData.friends.map(friend => ({
             id: friend.id,
             name: friend.username,
             avatar: friend.avatar || "/icons/avatar.svg",
@@ -38,12 +43,12 @@ const Friends = () => {
             isReferral: friend.isReferral
           }));
           setFriends(acceptedFriends);
+          setTotalFriends(cachedData.total || 0);
         }
-        
+
         // Затем загружаем актуальные данные
-        const friendsData = await getFriends();
-        
-        // Преобразуем новый формат данных в старый для совместимости
+        const friendsData = await getFriends(params, !cachedData); // Принудительное обновление, если нет кэша
+
         if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
           const acceptedFriends = friendsData.friends.map(friend => ({
             id: friend.id,
@@ -52,10 +57,12 @@ const Friends = () => {
             income: friend.potentialBonus || 0,
             isReferral: friend.isReferral
           }));
-          
+
           setFriends(acceptedFriends);
-        } else {
+          setTotalFriends(friendsData.total || 0);
+        } else if (!cachedData) { // Если нет ни новых данных, ни кэша
           setFriends([]);
+          setTotalFriends(0);
         }
         setPendingRequests([]); // В новой системе нет pending запросов
         setError(null);
@@ -66,7 +73,13 @@ const Friends = () => {
     };
 
     loadFriends();
-  }, [getFriends, getCachedData]);
+  }, [getFriends, getCachedData, page, limit, searchTerm]); // Добавляем зависимости page, limit, searchTerm
+
+  const friendsInfo = [
+    { icon: "/icons/invite/mailing.svg", text: t("shareReferral") },
+    { icon: "/icons/invite/present.svg", text: t("playTogether") },
+    { icon: "/icons/invite/percent.svg", text: t("getPercent") },
+  ];
 
   useEffect(() => {
     const loadReferralLink = async () => {
@@ -84,6 +97,15 @@ const Friends = () => {
 
     loadReferralLink();
   }, [getReferralLink]);
+
+  // Фоновое обновление списка друзей
+  useEffect(() => {
+    const interval = setInterval(() => {
+      handleRefresh();
+    }, 30000); // 30 секунд
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleCopyLink = async () => {
     if (!referralLink) return; // Не копировать, если ссылки нет
@@ -125,7 +147,12 @@ const Friends = () => {
     
     try {
       setIsRefreshing(true);
-      const friendsData = await getFriends(true); // Принудительное обновление
+      const params = {
+        limit,
+        offset: (page - 1) * limit,
+        search: searchTerm,
+      };
+      const friendsData = await getFriends(params, true); // Принудительное обновление
       
       if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
         const acceptedFriends = friendsData.friends.map(friend => ({
@@ -137,8 +164,10 @@ const Friends = () => {
         }));
         
         setFriends(acceptedFriends);
+        setTotalFriends(friendsData.total || 0);
       } else {
         setFriends([]);
+        setTotalFriends(0);
       }
       setError(null);
     } catch (err) {
@@ -161,13 +190,39 @@ const Friends = () => {
 
 
 
+  const handleSearchToggle = () => {
+    if (showSearch) {
+      setSearchTerm(''); // Очищаем поиск при закрытии
+    }
+    setShowSearch(!showSearch);
+  };
+
   return (
-    <div className="min-h-screen w-full flex justify-center bg-[#e3e2e3] overflow-y-auto">
+    <div className="min-h-screen w-full flex justify-center bg-[#e3e2e3] overflow-y-auto pt-14">
       <div className="flex flex-col items-center w-full max-w-[600px] px-0 pb-0">
-        <div className="bg-[#555] text-white text-center w-full py-4 text-lg font-extrabold rounded-none pt-[50px] relative">
-          {t("friendsTitle")}
+        <div className="text-black w-full py-2 rounded-none pt-[40px] relative flex flex-col items-center">
+          <div className="flex justify-center items-center w-full relative px-4">
+            <span className="text-3xl font-extrabold">{t("referralsTitle")}</span>
+            <button onClick={handleSearchToggle} className="p-2 absolute right-4">
+              <img src="/icons/search_player.svg" alt="Search" className="w-6 h-6" />
+            </button>
+          </div>
+          {showSearch && (
+            <div className="w-10/12 mt-4">
+              <input
+                id="search-input"
+                type="text"
+                placeholder={t("searchReferralPlaceholder")} // "Поиск реферала"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full p-2 bg-transparent border-b border-gray-400 rounded-none text-black placeholder-gray-500 focus:outline-none text-lg"
+                autoFocus
+              />
+            </div>
+          )}
         </div>
-        <div className="flex flex-col items-center bg-[#e3e2e3] w-full p-4">
+        <div className="flex flex-col items-center bg-[#e3e2e3] w-full p-4 pt-2">
+
           {/* Информационные блоки */}
           {friendsInfo.map((item, index) => (
             <div key={index} className="flex items-center w-11/12 max-w-[350px] gap-3 my-3">
@@ -256,6 +311,28 @@ const Friends = () => {
             </div>
           )}
         </div>
+        {/* Пагинация */}
+        {totalFriends > limit && (
+          <div className="flex justify-center items-center gap-4 mt-6 mb-4">
+            <button
+              onClick={() => setPage(prev => Math.max(1, prev - 1))}
+              disabled={page === 1}
+              className="px-4 py-2 bg-white text-black rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Предыдущая
+            </button>
+            <span className="text-gray-700">
+              Страница {page} из {Math.ceil(totalFriends / limit)}
+            </span>
+            <button
+              onClick={() => setPage(prev => Math.min(Math.ceil(totalFriends / limit), prev + 1))}
+              disabled={page === Math.ceil(totalFriends / limit)}
+              className="px-4 py-2 bg-white text-black rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Следующая
+            </button>
+          </div>
+        )}
       </div>
 
     </div>

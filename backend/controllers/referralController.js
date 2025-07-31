@@ -231,21 +231,37 @@ exports.calculateReferralEarnings = async (userId, amount) => {
   }
 };
 
-// Получение списка друзей (только рефералы)
+// Получение списка друзей (только рефералы) с пагинацией и поиском
 exports.getFriends = async (req, res) => {
   try {
     const userId = req.user.id;
-    
-    // Получаем рефералов пользователя
-    const myReferrals = await Referral.findAll({
-      where: { referrerId: userId },
-      include: [{
-        model: User,
-        as: 'referredUser',
-        attributes: ['id', 'username', 'avatar', 'coins', 'level']
-      }]
+    const { limit = 10, offset = 0, search = '' } = req.query;
+
+    const whereCondition = {
+      referrerId: userId,
+    };
+
+    const includeOptions = [{
+      model: User,
+      as: 'referredUser',
+      attributes: ['id', 'username', 'avatar', 'coins', 'level'],
+      where: search ? {
+        username: {
+          [Op.iLike]: `%${search}%`
+        }
+      } : undefined,
+    }];
+
+    // Получаем рефералов пользователя с пагинацией и поиском
+    const { count, rows: myReferrals } = await Referral.findAndCountAll({
+      where: whereCondition,
+      include: includeOptions,
+      limit: parseInt(limit),
+      offset: parseInt(offset),
+      order: [['totalEarnings', 'DESC']],
+      distinct: true,
     });
-    
+
     // Получаем информацию о том, кто пригласил текущего пользователя
     const myReferrer = await Referral.findOne({
       where: { referredUserId: userId },
@@ -255,7 +271,7 @@ exports.getFriends = async (req, res) => {
         attributes: ['id', 'username', 'avatar', 'coins', 'level']
       }]
     });
-    
+
     const friends = myReferrals.map(r => ({
       id: r.referredUser.id,
       username: r.referredUser.username,
@@ -266,11 +282,10 @@ exports.getFriends = async (req, res) => {
       joinedAt: r.createdAt,
       potentialBonus: r.totalEarnings || 0
     }));
-    
-    // Если у пользователя есть рефералы, показываем их
-    // Если нет рефералов, не показываем никого (согласно требованию)
+
     res.json({
       friends: friends,
+      total: count,
       referrer: myReferrer ? {
         id: myReferrer.referrer.id,
         username: myReferrer.referrer.username,

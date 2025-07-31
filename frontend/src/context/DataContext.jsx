@@ -249,7 +249,11 @@ export const DataProvider = ({ children }) => {
   }, [cache, isCacheValid]);
   
   // Функции для получения конкретных типов данных
-  const getFriends = useCallback((forceRefresh = false) => {
+  const getFriends = useCallback((params = {}, forceRefresh = false) => {
+    // Если есть параметры поиска или пагинации, не используем кэш
+    if (Object.keys(params).length > 0) {
+      return authService.getFriends(params);
+    }
     return fetchWithCache('friends', authService.getFriends, forceRefresh);
   }, [fetchWithCache]);
   
