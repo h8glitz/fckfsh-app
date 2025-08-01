@@ -11,40 +11,14 @@ const ErrorModal = ({ isOpen, onClose, message, type }) => {
     );
   }
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{background: 'rgba(0,0,0,0.22)'}}>
-      <div
-        className="flex flex-col items-center"
-        style={{
-          width: 340,
-          minHeight: 170,
-          background: '#fff',
-          borderRadius: 36,
-          boxShadow: '0 6px 32px 0 rgba(0,0,0,0.10)',
-          padding: '32px 24px 24px 24px',
-          justifyContent: 'center',
-        }}
-      >
-        <div
-          className="text-center mb-6"
-          style={{ color: '#232323', fontWeight: 800, fontSize: 20, lineHeight: 1.25, fontFamily: 'Gill Sans, Arial, sans-serif' }}
-        >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-20">
+      <div className="flex flex-col items-center justify-center bg-white rounded-[36px] shadow-lg w-[340px] min-h-[170px] p-8">
+        <div className="text-center mb-6 text-[#232323] font-extrabold text-xl leading-tight font-['Gill_Sans']">
           {displayMessage}
         </div>
         <button
           onClick={onClose}
-          style={{
-            background: '#232323',
-            color: '#fff',
-            borderRadius: 24,
-            width: 100,
-            height: 40,
-            fontWeight: 700,
-            fontSize: 18,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-            marginTop: 0,
-            letterSpacing: 0,
-            fontFamily: 'Gill Sans, Arial, sans-serif',
-          }}
+          className="bg-[#232323] text-white rounded-[24px] w-[100px] h-[40px] font-bold text-lg shadow-md font-['Gill_Sans']"
         >
           OK
         </button>
