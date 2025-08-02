@@ -19,6 +19,7 @@
   "tryAgain": "Try again",
   "brandProbablyCreated": "The brand seems to have been created despite the error!",
   "reputation": "Reputation",
+  "logoRequired": "The photo cannot be empty. Please add a brand photo.",
   "profitability": "Profitability",
   "innovation": "Innovation",
   "role": "Role",
