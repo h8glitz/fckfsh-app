@@ -8,9 +8,7 @@ const ErrorModal = ({ isOpen, onClose, message, type }) => {
     displayMessage = (
       <>
         <span className="font-gill-bold text-[#000000]">Название/описание</span>
-        <span className="font-gill-light text-[#434343]"> не может быть пустым.</span>
-        <br />
-        <span className="font-gill-light text-[#434343]">Пожалуйста, заполните данное поле.</span>
+        <span className="font-gill-light text-[#434343]"> не может быть пустым. Пожалуйста, заполните данное поле.</span>
       </>
     );
   } else {
@@ -25,8 +23,7 @@ const ErrorModal = ({ isOpen, onClose, message, type }) => {
             displayMessage
           ) : (
             <>
-              <span className="font-gill-bold text-[#000000]">Фотография не может быть пустой.</span>
-              <br />
+              <span className="font-gill-bold text-[#000000]">Фотография не может быть пустой. </span>
               <span className="font-gill-light text-[#434343]">Пожалуйста, добавьте фотографию бренда.</span>
             </>
           )}
