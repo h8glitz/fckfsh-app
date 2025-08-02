@@ -66,11 +66,11 @@ const CreateBrandPage = () => {
   const handleCreateBrand = async () => {
     // Валидация формы
     if (!brandName.trim() || !brandDescription.trim()) {
-      setModalError({ message: "", type: "text" });
+      setModalError({ message: t("brandNameRequired"), type: "text" });
       return;
     }
     if (!logoFile) {
-      setModalError({ message: "Фотография не может быть пустой. Пожалуйста, добавьте фотографию бренда.", type: undefined });
+      setModalError({ message: t("logoRequired"), type: "message" });
       return;
     }
     
