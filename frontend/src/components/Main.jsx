@@ -318,8 +318,10 @@ const Main = () => {
       console.error('Canvas element is not available for Babylon.js initialization.');
       return;
     }
-    const engine = new BABYLON.Engine(canvasRef.current, true);
+const engine = new BABYLON.Engine(canvasRef.current, true);
     const scene = new BABYLON.Scene(engine);
+    // Устанавливаем прозрачный фон для сцены Babylon.js
+    scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
     
     // Сохраняем сцену в реф
     sceneRef.current = scene;
