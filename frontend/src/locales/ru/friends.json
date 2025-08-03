@@ -1,9 +1,11 @@
 {
-  "friendsTitle": "Друзья",
+  "referralsTitle": "Рефералы",
   "shareReferral": "Делись своей реферальной ссылкой",
   "playTogether": "Играй вместе и получай награды",
   "getPercent": "Получай 1% от друзей",
   "inviteFriend": "Пригласить друга",
   "generatingLink": "Генерация ссылки...",
-  "noFriends": "У вас пока нет друзей"
-} 
+  "noFriends": "У вас пока нет друзей",
+  "searchReferralPlaceholder": "Поиск пользователя",
+  "friendStatus": "Реферал"
+}

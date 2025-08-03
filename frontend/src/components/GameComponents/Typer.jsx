@@ -195,28 +195,22 @@ const Typer = () => {
     const handleGameEnd = async () => {
       if (isGameOver && !isRewardClaimed) {
         try {
-          // ID для Typer (кликер) = 1, как указано в Games.jsx
-          const gameId = 1;
-          // Расчет награды: 2 очка = 1 глэм
-          const earnedGlams = Math.floor(score / POINTS_PER_GLAM) * 2; // Умножаем на 2 для соответствия серверному расчету
-          console.log(`Завершаем игру Typer: gameId=${gameId}, score=${score}, ожидаемые глэмы=${earnedGlams}`);
+          const gameId = 1; // ID для Typer
+          console.log(`Завершаем игру Typer: gameId=${gameId}, score=${score}`);
           
           const response = await finishMiniGame(gameId, score);
           console.log('Награда получена:', response.data);
           
-          // Всегда используем клиентский расчет (score / 10)
-          console.log(`Начисляем глэмы по клиентскому расчету: ${earnedGlams}`);
-          setGlamReward(earnedGlams);
-          
-          // Логируем ответ сервера, но не используем его
-          console.log('Ответ сервера (игнорируется):', response.data);
+          // Используем награду, полученную от сервера
+          setGlamReward(response.data.earnedCoins);
           
           setIsRewardClaimed(true);
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
-          // Даже если произошла ошибка, все равно показываем расчетное количество глэмов
-          const earnedGlams = Math.floor(score / POINTS_PER_GLAM) * 2; // Умножаем на 2 для соответствия серверному расчету
-          setGlamReward(earnedGlams);
+          // В случае ошибки можно показать 0 или расчетное значение как фолбэк
+          // Используем серверную логику для расчета фолбэка (maxReward для Typer = 30)
+          const fallbackReward = Math.floor((score / 100) * 30);
+          setGlamReward(fallbackReward);
           setIsRewardClaimed(true);
         }
       }
@@ -246,10 +240,14 @@ const Typer = () => {
         </div>
       )}
 
-      <div className="absolute top-4 left-4 flex gap-8 text-xl font-bold z-10 pointer-events-none pt-24">
-        <span className="bg-white/80 px-3 py-1 rounded">Time: {timeLeft}</span>
-        <span className="bg-white/80 px-3 py-1 rounded">Score: {score}</span>
-        {isFrozen && <span className="bg-blue-500 text-white px-3 py-1 rounded">FROZEN!</span>}
+      <div className="absolute top-4 left-0 right-0 flex justify-between items-center px-4 text-xl font-gill-bold z-10 pointer-events-none pt-24">
+        <div className="flex flex-col items-start">
+          <span className="text-black">Время: {timeLeft}</span>
+        </div>
+        <div className="flex flex-col items-end">
+          <span className="text-black">Очки: {score}</span>
+        </div>
+        {isFrozen && <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white px-3 py-1 rounded">FROZEN!</span>}
       </div>
 
       {objects.map(obj => (

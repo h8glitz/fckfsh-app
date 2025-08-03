@@ -30,6 +30,14 @@ const AdminPage = () => {
   const [approvedNews, setApprovedNews] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   
+  // Состояния для пагинации и поиска
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchTimeout, setSearchTimeout] = useState(null);
+  
   // Состояния для модального окна выдачи предмета
   const [showGiveItemModal, setShowGiveItemModal] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState(null);
@@ -83,6 +91,13 @@ const AdminPage = () => {
   const [previewImage, setPreviewImage] = useState(null);
   const [showNewItemForm, setShowNewItemForm] = useState(false);
 
+  // Обработчик переключения вкладок
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSearchQuery(''); // Сбрасываем поиск при переключении вкладки
+    setCurrentPage(1); // Сбрасываем страницу на первую
+  };
+
   useEffect(() => {
     if (activeTab === 'users') {
       fetchUsers();
@@ -92,7 +107,41 @@ const AdminPage = () => {
       fetchPendingNews();
       fetchApprovedNews();
     }
-  }, [activeTab]);
+  }, [activeTab, currentPage, itemsPerPage]);
+
+  // Эффект для отложенного поиска с задержкой (debounce)
+  useEffect(() => {
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+    
+    // Если поисковый запрос не пустой, запускаем таймер
+    if (searchQuery.trim() !== '') {
+      const timeout = setTimeout(() => {
+        if (activeTab === 'users' || activeTab === 'items') {
+          setCurrentPage(1); // Сбрасываем на первую страницу при новом поиске
+          if (activeTab === 'users') {
+            fetchUsers();
+          } else if (activeTab === 'items') {
+            fetchItems();
+          }
+        }
+      }, 500); // Задержка в 500мс для предотвращения частых запросов
+      
+      setSearchTimeout(timeout);
+    } else {
+      // Если поисковый запрос пустой, сразу делаем запрос, чтобы показать все элементы
+      if (activeTab === 'users') {
+        fetchUsers();
+      } else if (activeTab === 'items') {
+        fetchItems();
+      }
+    }
+    
+    return () => {
+      if (searchTimeout) clearTimeout(searchTimeout);
+    };
+  }, [searchQuery, activeTab]); // Зависимость от searchQuery и activeTab
 
   useEffect(() => {
     fetchBrands();
@@ -101,52 +150,40 @@ const AdminPage = () => {
   const fetchUsers = async () => {
     setIsLoading(true);
     try {
-      const response = await adminService.getAllUsers();
+      const response = await adminService.getAllUsers(currentPage, itemsPerPage, searchQuery);
       setUsers(response.users || []);
+      setTotalPages(response.totalPages || 1);
+      setTotalItems(response.totalUsers || 0);
       setIsLoading(false);
     } catch (error) {
       console.error('Ошибка при загрузке пользователей:', error);
       setIsLoading(false);
-      // Заглушка при ошибке
-      setUsers([
-        { id: 1, username: 'admin', role: 'admin', telegramId: '123456789' },
-        { id: 2, username: 'user1', role: 'user', telegramId: '987654321' },
-        { id: 3, username: 'user2', role: 'moderator', telegramId: '456789123' }
-      ]);
+      setUsers([]);
+      setTotalPages(1);
+      setTotalItems(0);
     }
   };
 
   const fetchItems = async () => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      // Получение предметов через API
-      const response = await adminService.getAllItems();
-      setItems(response);
+      const response = await adminService.getAllItems(currentPage, itemsPerPage, searchQuery);
+      if (response.items && response.totalItems !== undefined) {
+        setItems(response.items);
+        setTotalPages(response.totalPages || 1);
+        setTotalItems(response.totalItems || 0);
+      } else {
+        setItems(response);
+        setTotalPages(1);
+        setTotalItems(response.length || 0);
+      }
       setIsLoading(false);
     } catch (error) {
       console.error('Ошибка при загрузке предметов:', error);
       setIsLoading(false);
-      // Если произошла ошибка, загружаем демо-данные
-      setItems([
-        { 
-          id: 1, 
-          name: 'Кепка FCKFSH', 
-          type: 'clothing', 
-          slot: 'head',
-          rarity: 'rare', 
-          price: 1000, 
-          image: '/icons/T-shirt.png'
-        },
-        { 
-          id: 2, 
-          name: 'Худи черное', 
-          type: 'clothing', 
-          slot: 'chest',
-          rarity: 'common', 
-          price: 2000, 
-          image: '/icons/T-shirt.png'
-        }
-      ]);
+      setItems([]);
+      setTotalPages(1);
+      setTotalItems(0);
     }
   };
 
@@ -743,6 +780,101 @@ const AdminPage = () => {
     return roleNames[role] || role;
   };
 
+  // Обработчик изменения страницы
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  // Обработчик изменения количества элементов на странице
+  const handleItemsPerPageChange = (e) => {
+    setItemsPerPage(Number(e.target.value));
+    setCurrentPage(1); // Сбрасываем на первую страницу при изменении количества элементов
+  };
+
+  // Функция для очистки поискового запроса
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setCurrentPage(1);
+  };
+
+  // Компонент пагинации
+  const Pagination = () => {
+    const pageNumbers = [];
+    const maxVisiblePages = 5; // Максимальное количество отображаемых номеров страниц
+    
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+      pageNumbers.push(i);
+    }
+    
+    return (
+      <div className="flex flex-col items-center mt-6 space-y-4">
+        <div className="flex items-center space-x-1">
+          <button 
+            onClick={() => handlePageChange(1)}
+            disabled={currentPage === 1}
+            className={`px-3 py-1 rounded ${currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+          >
+            &laquo;
+          </button>
+          <button 
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+            className={`px-3 py-1 rounded ${currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+          >
+            &lsaquo;
+          </button>
+          
+          {pageNumbers.map(number => (
+            <button
+              key={number}
+              onClick={() => handlePageChange(number)}
+              className={`px-3 py-1 rounded ${currentPage === number ? 'bg-blue-700 text-white' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+            >
+              {number}
+            </button>
+          ))}
+          
+          <button 
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className={`px-3 py-1 rounded ${currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+          >
+            &rsaquo;
+          </button>
+          <button 
+            onClick={() => handlePageChange(totalPages)}
+            disabled={currentPage === totalPages}
+            className={`px-3 py-1 rounded ${currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+          >
+            &raquo;
+          </button>
+        </div>
+        <div className="flex items-center space-x-2 text-sm">
+          <span>
+            Показано {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, totalItems)} из {totalItems}
+          </span>
+          <select 
+            value={itemsPerPage} 
+            onChange={handleItemsPerPageChange}
+            className="px-2 py-1 border rounded"
+          >
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold mb-6">Административная панель</h1>
@@ -756,7 +888,7 @@ const AdminPage = () => {
       <div className="flex mb-6 border-b border-gray-200">
         {currentTabs.includes('users') && (
           <button 
-            onClick={() => setActiveTab('users')} 
+            onClick={() => handleTabChange('users')} 
             className={`px-4 py-2 font-medium ${activeTab === 'users' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
           >
             Пользователи
@@ -764,7 +896,7 @@ const AdminPage = () => {
         )}
         {currentTabs.includes('items') && (
           <button 
-            onClick={() => setActiveTab('items')} 
+            onClick={() => handleTabChange('items')} 
             className={`px-4 py-2 font-medium ${activeTab === 'items' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
           >
             Вещи
@@ -772,7 +904,7 @@ const AdminPage = () => {
         )}
         {currentTabs.includes('shop') && (
           <button 
-            onClick={() => setActiveTab('shop')} 
+            onClick={() => handleTabChange('shop')} 
             className={`px-4 py-2 font-medium ${activeTab === 'shop' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
           >
             Магазин
@@ -780,7 +912,7 @@ const AdminPage = () => {
         )}
         {currentTabs.includes('news') && (
           <button 
-            onClick={() => setActiveTab('news')} 
+            onClick={() => handleTabChange('news')} 
             className={`px-4 py-2 font-medium ${activeTab === 'news' ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-500'}`}
           >
             Новости
@@ -806,71 +938,95 @@ const AdminPage = () => {
           {activeTab === 'users' && (
             <div className="mb-8">
               <h2 className="text-xl font-semibold mb-4">Управление пользователями</h2>
-              <div className="overflow-x-auto">
-                <table className="min-w-full bg-white">
-                  <thead>
-                    <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
-                      <th className="py-3 px-6 text-left">ID</th>
-                      <th className="py-3 px-6 text-left">Имя пользователя</th>
-                      <th className="py-3 px-6 text-left">Telegram ID</th>
-                      <th className="py-3 px-6 text-left">Роль</th>
-                      <th className="py-3 px-6 text-left">Статус</th>
-                      <th className="py-3 px-6 text-center">Действия</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-gray-600">
-                    {users.map(user => (
-                      <tr key={user.id} className="border-b border-gray-200 hover:bg-gray-50">
-                        <td className="py-3 px-6 text-left">{user.id}</td>
-                        <td className="py-3 px-6 text-left">{user.username}</td>
-                        <td className="py-3 px-6 text-left">{user.telegramId}</td>
-                        <td className="py-3 px-6 text-left">
-                          <select 
-                            value={user.role} 
-                            onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                            className="px-2 py-1 border border-gray-300 rounded text-sm"
-                          >
-                            <option value="user">Пользователь</option>
-                            <option value="editor">Редактор</option>
-                            <option value="moderator">Модератор</option>
-                            <option value="admin">Администратор</option>
-                          </select>
-                        </td>
-                        <td className="py-3 px-6 text-left">
-                          <span className={`px-2 py-1 rounded text-xs ${
-                            user.isBanned ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-                          }`}>
-                            {user.isBanned ? 'Заблокирован' : 'Активен'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-6 text-center">
-                          {user.isBanned ? (
-                            <button 
-                              onClick={() => openUserModal(user, 'unban')}
-                              className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
-                            >
-                              Разблокировать
-                            </button>
-                          ) : (
-                            <button 
-                              onClick={() => openUserModal(user, 'ban')}
-                              className="bg-yellow-500 text-white active:bg-yellow-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
-                            >
-                              Заблокировать
-                            </button>
-                          )}
-                          <button 
-                            onClick={() => openUserModal(user, 'delete')}
-                            className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
-                          >
-                            Удалить
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="flex justify-between items-center mb-4">
+                <input
+                  type="text"
+                  placeholder="Поиск пользователей..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md mr-2"
+                />
+                <button
+                  onClick={handleClearSearch}
+                  className="px-4 py-2 bg-red-500 text-white rounded-md"
+                >
+                  Сбросить
+                </button>
               </div>
+              <div className="overflow-x-auto">
+                {users.length === 0 && searchQuery.trim() !== '' ? (
+                  <div className="text-center text-gray-500 py-8">
+                    Пользователь с таким ником не найден
+                  </div>
+                ) : (
+                  <table className="min-w-full bg-white">
+                    <thead>
+                      <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
+                        <th className="py-3 px-6 text-left">ID</th>
+                        <th className="py-3 px-6 text-left">Имя пользователя</th>
+                        <th className="py-3 px-6 text-left">Telegram ID</th>
+                        <th className="py-3 px-6 text-left">Роль</th>
+                        <th className="py-3 px-6 text-left">Статус</th>
+                        <th className="py-3 px-6 text-center">Действия</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-gray-600">
+                      {users.map(user => (
+                        <tr key={user.id} className="border-b border-gray-200 hover:bg-gray-50">
+                          <td className="py-3 px-6 text-left">{user.id}</td>
+                          <td className="py-3 px-6 text-left">{user.username}</td>
+                          <td className="py-3 px-6 text-left">{user.telegramId}</td>
+                          <td className="py-3 px-6 text-left">
+                            <select 
+                              value={user.role} 
+                              onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                              className="px-2 py-1 border border-gray-300 rounded text-sm"
+                            >
+                              <option value="user">Пользователь</option>
+                              <option value="editor">Редактор</option>
+                              <option value="moderator">Модератор</option>
+                              <option value="admin">Администратор</option>
+                            </select>
+                          </td>
+                          <td className="py-3 px-6 text-left">
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              user.isBanned ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+                            }`}>
+                              {user.isBanned ? 'Заблокирован' : 'Активен'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-6 text-center">
+                            {user.isBanned ? (
+                              <button 
+                                onClick={() => openUserModal(user, 'unban')}
+                                className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                              >
+                                Разблокировать
+                              </button>
+                            ) : (
+                              <button 
+                                onClick={() => openUserModal(user, 'ban')}
+                                className="bg-yellow-500 text-white active:bg-yellow-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                              >
+                                Заблокировать
+                              </button>
+                            )}
+                            <button 
+                              onClick={() => openUserModal(user, 'delete')}
+                              className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                            >
+                              Удалить
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+              
+              {/* Используем новый компонент пагинации */}
+              {totalPages > 1 && <Pagination />}
               
               {/* Модальное окно для действий с пользователями */}
               {showUserModal && selectedUser && (
@@ -960,6 +1116,23 @@ const AdminPage = () => {
                     {showNewItemForm ? 'Отмена' : 'Добавить вещь'}
                   </button>
                 )}
+              </div>
+              
+              {/* Добавляем поле поиска для предметов */}
+              <div className="flex justify-between items-center mb-4">
+                <input
+                  type="text"
+                  placeholder="Поиск предметов..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md mr-2"
+                />
+                <button
+                  onClick={handleClearSearch}
+                  className="px-4 py-2 bg-red-500 text-white rounded-md"
+                >
+                  Сбросить
+                </button>
               </div>
               
               {/* Форма для добавления новой вещи */}
@@ -1227,6 +1400,9 @@ const AdminPage = () => {
                   </tbody>
                 </table>
               </div>
+
+              {/* Используем новый компонент пагинации */}
+              <Pagination />
 
               {/* Модальное окно выдачи предмета пользователю */}
               {showGiveItemModal && (

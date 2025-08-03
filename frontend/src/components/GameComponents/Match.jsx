@@ -6,7 +6,7 @@ import GameResultModal from './GameResultModal';
 const ICON_COUNT = 10;
 const MAX_SLOT = 6;
 const STACK_OFFSET = 10;
-const LEVELS_TO_GENERATE = 6; // Изменено с 10 на 6 (уровни 0-5)
+const LEVELS_TO_GENERATE = 11; // Изменено с 10 на 6 (уровни 0-5)
 const INITIAL_TILES = 12; // Увеличили базовое количество тайлов
 
 const getRandomInt = (n) => Math.floor(Math.random() * n);
@@ -170,30 +170,31 @@ const generateLevels = (count) => {
 
 const annotateTiles = (tiles) => {
   if (!tiles.length) return [];
-  const topMap = new Map();
-  tiles.forEach((t) => {
-    const key = `${t.x},${t.y}`;
-    if (!topMap.has(key) || topMap.get(key).z < t.z) topMap.set(key, t);
-  });
 
-  return tiles.map((tile) => {
-    const key = `${tile.x},${tile.y}`;
-    const top = topMap.get(key);
-    const visible = top.id === tile.id && tile.visible !== false;
+  return tiles.map(tile => {
+    // Если плитка уже скрыта (по ней кликнули), она остается скрытой и заблокированной
+    if (tile.visible === false) {
+      return { ...tile, isLocked: true };
+    }
+
+    // Проверяем, покрыта ли плитка сверху другими видимыми плитками
     const covered = tiles.some(
       (t) => t.visible && t.x === tile.x && t.y === tile.y && t.z > tile.z
     );
+
+    // Проверяем, заблокирована ли плитка с боков другими видимыми плитками
     const leftBlock = tiles.some(
       (t) => t.visible && t.x === tile.x - 1 && t.y === tile.y && t.z === tile.z
     );
+
     const rightBlock = tiles.some(
       (t) => t.visible && t.x === tile.x + 1 && t.y === tile.y && t.z === tile.z
     );
 
+    // Плитка заблокирована, если она покрыта или зажата с обеих сторон
     return {
       ...tile,
-      visible,
-      isLocked: visible && (covered || (leftBlock && rightBlock)),
+      isLocked: covered || (leftBlock && rightBlock),
     };
   });
 };
@@ -202,8 +203,8 @@ const Match = () => {
   const navigate = useNavigate();
   const gameRef = useRef(null);
 
-  // Изменяем начальный уровень на null, чтобы контролировать инициализацию
-  const [level, setLevel] = useState(0); // Изменено с null на 0
+  // Уровень теперь начинается с 1
+  const [level, setLevel] = useState(1);
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
   const [slot, setSlot] = useState([]);
@@ -219,12 +220,13 @@ const Match = () => {
 
   // Добавляем проверку максимального уровня в startLevel
   const startLevel = useCallback(() => {
-    if (level >= LEVELS_TO_GENERATE) {
+    // Если уровень больше 11, игра окончена
+    if (level > LEVELS_TO_GENERATE) {
       setIsGameOver(true);
       return;
     }
-    
-    const raw = [...levels[level]];
+    // Используем level - 1 для доступа к массиву, т.к. уровни 1-11, а индексы 0-10
+    const raw = [...levels[level - 1]];
     if (!raw.length) {
       console.error('No tiles to render for level', level);
       return;
@@ -393,29 +395,24 @@ const Match = () => {
     const noTriple = !Object.values(symbolCounts).some((c) => c >= 3);
     console.log('end-check: noTriple=', noTriple);
 
-    // Проверяем, есть ли хотя бы один видимый тайл перед началом уровня
-    if (level === null && visibleTiles.length > 0) {
-      setLevel(0);
-      return;
-    }
 
     // Проверка на завершение игры
-    if (level >= LEVELS_TO_GENERATE - 1) {
-      if (visibleTiles.length === 0) {
+    // Проверка на полную победу в игре
+    // Проверка на полную победу в игре
+    // Проверка на завершение уровня или полную победу
+    if (layout.length > 0 && visibleTiles.length === 0) {
+      if (level === LEVELS_TO_GENERATE) {
         setModal('win');
         setIsGameOver(true);
-        return;
+      } else {
+        console.log('Level completed, advancing from level', level, 'to', level + 1);
+        setCoins((c) => c + 20);
+        setSlot([]);
+        setModal(null);
+        setLayout([]); // Очищаем layout, чтобы предотвратить повторный вызов
+        setLevel((l) => l + 1);
+        setLevelsCompleted((prev) => prev + 1);
       }
-    }
-
-    // Проверка на завершение уровня
-    if (visibleTiles.length === 0) {
-      console.log('Level completed, advancing from level', level, 'to', level + 1);
-      setCoins((c) => c + 20);
-      setSlot([]);
-      setModal(null);
-      setLevel((l) => l + 1);
-      setLevelsCompleted((prev) => prev + 1);
       return;
     }
 
@@ -436,13 +433,21 @@ const Match = () => {
       if (isGameOver && !isRewardClaimed) {
         try {
           const gameId = 2;
-          const response = await finishMiniGame(gameId, levelsCompleted * 5);
+          // `levelsCompleted` - это точное количество пройденных уровней.
+          // Это единственный источник правды для расчета награды.
+          const scoreToSend = levelsCompleted * 5;
+
+          console.log(`Завершение игры. Пройдено уровней: ${levelsCompleted}. Отправляем score: ${scoreToSend}`);
+
+          const response = await finishMiniGame(gameId, scoreToSend);
           const earnedCoins = response.data.earnedCoins;
           console.log('Награда получена:', response.data);
-          setGlamReward(earnedCoins); // Устанавливаем точное количество полученных глэмов
+          setGlamReward(earnedCoins);
           setIsRewardClaimed(true);
         } catch (error) {
           console.error('Ошибка при получении награды:', error);
+          // В случае ошибки, все равно покажем корректно рассчитанную награду
+          setGlamReward(levelsCompleted * 5);
           setIsRewardClaimed(true);
         }
       }

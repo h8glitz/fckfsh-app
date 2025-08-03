@@ -14,6 +14,7 @@ const NewsDetails = () => {
   const [newComment, setNewComment] = useState("");
   const [commentError, setCommentError] = useState("");
   const [liked, setLiked] = useState(false);
+  const [expandedReplies, setExpandedReplies] = useState({}); // Состояние для отслеживания раскрытых ответов
   const [selectedComment, setSelectedComment] = useState(null);
   const [lastClickTime, setLastClickTime] = useState(0);
   const [replyTo, setReplyTo] = useState(null);
@@ -182,6 +183,7 @@ const NewsDetails = () => {
         
         // Проверяем, что комментарий еще не добавлен в список
         setComments(prevComments => {
+          // Проверяем, существует ли уже такой комментарий
           const commentExists = prevComments.some(comment =>
             comment.id === addedComment.id ||
             (comment.content === addedComment.content &&
@@ -193,7 +195,13 @@ const NewsDetails = () => {
             return prevComments;
           }
           
-          return [addedComment, ...prevComments];
+          // Если это ответ на комментарий, добавляем его в replies соответствующего родительского комментария
+          if (replyTo) {
+            return addReplyToComment(prevComments, replyTo, addedComment);
+          } else {
+            // Если это новый комментарий верхнего уровня, добавляем его в начало массива
+            return [addedComment, ...prevComments];
+          }
         });
         
         setNewComment("");
@@ -224,7 +232,44 @@ const NewsDetails = () => {
     }
   };
 
-  const findCommentById = (id) => comments.find(comment => comment.id === id);
+  // Вспомогательная функция для поиска комментария по ID во всей вложенной структуре
+  const findCommentById = (id, commentsList = comments) => {
+    for (const comment of commentsList) {
+      if (comment.id === id) {
+        return comment;
+      }
+      if (comment.replies && comment.replies.length > 0) {
+        const found = findCommentById(id, comment.replies);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    return null;
+  };
+  
+  // Вспомогательная функция для добавления ответа в правильное место в иерархии
+  const addReplyToComment = (commentsList, parentId, reply) => {
+    return commentsList.map(comment => {
+      // Если это целевой комментарий, добавляем к нему ответ
+      if (comment.id === parentId) {
+        return {
+          ...comment,
+          replies: [...(comment.replies || []), reply]
+        };
+      }
+      
+      // Если у комментария есть ответы, рекурсивно обрабатываем их
+      if (comment.replies && comment.replies.length > 0) {
+        return {
+          ...comment,
+          replies: addReplyToComment(comment.replies, parentId, reply)
+        };
+      }
+      
+      return comment;
+    });
+  };
 
   const formatImageUrl = getImageUrl;
 
@@ -366,100 +411,96 @@ const NewsDetails = () => {
           {comments.length === 0 ? (
             <p className="text-center text-gray-500">Комментариев пока нет. Будьте первым!</p>
           ) : (
-            comments.map((comment) => {
-              // Если это ответ на другой комментарий, пропускаем (они будут показаны внутри родительских комментариев)
-              if (comment.parentId) return null;
-              
-              return (
-                <div
-                  key={comment.id}
-                  className="relative flex items-end mb-7"
-                >
-                  {/* Аватарка */}
-                  <div className="flex-shrink-0">
-                    <img
-                      src={comment.User?.avatar ? comment.User.avatar : "/icons/user_placeholder.svg"}
-                      alt="Avatar"
-                      className="h-10 w-10 rounded-full border-2 border-white"
-                    />
-                  </div>
+            comments.map(comment => renderComment(comment, 0, handleCommentClick))
+           )}
+         </div>
+       </div>
 
-                  {/* Карточка комментария */}
-                  <div className="ml-3 bg-white rounded-[2.3rem] p-4 w-[80%] min-h-[80px]">
-                    <div
-                      className="font-gill-semibold text-[18px] text-gray-800 mb-2 cursor-pointer"
-                      onClick={() => handleCommentClick(comment.id)}
-                    >
-                      {comment.User?.username || "Пользователь"}
-                    </div>
+       {/* Поле ввода комментария */}
+       <div className="pt-3 pr-3 pl-3 pb-8" style={{ backgroundColor: "#616161" }}>
+         {/* Сообщение об ошибке */}
+         {commentError && (
+           <div className="mb-2 px-4 py-2 bg-red-500 text-white text-sm rounded-[1.5rem] mx-auto max-w-md">
+             {commentError}
+           </div>
+         )}
+         <div className="flex items-center gap-2">
+           <div className="flex items-center flex-1 px-4 py-2 rounded-[2.3rem]" style={{ backgroundColor: "#343434" }}>
+             <input
+               type="text"
+               value={newComment}
+               onChange={handleCommentChange}
+               placeholder={replyTo !== null
+                 ? `Ответить на ${findCommentById(replyTo)?.User?.username || "комментарий"}`
+                 : "Писать сюда"}
+               className="flex-1 bg-transparent text-white outline-none placeholder-gray-400 font-gill-light"
+               maxLength={200} // Жесткое ограничение на уровне input
+             />
+             <div className="text-gray-400 text-xs mr-2">
+               {newComment.trim().length}/155
+             </div>
+             <button
+               onClick={handleAddComment}
+               disabled={!isAuthenticated || newComment.trim() === "" || isSubmittingComment || validateComment(newComment)}
+             >
+               <img
+                 src="/icons/send.svg"
+                 alt="Send"
+                 className={`h-6 w-6 ${!isAuthenticated || newComment.trim() === "" || isSubmittingComment || validateComment(newComment) ? "opacity-50" : "opacity-100"}`}
+               />
+             </button>
+           </div>
+         </div>
+       </div>
+     </div>
+   );
+ };
+ 
+ // Вспомогательный компонент для рендеринга комментария и его ответов
+ const renderComment = (comment, level, handleCommentClick) => {
+   const marginLeft = level * 20; // Увеличиваем отступ для каждого уровня вложенности
+   const cardBgColor = level % 2 === 0 ? 'bg-white' : 'bg-gray-100'; // Чередуем цвета фона
+   const cardWidth = 80 - (level * 10); // Уменьшаем ширину для вложенных комментариев
+   const avatarSrc = comment.User?.avatar ? comment.User.avatar : "/icons/user_placeholder.svg";
 
-                    {/* Текст комментария */}
-                    <div style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] break-words whitespace-pre-line">
-                      {comment.content}
-                    </div>
-                    
-                    {/* Ответы на этот комментарий */}
-                    {comment.replies && comment.replies.length > 0 && (
-                      <div className="mt-4 ml-4 space-y-4">
-                        {comment.replies.map(reply => (
-                          <div key={reply.id} className="bg-gray-100 rounded-[1.5rem] p-3">
-                            <div className="font-gill-semibold text-[16px] text-gray-800">
-                              {reply.User?.username || "Пользователь"}
-                            </div>
-                            <div style={{ fontFamily: 'gill-light' }} className="text-black text-[15px] leading-[1.2rem]">
-                              {reply.content}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
+   return (
+     <div key={comment.id} className="mb-7">
+       <div
+         className="relative flex items-end"
+         style={{ marginLeft: `${marginLeft}px` }}
+       >
+         {/* Аватарка */}
+         <div className="flex-shrink-0">
+           <img
+             src={avatarSrc}
+             alt="Avatar"
+             className="h-10 w-10 rounded-full border-2 border-white"
+           />
+         </div>
 
-      {/* Поле ввода комментария */}
-      <div className="pt-3 pr-3 pl-3 pb-8" style={{ backgroundColor: "#616161" }}>
-        {/* Сообщение об ошибке */}
-        {commentError && (
-          <div className="mb-2 px-4 py-2 bg-red-500 text-white text-sm rounded-[1.5rem] mx-auto max-w-md">
-            {commentError}
-          </div>
-        )}
-        
-        <div className="flex items-center gap-2">
-          <div className="flex items-center flex-1 px-4 py-2 rounded-[2.3rem]" style={{ backgroundColor: "#343434" }}>
-            <input
-              type="text"
-              value={newComment}
-              onChange={handleCommentChange}
-              placeholder={replyTo !== null
-                ? `Ответить на ${findCommentById(replyTo)?.User?.username || "комментарий"}`
-                : "Писать сюда"}
-              className="flex-1 bg-transparent text-white outline-none placeholder-gray-400 font-gill-light"
-              maxLength={200} // Жесткое ограничение на уровне input
-            />
-            <div className="text-gray-400 text-xs mr-2">
-              {newComment.trim().length}/155
-            </div>
-            <button
-              onClick={handleAddComment}
-              disabled={!isAuthenticated || newComment.trim() === "" || isSubmittingComment || validateComment(newComment)}
-            >
-              <img
-                src="/icons/send.svg"
-                alt="Send"
-                className={`h-6 w-6 ${!isAuthenticated || newComment.trim() === "" || isSubmittingComment || validateComment(newComment) ? "opacity-50" : "opacity-100"}`}
-              />
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+         {/* Карточка комментария */}
+         <div className={`ml-3 ${cardBgColor} rounded-[2.3rem] p-4 w-[${cardWidth}%] min-h-[80px]`}>
+           <div
+             className="font-gill-semibold text-[18px] text-gray-800 mb-2 cursor-pointer"
+             onClick={() => handleCommentClick(comment.id)}
+           >
+             {comment.User?.username || "Пользователь"}
+           </div>
 
-export default NewsDetails;
+           {/* Текст комментария */}
+           <div style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] break-words whitespace-pre-line">
+             {comment.content}
+           </div>
+         </div>
+       </div>
+       {/* Рендеринг ответов */}
+       {comment.replies && comment.replies.length > 0 && (
+         <div className="mt-4">
+           {comment.replies.map(reply => renderComment(reply, level + 1, handleCommentClick))}
+         </div>
+       )}
+     </div>
+   );
+ };
+
+ export default NewsDetails;

@@ -148,8 +148,9 @@ export const authService = {
   },
 
   // Методы для работы с друзьями (реферальная система)
-  getFriends: async () => {
-    return await authFetch('/referral/friends');
+  getFriends: async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return await authFetch(`/referral/friends?${query}`);
   },
 
   generateFriendReferralLink: async () => {
@@ -826,9 +827,13 @@ export const tradeService = {
 
 // Сервис для административных функций
 export const adminService = {
-  // Получение всех предметов
-  getAllItems: async () => {
-    return authFetch('/admin/items');
+  // Получение всех предметов с пагинацией и поиском
+  getAllItems: async (page = 1, limit = 10, search = '') => {
+    const params = new URLSearchParams();
+    params.append('page', page);
+    params.append('limit', limit);
+    if (search && search.trim()) params.append('search', search.trim());
+    return authFetch(`/admin/items?${params.toString()}`);
   },
   
   // Получение предмета по ID
@@ -1023,8 +1028,11 @@ export const adminService = {
   
   // Получение всех пользователей
   getAllUsers: async (page = 1, limit = 20, search = '') => {
-    const params = new URLSearchParams({ page, limit, search });
-    return authFetch(`/admin/users?${params}`);
+    const params = new URLSearchParams();
+    params.append('page', page);
+    params.append('limit', limit);
+    if (search && search.trim()) params.append('search', search.trim());
+    return authFetch(`/admin/users?${params.toString()}`);
   },
   
   // Изменение роли пользователя

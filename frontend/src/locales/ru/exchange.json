@@ -23,7 +23,6 @@
     "failCreateExchangeSuggestion": " Попробуйте еще раз позже или свяжитесь с поддержкой.",
     "myInventory": "Мой инвентарь",
     "playerInventory": "Инвентарь игрока",
-    "sendOffer": "Отправить предложение",
     "modalTitle": "Обмен предметами",
     "selectItemToGive": "Выберите предмет, который хотите отдать",
     "selectItem": "Выберите предмет",
@@ -34,11 +33,12 @@
   },
   "playerSelect": {
     "instruction": "Выберите игрока для обмена",
-    "friendsTitle": "Друзья",
+    "friendsTitle": "Рефералы",
     "loading": "Загрузка игрока...",
-    "noFriendsQuery": "Нет друзей по запросу",
+    "noFriendsQuery": "Нет пользователей по запросу",
     "referralStatus": "Реферал",
     "userStatus": "Пользователь",
-    "noFriends": "У вас пока нет друзей."
+    "noFriends": "У вас пока нет рефералов.",
+    "loadingMore": "Загрузка..."
   }
 }

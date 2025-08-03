@@ -1,18 +1,20 @@
 const User = require('../models/User');
-const { Op } = require('sequelize');
+const { Op, Sequelize } = require('sequelize');
 
 // Получить всех пользователей
 const getAllUsers = async (req, res) => {
   try {
-    const { page = 1, limit = 20, search = '' } = req.query;
+    let { page = 1, limit = 20, search = '' } = req.query;
+    search = search.trim();
     const offset = (page - 1) * limit;
 
     const whereClause = search ? {
       [Op.or]: [
         { username: { [Op.iLike]: `%${search}%` } },
-        { telegramId: { [Op.iLike]: `%${search}%` } }
+        Sequelize.literal(`CAST("telegramId" AS TEXT) ILIKE '%${search}%'`)
       ]
     } : {};
+
 
     const { count, rows: users } = await User.findAndCountAll({
       where: whereClause,
