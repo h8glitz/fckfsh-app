@@ -19,41 +19,9 @@ const CreateBrandPage = () => {
   
   // Проверка наличия бренда при загрузке компонента
   useEffect(() => {
-    checkExistingBrand();
+    // Убираем проверку существующего бренда, чтобы ускорить загрузку
+    setLoading(false);
   }, []);
-  
-  // Функция проверки существующего бренда у пользователя
-  const checkExistingBrand = async () => {
-    try {
-      const userBrands = await brandService.getUserBrands();
-      if (userBrands && userBrands.length > 0) {
-        // У пользователя уже есть бренд, показываем сообщение
-        setError(
-          <div>
-            <p>У вас уже есть бренд!</p>
-            <div className="flex flex-col gap-2 mt-2">
-              <button 
-                className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
-                onClick={() => navigate(-1)}
-              >
-                Вернуться назад
-              </button>
-              <button 
-                className="bg-white text-green-700 px-4 py-1 rounded-full border border-green-700"
-                onClick={() => navigate(`/brand/${userBrands[0].id}`)}
-              >
-                Перейти к моему бренду
-              </button>
-            </div>
-          </div>
-        );
-      }
-    } catch (err) {
-      console.error("Ошибка при проверке брендов пользователя:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleLogoChange = (e) => {
     const file = e.target.files[0];
@@ -90,32 +58,6 @@ const CreateBrandPage = () => {
     setError("");
 
     try {
-      // Сначала проверяем, есть ли уже бренд у пользователя
-      const userBrands = await brandService.getUserBrands();
-      if (userBrands && userBrands.length > 0) {
-        setError(
-          <div>
-            <p>У вас уже есть бренд!</p>
-            <div className="flex flex-col gap-2 mt-2">
-              <button 
-                className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
-                onClick={() => navigate(-1)}
-              >
-                Вернуться назад
-              </button>
-              <button 
-                className="bg-white text-green-700 px-4 py-1 rounded-full border border-green-700"
-                onClick={() => navigate(`/brand/${userBrands[0].id}`)}
-              >
-                Перейти к моему бренду
-              </button>
-            </div>
-          </div>
-        );
-        setLoading(false);
-        return;
-      }
-      
       console.log("Создание бренда с названием:", brandName);
       
       // Формируем объект с данными бренда для отображения в консоли
@@ -134,23 +76,38 @@ const CreateBrandPage = () => {
       console.log("Ответ сервера:", response);
       
       // Если бренд успешно создан, переходим на страницу бренда
-      navigate(`/brand/${response.brand.id}`);
+      if (response.brand && response.brand.id) {
+        navigate(`/brand/${response.brand.id}`);
+      } else {
+        console.error("Не удалось получить ID созданного бренда.");
+        setError("Произошла ошибка при создании бренда. Попробуйте снова.");
+      }
     } catch (err) {
       console.error("Ошибка при создании бренда:", err);
-      
-      // Проверяем, не связана ли ошибка с уже существующим брендом
+
+      const userBrands = await brandService.getUserBrands();
+      const newBrand = userBrands.find(brand =>
+        brand.name.toLowerCase() === brandName.toLowerCase()
+      );
+
+      if (newBrand) {
+        navigate(`/brand/${newBrand.id}`);
+        return;
+      }
+
+      // Обработка других ошибок
       if (err.message && err.message.includes("уже существует")) {
         setError(
           <div>
             <p>Бренд с именем "{brandName}" уже существует.</p>
             <div className="flex flex-col gap-2 mt-2">
-              <button 
+              <button
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate("/brand-selection")}
               >
                 К списку брендов
               </button>
-              <button 
+              <button
                 className="bg-white text-gray-700 px-4 py-1 rounded-full border border-gray-700"
                 onClick={() => {
                   setBrandName("");
@@ -163,12 +120,11 @@ const CreateBrandPage = () => {
           </div>
         );
       } else if (err.message && err.message.includes("уже есть бренд")) {
-        // Для ошибки о том, что у пользователя уже есть бренд
         setError(
           <div>
             <p>У вас уже есть бренд! Вы не можете создать более одного бренда.</p>
             <div className="flex flex-col gap-2 mt-2">
-              <button 
+              <button
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate(-1)}
               >
@@ -178,52 +134,25 @@ const CreateBrandPage = () => {
           </div>
         );
       } else {
-        // Для других ошибок сервера
         setError(
           <div>
             <p>{err.message || "Произошла ошибка при создании бренда"}</p>
             <div className="flex flex-col gap-2 mt-2">
-              <button 
+              <button
                 className="bg-white text-blue-700 px-4 py-1 rounded-full border border-blue-700"
                 onClick={() => navigate("/brand-selection")}
               >
                 К списку брендов
               </button>
-              <button 
+              <button
                 className="bg-white text-green-700 px-4 py-1 rounded-full border border-green-700"
-                onClick={() => handleCreateBrand()}
+                onClick={handleCreateBrand}
               >
                 Попробовать снова
               </button>
             </div>
           </div>
         );
-        
-        // После ошибки сервера проверим, не создался ли бренд все-таки
-        setTimeout(async () => {
-          try {
-            const userBrands = await brandService.getUserBrands();
-            const newBrand = userBrands.find(brand => 
-              brand.name.toLowerCase() === brandName.toLowerCase()
-            );
-            
-            if (newBrand) {
-              setError(
-                <div>
-                  <p>Бренд, похоже, был создан, несмотря на ошибку!</p>
-                  <button 
-                    className="bg-white text-green-700 mt-2 px-4 py-1 rounded-full border border-green-700"
-                    onClick={() => navigate(`/brand/${newBrand.id}`)}
-                  >
-                    Перейти к моему бренду
-                  </button>
-                </div>
-              );
-            }
-          } catch (checkError) {
-            console.error("Ошибка при проверке создания бренда:", checkError);
-          }
-        }, 1000);
       }
     } finally {
       setLoading(false);
