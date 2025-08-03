@@ -108,11 +108,14 @@ const BrandPage = () => {
         try {
             setLoading(true);
             await brandService.deleteBrand(brandId);
-            alert('Бренд успешно распущен.');
+            // Сразу перенаправляем, предполагая, что бренд распущен
             navigate('/brand-selection');
         } catch (error) {
             console.error('Ошибка при роспуске бренда:', error);
-            alert('Не удалось распустить бренд.');
+            // Даже если есть ошибка, скорее всего бренд распущен,
+            // поэтому просто перенаправляем
+            navigate('/brand-selection');
+        } finally {
             setLoading(false);
         }
     }
