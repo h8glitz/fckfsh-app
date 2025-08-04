@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '../../utils/i18n';
 import { GEMS, INITIAL_GEM_TYPES } from './gemConfig.js';
 import { finishMiniGame } from '../../services/api';
 import GameResultModal from './GameResultModal';
 
 const GemFever = () => {
+  const { t } = useTranslation('games');
   const [score, setScore] = useState(0);
   const navigate = useNavigate();
   const [currentGem, setCurrentGem] = useState(null);
@@ -370,7 +372,7 @@ const GemFever = () => {
               isOpen={true}
               score={score}
               glamReward={rewardAmount}
-              title="Игра окончена"
+              title={t('game_over')}
             />
           )}
           
@@ -379,7 +381,7 @@ const GemFever = () => {
               isOpen={true}
               score={score}
               glamReward={rewardAmount}
-              title="Победа!"
+              title={t('game_won')}
             />
           )}
         </div>
@@ -400,7 +402,7 @@ const GemFever = () => {
           
           {/* Score */}
           <div className="bg-[#333333] px-8 py-1 rounded-full text-white font-bold">
-            {score}
+            {t('score')}: {score}
           </div>
           
           {/* Next gem preview */}

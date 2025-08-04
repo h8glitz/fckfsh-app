@@ -181,14 +181,14 @@ const BrandSelectionPage = () => {
                 <div className="text-[20px] font-gill-bold text-[#4a4a4a]">{brand.name}</div>
                 <div className="flex gap-2 mt-1">
                   <div className="text-[16px] bg-[#ccc] text-[#ffffff] px-2 py-[1px] rounded-full inline-block w-fit font-gill-bold">
-                    {brand.level} ур.
+                    {brand.level} {t('levelAbbr')}
                   </div>
                 </div>
               </div>
 
               {/* Участники */}
               <div className="ml-auto text-[0px] text-right">
-                <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">Участники:</span>
+                <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">{t('members')}:</span>
                 <br />
                 <span className="text-[#494949] font-gill-bold text-[18px]">
                   {brand.membersCount || 0}/{brand.capacity || 10}
