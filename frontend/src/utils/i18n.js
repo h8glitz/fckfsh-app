@@ -43,37 +43,29 @@ console.log('Loaded translations for miniGames:', {
 });
 
 export const useTranslation = () => {
-  const { language: contextLanguage } = useSettings();
- 
-  const t = (key, options) => {
-    // Получаем язык из localStorage как основной источник, иначе из контекста
-    const storedSettings = localStorage.getItem('app-settings');
-    const language = storedSettings ? JSON.parse(storedSettings).language : contextLanguage;
+  const { language } = useSettings();
 
+  const t = (key) => {
     // Специальная обработка для miniGames.description
     if (key === "miniGames.description") {
       return language === "ru" ? "Играй и выигрывай призы!" : "Play and win prizes!";
     }
-
-    // Разбиваем ключ по точкам для поиска вложенного значения
+    
+    // Сначала проверяем, есть ли точный ключ в переводах
+    if (translations[language][key] !== undefined) {
+      return translations[language][key];
+    }
+    
+    // Если точного ключа нет, пробуем разбить по точкам и найти вложенный объект
     const keys = key.split('.');
     let translation = translations[language];
     for (const k of keys) {
       if (!translation || typeof translation !== 'object' || !(k in translation)) {
         console.warn(`Translation key "${key}" not found for language "${language}"`);
-        return key; // Возвращаем ключ, если перевод не найден
+        return key;
       }
       translation = translation[k];
     }
-
-    // Если перевод найден и является строкой, выполняем интерполяцию
-    if (typeof translation === 'string' && options) {
-      return Object.keys(options).reduce((acc, currentKey) => {
-        const regex = new RegExp(`{{${currentKey}}}`, 'g');
-        return acc.replace(regex, options[currentKey]);
-      }, translation);
-    }
-
     return translation;
   };
 
