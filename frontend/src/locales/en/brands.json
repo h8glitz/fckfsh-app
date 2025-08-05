@@ -35,5 +35,6 @@
   "admin": "Administrator",
   "play": "Play!",
   "name": "Name",
-  "noMembers": "No members"
-} 
+  "noMembers": "No members",
+  "fileTooLarge": "The image file is too large. Please select a file under 10MB."
+}
