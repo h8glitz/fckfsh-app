@@ -1,0 +1,8 @@
+{
+  "shop": {
+    "title": "Магазин",
+    "confirmPurchase": "Вы уверены, что хотите купить {{title}} за {{price}} {{currency}}?",
+    "sapphires": "сапфиров",
+    "glams": "глэмов"
+  }
+}
