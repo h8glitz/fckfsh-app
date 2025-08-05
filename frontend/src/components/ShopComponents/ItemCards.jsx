@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSettings } from "../../context/SettingsContext";
 
 // Пример данных для предметов в паках (те же, что и в Shop.jsx)
 const packItems = {
@@ -20,6 +21,7 @@ const packItems = {
 };
 
 const ItemCard = ({ id, image, title, description, price, isFree, buttonText, onPurchase, rarity, onBuy, currency = "coins" }) => {
+  const { language } = useSettings();
   const [isPackOpening, setIsPackOpening] = useState(false);
   const [packRarity, setPackRarity] = useState('COMMON');
   const [rewardItem, setRewardItem] = useState(null);
@@ -96,6 +98,39 @@ const ItemCard = ({ id, image, title, description, price, isFree, buttonText, on
     return "bg-[#555] text-white hover:bg-[#424242]"; // Серый стиль для всех кнопок
   };
 
+  const handlePurchase = () => {
+    let message;
+    if (language === 'ru') {
+      const currencyName = currency === 'donate_coins' ? 'сапфиров' : 'глэмов';
+      message = `Вы уверены, что хотите купить ${title} за ${price} ${currencyName}?`;
+    } else {
+      const currencyName = currency === 'donate_coins' ? 'sapphires' : 'glams';
+      message = `Are you sure you want to buy ${title} for ${price} ${currencyName}?`;
+    }
+
+    const tg = window.Telegram.WebApp;
+    if (tg && tg.showConfirm) {
+        tg.showConfirm(message, (confirmed) => {
+            if (confirmed) {
+                if (onBuy) {
+                    onBuy();
+                } else if (onPurchase) {
+                    onPurchase(id, currency);
+                }
+            }
+        });
+    } else {
+        // Fallback для окружения без Telegram WebApp
+        if (confirm(message)) {
+            if (onBuy) {
+                onBuy();
+            } else if (onPurchase) {
+                onPurchase(id, currency);
+            }
+        }
+    }
+  };
+ 
   return (
     <>
       <div className="flex items-stretch justify-between bg-[#f9f9f9] rounded-2xl shadow-md w-[calc(100%-40px)] mx-auto my-3 h-[155px]">
@@ -137,7 +172,7 @@ const ItemCard = ({ id, image, title, description, price, isFree, buttonText, on
           ) : (
             <div className="flex justify-end mt-auto">
               <button
-                onClick={onBuy || (() => onPurchase(id, currency))}
+                onClick={handlePurchase}
                 className={`flex items-center ${getButtonStyle()} px-3 py-1 rounded-full font-bold transition-transform duration-200 hover:scale-105`}
               >
                 <img src={getCurrencyIcon()} alt={currency === "donate_coins" ? "Сапфиры" : "Глэмы"} className="w-5 h-5 mr-1" />
