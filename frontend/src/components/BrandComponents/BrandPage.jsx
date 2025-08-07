@@ -36,7 +36,7 @@ const BrandPage = () => {
   useEffect(() => {
     const fetchBrandData = async () => {
       if (!brandId) {
-        setError("Не указан ID бренда");
+        setError(t("brandIdNotSpecified"));
         setLoading(false);
         return;
       }
@@ -74,14 +74,14 @@ const BrandPage = () => {
         setIsCurrentUserLeader(isLeader);
       } catch (err) {
         console.error("Ошибка при загрузке данных бренда:", err);
-        setError("Не удалось загрузить данные бренда");
+        setError(t("failedToLoadBrandData"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchBrandData();
-  }, [brandId]);
+  }, [brandId, t]);
 
   const handleBack = () => {
     navigate("/main");
@@ -104,7 +104,7 @@ const BrandPage = () => {
   };
 
   const handleDisbandBrand = async () => {
-    if (confirm('Вы уверены, что хотите распустить бренд? Это действие необратимо.')) {
+    if (confirm(t('confirmDisband'))) {
         try {
             setLoading(true);
             await brandService.deleteBrand(brandId);
@@ -124,7 +124,7 @@ const BrandPage = () => {
   // Функция для удаления участника
   const handleRemoveMember = async (memberId) => {
     try {
-      if (!confirm('Вы уверены, что хотите удалить этого участника из бренда?')) return;
+      if (!confirm(t('confirmDismiss'))) return;
       
       await brandService.removeMember(memberId);
       
@@ -138,7 +138,7 @@ const BrandPage = () => {
       setSelectedMemberId(null);
     } catch (error) {
       console.error('Ошибка при удалении участника:', error);
-      alert('Не удалось удалить участника');
+      alert(t('removeError'));
     }
   };
 
@@ -175,7 +175,7 @@ const BrandPage = () => {
       
       // Если это высшая роль - ничего не делаем
       if (currentRoleIndex >= ROLE_ORDER.length - 1) {
-        alert('Невозможно повысить этого участника - достигнута максимальная роль');
+        alert(t('maxRoleError'));
         return;
       }
       
@@ -183,7 +183,7 @@ const BrandPage = () => {
       const displayRole = roleToDisplay(newRole);
       console.log('Новая роль будет:', newRole, '(отображается как:', displayRole, ')');
       
-      if (!confirm(`Вы уверены, что хотите повысить этого участника до роли "${displayRole}"?`)) return;
+      if (!confirm(`${t('confirmRaise')} "${displayRole}"?`)) return;
       
       const response = await brandService.promoteMember(memberId, newRole);
       console.log('Результат повышения:', response);
@@ -205,10 +205,10 @@ const BrandPage = () => {
       }));
       
       setSelectedMemberId(null);
-      alert(`Участник ${member.User?.username} успешно повышен до роли "${displayRole}"!`);
+      alert(`${t('promoteSuccess')} "${displayRole}"!`);
     } catch (error) {
       console.error('Ошибка при повышении участника:', error);
-      alert('Не удалось повысить участника: ' + (error.message || 'Неизвестная ошибка'));
+      alert(`${t('promoteError')}: ` + (error.message || 'Неизвестная ошибка'));
     }
   };
 
@@ -232,7 +232,7 @@ const BrandPage = () => {
       
       // Если это базовая роль - ничего не делаем
       if (currentRoleIndex <= 0) {
-        alert('Невозможно понизить этого участника - достигнута базовая роль');
+        alert(t('minRoleError'));
         return;
       }
       
@@ -240,7 +240,7 @@ const BrandPage = () => {
       const displayRole = roleToDisplay(newRole);
       console.log('Новая роль будет:', newRole, '(отображается как:', displayRole, ')');
       
-      if (!confirm(`Вы уверены, что хотите понизить этого участника до роли "${displayRole}"?`)) return;
+      if (!confirm(`${t('confirmLower')} "${displayRole}"?`)) return;
       
       const response = await brandService.promoteMember(memberId, newRole); // Используем тот же метод API
       console.log('Результат понижения:', response);
@@ -262,10 +262,10 @@ const BrandPage = () => {
       }));
       
       setSelectedMemberId(null);
-      alert(`Участник ${member.User?.username} понижен до роли "${displayRole}"`);
+      alert(`${t('demoteSuccess')} "${displayRole}"`);
     } catch (error) {
       console.error('Ошибка при понижении участника:', error);
-      alert('Не удалось понизить участника: ' + (error.message || 'Неизвестная ошибка'));
+      alert(`${t('demoteError')}: ` + (error.message || 'Неизвестная ошибка'));
     }
   };
 
@@ -280,12 +280,12 @@ const BrandPage = () => {
         </div>
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 font-bold mb-2">{error || "Не удалось загрузить данные бренда"}</p>
-            <button 
+            <p className="text-red-600 font-bold mb-2">{error || t("failedToLoadBrandData")}</p>
+            <button
               onClick={() => navigate("/brand-selection")}
               className="bg-white text-[#4a4a4a] px-4 py-2 rounded-full"
             >
-              К списку брендов
+              {t("backToBrandList")}
             </button>
           </div>
         </div>
@@ -329,7 +329,7 @@ const BrandPage = () => {
         </div>
         {showEditButtons && (
           <span className="absolute bottom-[-13px] left-16 right-0 mx-auto bg-gray-300 px-2 py-1 rounded-full text-xs font-gill-bold text-[#4a4a4a] w-fit">
-            Изм.
+            {t('revise')}
           </span>
         )}
       </div>
@@ -338,15 +338,15 @@ const BrandPage = () => {
       <div className={`flex justify-center items-center mb-1 text-3xl font-gill-bold text-[#000000] ${showEditButtons ? 'ml-16' : ''}`}>
         {brandData.name}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">Изм.</span>
+          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">{t('revise')}</span>
         )}
       </div>
 
       {/* Description */}
       <div className={`flex justify-center items-center text-3xl font-gill-light text-[#000000] mb-4 ${showEditButtons ? 'ml-16' : ''}`}>
-        {brandData.description || "Нет описания"}
+        {brandData.description || t('noDescription')}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">Изм.</span>
+          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">{t('revise')}</span>
         )}
       </div>
 
@@ -419,7 +419,7 @@ const BrandPage = () => {
                       )}
                     </div>
                     <div>
-                      <h3 className="font-gill-bold text-[20px] text-[#4a4a4a]">{member.User?.username || "Пользователь"}</h3>
+                      <h3 className="font-gill-bold text-[20px] text-[#4a4a4a]">{member.User?.username || t("user")}</h3>
                       <p className="text-[14px] font-gill-bold text-[#8e8e8e]">{roleToDisplay(member.role)}</p>
                     </div>
                   </div>
@@ -442,7 +442,7 @@ const BrandPage = () => {
                               disabled={loading}
                               className="bg-[#515151] hover:bg-gray-800 text-white px-4 py-2 rounded-md text-sm w-full font-bold transition-colors disabled:opacity-50"
                           >
-                              Распустить бренд
+                              {t('disbandBrand')}
                           </button>
                         ) : (
                           <>
@@ -452,7 +452,7 @@ const BrandPage = () => {
                                 disabled={loading}
                                 className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm w-full font-bold transition-colors disabled:opacity-50"
                               >
-                                Уволить
+                                {t('dismiss')}
                               </button>
                             )}
                             
@@ -463,7 +463,7 @@ const BrandPage = () => {
                                 disabled={loading}
                                 className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm w-full font-bold transition-colors disabled:opacity-50"
                               >
-                                Понизить
+                                {t('lower')}
                               </button>
                             )}
                             
@@ -474,7 +474,7 @@ const BrandPage = () => {
                                 disabled={loading}
                                 className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm w-full font-bold transition-colors disabled:opacity-50"
                               >
-                                Повысить
+                                {t('raise')}
                               </button>
                             )}
                           </>

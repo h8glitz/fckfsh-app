@@ -30,6 +30,7 @@ exports.searchUsers = async (req, res) => {
 // Получение награды каждые 3 часа
 exports.claimReward = async (req, res) => {
   try {
+    const { language } = req.body;
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
@@ -90,9 +91,14 @@ exports.claimReward = async (req, res) => {
     await calculateReferralEarnings(userId, REWARD_AMOUNT);
     
     // Возвращаем успешный ответ с информацией
+    const finalLanguage = language || user.language || 'ru';
+    const message = finalLanguage === 'en'
+      ? `You have received ${REWARD_AMOUNT} glams!`
+      : `Вы получили ${REWARD_AMOUNT} глэмов!`;
+
     res.json({
       success: true,
-      message: `Вы получили ${REWARD_AMOUNT} глэмов!`,
+      message,
       newBalance: user.coins,
       nextRewardTime: new Date(now.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
     });
