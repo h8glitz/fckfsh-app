@@ -26,6 +26,10 @@ const CreateBrandPage = () => {
   const handleLogoChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (file.size > 10 * 1024 * 1024) { // 10 MB
+        setModalError({ message: t("fileTooLarge"), type: "message" });
+        return;
+      }
       setLogoFile(file); // Сохраняем файл для отправки
       setLogo(URL.createObjectURL(file)); // Для превью
     }
