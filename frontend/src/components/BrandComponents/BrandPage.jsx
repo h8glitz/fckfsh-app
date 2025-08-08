@@ -16,7 +16,6 @@ const ROLE_ORDER = [
   'руководитель' // Руководитель
 ];
 
-
 const BrandPage = () => {
   const navigate = useNavigate();
   const { brandId: urlBrandId } = useParams();
@@ -27,11 +26,12 @@ const BrandPage = () => {
   const [error, setError] = useState("");
   const [selectedMemberId, setSelectedMemberId] = useState(null);
   const [isCurrentUserLeader, setIsCurrentUserLeader] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState(null);
-  
+  const { getBrandDetails, isLoading: isDataLoading } = useData();
+  const { user } = useAuth();
+  const { t } = useTranslation();
+
   // Получаем ID бренда либо из URL, либо из location.state
   const brandId = urlBrandId || (location.state && location.state.brandId);
-  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchBrandData = async () => {
@@ -44,32 +44,18 @@ const BrandPage = () => {
       try {
         setLoading(true);
         
-        const [brandDetails, brandStats, profile] = await Promise.all([
-          brandService.getBrandById(brandId),
-          brandService.getBrandStats(brandId),
-          authService.getProfile()
-        ]);
-        
-        setCurrentUserId(profile.id);
-        
-        setBrandData({
-          ...brandDetails,
-          stats: brandStats
-        });
+        const details = await getBrandDetails(brandId);
+        setBrandData(details);
         
         // Проверяем, является ли текущий пользователь руководителем бренда
-        const currentUserMember = brandDetails.BrandMembers?.find(
-          member => member.User && member.User.id === profile.id
+        const currentUserMember = details.BrandMembers?.find(
+          member => member.User && member.User.id === user.id
         );
         
-        const isLeader = currentUserMember && 
-                        (currentUserMember.role === 'руководитель' || 
-                         currentUserMember.role === 'Руководитель' || 
+        const isLeader = currentUserMember &&
+                        (currentUserMember.role === 'руководитель' ||
+                         currentUserMember.role === 'Руководитель' ||
                          currentUserMember.role === 'admin');
-        
-        console.log('Текущий пользователь:', profile.id);
-        console.log('Роль в бренде:', currentUserMember?.role);
-        console.log('Является руководителем:', isLeader);
         
         setIsCurrentUserLeader(isLeader);
       } catch (err) {
@@ -80,8 +66,10 @@ const BrandPage = () => {
       }
     };
 
-    fetchBrandData();
-  }, [brandId, t]);
+    if (user) { // Загружаем данные только после получения user из AuthContext
+      fetchBrandData();
+    }
+  }, [brandId, user, t]); // Зависимости: brandId и user, t
 
   const handleBack = () => {
     navigate("/main");

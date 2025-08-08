@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const optionalAuthMiddleware = require('../middlewares/optionalAuthMiddleware');
 const brandController = require('../controllers/brandController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
 
 // Получение всех брендов
-router.get('/', brandController.getAllBrands);
+router.get('/', optionalAuthMiddleware, brandController.getAllBrands);
 
 // Получение брендов пользователя
 router.get('/user', authMiddleware, brandController.getUserBrands);

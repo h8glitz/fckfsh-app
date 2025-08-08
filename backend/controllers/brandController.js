@@ -114,6 +114,17 @@ exports.getAllBrands = async (req, res) => {
     const brands = await Brand.findAll({
       include: [{ model: User, attributes: ['id', 'username', 'avatar'], through: { attributes: [] } }]
     });
+
+    if (req.user) {
+      const userBrands = await BrandMember.findAll({ where: { userId: req.user.id } });
+      const userBrandIds = userBrands.map(b => b.brandId);
+      const brandsWithMembership = brands.map(brand => ({
+        ...createBrandResponse(brand),
+        isMember: userBrandIds.includes(brand.id)
+      }));
+      return res.status(200).json(brandsWithMembership);
+    }
+
     res.status(200).json(brands.map(brand => createBrandResponse(brand)));
   } catch (error) {
     console.error('Ошибка при получении брендов:', error);

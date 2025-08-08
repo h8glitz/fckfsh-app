@@ -169,6 +169,7 @@ export const DataProvider = ({ children }) => {
         return data;
       } catch (error) {
         console.error(`Ошибка загрузки ${cacheKey} для ID ${itemId}:`, error);
+        console.log(error);
         
         // Сбрасываем флаг загрузки
         setCache(prev => ({
@@ -230,6 +231,7 @@ export const DataProvider = ({ children }) => {
         return data;
       } catch (error) {
         console.error(`Ошибка загрузки ${cacheKey}:`, error);
+        console.log(error);
         
         // Сбрасываем флаг загрузки
         setCache(prev => ({
@@ -244,6 +246,11 @@ export const DataProvider = ({ children }) => {
         }
         
         throw error;
+      } finally {
+        setCache(prev => ({
+          ...prev,
+          [cacheKey]: { ...prev[cacheKey], loading: false }
+        }));
       }
     }
   }, [cache, isCacheValid]);
@@ -467,7 +474,7 @@ export const DataProvider = ({ children }) => {
 
 
     }
-  }, [isAuthenticated, user, getUserBalance, getFriends, getReferralStats, getUserBrands, getNewsList]);
+  }, [isAuthenticated, user]);
   
   // Настройка фоновых обновлений
   useEffect(() => {
@@ -507,7 +514,7 @@ export const DataProvider = ({ children }) => {
       Object.values(intervals.current).forEach(clearInterval);
       intervals.current = {};
     };
-  }, [isAuthenticated, getUserBalance, getFriends, getReferralStats, getUserBrands, getNewsList]);
+  }, [isAuthenticated]);
   
   // Очистка кэша при выходе из системы
   useEffect(() => {

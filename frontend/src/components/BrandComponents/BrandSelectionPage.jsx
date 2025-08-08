@@ -6,7 +6,7 @@ import { useTranslation } from "../../utils/i18n";
 
 const BrandSelectionPage = () => {
   const navigate = useNavigate();
-  const { getAllBrands, getUserBrands, getCachedData, isLoading } = useData();
+  const { getAllBrands, getUserBrands, isLoading } = useData();
   const [brands, setBrands] = useState([]);
   const [error, setError] = useState("");
   const [selectingBrand, setSelectingBrand] = useState(null);
@@ -17,24 +17,22 @@ const BrandSelectionPage = () => {
   useEffect(() => {
     const fetchBrands = async () => {
       try {
-        // Сначала показываем кэшированные данные если есть
-        const cachedBrands = getCachedData('allBrands');
-        if (cachedBrands) {
-          setBrands(cachedBrands);
-        }
-        
-        // Затем загружаем актуальные данные
         const brandsData = await getAllBrands();
-        setBrands(brandsData);
+        setBrands(brandsData || []);
         setError("");
       } catch (err) {
         console.error("Ошибка при получении брендов:", err);
         setError("Не удалось загрузить бренды");
+        const { getCachedData } = useData();
+        const cachedBrands = getCachedData('allBrands');
+        if (cachedBrands) {
+          setBrands(cachedBrands);
+        }
       }
     };
 
     fetchBrands();
-  }, [getAllBrands, getCachedData]);
+  }, []);
 
   // Функция для принудительного обновления списка брендов
   const handleRefresh = async () => {
@@ -62,15 +60,8 @@ const BrandSelectionPage = () => {
       setSelectingBrand(id);
       
       // Проверяем, не состоит ли пользователь уже в этом бренде
-      // Используем кэш если есть
-      const cachedUserBrands = getCachedData('userBrands');
-      let userBrands;
-      
-      if (cachedUserBrands) {
-        userBrands = cachedUserBrands;
-      } else {
-        userBrands = await getUserBrands();
-      }
+      // getUserBrands сама работает с кэшем
+      const userBrands = await getUserBrands();
       
       const isMember = userBrands.some(brand => brand.id.toString() === id.toString());
       
@@ -165,8 +156,8 @@ const BrandSelectionPage = () => {
               <div className="w-[80px] h-[80px] rounded-full bg-[#ddd] absolute -left-[18px] overflow-hidden flex items-center justify-center border-2 border-[#333333]">
                 {brand.logo ? (
                   <img 
-                    src={brand.logo.startsWith('uploads/logos/') 
-                      ? `${import.meta.env.VITE_API_URL}${brand.logo}` 
+                    src={brand.logo.startsWith('/uploads/logos/')
+                      ? `${import.meta.env.VITE_API_URL}${brand.logo}`
                       : brand.logo}
                     alt="avatar" 
                     className="w-full h-full object-cover" 

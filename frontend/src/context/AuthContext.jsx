@@ -42,16 +42,14 @@ export const AuthProvider = ({ children }) => {
   // При загрузке компонента пытаемся получить данные пользователя если есть токен
   useEffect(() => {
     const checkAuth = async () => {
-      if (token && !user && !isAuthenticating.current && !isCheckingAuth.current) {
+      if (token && !isAuthenticating.current && !isCheckingAuth.current) {
         isCheckingAuth.current = true;
         try {
           const userData = await authService.getProfile();
           setUser(userData);
         } catch (error) {
           console.error('Ошибка при получении профиля в checkAuth:', error);
-          // Не удаляем токен здесь, так как это уже сделано в authFetch
-          setToken(null);
-          setUser(null);
+          removeTokenService();
         } finally {
           isCheckingAuth.current = false;
         }
@@ -59,8 +57,13 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     };
 
-    checkAuth();
-  }, [token, user]);
+    if(token) {
+      checkAuth();
+    } else {
+      setUser(null);
+      setLoading(false);
+    }
+  }, [token]);
 
   // Авторизация через Telegram ID
   const loginByTelegramId = useCallback(async (telegramId, username, additionalData = {}) => {
