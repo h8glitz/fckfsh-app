@@ -11,8 +11,12 @@ import enFriends from '../locales/en/friends.json';
 import ruFriends from '../locales/ru/friends.json';
 import enBrands from '../locales/en/brands.json';
 import ruBrands from '../locales/ru/brands.json';
+
 import ruGames from '../locales/ru/games.json';
 import enGames from '../locales/en/games.json';
+import enModals from '../locales/en/modals.json';
+import ruModals from '../locales/ru/modals.json';
+
 import ruExchange from '../locales/ru/exchange.json';
 import enExchange from '../locales/en/exchange.json';
 
@@ -24,8 +28,12 @@ const translations = {
     ...enFooter,
     ...enMain,
     ...enFriends,
+
     ...enExchange,
     ...enGames
+=======
+    ...enBrands,
+    ...enModals
   },
   ru: {
     ...ruSettings,
@@ -33,8 +41,12 @@ const translations = {
     ...ruFooter,
     ...ruMain,
     ...ruFriends,
+
     ...ruExchange,
     ...ruGames
+    ...ruBrands,
+    ...ruModals,
+    ...ruExchange
   }
 };
 
