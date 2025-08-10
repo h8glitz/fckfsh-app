@@ -668,9 +668,10 @@ export const userService = {
   },
   
   // Новые методы для получения награды
-  claimReward: async () => {
+  claimReward: async (language) => {
     return await authFetch('/users/claim-reward', {
       method: 'POST',
+      body: JSON.stringify({ language }),
     });
   },
   

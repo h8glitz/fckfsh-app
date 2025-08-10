@@ -97,7 +97,7 @@ const Main = () => {
   // Получаем данные из контекста моделей
   const { avatarData, getLoadedModel, initialLoadComplete, hasLoadedModel, addLoadedModel } = useModels();
 
-  const { theme } = useSettings(); // получаем тему (можно использовать для стилей)
+  const { theme, language } = useSettings(); // получаем тему и язык
   const { user, updateUser, isAuthenticated } = useAuth(); // получаем данные пользователя из контекста авторизации
   const { getUserBalance, getCachedData, isLoading } = useData(); // получаем функции из контекста данных
   const { t } = useTranslation(); // получаем функцию перевода
@@ -633,7 +633,7 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
     
     try {
       setClaimLoading(true);
-      const response = await userService.claimReward();
+      const response = await userService.claimReward(language);
       
       if (response.success) {
         // Обновляем данные пользователя
