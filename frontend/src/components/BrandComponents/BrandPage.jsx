@@ -1,4 +1,4 @@
-Pimport React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import BrandFooter from './BrandFooter';
 import { brandService, authService } from "../../services/api";
