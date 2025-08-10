@@ -28,10 +28,8 @@ const translations = {
     ...enFooter,
     ...enMain,
     ...enFriends,
-
     ...enExchange,
-    ...enGames
-=======
+    ...enGames,
     ...enBrands,
     ...enModals
   },
@@ -41,9 +39,8 @@ const translations = {
     ...ruFooter,
     ...ruMain,
     ...ruFriends,
-
     ...ruExchange,
-    ...ruGames
+    ...ruGames,
     ...ruBrands,
     ...ruModals,
     ...ruExchange
