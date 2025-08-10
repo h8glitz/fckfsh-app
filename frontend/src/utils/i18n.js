@@ -24,7 +24,6 @@ const translations = {
     ...enFooter,
     ...enMain,
     ...enFriends,
-    ...enBrands,
     ...enExchange,
     ...enGames
   },
@@ -34,7 +33,6 @@ const translations = {
     ...ruFooter,
     ...ruMain,
     ...ruFriends,
-    ...ruBrands,
     ...ruExchange,
     ...ruGames
   }
