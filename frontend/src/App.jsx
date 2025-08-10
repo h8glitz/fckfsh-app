@@ -34,6 +34,15 @@ import { Fragment } from 'react';
 import AdminPage from './components/AdminPage'; // компонент админ-панели
 import Loading from './components/Loading'; // Импортируем новый загрузочный экран
 
+import TelegramAnalytics from '@telegram-apps/analytics'
+
+console.log('Инициализация аналитики Telegram...');
+TelegramAnalytics.init({
+   token: 'eyJhcHBfbmFtZSI6ImZja19mYXNoaW9uIiwiYXBwX3VybCI6Imh0dHBzOi8vdC5tZS9mY2tmc2hib3QiLCJhcHBfZG9tYWluIjoiaHR0cHM6Ly90Z2Zja2ZzaGFwcC5ydS8ifQ==!QhLM3eXj6/TxJbUkW270Ugogqkq8pfVZLUmhv6Cp3so=',
+   appName: 'FCK FASHION',
+});
+console.log('Аналитика Telegram успешно инициализирована.');
+
 // Импорт страниц
 // const Shop = () => <div className="p-4">Магазин</div>;
 const Friends = () => <div className="p-4">Друзья</div>;

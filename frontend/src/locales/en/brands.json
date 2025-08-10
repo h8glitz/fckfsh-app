@@ -35,5 +35,12 @@
   "admin": "Administrator",
   "play": "Play!",
   "name": "Name",
-  "noMembers": "No members"
+  "noMembers": "No members",
+  "disbandBrand": "Disband brand",
+  "disbandBrandConfirm": "Are you sure you want to disband the brand? This action is irreversible.",
+  "edit": "Edit",
+  "brandSettings": "Brand Settings",
+  "brandInfo": "Brand Information",
+  "brandMembers": "Brand Members",
+  "brandStatistics": "Brand Statistics"
 } 

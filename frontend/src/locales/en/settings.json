@@ -4,5 +4,12 @@
   "darkTheme": "Dark theme",
   "russian": "Russian",
   "english": "English",
-  "help": "Help"
+  "help": "Help",
+  "profileSettings": "Profile Settings",
+  "gameSettings": "Game Settings",
+  "languageSettings": "Language Settings",
+  "themeSettings": "Theme Settings",
+  "notificationSettings": "Notification Settings",
+  "privacySettings": "Privacy Settings",
+  "accountSettings": "Account Settings"
 } 

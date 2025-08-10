@@ -104,7 +104,7 @@ const BrandPage = () => {
   };
 
   const handleDisbandBrand = async () => {
-    if (confirm('Вы уверены, что хотите распустить бренд? Это действие необратимо.')) {
+    if (confirm(t("disbandBrandConfirm"))) {
         try {
             setLoading(true);
             await brandService.deleteBrand(brandId);
@@ -329,7 +329,7 @@ const BrandPage = () => {
         </div>
         {showEditButtons && (
           <span className="absolute bottom-[-13px] left-16 right-0 mx-auto bg-gray-300 px-2 py-1 rounded-full text-xs font-gill-bold text-[#4a4a4a] w-fit">
-            Изм.
+            {t("edit")}
           </span>
         )}
       </div>
@@ -338,7 +338,7 @@ const BrandPage = () => {
       <div className={`flex justify-center items-center mb-1 text-3xl font-gill-bold text-[#000000] ${showEditButtons ? 'ml-16' : ''}`}>
         {brandData.name}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">Изм.</span>
+          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">{t("edit")}</span>
         )}
       </div>
 
@@ -346,7 +346,7 @@ const BrandPage = () => {
       <div className={`flex justify-center items-center text-3xl font-gill-light text-[#000000] mb-4 ${showEditButtons ? 'ml-16' : ''}`}>
         {brandData.description || "Нет описания"}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">Изм.</span>
+          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">{t("edit")}</span>
         )}
       </div>
 
@@ -442,7 +442,7 @@ const BrandPage = () => {
                               disabled={loading}
                               className="bg-[#515151] hover:bg-gray-800 text-white px-4 py-2 rounded-md text-sm w-full font-bold transition-colors disabled:opacity-50"
                           >
-                              Распустить бренд
+                              {t("disbandBrand")}
                           </button>
                         ) : (
                           <>
