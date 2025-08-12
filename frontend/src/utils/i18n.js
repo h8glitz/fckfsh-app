@@ -20,6 +20,9 @@ import ruModals from '../locales/ru/modals.json';
 import ruExchange from '../locales/ru/exchange.json';
 import enExchange from '../locales/en/exchange.json';
 
+import enNews from '../locales/en/news.json';
+import ruNews from '../locales/ru/news.json';
+
 // Объединение всех файлов локализации
 const translations = {
   en: {
@@ -31,7 +34,8 @@ const translations = {
     ...enExchange,
     ...enGames,
     ...enBrands,
-    ...enModals
+    ...enModals,
+    ...enNews
   },
   ru: {
     ...ruSettings,
@@ -43,7 +47,8 @@ const translations = {
     ...ruGames,
     ...ruBrands,
     ...ruModals,
-    ...ruExchange
+    ...ruExchange,
+    ...ruNews
   }
 };
 

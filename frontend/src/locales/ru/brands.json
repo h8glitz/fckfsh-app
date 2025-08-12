@@ -42,5 +42,16 @@
   "brandSettings": "Настройки бренда",
   "brandInfo": "Информация о бренде",
   "brandMembers": "Участники бренда",
-  "brandStatistics": "Статистика бренда"
+  "brandStatistics": "Статистика бренда",
+
+  "apply": "Подать заявку",
+  "requestSent": "Заявка отправлена",
+  "requestSentSuccess": "Заявка успешно отправлена!",
+  "membersShort": "Участники:",
+  "levelShort": "ур.",
+  "noDescription": "Нет описания",
+  "backToBrands": "К списку брендов",
+  "brandLoadError": "Не удалось загрузить данные бренда",
+  "brandIdMissing": "Не указан ID бренда",
+  "requestSendError": "Не удалось отправить заявку на вступление в бренд"
 } 

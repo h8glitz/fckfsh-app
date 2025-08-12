@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { brandService } from "../../services/api";
 import Loading from "../Loading";
+import { useTranslation } from "../../utils/i18n";
 
 // Добавляем стили для анимации уведомления
 const notificationStyles = `
@@ -34,6 +35,7 @@ const BrandSelected = () => {
   const [requestSending, setRequestSending] = useState(false);
   const [requestSent, setRequestSent] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const { t } = useTranslation();
   
   // Получаем ID бренда либо из URL, либо из location.state
   const brandId = urlBrandId || (location.state && location.state.brand && location.state.brand.id);
@@ -41,7 +43,7 @@ const BrandSelected = () => {
   useEffect(() => {
     const fetchBrandData = async () => {
       if (!brandId) {
-        setError("Не указан ID бренда");
+        setError(t('brandIdMissing'));
         setLoading(false);
         return;
       }
@@ -49,24 +51,18 @@ const BrandSelected = () => {
       try {
         setLoading(true);
         
-        // Сначала проверяем, не состоит ли пользователь уже в этом бренде
         const userBrands = await brandService.getUserBrands();
         const isMember = userBrands.some(brand => brand.id.toString() === brandId.toString());
         
         if (isMember) {
-          // Если пользователь уже член бренда, перенаправляем на страницу бренда
           navigate(`/brand/${brandId}`);
           return;
         }
         
-        // Проверяем, есть ли уже отправленная заявка
         const requestStatus = await brandService.checkBrandRequestStatus(brandId);
         setRequestSent(requestStatus.hasActiveRequest);
         
-        // Получаем данные о бренде
         const brandDetails = await brandService.getBrandById(brandId);
-        
-        // Получаем статистику бренда
         const brandStats = await brandService.getBrandStats(brandId);
         
         setBrandData({
@@ -75,14 +71,14 @@ const BrandSelected = () => {
         });
       } catch (err) {
         console.error("Ошибка при загрузке данных бренда:", err);
-        setError("Не удалось загрузить данные бренда");
+        setError(t('brandLoadError'));
       } finally {
         setLoading(false);
       }
     };
 
     fetchBrandData();
-  }, [brandId, navigate]);
+  }, [brandId, navigate, t]);
 
   const handleBack = () => {
     navigate("/brand-selection");
@@ -90,27 +86,21 @@ const BrandSelected = () => {
 
   const handleSubmitRequest = async () => {
     if (!brandId) {
-      setError("Не указан ID бренда");
+      setError(t('brandIdMissing'));
       return;
     }
 
     try {
       setRequestSending(true);
-      
-      // Отправляем запрос на вступление в бренд
       await brandService.requestJoinBrand(brandId);
-      
-      // Показываем успешное сообщение
       setRequestSent(true);
       setSubmitSuccess(true);
-      
-      // Скрываем сообщение об успехе через 3 секунды
       setTimeout(() => {
         setSubmitSuccess(false);
       }, 3000);
     } catch (err) {
       console.error("Ошибка при отправке заявки:", err);
-      setError("Не удалось отправить заявку на вступление в бренд");
+      setError(t('requestSendError'));
     } finally {
       setRequestSending(false);
     }
@@ -127,12 +117,12 @@ const BrandSelected = () => {
         </div>
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 font-bold mb-2">{error || "Не удалось загрузить данные бренда"}</p>
+            <p className="text-red-600 font-bold mb-2">{error || t('brandLoadError')}</p>
             <button 
               onClick={() => navigate("/brand-selection")}
               className="bg-white text-gray-600 px-4 py-2 rounded-full"
             >
-              К списку брендов
+              {t('backToBrands')}
             </button>
           </div>
         </div>
@@ -186,7 +176,7 @@ const BrandSelected = () => {
 
       {/* Description */}
       <div className="flex justify-center items-center text-xl mb-4">
-        {brandData.description || "Нет описания"}
+        {brandData.description || t('noDescription')}
       </div>
 
       {/* Progress and Submit Request Button */}
@@ -208,18 +198,19 @@ const BrandSelected = () => {
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
-            Заявка отправлена
+            {t('requestSent')}
           </div>
         ) : (
           <button 
             onClick={handleSubmitRequest}
+            disabled={requestSending}
             className="ml-4 bg-[#424242] text-white rounded-full py-2 px-4 flex items-center hover:bg-gray-800 transition-colors"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
               <polyline points="22,6 12,13 2,6" />
             </svg>
-            Подать заявку
+            {t('apply')}
           </button>
         )}
       </div>
@@ -253,7 +244,7 @@ const BrandSelected = () => {
                 </div>
               ))
             ) : (
-              <div className="text-center text-gray-500">Нет участников</div>
+              <div className="text-center text-gray-500">{t('noMembers')}</div>
             )}
           </div>
         </div>
