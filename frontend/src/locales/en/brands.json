@@ -43,7 +43,6 @@
   "brandInfo": "Brand Information",
   "brandMembers": "Brand Members",
   "brandStatistics": "Brand Statistics",
-
   "apply": "Apply",
   "requestSent": "Request sent",
   "requestSentSuccess": "Request sent successfully!",
@@ -53,5 +52,6 @@
   "backToBrands": "Back to brands",
   "brandLoadError": "Failed to load brand data",
   "brandIdMissing": "Brand ID is not specified",
-  "requestSendError": "Failed to submit a join request"
-} 
+  "requestSendError": "Failed to submit a join request",
+  "fileTooLarge": "The image file is too large a file under 10MB."
+}

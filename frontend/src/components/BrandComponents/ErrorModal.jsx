@@ -14,11 +14,13 @@ const ErrorModal = ({ isOpen, onClose, message, type }) => {
         <span className="font-gill-light text-[#434343]">{t("errorModal.titleRequiredMessage")}</span>
       </>
     );
+  } else if (type === "message") {
+    displayMessage = <span className="font-gill-light">{message}</span>;
   } else {
     displayMessage = (
       <>
-        <span className="font-gill-bold text-[#000000]">{t("errorModal.photoRequired")}</span>
-        <span className="font-gill-light text-[#434343]">{t("errorModal.photoRequiredMessage")}</span>
+        <span className="font-gill-bold text-[#000000]">Фотография не может быть пустой. </span>
+        <span className="font-gill-light text-[#434343]">Пожалуйста, добавьте фотографию бренда.</span>
       </>
     );
   }
@@ -40,4 +42,4 @@ const ErrorModal = ({ isOpen, onClose, message, type }) => {
   );
 };
 
-export default ErrorModal; 
+export default ErrorModal;
