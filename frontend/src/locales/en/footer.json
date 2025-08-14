@@ -1,9 +1,7 @@
 {
-  "footer": {
-    "profile": "Profile",
-    "brands": "Brands",
-    "news": "News",
-    "menu": "Menu",
-    "friends": "Friends"
-  }
+  "profile": "Profile",
+  "brands": "Brands",
+  "news": "News",
+  "menu": "Menu",
+  "friends": "Friends"
 }

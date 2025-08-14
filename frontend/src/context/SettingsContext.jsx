@@ -30,14 +30,31 @@ export const SettingsProvider = ({ children }) => {
     }
   }, []);
   // Base language – берём из браузера, а при наличии tgLang переопределяем
-  const defaultLanguage = tgLang
+  const storedLang = (() => {
+    try { return localStorage.getItem('appLanguage'); } catch (_) { return null; }
+  })();
+  const defaultLanguage = storedLang || (tgLang
     ? (tgLang === 'ru' ? 'ru' : 'en')
-    : (navigator.language?.startsWith('ru') ? 'ru' : 'en');
+    : (navigator.language?.startsWith('ru') ? 'ru' : 'en'));
   // tgUserId is now managed via state (setTgUserId)
   const [language, setLanguage] = useState(defaultLanguage); // 'ru' | 'en'
+  // Helper to persist language immediately when changed via UI
+  const setLanguagePersist = (lang) => {
+    try { localStorage.setItem('appLanguage', lang); } catch (_) {}
+    setLanguage(lang);
+  };
+
+  // Persist language selection to localStorage
+  useEffect(() => {
+    try { localStorage.setItem('appLanguage', language); } catch (_) {}
+  }, [language]);
   // При получении tgLang (может появиться после инициализации WebApp) переустанавливаем язык
   useEffect(() => {
-    if (tgLang) {
+    // Проверяем, есть ли уже сохранённый язык в localStorage
+    const hasStored = (() => {
+      try { return !!localStorage.getItem('appLanguage'); } catch (_) { return false; }
+    })();
+    if (tgLang && !hasStored) {
       const tgDetected = tgLang === 'ru' ? 'ru' : 'en';
       if (tgDetected !== language) {
         console.log('🔁 Переключаем язык на Telegram language_code:', tgDetected);
@@ -56,6 +73,34 @@ export const SettingsProvider = ({ children }) => {
       if (unsubscribe) unsubscribe();
     };
   }, []);
+
+  // Fetch persisted language from backend when we have a token
+  useEffect(() => {
+    if (!authToken) return;
+    fetch('/api/telegram/language', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      }
+    })
+      .then(res => {
+        if (!res.ok) {
+          console.warn('Could not fetch persisted language, status:', res.status);
+          return null;
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (data && data.language && data.language !== language) {
+          console.log('🔁 Loaded persisted language from backend:', data.language);
+          setLanguage(data.language);
+        }
+      })
+      .catch(err => {
+        console.error('❌ Error fetching persisted language:', err);
+      });
+  }, [authToken]);
 
   // Send selected language to backend for persistence
   useEffect(() => {
@@ -85,7 +130,7 @@ export const SettingsProvider = ({ children }) => {
 
   return (
     <SettingsContext.Provider
-      value={{ theme, setTheme, language, setLanguage, soundOn, setSoundOn }}
+      value={{ theme, setTheme, language, setLanguage: setLanguagePersist, soundOn, setSoundOn }}
     >
       {children}
     </SettingsContext.Provider>

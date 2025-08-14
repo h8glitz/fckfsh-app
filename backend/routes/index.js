@@ -32,6 +32,7 @@ router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/users', adminUserRoutes);
 router.post('/telegram/language', telegramController.updateLanguage);
+router.get('/telegram/language', telegramController.getLanguage);
 router.use('/shows', showRoutes);
 router.use('/referral', referralRoutes);
 

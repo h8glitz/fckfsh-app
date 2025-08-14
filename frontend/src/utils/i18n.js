@@ -11,11 +11,14 @@ import enFriends from '../locales/en/friends.json';
 import ruFriends from '../locales/ru/friends.json';
 import enBrands from '../locales/en/brands.json';
 import ruBrands from '../locales/ru/brands.json';
-
-import ruGames from '../locales/ru/games.json';
 import enGames from '../locales/en/games.json';
+import ruGames from '../locales/ru/games.json';
 import enModals from '../locales/en/modals.json';
 import ruModals from '../locales/ru/modals.json';
+import enExchange from '../locales/en/exchange.json';
+import ruExchange from '../locales/ru/exchange.json';
+import enNews from '../locales/en/news.json';
+import ruNews from '../locales/ru/news.json';
 
 export const setLanguageFromTelegram = (tgInitData) => {
   const tgLang = tgInitData?.language_code?.toLowerCase();
@@ -24,13 +27,6 @@ export const setLanguageFromTelegram = (tgInitData) => {
   return chosenLang;
 };
 
-import ruExchange from '../locales/ru/exchange.json';
-import enExchange from '../locales/en/exchange.json';
-
-import enNews from '../locales/en/news.json';
-import ruNews from '../locales/ru/news.json';
-
-// Объединение всех файлов локализации
 const translations = {
   en: {
     ...enSettings,
@@ -42,7 +38,7 @@ const translations = {
     ...enBrands,
     ...enModals,
     ...enNews,
-    footer: enFooter
+    footer: enFooter,
   },
   ru: {
     ...ruSettings,
@@ -55,48 +51,43 @@ const translations = {
     ...ruModals,
     ...ruNews,
     footer: ruFooter,
-   
-  }
+  },
 };
 
-// Отладочная информация для проверки загрузки переводов
+// Optional debug info for miniGames translations
 console.log('Loaded translations for miniGames:', {
   ru_availableIn: translations.ru.miniGames?.availableIn,
   ru_hoursShort: translations.ru.miniGames?.hoursShort,
-  ru_minutesShort: translations.ru.miniGames?.minutesShort
+  ru_minutesShort: translations.ru.miniGames?.minutesShort,
 });
 
 export const useTranslation = () => {
   const { language } = useSettings();
 
   const t = (key) => {
-    // Специальная обработка для miniGames.description
-    if (key === "miniGames.description") {
-      return language === "ru" ? "Играй и выигрывай призы!" : "Play and win prizes!";
+    if (key === 'miniGames.description') {
+      return language === 'ru' ? 'Играй и выигрывай призы!' : 'Play and win prizes!';
     }
-    
-    // Сначала проверяем, есть ли точный ключ в переводах
+    // Direct lookup
     if (translations[language][key] !== undefined) {
       return translations[language][key];
     }
-    
-    // Если точного ключа нет, пробуем разбить по точкам и найти вложенный объект
+    // Nested keys (e.g., "footer.news")
     const keys = key.split('.');
-    let translation = translations[language];
+    let value = translations[language];
     for (const k of keys) {
-      if (!translation || typeof translation !== 'object' || !(k in translation)) {
+      if (!value || typeof value !== 'object' || !(k in value)) {
         console.warn(`Translation key "${key}" not found for language "${language}"`);
         return key;
       }
-      translation = translation[k];
+      value = value[k];
     }
-    // Если в результате получился объект, а не строка, возвращаем ключ как fallback
-    if (typeof translation === 'object') {
+    if (typeof value === 'object') {
       console.warn(`Translation for key "${key}" resolved to an object, expected string.`);
       return key;
     }
-    return translation;
+    return value;
   };
 
   return { t };
-}; 
+};
