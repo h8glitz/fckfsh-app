@@ -16,11 +16,11 @@ const Footer = () => {
   const { t } = useTranslation();
   
   const footerItems = [
-    { name: t("profile"), icon: "/icons/profile.svg", page: "main" },
-    { name: t("brands"), icon: "/icons/brands.svg", activeIcon: "/icons/brands-active.svg", page: "brand-selection" },
-    { name: t("news"), icon: "/icons/news.svg", page: "news" },
-    { name: t("menu"), icon: "/icons/menu.svg", page: "menu" },
-    { name: t("friends"), icon: "/icons/friends.svg", page: "friends" },
+    { name: t("footer.profile"), icon: "/icons/profile.svg", page: "main" },
+    { name: t("footer.brands"), icon: "/icons/brands.svg", activeIcon: "/icons/brands-active.svg", page: "brand-selection" },
+    { name: t("footer.news"), icon: "/icons/news.svg", page: "news" },
+    { name: t("footer.menu"), icon: "/icons/menu.svg", page: "menu" },
+    { name: t("footer.friends"), icon: "/icons/friends.svg", page: "friends" },
   ];
 
   // Слушаем событие успешной авторизации
@@ -95,18 +95,18 @@ const Footer = () => {
       {footerItems.map((item) => {
         const isActivePage = isActive(item.page);
         const isActiveBrandPage =
-          item.name === t("brands") && pathname === "/brand";
+          item.name === t("footer.brands") && pathname === "/brand";
 
         return (
           <Link
             key={item.page}
             to={`/${item.page}`}
-            onClick={(e) => item.name === t("brands") && handleBrandClick(e, item.page)}
+            onClick={(e) => item.name === t("footer.brands") && handleBrandClick(e, item.page)}
             className="relative flex flex-col items-center text-white text-xs"
           >
             <div
               className={`icon-container flex justify-center items-center transition-all duration-300 ease-in-out ${
-                item.name === t("news") || isActiveBrandPage
+                item.name === t("footer.news") || isActiveBrandPage
                   ? "bg-white rounded-full p-1 -mt-2 -translate-y-2 outline outline-black outline-[10px]"
                   : isActivePage 
                   ? "scale-110 brightness-125"
@@ -121,13 +121,13 @@ const Footer = () => {
                 }
                 alt={item.name}
                 className={`${
-                  item.name === t("news") || isActiveBrandPage
+                  item.name === t("footer.news") || isActiveBrandPage
                     ? "w-10 h-10"
                     : "w-8 h-8"
                 } transition-transform duration-300 ease-in-out`}
               />
             </div>
-            {item.name === t("news") && (
+            {item.name === t("footer.news") && (
               <span className="font-bold text-gray-300">{item.name}</span>
             )}
           </Link>

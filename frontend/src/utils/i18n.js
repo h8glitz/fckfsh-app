@@ -17,6 +17,13 @@ import enGames from '../locales/en/games.json';
 import enModals from '../locales/en/modals.json';
 import ruModals from '../locales/ru/modals.json';
 
+export const setLanguageFromTelegram = (tgInitData) => {
+  const tgLang = tgInitData?.language_code?.toLowerCase();
+  const chosenLang = tgLang === 'ru' ? 'ru' : 'en';
+  try { localStorage.setItem('appLanguage', chosenLang); } catch (_) {}
+  return chosenLang;
+};
+
 import ruExchange from '../locales/ru/exchange.json';
 import enExchange from '../locales/en/exchange.json';
 
@@ -28,27 +35,27 @@ const translations = {
   en: {
     ...enSettings,
     ...enMenu,
-    ...enFooter,
     ...enMain,
     ...enFriends,
     ...enExchange,
     ...enGames,
     ...enBrands,
     ...enModals,
-    ...enNews
+    ...enNews,
+    footer: enFooter
   },
   ru: {
     ...ruSettings,
     ...ruMenu,
-    ...ruFooter,
     ...ruMain,
     ...ruFriends,
     ...ruExchange,
     ...ruGames,
     ...ruBrands,
     ...ruModals,
-    ...ruExchange,
-    ...ruNews
+    ...ruNews,
+    footer: ruFooter,
+   
   }
 };
 
@@ -82,6 +89,11 @@ export const useTranslation = () => {
         return key;
       }
       translation = translation[k];
+    }
+    // Если в результате получился объект, а не строка, возвращаем ключ как fallback
+    if (typeof translation === 'object') {
+      console.warn(`Translation for key "${key}" resolved to an object, expected string.`);
+      return key;
     }
     return translation;
   };

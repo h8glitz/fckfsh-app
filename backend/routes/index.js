@@ -1,4 +1,6 @@
 const express = require('express');
+const authMiddleware = require('../middlewares/authMiddleware');
+const telegramController = require('../controllers/telegramController');
 const router = express.Router();
 
 // Импортируем маршруты
@@ -29,6 +31,7 @@ router.use('/trades', tradeRoutes);
 router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/users', adminUserRoutes);
+router.post('/telegram/language', telegramController.updateLanguage);
 router.use('/shows', showRoutes);
 router.use('/referral', referralRoutes);
 

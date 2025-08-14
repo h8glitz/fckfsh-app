@@ -3,41 +3,52 @@ const { User } = require('../models');
 const { getJwtSecret } = require('../utils/jwtHelper');
 
 module.exports = async (req, res, next) => {
-  console.log('--- Auth Middleware ---');
+  console.log('--- Auth Middleware start ---');
   const authHeader = req.headers.authorization;
 
+  // Try token first
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    console.log('Auth failed: No token or incorrect format.');
+    console.warn('Auth failed: No token or incorrect format.');
+
+    // Fallback: use telegramId from request body
+    const telegramId = req.body?.telegramId;
+    if (telegramId) {
+      const user = await User.findOne({ where: { telegramId } });
+      if (user) {
+        console.log('Auth fallback: found user by telegramId', telegramId);
+        req.user = user;
+        return next();
+      }
+      console.warn('Auth fallback failed: telegramId not found');
+    }
+
     return res.status(401).json({ message: 'Требуется авторизация: токен отсутствует или имеет неверный формат' });
   }
 
   const token = authHeader.split(' ')[1];
-  console.log('Token received:', token.substring(0, 15) + '...');
+  console.log('Auth token (first 15 chars):', token.substring(0, 15) + '...');
 
   try {
     const decoded = jwt.verify(token, getJwtSecret());
-    console.log('Token decoded successfully. User ID:', decoded.id);
+    console.log('Token decoded, user ID:', decoded.id);
 
     const user = await User.findByPk(decoded.id, {
       attributes: { exclude: ['password'] }
     });
 
     if (!user) {
-      console.log(`Auth failed: User with ID ${decoded.id} not found in database.`);
+      console.warn(`Auth failed: User with ID ${decoded.id} not found in database.`);
       return res.status(401).json({ message: 'Пользователь не найден' });
     }
 
     console.log('User found and attached to request:', user.username);
-    req.user = user; // Прикрепляем всего пользователя к запросу
+    req.user = user;
     next();
-
   } catch (error) {
-    console.error('Auth failed with error:', error.name, error.message);
-    
+    console.error('Auth error:', error.name, error.message);
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ message: 'Токен истек' });
     }
-    
     return res.status(401).json({ message: 'Недействительный токен' });
   }
-}; 
+};
