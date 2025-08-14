@@ -4,7 +4,8 @@ const SettingsContext = createContext();
 
 export const SettingsProvider = ({ children }) => {
   const [theme, setTheme] = useState('light'); // 'light' | 'dark'
-  const [language, setLanguage] = useState('ru'); // 'ru' | 'en'
+  const defaultLanguage = navigator.language?.startsWith('ru') ? 'ru' : 'en';
+  const [language, setLanguage] = useState(defaultLanguage); // 'ru' | 'en'
   const [soundOn, setSoundOn] = useState(true);
 
   return (

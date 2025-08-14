@@ -397,17 +397,21 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
         applyLightToAllMeshes(scene);
 
         // Загрузка ранее экипированных предметов после загрузки аватара
-        userItemService.getUserEquippedItems(user.id)
-          .then(result => {
-            const itemsBySlot = result.equippedItems;
-            Object.entries(itemsBySlot).forEach(([slot, items]) => {
-              items.forEach(item => {
-                const modelPath = item.model3d;
-                handleEquipItem(slot, modelPath);
+        if (user?.id) {
+          userItemService.getUserEquippedItems(user.id)
+            .then(result => {
+              const itemsBySlot = result.equippedItems;
+              Object.entries(itemsBySlot).forEach(([slot, items]) => {
+                items.forEach(item => {
+                  const modelPath = item.model3d;
+                  handleEquipItem(slot, modelPath);
+                });
               });
-            });
-          })
-          .catch(err => console.error('Ошибка загрузки экипированных предметов:', err));
+            })
+            .catch(err => console.error('Ошибка загрузки экипированных предметов:', err));
+        } else {
+          console.warn('User not logged in – skipping loading equipped items.');
+        }
       },
       (progress) => {
         // Загрузка модели отслеживается через прогресс
@@ -445,7 +449,7 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
         }, 0);
       }
     };
-  }, [initialLoadComplete, user.id]); // Убрана зависимость от lightSettings
+  }, [initialLoadComplete, user?.id]); // Убрана зависимость от lightSettings, добавлена безопасная проверка
 
   // Отдельный useEffect для обновления света при изменении lightSettings
   useEffect(() => {
