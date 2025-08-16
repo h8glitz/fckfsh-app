@@ -65,13 +65,26 @@ const BrandSelected = () => {
         
         // Получаем данные о бренде
         const brandDetails = await brandService.getBrandById(brandId);
-        
         // Получаем статистику бренда
         const brandStats = await brandService.getBrandStats(brandId);
-        
+        // Получаем уровни участников бренда
+        const memberLevels = await brandService.getBrandMemberLevels(brandId);
+        // Слияние уровней в данные участников
+        const membersWithLevels = (brandDetails.BrandMembers || []).map(member => {
+          const lvlInfo = memberLevels.find(l => l.userId === member.userId);
+          const level = lvlInfo?.level ?? member.User?.level ?? 1;
+          return {
+            ...member,
+            User: {
+              ...member.User,
+              level
+            }
+          };
+        });
         setBrandData({
           ...brandDetails,
-          stats: brandStats
+          stats: brandStats,
+          BrandMembers: membersWithLevels
         });
       } catch (err) {
         console.error("Ошибка при загрузке данных бренда:", err);
@@ -180,7 +193,7 @@ const BrandSelected = () => {
       </div>
 
       {/* Brand Name */}
-      <div className="flex justify-center items-center mb-1 text-3xl font-bold">
+      <div className="flex justify-center items-center mb-1 text-3xl font-gill-bold">
         {brandData.name}
       </div>
 
@@ -213,12 +226,9 @@ const BrandSelected = () => {
         ) : (
           <button 
             onClick={handleSubmitRequest}
-            className="ml-4 bg-[#424242] text-white rounded-full py-2 px-4 flex items-center hover:bg-gray-800 transition-colors"
+            className="ml-4 bg-[#424242] font-gill-semibold text-white rounded-full py-2 px-4 flex items-center hover:bg-gray-800 transition-colors"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-              <polyline points="22,6 12,13 2,6" />
-            </svg>
+            <img src="/icons/CONVERT.svg" alt="Convert" className="h-4 w-5 mr-2" />
             Подать заявку
           </button>
         )}
@@ -230,24 +240,27 @@ const BrandSelected = () => {
           <div className="space-y-3 w-full">
             {brandData.BrandMembers && brandData.BrandMembers.length > 0 ? (
               brandData.BrandMembers.map((member, idx) => (
-                <div key={idx} className="flex justify-between items-center bg-white p-3 rounded-full shadow-md">
+                <div key={idx} className="flex justify-between items-center bg-white p-1.5 rounded-full">
                   <div className="flex items-center">
-                    <div className="w-10 h-10 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-hidden">
-                      {member.User?.avatar ? (
-                        <img 
-                          src={member.User.avatar.startsWith('/avatars/') 
-                            ? `${import.meta.env.VITE_API_URL}${member.User.avatar}` 
-                            : member.User.avatar} 
-                          alt={member.User.username} 
-                          className="w-full h-full object-cover" 
-                        />
-                      ) : (
-                        member.User?.username.charAt(0).toUpperCase() || "?"
-                      )}
+                    <div className="relative w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-visible">
+                      <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                        {member.User?.avatar ? (
+                          <img
+                            src={member.User.avatar.startsWith('/avatars/')
+                              ? `${import.meta.env.VITE_API_URL}${member.User.avatar}`
+                              : member.User.avatar}
+                            alt={member.User.username}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-lg">{member.User?.username.charAt(0).toUpperCase() || "?"}</span>
+                        )}
+                      </div>
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">{member?.User?.level ?? '1'}</div>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-md">{member.User?.username || "Пользователь"}</h3>
-                      <p className="text-sm text-gray-500">{member.role}</p>
+                    <div className="ml-1" >
+                      <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">{member.User?.username || "Пользователь"}</h3>
+                      <p className="font-gill-bold text-base -mt-2 ml-1.4 text-gray-500">{member.role}</p>
                     </div>
                   </div>
                 </div>

@@ -273,6 +273,10 @@ export const brandService = {
   getBrandStats: async (brandId) => {
     return authFetch(`/brands/${brandId}/stats`);
   },
+  // Получение уровней участников бренда
+  getBrandMemberLevels: async (brandId) => {
+    return authFetch(`/brands/${brandId}/member-levels`);
+  },
   
   inviteUser: async (brandId, userId, role) => {
     return authFetch('/brands/invite', {

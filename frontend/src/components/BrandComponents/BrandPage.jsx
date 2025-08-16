@@ -401,26 +401,29 @@ const BrandPage = () => {
           <div className="space-y-3 w-full">
             {brandData.BrandMembers && brandData.BrandMembers.length > 0 ? (
               brandData.BrandMembers.map((member, idx) => (
-                <div key={idx} className="flex justify-between items-center bg-white p-3 rounded-full relative">
+                <div key={idx} className="flex justify-between items-center bg-white p-2 rounded-full relative">
                   <div 
                     className="flex items-center w-full"
                   >
-                    <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-hidden">
-                      {member.User?.avatar ? (
-                        <img 
-                          src={member.User.avatar.startsWith('/avatars/') 
-                            ? `${import.meta.env.VITE_API_URL}${member.User.avatar}` 
-                            : member.User.avatar} 
-                          alt={member.User.username} 
-                          className="w-full h-full object-cover" 
-                        />
-                      ) : (
-                        member.User?.username.charAt(0).toUpperCase() || "😕"
-                      )}
+                    <div className="relative w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-visible">
+                      <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                        {member.User?.avatar ? (
+                          <img
+                            src={member.User.avatar.startsWith('/avatars/')
+                              ? `${import.meta.env.VITE_API_URL}${member.User.avatar}`
+                              : member.User.avatar}
+                            alt={member.User.username}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-lg">{member.User?.username.charAt(0).toUpperCase() || "?"}</span>
+                        )}
+                      </div>
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">{member?.User?.level ?? '1'}</div>
                     </div>
-                    <div>
-                      <h3 className="font-gill-bold text-[20px] text-[#4a4a4a]">{member.User?.username || "Пользователь"}</h3>
-                      <p className="text-[14px] font-gill-bold text-[#8e8e8e]">{roleToDisplay(member.role)}</p>
+                    <div className="ml-1" >
+                      <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">{member.User?.username || "Пользователь"}</h3>
+                      <p className="font-gill-bold text-base -mt-2 ml-1.4 text-gray-500">{member.role}</p>
                     </div>
                   </div>
                   {showEditButtons && (

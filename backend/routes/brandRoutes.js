@@ -65,4 +65,5 @@ router.post('/referral/process', authMiddleware, brandController.processReferral
 // Проверка статуса заявки на вступление в бренд
 router.get('/request-status/:brandId', authMiddleware, brandController.checkRequestStatus);
 
-module.exports = router; 
+router.get('/:brandId/member-levels', authMiddleware, brandController.getBrandMemberLevels);
+module.exports = router;

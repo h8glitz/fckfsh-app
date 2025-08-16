@@ -110,7 +110,7 @@ exports.getAllBrands = async (req, res) => {
 exports.getBrandById = async (req, res) => {
   try {
     const brand = await Brand.findByPk(req.params.id, {
-      include: [{ model: BrandMember, include: [{ model: User, attributes: ['id', 'username', 'avatar'] }] }]
+      include: [{ model: BrandMember, include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }] }]
     });
 
     if (!brand) {
@@ -816,3 +816,23 @@ exports.checkRequestStatus = async (req, res) => {
     res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
+// Получение уровней участников бренда
+exports.getBrandMemberLevels = async (req, res) => {
+  try {
+    const brandId = req.params.brandId;
+    const members = await BrandMember.findAll({
+      where: { brandId },
+      include: [{ model: User, attributes: ['id', 'level'] }]
+    });
+    const result = members.map(m => ({
+      userId: m.userId,
+      level: m.User?.level ?? 1
+    }));
+    res.status(200).json(result);
+  } catch (error) {
+    console.error('Ошибка при получении уровней участников бренда:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
+  }
+};
+
+module.exports = exports;
