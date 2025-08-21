@@ -227,7 +227,7 @@ export default function RequestsInterface() {
                   <div>
                     <p className="font-medium">{request.username}</p>
                     <div className="bg-[#898989] rounded-full px-2 py-0.5 inline-block">
-                      <span className="text-[12px] text-white">{request.level} ур.</span>
+                      <span className="text-[12px] text-white">{request.level} {t('levelShort')}</span>
                     </div>
                   </div>
                 </div>

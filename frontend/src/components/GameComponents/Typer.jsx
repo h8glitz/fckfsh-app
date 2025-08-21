@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '../../utils/i18n';
 import { finishMiniGame } from '../../services/api';
 import GameResultModal from './GameResultModal';
 
@@ -89,6 +90,7 @@ const FallingObject = React.memo(({ obj, onClick, paused }) => {
 
 const Typer = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation('games');
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [score, setScore] = useState(0);
   const [objects, setObjects] = useState([]);
@@ -242,12 +244,12 @@ const Typer = () => {
 
       <div className="absolute top-4 left-0 right-0 flex justify-between items-center px-4 text-xl font-gill-bold z-10 pointer-events-none pt-24">
         <div className="flex flex-col items-start">
-          <span className="text-black">Время: {timeLeft}</span>
+          <span className="text-black">{t('time')}: {timeLeft}</span>
         </div>
         <div className="flex flex-col items-end">
-          <span className="text-black">Очки: {score}</span>
+          <span className="text-black">{t('score')}: {score}</span>
         </div>
-        {isFrozen && <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white px-3 py-1 rounded">FROZEN!</span>}
+        {isFrozen && <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white px-3 py-1 rounded">{t('frozen')}</span>}
       </div>
 
       {objects.map(obj => (
@@ -259,7 +261,7 @@ const Typer = () => {
         isOpen={isGameOver}
         score={score}
         glamReward={glamReward}
-        title="Игра завершена"
+        title={t('game_over')}
       />
     </div>
   );

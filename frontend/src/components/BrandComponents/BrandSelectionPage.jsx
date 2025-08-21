@@ -17,13 +17,10 @@ const BrandSelectionPage = () => {
   useEffect(() => {
     const fetchBrands = async () => {
       try {
-        // Сначала показываем кэшированные данные если есть
         const cachedBrands = getCachedData('allBrands');
         if (cachedBrands) {
           setBrands(cachedBrands);
         }
-        
-        // Затем загружаем актуальные данные
         const brandsData = await getAllBrands();
         setBrands(brandsData);
         setError("");
@@ -36,13 +33,12 @@ const BrandSelectionPage = () => {
     fetchBrands();
   }, [getAllBrands, getCachedData]);
 
-  // Функция для принудительного обновления списка брендов
   const handleRefresh = async () => {
     if (isRefreshing) return;
     
     try {
       setIsRefreshing(true);
-      const brandsData = await getAllBrands(true); // Принудительное обновление
+      const brandsData = await getAllBrands(true);
       setBrands(brandsData);
       setError("");
     } catch (err) {
@@ -60,9 +56,6 @@ const BrandSelectionPage = () => {
   const handleSelectBrand = async (id) => {
     try {
       setSelectingBrand(id);
-      
-      // Проверяем, не состоит ли пользователь уже в этом бренде
-      // Используем кэш если есть
       const cachedUserBrands = getCachedData('userBrands');
       let userBrands;
       
@@ -75,10 +68,8 @@ const BrandSelectionPage = () => {
       const isMember = userBrands.some(brand => brand.id.toString() === id.toString());
       
       if (isMember) {
-        // Если пользователь уже член бренда, перенаправляем на страницу бренда
         navigate(`/brand/${id}`);
       } else {
-        // Если не член, перенаправляем на страницу подачи заявки
         navigate(`/brand-selected`, {
           state: {
             brand: { id }
@@ -87,7 +78,6 @@ const BrandSelectionPage = () => {
       }
     } catch (err) {
       console.error("Ошибка при проверке членства в бренде:", err);
-      // В случае ошибки всё равно перенаправляем на BrandSelected
       navigate(`/brand-selected`, {
         state: {
           brand: { id }
@@ -102,10 +92,10 @@ const BrandSelectionPage = () => {
     try {
       setJoiningBrand(brandId);
       await brandService.requestJoinBrand(brandId);
-      navigate("/main", { state: { message: "Заявка на вступление отправлена!" } });
+      navigate("/main", { state: { message: t('requestSentSuccess') } });
     } catch (err) {
       console.error("Ошибка при отправке заявки:", err);
-      setError(err.message || "Не удалось отправить заявку на вступление");
+      setError(err.message || t('requestSendError'));
     } finally {
       setJoiningBrand(null);
     }
@@ -113,7 +103,7 @@ const BrandSelectionPage = () => {
 
 
   return (
-    <div className="font-sans bg-[#f0f0f0] min-h-screen flex flex-col items-center">
+    <div className="font-sанс bg-[#f0f0f0] min-h-screen flex flex-col items-center">
       <div className="bg-[#e6e6e6] w-full max-w-md flex-1 px-4 pt-24 pb-8 flex flex-col items-center relative overflow-hidden">
         {/* Заголовок и кнопка добавления */}
         <div className="w-full max-w-[90%] flex items-center justify-between mb-4 relative">
@@ -153,42 +143,20 @@ const BrandSelectionPage = () => {
           </div>
         )}
 
-        {/* Список брендов */}
-        <div className="flex-1 w-full flex flex-col items-center overflow-y-auto pb-20 pt-2">
-          {brands.length > 0 && brands.map((brand) => (
-            <div
-              key={brand.id}
-              onClick={() => selectingBrand !== brand.id && handleSelectBrand(brand.id)}
-              className={`bg-white p-2 pl-[55px] pr-4 rounded-[2.3rem] w-[100%] max-w-[90%] relative mb-6 cursor-pointer transition-all duration-200 hover:-translate-y-[2px] hover:shadow-md flex items-center ${selectingBrand === brand.id ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              {/* Аватар */}
-              <div className="w-[80px] h-[80px] rounded-full bg-[#ddd] absolute -left-[18px] overflow-hidden flex items-center justify-center border-2 border-[#333333]">
-                {brand.logo ? (
-                  <img 
-                    src={brand.logo.startsWith('uploads/logos/') 
-                      ? `${import.meta.env.VITE_API_URL}${brand.logo}` 
-                      : brand.logo}
-                    alt="avatar" 
-                    className="w-full h-full object-cover" 
-                  />
-                ) : (
-                  <div className="text-[36px] font-bold text-[#555]">{brand.name.charAt(0)}</div>
-                )}
-              </div>
-
-              {/* Информация о бренде */}
-              <div className="ml-4 flex flex-col justify-center">
-                <div className="text-[20px] font-gill-bold text-[#4a4a4a]">{brand.name}</div>
-                <div className="flex gap-2 mt-1">
-                  <div className="text-[16px] bg-[#ccc] text-[#ffffff] px-2 py-[1px] rounded-full inline-block w-fit font-gill-bold">
-                    {brand.level} ур.
-                  </div>
+        {/* Список */}
+        <div className="w-full max-w-[90%] space-y-3">
+          {brands.map((brand) => (
+            <div key={brand.id} className="bg-white rounded-full p-4 flex items-center cursor-pointer" onClick={() => handleSelectBrand(brand.id)}>
+              <div className="w-16 h-16 rounded-full bg-gray-300 overflow-hidden mr-4"></div>
+              <div className="flex-1">
+                <div className="text-[#444] font-gill-bold text-[20px]">{brand.name}</div>
+                <div className="text-[#5f5f5f] font-gill-semibold text-[14px]">
+                  {brand.level} {t('levelShort')}
                 </div>
               </div>
 
-              {/* Участники */}
               <div className="ml-auto text-[0px] text-right">
-                <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">Участники:</span>
+                <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">{t('membersShort')}</span>
                 <br />
                 <span className="text-[#494949] font-gill-bold text-[18px]">
                   {brand.membersCount || 0}/{brand.capacity || 10}

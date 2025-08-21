@@ -1,9 +1,11 @@
 {
-  "friendsTitle": "Friends",
+  "referralsTitle": "Referrals",
   "shareReferral": "Share your referral link",
   "playTogether": "Play together and earn rewards",
-  "getPercent": "Get 1% from friends",
+  "getPercent": "Get 1% from referrals",
   "inviteFriend": "Invite a friend",
   "generatingLink": "Generating link...",
-  "noFriends": "You have no friends yet"
+  "searchReferralPlaceholder": "Search a user",
+  "noFriends": "You have no referrals yet",
+  "friendStatus": "Referral"
 } 

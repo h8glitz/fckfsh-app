@@ -1,6 +1,7 @@
 const { Brand, BrandMember, BrandInvite, User, Transaction, sequelize } = require('../models');
 const path = require('path');
 const fs = require('fs');
+const sharp = require('sharp');
 
 // Создание директории для загрузки, если она не существует
 const uploadsDir = path.join(__dirname, '../uploads');
@@ -57,12 +58,26 @@ exports.createBrand = async (req, res) => {
   try {
     const { name, description } = req.body;
     const userId = req.user.id;
-    
+
     if (!name) {
       return res.status(400).json({ message: 'Название бренда обязательно' });
     }
 
-    const logo = handleFileUpload(req, '/logos/default.png');
+    let logo = '/logos/default.png';
+
+    if (req.file) {
+      const { path: tempPath, filename } = req.file;
+      const outputFilename = `${path.parse(filename).name}.webp`;
+      const outputPath = path.join(__dirname, '..', 'uploads', 'logos', outputFilename);
+      
+      await sharp(tempPath)
+        .webp({ quality: 80 })
+        .toFile(outputPath);
+
+      fs.unlinkSync(tempPath); // Удаляем временный файл
+
+      logo = `/uploads/logos/${outputFilename}`;
+    }
 
     // Проверка на существование бренда с таким именем
     const existingBrand = await Brand.findOne({ where: { name } });

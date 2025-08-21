@@ -3,6 +3,9 @@ import { getToken, removeToken } from './tokenService';
 import axios from 'axios';
 
 import { API_BASE_URL } from '../utils/urlConfig';
+// Добавлено: модульные импорты Babylon.js для использования в preloadService
+import * as BABYLON from '@babylonjs/core';
+import '@babylonjs/loaders/glTF';
 
 // В режиме разработки всегда используем локальный API через прокси
 // Режим определяется автоматически на основе переменных окружения
@@ -668,9 +671,10 @@ export const userService = {
   },
   
   // Новые методы для получения награды
-  claimReward: async () => {
+  claimReward: async (language) => {
     return await authFetch('/users/claim-reward', {
       method: 'POST',
+      body: JSON.stringify({ language }),
     });
   },
   

@@ -3,7 +3,6 @@ import * as BABYLON from '@babylonjs/core';
 import { useAuth } from '../context/AuthContext';
 import { useModels } from '../context/ModelContext';
 import { preloadService } from '../services/api';
-import DesktopRedirect from './DesktopRedirect';
 
 const LOADING_MESSAGES = {
   INIT: 'Инициализация приложения...',
@@ -28,7 +27,6 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
   const [message, setMessage] = useState(LOADING_MESSAGES.INIT);
   const [loadingErrors, setLoadingErrors] = useState([]);
   const [retryCount, setRetryCount] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(false);
   const loadedModels = useRef(new Map());
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const loadingComplete = useRef(false);
@@ -169,16 +167,13 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
       return;
     }
 
-    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-    if (!/android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase())) {
-      setIsDesktop(true);
-    } else {
-      loadingComplete.current = true;
-      completeInitialLoad();
-      if (onLoadingComplete) {
-        onLoadingComplete();
-      }
+    // Убираем проверку типа устройства – допускаем доступ с любых платформ
+    loadingComplete.current = true;
+    completeInitialLoad();
+    if (onLoadingComplete) {
+      onLoadingComplete();
     }
+    return;
   };
 
   useEffect(() => {
@@ -230,9 +225,7 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
     }
   }, [progress, onLoadingComplete]);
 
-  if (isDesktop) {
-    return <DesktopRedirect />;
-  }
+  // Убрана логика редиректа – приложение доступно на всех устройствах
 
   return (
     <div className="flex flex-col items-center justify-center h-screen w-full bg-[#121212] text-white fixed top-0 left-0 z-[9999]">

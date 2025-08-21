@@ -35,5 +35,23 @@
   "admin": "Administrator",
   "play": "Play!",
   "name": "Name",
-  "noMembers": "No members"
-} 
+  "noMembers": "No members",
+  "disbandBrand": "Disband brand",
+  "disbandBrandConfirm": "Are you sure you want to disband the brand? This action is irreversible.",
+  "edit": "Edit",
+  "brandSettings": "Brand Settings",
+  "brandInfo": "Brand Information",
+  "brandMembers": "Brand Members",
+  "brandStatistics": "Brand Statistics",
+  "apply": "Apply",
+  "requestSent": "Request sent",
+  "requestSentSuccess": "Request sent successfully!",
+  "membersShort": "Members:",
+  "levelShort": "lvl.",
+  "noDescription": "No description",
+  "backToBrands": "Back to brands",
+  "brandLoadError": "Failed to load brand data",
+  "brandIdMissing": "Brand ID is not specified",
+  "requestSendError": "Failed to submit a join request",
+  "fileTooLarge": "The image file is too large a file under 10MB."
+}

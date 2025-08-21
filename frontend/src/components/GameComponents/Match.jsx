@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '../../utils/i18n';
 import { finishMiniGame } from '../../services/api';
 import GameResultModal from './GameResultModal';
 
@@ -201,6 +202,7 @@ const annotateTiles = (tiles) => {
 
 const Match = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation('games');
   const gameRef = useRef(null);
 
   // Уровень теперь начинается с 1
@@ -458,14 +460,14 @@ const Match = () => {
   return (
     <div className="flex flex-col items-center min-h-screen bg-[#e1e1e1] p-5 font-sans relativ pt-[90px]">
       {/* Модальное окно с результатами - размещаем на верхнем уровне */}
-      <GameResultModal 
+      <GameResultModal
         isOpen={isGameOver}
         score={score}
         glamReward={glamReward}
-        title="Игра завершена"
+        title={t('game_over')}
       />
       
-      <div className="text-lg mb-1">Очки: {score}</div>
+      <div className="text-lg mb-1">{t('score')}: {score}</div>
       <div ref={gameRef} className="relative w-full max-w-[600px] h-[500px] bg-[#cecfd1] rounded-2xl shadow-md overflow-hidden">
         {layout.map((t) => t.visible && (
           <div

@@ -1,0 +1,32 @@
+{
+  "welcomeModal": {
+    "profile": {
+      "title": "Profile.",
+      "description": "Here you can view your statistics, change your avatar appearance and manage profile settings."
+    },
+    "brands": {
+      "title": "Brands.",
+      "description": "Create your own clothing brand and find your fashion family! Create unique collections and conquer the fashion world together."
+    },
+    "news": {
+      "title": "News.",
+      "description": "Here you will find fresh fashion news, collection reviews and inspiration for your own design ideas."
+    },
+    "menu": {
+      "title": "Menu.",
+      "description": "All game settings, help and information about features are located here. Manage the game easily and conveniently."
+    },
+    "friends": {
+      "title": "Friends.",
+      "description": "Add friends, play together, exchanging ideas and inspiration."
+    },
+    "okButton": "OK"
+  },
+  "errorModal": {
+    "titleRequired": "Title/description",
+    "titleRequiredMessage": " cannot be empty. Please fill in this field.",
+    "photoRequired": "Photo cannot be empty. ",
+    "photoRequiredMessage": "Please add a brand photo.",
+    "okButton": "OK"
+  }
+} 

@@ -1,0 +1,15 @@
+{
+  "gem_fever_match_game_title": "Gem Fever Match",
+  "gem_fever_match_game_description": "Соединяй самоцветы, чтобы набрать очки!",
+  "typer_game_title": "Тайпер",
+  "typer_game_description": "Печатай слова как можно быстрее!",
+  "time": "Время",
+  "score": "Очки",
+  "frozen": "ЗАМОРОЖЕНО!",
+  "game_over": "Игра завершена",
+  "score_gained": "Набрано очков",
+  "glam_received": "Получено глэмов",
+  "glam": "Глэм",
+  "back": "Вернуться",
+  "game_won": "Победа"
+}

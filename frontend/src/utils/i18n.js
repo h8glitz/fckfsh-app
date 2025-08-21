@@ -12,7 +12,16 @@ import ruFriends from '../locales/ru/friends.json';
 import enBrands from '../locales/en/brands.json';
 import ruBrands from '../locales/ru/brands.json';
 
+import ruGames from '../locales/ru/games.json';
+import enGames from '../locales/en/games.json';
+import enModals from '../locales/en/modals.json';
+import ruModals from '../locales/ru/modals.json';
+
 import ruExchange from '../locales/ru/exchange.json';
+import enExchange from '../locales/en/exchange.json';
+
+import enNews from '../locales/en/news.json';
+import ruNews from '../locales/ru/news.json';
 
 // Объединение всех файлов локализации
 const translations = {
@@ -22,7 +31,11 @@ const translations = {
     ...enFooter,
     ...enMain,
     ...enFriends,
-    ...enBrands
+    ...enExchange,
+    ...enGames,
+    ...enBrands,
+    ...enModals,
+    ...enNews
   },
   ru: {
     ...ruSettings,
@@ -30,8 +43,12 @@ const translations = {
     ...ruFooter,
     ...ruMain,
     ...ruFriends,
+    ...ruExchange,
+    ...ruGames,
     ...ruBrands,
-    ...ruExchange
+    ...ruModals,
+    ...ruExchange,
+    ...ruNews
   }
 };
 

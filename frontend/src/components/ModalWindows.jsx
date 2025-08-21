@@ -1,36 +1,39 @@
 import React from "react";
+import { useTranslation } from "../utils/i18n";
 
 const ModalWindow = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
+  
   // Modal window content with icons as specified
   const modalOptions = [
     {
       id: "profile",
-      title: "Профиль.",
-      description: "Здесь ты можешь посмотреть свою статистику, изменить внешний вид своего аватара и управлять настройками профиля.",
+      title: t("welcomeModal.profile.title"),
+      description: t("welcomeModal.profile.description"),
       icon: "/icons/ModalWindow/ModalProfile.svg"  // профиль
     },
     {
       id: "brands",
-      title: "Бренды.",
-      description: "Создай свой собственный бренд одежды и найди свою модную семью! Создавайте уникальные коллекции и покоряйте мир моды вместе.",
+      title: t("welcomeModal.brands.title"),
+      description: t("welcomeModal.brands.description"),
       icon: "/icons/ModalWindow/ModalBrand.svg"  // бренды
     },
     {
       id: "news",
-      title: "Новости.",
-      description: "Здесь ты найдешь свежие новости из мира моды, обзоры коллекций и вдохновение для твоих собственных дизайнерских идей.",
+      title: t("welcomeModal.news.title"),
+      description: t("welcomeModal.news.description"),
       icon: "/icons/ModalWindow/ModalNews.svg"  // новости
     },
     {
       id: "menu",
-      title: "Меню.",
-      description: "Все настройки игры, помощь и информация о возможностях находятся здесь. Управляй игрой легко и удобно.",
+      title: t("welcomeModal.menu.title"),
+      description: t("welcomeModal.menu.description"),
       icon: "/icons/ModalWindow/ModalMenu.svg"  // меню
     },
     {
       id: "friends",
-      title: "Друзья.",
-      description: "Добавляй друзей, играйте вместе, обмениваясь идеями и вдохновением.",
+      title: t("welcomeModal.friends.title"),
+      description: t("welcomeModal.friends.description"),
       icon: "/icons/ModalWindow/ModalFriends.svg"  // друзья
     },
   ];
@@ -59,7 +62,7 @@ const ModalWindow = ({ isOpen, onClose }) => {
             onClick={onClose}
             className="bg-[#6a6a6a] hover:bg-[#555] text-white font-['gill-bold'] py-1.5 px-8 rounded-full text-sm"
           >
-            OK
+            {t("welcomeModal.okButton")}
           </button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { newsService } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { getImageUrl } from "../../utils/urlConfig";
+import { useTranslation } from "../../utils/i18n";
 
 const News = () => {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ const News = () => {
   const { isAuthenticated } = useAuth();
   const { getNewsList, isLoading, toggleNewsLikeAndUpdateCache } = useData();
   const observerRef = useRef(null);
+  const { t } = useTranslation();
 
   // Функция для увеличения просмотров
   const incrementNewsViews = useCallback(async (newsId) => {
@@ -24,12 +26,6 @@ const News = () => {
       const response = await newsService.incrementViews(newsId);
       setViewedNews(prev => new Set([...prev, newsId]));
       
-      // Обновляем счетчик просмотров в локальном состоянии
-      // После успешного увеличения, получаем актуальное значение просмотров с сервера
-      // (или обновляем NewsList, если этот метод возвращает актуальные данные)
-      // В данном случае, newsService.incrementViews уже возвращает актуальное количество просмотров
-      // { message: 'Счетчик просмотров увеличен', views: news.views, isNewView: true }
-      // используем его для обновления state
       if (response.isNewView) {
         setNews(prevNews =>
           prevNews.map(item =>
@@ -58,7 +54,7 @@ const News = () => {
         });
       },
       {
-        threshold: 0.5, // Новость считается просмотренной когда видно 50% её содержимого
+        threshold: 0.5,
         rootMargin: '0px'
       }
     );
@@ -92,20 +88,19 @@ const News = () => {
     const fetchNews = async () => {
       try {
         setLoading(true);
-        // Всегда загружаем свежие данные с сервера
         const response = await getNewsList(10, 0, null, true);
         setNews(response || []);
         setError(null);
       } catch (err) {
         console.error("Ошибка при загрузке новостей:", err);
-        setError("Не удалось загрузить новости. Пожалуйста, попробуйте позже.");
+        setError(t('news.loadError'));
       } finally {
         setLoading(false);
       }
     };
 
     fetchNews();
-  }, [isAuthenticated, getNewsList]);
+  }, [isAuthenticated, getNewsList, t]);
 
   // Функция принудительного обновления новостей
   const handleRefresh = async () => {
@@ -113,13 +108,12 @@ const News = () => {
     
     try {
       setIsRefreshing(true);
-      // Принудительно запрашиваем свежие данные
       const response = await getNewsList(10, 0, null, true);
       setNews(response || []);
       setError(null);
     } catch (err) {
       console.error("Ошибка при обновлении новостей:", err);
-      setError("Не удалось обновить новости. Пожалуйста, попробуйте позже.");
+      setError(t('news.refreshError'));
     } finally {
       setIsRefreshing(false);
     }
@@ -131,12 +125,10 @@ const News = () => {
 
   const handleLikeToggle = async (newsId, index) => {
     if (!isAuthenticated) {
-      // Если пользователь не авторизован, можно показать сообщение или перенаправить на страницу входа
       return;
     }
 
     try {
-      // Оптимистичное обновление UI
       const updatedNews = [...news];
       const targetNews = { ...updatedNews[index] };
       
@@ -145,25 +137,20 @@ const News = () => {
       updatedNews[index] = targetNews;
       setNews(updatedNews);
 
-      // Запрос к серверу с обновлением кэша
       await toggleNewsLikeAndUpdateCache(newsId);
     } catch (err) {
       console.error("Ошибка при обновлении лайка:", err);
-      // Обновляем весь список для синхронизации с сервером
       handleRefresh();
     }
   };
 
-  // Показываем скелетон загрузки, если это первая загрузка и нет кэшированных данных
   if (loading && !news.length) {
     return (
       <div className="flex flex-col items-center min-h-screen bg-[#e2e2e2] overflow-hidden">
-        {/* Шапка */}
         <div className="w-full flex justify-center mb-4 pt-[70px] sticky top-0 z-10 bg-[#e2e2e2] p-4">
           <img src="/icons/logo_news.svg" alt="Logo" className="h-[3.3rem]" />
         </div>
         
-        {/* Скелетон загрузки в скроллируемом контейнере */}
         <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-4 pb-20">
           <div className="w-full max-w-md space-y-6 mx-auto">
             {[1, 2, 3].map((item) => (
@@ -210,27 +197,22 @@ const News = () => {
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-[#e2e2e2] overflow-hidden">
-      {/* Шапка */}
       <div className="w-full flex justify-center mb-4 pt-[70px] sticky top-0 z-10 bg-[#e2e2e2] p-4">
         <img src="/icons/logo_news.svg" alt="Logo" className="h-[3.3rem]" />
       </div>
 
-      {/* Контейнер для скроллинга */}
       <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-4 pb-20">
-        {/* Индикатор обновления для последующих загрузок */}
         {isLoading('newsList') && news.length > 0 && !isRefreshing && (
           <div className="w-full max-w-md mb-4 bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-center mx-auto">
-            Обновление новостей...
+            {t('news.updating')}
           </div>
         )}
 
-        {/* Список новостей */}
         {news.length === 0 ? (
-          <p className="text-lg text-center mt-8">Нет доступных новостей</p>
+          <p className="text-lg text-center mt-8">{t('news.empty')}</p>
         ) : (
           <div className="flex flex-col items-center w-full">
             {news.map((item, index) => {
-              // Формируем правильный URL для изображения
               let imageUrl = getImageUrl(item.image);
 
               return (
@@ -256,24 +238,23 @@ const News = () => {
                       {item.content && (item.content.length > 150 ? `${item.content.substring(0, 150)}...` : item.content)}
                     </p>
 
-                    {/* Блок лайков/комментариев/просмотров */}
                     <div className="ml-[10px] flex justify-between items-center text-gray-600 text-sm">
                       <div className="flex items-center gap-[1.75rem]">
                         <div className="flex items-center gap-1 cursor-pointer" onClick={() => handleLikeToggle(item.id, index)}>
                           <img
                             src={item.liked ? "/icons/news_liked.svg" : "/icons/news_like.svg"}
-                            alt="Like"
+                            alt={t('news.altLike')}
                             className="h-6 w-6"
                           />
                           <span className="font-gill-semibold text-[18px]">{item.likes || 0}</span>
                         </div>
                         <div className="flex items-center gap-1 cursor-pointer" onClick={() => handleCommentsClick(item.id)}>
-                          <img src="/icons/comments.svg" alt="Comments" className="h-6 w-6" />
+                          <img src="/icons/comments.svg" alt={t('news.altComments')} className="h-6 w-6" />
                           <span className="font-gill-semibold text-[18px]">{item.commentsCount || 0}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <img src="/icons/viewers.svg" alt="Views" className="h-6 w-6" />
+                        <img src="/icons/viewers.svg" alt={t('news.altViews')} className="h-6 w-6" />
                         <span className="font-gill-light text-[20px] text-[gray]">{item.views || 0}</span>
                       </div>
                     </div>

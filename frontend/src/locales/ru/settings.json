@@ -4,5 +4,12 @@
   "darkTheme": "Темная тема",
   "russian": "Русский",
   "english": "English",
-  "help": "Помощь"
+  "help": "Помощь",
+  "profileSettings": "Настройки профиля",
+  "gameSettings": "Настройки игры",
+  "languageSettings": "Настройки языка",
+  "themeSettings": "Настройки темы",
+  "notificationSettings": "Настройки уведомлений",
+  "privacySettings": "Настройки приватности",
+  "accountSettings": "Настройки аккаунта"
 } 
