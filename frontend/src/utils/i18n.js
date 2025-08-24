@@ -70,7 +70,11 @@ export const useTranslation = () => {
     
     // Сначала проверяем, есть ли точный ключ в переводах
     if (translations[language][key] !== undefined) {
-      return translations[language][key];
+      const result = translations[language][key];
+      // Проверяем, что результат - строка, а не объект
+      if (typeof result === 'string') {
+        return result;
+      }
     }
     
     // Если точного ключа нет, пробуем разбить по точкам и найти вложенный объект
@@ -83,8 +87,16 @@ export const useTranslation = () => {
       }
       translation = translation[k];
     }
-    return translation;
+    
+    // Проверяем, что финальный результат - строка
+    if (typeof translation === 'string') {
+      return translation;
+    }
+    
+    // Если результат не строка, возвращаем ключ
+    console.warn(`Translation for key "${key}" is not a string:`, translation);
+    return key;
   };
 
   return { t };
-}; 
+};

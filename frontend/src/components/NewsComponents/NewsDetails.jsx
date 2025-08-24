@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { newsService } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { getImageUrl } from "../../utils/urlConfig";
-import { useTranslation } from "../../utils/i18n";
+
 
 const NewsDetails = () => {
   const navigate = useNavigate();
@@ -24,14 +24,14 @@ const NewsDetails = () => {
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [commentsCount, setCommentsCount] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
-  const { t } = useTranslation();
+
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const id = queryParams.get("id");
     
     if (!id) {
-      setError(t('news.noId'));
+      setError('ID новости не найден');
       setLoading(false);
       return;
     }
@@ -73,13 +73,13 @@ const NewsDetails = () => {
         setLoading(false);
       } catch (err) {
         console.error("Ошибка при загрузке новости:", err);
-        setError(t('news.loadOneError'));
+        setError('Ошибка при загрузке новости');
         setLoading(false);
       }
     };
     
     fetchNewsData();
-  }, [location.search, isAuthenticated, t]);
+  }, [location.search, isAuthenticated]);
 
   const handleBack = () => {
     navigate(-1);
@@ -108,25 +108,25 @@ const NewsDetails = () => {
     const trimmedText = text.trim();
     
     if (trimmedText === "") {
-      return t('news.commentEmpty');
+      return 'Комментарий не может быть пустым';
     }
     
     if (trimmedText.length > 155) {
-      return `${t('news.commentTooLong')} (${trimmedText.length}/155 ${t('news.characters')})`;
+      return `Комментарий слишком длинный (${trimmedText.length}/155 символов)`;
     }
     
     if (trimmedText.length < 2) {
-      return t('news.commentTooShort');
+      return 'Комментарий слишком короткий';
     }
     
     const repeatedCharsRegex = /(.)\1{4,}/;
     if (repeatedCharsRegex.test(trimmedText)) {
-      return t('news.commentRepeats');
+      return 'Слишком много повторяющихся символов';
     }
     
     const allowedCharsRegex = /^[а-яёА-ЯЁa-zA-Z0-9\s.,!?;:()\-_'"№@#$%&*+=<>\/\\\[\]{}|~`]+$/;
     if (!allowedCharsRegex.test(trimmedText)) {
-      return t('news.commentInvalidChars');
+      return 'Недопустимые символы в комментарии';
     }
     
     return null;
@@ -142,13 +142,13 @@ const NewsDetails = () => {
     
     const trimmedValue = value.trim();
     if (trimmedValue.length > 140 && trimmedValue.length <= 155) {
-      setCommentError(`${t('news.charsLeft')}: ${155 - trimmedValue.length}`);
+      setCommentError(`Осталось символов: ${155 - trimmedValue.length}`);
     }
   };
 
   const handleAddComment = async () => {
     if (!isAuthenticated) {
-      setCommentError(t('news.authRequired'));
+      setCommentError('Необходима авторизация');
       return;
     }
 
@@ -193,7 +193,7 @@ const NewsDetails = () => {
         setCommentError("");
       } catch (err) {
         console.error("Ошибка при добавлении комментария:", err);
-        setCommentError(t('news.commentSendError'));
+        setCommentError('Ошибка при отправке комментария');
       } finally {
         setIsSubmittingComment(false);
       }
@@ -262,7 +262,7 @@ const NewsDetails = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-[#e2e2e2]">
-        <p className="text-lg">{t('news.loadingOne')}</p>
+        <p className="text-lg">Загрузка новости...</p>
       </div>
     );
   }
@@ -276,7 +276,7 @@ const NewsDetails = () => {
             onClick={handleBack} 
             className="mt-4 px-4 py-2 bg-gray-800 text-white rounded-full"
           >
-            {t('news.back')}
+            Назад
           </button>
         </div>
       </div>
@@ -287,12 +287,12 @@ const NewsDetails = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-[#e2e2e2]">
         <div className="p-4">
-          <p className="text-lg">{t('news.notFound')}</p>
+          <p className="text-lg">Новость не найдена</p>
           <button 
             onClick={handleBack} 
             className="mt-4 px-4 py-2 bg-gray-800 text-white rounded-full"
           >
-            {t('news.back')}
+            Назад
           </button>
         </div>
       </div>
@@ -319,7 +319,7 @@ const NewsDetails = () => {
             />
           ) : (
             <div className="w-full h-48 bg-gray-200 rounded-t-[2.3rem] flex items-center justify-center">
-              <p className="text-gray-500">{t('news.noImage')}</p>
+              <p className="text-gray-500">Нет изображения</p>
             </div>
           )}
           
@@ -357,18 +357,18 @@ const NewsDetails = () => {
                 <div className="flex items-center gap-1 cursor-pointer" onClick={handleLikeToggle}>
                   <img
                     src={liked ? "/icons/news_liked.svg" : "/icons/news_like.svg"}
-                    alt={t('news.altLike')}
+                    alt="Лайк"
                     className="h-6 w-6"
                   />
                   <span className="font-gill-semibold text-[18px]">{newsData.likes || 0}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <img src="/icons/comments.svg" alt={t('news.altComment')} className="h-6 w-6" />
+                  <img src="/icons/comments.svg" alt="Комментарии" className="h-6 w-6" />
                   <span className="font-gill-semibold text-[18px]">{commentsCount || 0}</span>
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <img src="/icons/viewers.svg" alt={t('news.altViews')} className="h-6 w-6" />
+                <img src="/icons/viewers.svg" alt="Просмотры" className="h-6 w-6" />
                 <span className="font-gill-light text-[20px] text-[gray]">{newsData.views || 0}</span>
               </div>
             </div>
@@ -377,12 +377,12 @@ const NewsDetails = () => {
 
         <div className="w-full max-w-md mx-auto">
           <h3 className="text-[20px] leading-[1.7rem] font-gill-semibold text-[black] text-center mb-4">
-            {t('news.discussion')}
+            Обсуждение
           </h3>
           {comments.length === 0 ? (
-            <p className="text-center text-gray-500">{t('news.noComments')}</p>
+            <p className="text-center text-gray-500">Пока нет комментариев</p>
           ) : (
-            comments.map(comment => renderComment(comment, 0, handleCommentClick, t))
+            comments.map(comment => renderComment(comment, 0, handleCommentClick))
            )}
          </div>
        </div>
@@ -400,8 +400,8 @@ const NewsDetails = () => {
                value={newComment}
                onChange={handleCommentChange}
                placeholder={replyTo !== null
-                 ? `${t('news.replyTo')} ${findCommentById(replyTo)?.User?.username || t('news.altComment')}`
-                 : t('news.inputPlaceholder')}
+                 ? `Ответить ${findCommentById(replyTo)?.User?.username || 'пользователю'}`
+                 : 'Написать комментарий...'}
                className="flex-1 bg-transparent text-white outline-none placeholder-gray-400 font-gill-light"
                maxLength={200}
              />
@@ -414,7 +414,7 @@ const NewsDetails = () => {
              >
                <img
                  src="/icons/send.svg"
-                 alt={t('news.altSend')}
+                 alt="Отправить"
                  className={`h-6 w-6 ${!isAuthenticated || newComment.trim() === "" || isSubmittingComment || validateComment(newComment) ? "opacity-50" : "opacity-100"}`}
                />
              </button>
@@ -425,7 +425,7 @@ const NewsDetails = () => {
    );
  };
  
- const renderComment = (comment, level, handleCommentClick, t) => {
+ const renderComment = (comment, level, handleCommentClick) => {
    const marginLeft = level * 20;
    const cardBgColor = level % 2 === 0 ? 'bg-white' : 'bg-gray-100';
    const cardWidth = 80 - (level * 10);
@@ -439,10 +439,10 @@ const NewsDetails = () => {
        >
          <div className="flex-shrink-0">
            <img
-             src={avatarSrc}
-             alt={t('news.altAvatar')}
-             className="h-10 w-10 rounded-full border-2 border-white"
-           />
+           src={avatarSrc}
+           alt="Аватар"
+           className="h-10 w-10 rounded-full border-2 border-white"
+         />
          </div>
 
          <div className={`ml-3 ${cardBgColor} rounded-[2.3rem] p-4 w-[${cardWidth}%] min-h-[80px]`}>
@@ -450,7 +450,7 @@ const NewsDetails = () => {
              className="font-gill-semibold text-[18px] text-gray-800 mb-2 cursor-pointer"
              onClick={() => handleCommentClick(comment.id)}
            >
-             {comment.User?.username || t('news.user')}
+             {comment.User?.username || 'Пользователь'}
            </div>
 
            <div style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] break-words whitespace-pre-line">
@@ -460,7 +460,7 @@ const NewsDetails = () => {
        </div>
        {comment.replies && comment.replies.length > 0 && (
          <div className="mt-4">
-           {comment.replies.map(reply => renderComment(reply, level + 1, handleCommentClick, t))}
+           {comment.replies.map(reply => renderComment(reply, level + 1, handleCommentClick))}
          </div>
        )}
      </div>
