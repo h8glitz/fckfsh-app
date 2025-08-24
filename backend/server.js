@@ -66,7 +66,12 @@ const startServer = async () => {
       
       // Запуск телеграм-бота для взаимодействия с пользователями
       // Убедитесь, что TELEGRAM_BOT_TOKEN и TELEGRAM_WEB_APP_URL заданы в вашем .env файле
-      startBot();
+      try {
+        startBot();
+      } catch (botError) {
+        console.error('Ошибка при запуске Telegram бота:', botError);
+        console.log('Бот будет перезапущен автоматически при следующей попытке.');
+      }
 
       // Запуск телеграм-клиента для парсинга новостей
       if (process.env.TELEGRAM_API_ID && process.env.TELEGRAM_API_HASH) {

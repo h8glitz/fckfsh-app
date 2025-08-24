@@ -6,6 +6,7 @@ const { requireAdmin, requireModerator, requireEditor } = require('../middleware
 const itemController = require('../controllers/itemController');
 const newsController = require('../controllers/newsController');
 const adminShowController = require('../controllers/adminShowController');
+const { getBotStatus, restartBot } = require('../utils/telegramBot');
 
 // Админские маршруты для управления предметами (доступ: администратор, модератор)
 router.get('/items', authMiddleware, requireModerator, itemController.getAllItems);
@@ -62,5 +63,42 @@ router.delete('/shows/:showId', authMiddleware, requireAdmin, adminShowControlle
 router.get('/shows/stats', authMiddleware, requireAdmin, adminShowController.getShowsStats);
 router.get('/shows/participations', authMiddleware, requireAdmin, adminShowController.getParticipations);
 router.put('/shows/participations/:participationId', authMiddleware, requireAdmin, adminShowController.forceCompleteParticipation);
+
+// Маршруты для управления Telegram ботом (только администратор)
+router.get('/bot/status', authMiddleware, requireAdmin, (req, res) => {
+  try {
+    const status = getBotStatus();
+    res.json({
+      success: true,
+      status: {
+        isRunning: status.isRunning,
+        isRestarting: status.isRestarting,
+        timestamp: new Date().toISOString()
+      }
+    });
+  } catch (error) {
+    console.error('Ошибка при получении статуса бота:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка при получении статуса бота'
+    });
+  }
+});
+
+router.post('/bot/restart', authMiddleware, requireAdmin, (req, res) => {
+  try {
+    restartBot();
+    res.json({
+      success: true,
+      message: 'Команда перезапуска бота отправлена'
+    });
+  } catch (error) {
+    console.error('Ошибка при перезапуске бота:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка при перезапуске бота'
+    });
+  }
+});
 
 module.exports = router;
