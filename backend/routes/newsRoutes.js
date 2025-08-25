@@ -3,11 +3,10 @@ const router = express.Router();
 const newsController = require('../controllers/newsController');
 const commentController = require('../controllers/commentController');
 const authMiddleware = require('../middlewares/authMiddleware');
-const optionalAuthMiddleware = require('../middlewares/optionalAuthMiddleware');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
 
 // Получение всех одобренных новостей
-router.get('/', optionalAuthMiddleware, newsController.getAllNews);
+router.get('/', authMiddleware, newsController.getAllNews);
 
 // Получение новости по ID
 router.get('/:id', newsController.getNewsById);
@@ -31,7 +30,7 @@ router.put('/moderation/:id', authMiddleware, uploadMiddleware.single('image'), 
 router.get('/moderation/pending', authMiddleware, newsController.getNewsForModeration);
 
 // Увеличение счетчика просмотров новости
-router.post('/:id/view', optionalAuthMiddleware, newsController.incrementViews);
+router.post('/:id/view', authMiddleware, newsController.incrementViews);
 
 // Поставить/убрать лайк новости (требует аутентификацию)
 router.post('/:id/like', authMiddleware, newsController.toggleLikeNews);

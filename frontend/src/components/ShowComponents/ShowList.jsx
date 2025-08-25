@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
-import { showService } from '../../services/showService';
+import { showService } from '../../api';
 import { useTranslation } from "../../utils/i18n";
 import { translateShowDescription } from "../../utils/showUtils";
 
@@ -135,4 +135,4 @@ const ShowList = () => {
   );
 };
 
-export default ShowList; 
+export default ShowList;

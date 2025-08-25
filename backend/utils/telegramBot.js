@@ -37,10 +37,8 @@ function startBot() {
       await ctx.reply(welcomeMessage, options);
     } catch (error) {
       if (error.code === 403) {
-        console.log(`Пользователь ${ctx?.from?.id || 'неизвестный'} заблокировал бота при команде /start`);
         return;
       }
-      console.error('Ошибка при обработке команды /start:', error);
     }
   });
 
@@ -50,19 +48,12 @@ function startBot() {
       const payment = ctx.message.successful_payment;
       const userTelegramId = ctx.from.id;
       
-      console.log('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
-      console.log('Payload платежа:', payment.invoice_payload);
-      console.log('ID транзакции:', payment.telegram_payment_charge_id);
-      console.log('Валюта:', payment.currency);
-      console.log('Сумма:', payment.total_amount);
-      
       // Проверяем формат payload для Stars платежей
       const payloadParts = payment.invoice_payload.split('_');
       
       if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
         const userId = parseInt(payloadParts[2]);
         const packageType = payloadParts[3];
-        console.log('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
         
         try {
           // Отправляем webhook на наш сервер для обработки
@@ -95,9 +86,7 @@ function startBot() {
               await ctx.reply(`🎉 Спасибо за покупку! Вам начислено ${sapphires} сапфиров через Telegram Stars!`);
             } catch (replyError) {
               if (replyError.code === 403) {
-                console.log(`Не удалось отправить сообщение о покупке пользователю ${userTelegramId} - бот заблокирован`);
               } else {
-                console.error('Ошибка при отправке сообщения о покупке:', replyError);
               }
             }
           } else {
@@ -105,35 +94,27 @@ function startBot() {
               await ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
             } catch (replyError) {
               if (replyError.code === 403) {
-                console.log(`Не удалось отправить сообщение об ошибке пользователю ${userTelegramId} - бот заблокирован`);
               } else {
-                console.error('Ошибка при отправке сообщения об ошибке:', replyError);
               }
             }
           }
         } catch (apiError) {
-          console.error('Ошибка при вызове API webhook:', apiError.message);
           try {
             await ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
           } catch (replyError) {
             if (replyError.code === 403) {
-              console.log(`Не удалось отправить сообщение об ошибке API пользователю ${userTelegramId} - бот заблокирован`);
             } else {
-              console.error('Ошибка при отправке сообщения об ошибке API:', replyError);
             }
           }
         }
       } else if (payloadParts.length >= 4 && payloadParts[0] === 'donate_coins' && payloadParts[1] === 'purchase') {
         // Обработка старых платежей (для совместимости)
         const userId = parseInt(payloadParts[2]);
-        console.log('Извлечен ID пользователя из payload (старый формат):', userId);
         try {
           await ctx.reply(`Спасибо за покупку! Вы успешно приобрели донат-монеты.`);
         } catch (replyError) {
           if (replyError.code === 403) {
-            console.log(`Не удалось отправить сообщение о старом платеже пользователю ${userTelegramId} - бот заблокирован`);
           } else {
-            console.error('Ошибка при отправке сообщения о старом платеже:', replyError);
           }
         }
       } else {
@@ -146,7 +127,6 @@ function startBot() {
 
   // Обработка предварительной проверки платежа
   bot.on('pre_checkout_query', (ctx) => {
-    console.log('Получен pre_checkout_query:', ctx.preCheckoutQuery);
     ctx.answerPreCheckoutQuery(true);
   });
 
@@ -155,13 +135,11 @@ function startBot() {
     
     // Обработка специфических ошибок
     if (err.code === 403) {
-      console.log(`Пользователь ${ctx?.from?.id || 'неизвестный'} заблокировал бота. Продолжаем работу.`);
       return; // Не крашим бота при блокировке пользователем
     }
     
     // Обработка других критических ошибок
     if (err.code === 401) {
-      console.error('Неверный токен бота! Проверьте TELEGRAM_BOT_TOKEN в .env файле.');
       return;
     }
     
@@ -174,9 +152,7 @@ function startBot() {
   });
 
   bot.launch().catch(error => {
-    console.error('Критическая ошибка при запуске бота:', error);
     if (!isRestarting) {
-      console.log('Попытка перезапуска бота через 5 секунд...');
       isRestarting = true;
       setTimeout(() => {
         isRestarting = false;
@@ -184,7 +160,6 @@ function startBot() {
       }, 5000);
     }
   });
-  console.log('Telegram бот успешно запущен.');
 
   // Graceful stop
   process.once('SIGINT', () => bot.stop('SIGINT'));
@@ -195,8 +170,6 @@ function startBot() {
   (async () => {
     try {
       const response = await axios.get(`https://api.telegram.org/bot${token}/getMe`);
-      console.log('Информация о боте:', response.data.result);
-      console.log('Бот проверен и готов к работе. Убедитесь, что настройки платежей включены в BotFather.');
     } catch (error) {
       console.error('Не удалось получить информацию о боте:', error.message);
     }
@@ -217,7 +190,7 @@ async function createInvoiceLink(title, description, payload, prices) {
   }
   
   try {
-    console.log('Создаем инвойс-ссылку с параметрами:', {
+    console.log('Создание инвойс-ссылки:', {
       title, description, payload, prices
     });
     
@@ -232,7 +205,6 @@ async function createInvoiceLink(title, description, payload, prices) {
     });
     
     if (response.data && response.data.ok && response.data.result) {
-      console.log('Создана инвойс-ссылка:', response.data.result);
       return response.data.result; // Возвращаем инвойс-URL
     } else {
       console.error('Ошибка в ответе API:', response.data);
@@ -297,16 +269,13 @@ function getBotStatus() {
 // Функция для принудительного перезапуска бота
 function restartBot() {
   if (isRestarting) {
-    console.log('Бот уже перезапускается...');
     return;
   }
   
-  console.log('Принудительный перезапуск бота...');
   if (bot) {
     try {
       bot.stop();
     } catch (error) {
-      console.error('Ошибка при остановке бота:', error);
     }
   }
   

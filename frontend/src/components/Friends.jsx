@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { authService } from "../services/api";
+import { authService } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { useTranslation } from "../utils/i18n";
@@ -67,7 +67,6 @@ const Friends = () => {
         setPendingRequests([]); // В новой системе нет pending запросов
         setError(null);
       } catch (err) {
-        console.error("Ошибка при загрузке друзей:", err);
         setError("Не удалось загрузить список друзей");
       }
     };
@@ -88,7 +87,6 @@ const Friends = () => {
         const link = await getReferralLink();
         setReferralLink(link);
       } catch (err) {
-        console.error("Ошибка при загрузке реферальной ссылки:", err);
         setError("Не удалось загрузить реферальную ссылку");
       } finally {
         setGeneratingReferral(false);
@@ -115,7 +113,6 @@ const Friends = () => {
         alert("Реферальная ссылка скопирована!");
       }
     } catch (err) {
-      console.error("Ошибка при копировании:", err);
       if (tg && tg.showAlert) {
         tg.showAlert("Не удалось скопировать ссылку.");
       } else {
@@ -162,7 +159,6 @@ const Friends = () => {
       }
       setError(null);
     } catch (err) {
-      console.error("Ошибка при обновлении друзей:", err);
       setError("Не удалось обновить список друзей");
     } finally {
       setIsRefreshing(false);
@@ -171,12 +167,11 @@ const Friends = () => {
 
   const handleAcceptFriend = async (userId) => {
     // Заглушка для совместимости
-    console.log('acceptFriend deprecated');
+
   };
 
   const handleRejectFriend = async (userId) => {
-    // Заглушка для совместимости
-    console.log('rejectFriend deprecated');
+      // Заглушка для совместимости
   };
 
 

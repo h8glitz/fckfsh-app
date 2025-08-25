@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { brandService } from "../../services/api";
+import { brandService } from "../../api";
 
 import Loading from "../Loading";
 import { useTranslation } from "../../utils/i18n";

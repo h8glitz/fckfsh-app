@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import BrandFooter from './BrandFooter';
-import { brandService, authService } from "../../services/api";
+import { brandService, authService } from "../../api";
 import Loading from "../Loading";
 import { useData } from "../../context/DataContext";
 import { useAuth } from "../../context/AuthContext";
@@ -68,10 +68,6 @@ const BrandPage = () => {
                          currentUserMember.role === 'Руководитель' || 
                          currentUserMember.role === 'admin');
         
-        console.log('Текущий пользователь:', user.id);
-        console.log('Роль в бренде:', currentUserMember?.role);
-        console.log('Является руководителем:', isLeader);
-        
         setIsCurrentUserLeader(isLeader);
       } catch (err) {
         console.error("Ошибка при загрузке данных бренда:", err);
@@ -90,16 +86,10 @@ const BrandPage = () => {
 
   // Обработчик клика по участнику
   const handleMemberClick = (memberId) => {
-    console.log('Клик по участнику:', memberId);
-    console.log('isCurrentUserLeader:', isCurrentUserLeader);
-    console.log('showEditButtons:', showEditButtons);
-    
     // Если уже выбран этот участник - сбрасываем выбор
     if (selectedMemberId === memberId) {
-      console.log('Сбрасываем выбор');
       setSelectedMemberId(null);
     } else {
-      console.log('Устанавливаем выбор');
       setSelectedMemberId(memberId);
     }
   };

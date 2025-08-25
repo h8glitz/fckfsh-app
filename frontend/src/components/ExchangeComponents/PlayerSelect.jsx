@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { authService, userService } from "../../services/api";
+import { authService, userService } from "../../api";
 import { useTranslation } from "../../utils/i18n";
 
 const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
@@ -37,7 +37,6 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
       setHasMore(data.total > (currentOffset + (data.friends || []).length));
       setOffset(currentOffset + (data.friends || []).length);
     } catch (err) {
-      console.error("Ошибка при загрузке друзей:", err);
       setError("Не удалось загрузить друзей");
     }
   };
@@ -54,7 +53,6 @@ const PlayerSelect = ({ searchText, handlePlayerSelect }) => {
       setPlayers(formattedPlayers);
       setHasMore(false); // Поиск не поддерживает пагинацию
     } catch (err) {
-      console.error("Ошибка при поиске игроков:", err);
       setError("Не удалось найти игроков");
     }
   };

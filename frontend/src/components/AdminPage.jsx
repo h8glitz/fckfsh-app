@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { adminService } from '../services/api';
+import { adminService } from '../api';
 import { useAuth } from '../context/AuthContext';
 import ShopManagement from './AdminComponents/ShopManagement';
 
@@ -156,7 +156,6 @@ const AdminPage = () => {
       setTotalItems(response.totalUsers || 0);
       setIsLoading(false);
     } catch (error) {
-      console.error('Ошибка при загрузке пользователей:', error);
       setIsLoading(false);
       setUsers([]);
       setTotalPages(1);
@@ -179,7 +178,6 @@ const AdminPage = () => {
       }
       setIsLoading(false);
     } catch (error) {
-      console.error('Ошибка при загрузке предметов:', error);
       setIsLoading(false);
       setItems([]);
       setTotalPages(1);
@@ -201,7 +199,6 @@ const AdminPage = () => {
         ]);
       }, 500);
     } catch (error) {
-      console.error('Ошибка при загрузке брендов:', error);
     }
   };
   
@@ -215,7 +212,6 @@ const AdminPage = () => {
       setPendingNews(response.news || []);
       setIsLoading(false);
     } catch (error) {
-      console.error('Ошибка при загрузке новостей на модерации:', error);
       setIsLoading(false);
       // Загрузка демо-данных при ошибке
       setPendingNews([
@@ -247,7 +243,6 @@ const AdminPage = () => {
       setApprovedNews(response.news || []);
       setIsLoading(false);
     } catch (error) {
-      console.error('Ошибка при загрузке опубликованных новостей:', error);
       setIsLoading(false);
       // Загрузка демо-данных при ошибке
       setApprovedNews([]);
@@ -352,7 +347,6 @@ const AdminPage = () => {
       
       alert('Предмет успешно создан!');
     } catch (error) {
-      console.error('Ошибка при создании предмета:', error);
       
       // Более детальная обработка ошибок
       let errorMessage = 'Ошибка при создании предмета';
@@ -379,7 +373,6 @@ const AdminPage = () => {
         
         alert('Предмет успешно удален!');
       } catch (error) {
-        console.error('Ошибка при удалении предмета:', error);
         setIsLoading(false);
         alert('Ошибка при удалении предмета: ' + error.message);
       }
@@ -438,7 +431,6 @@ const AdminPage = () => {
       fetchPendingNews();
       
     } catch (error) {
-      console.error('Ошибка при создании новости:', error);
       setIsLoading(false);
       alert('Ошибка при создании новости: ' + error.message);
     }
@@ -499,7 +491,6 @@ const AdminPage = () => {
       alert('Новость на модерации успешно отредактирована!');
       setIsLoading(false);
     } catch (error) {
-      console.error('Ошибка при редактировании новости на модерации:', error);
       setIsLoading(false);
       alert('Ошибка при редактировании новости: ' + error.message);
     }
@@ -539,7 +530,6 @@ const AdminPage = () => {
         alert('Новость успешно отредактирована, одобрена и опубликована!');
         setIsLoading(false);
       } catch (error) {
-        console.error('Ошибка при одобрении новости:', error);
         setIsLoading(false);
         alert('Ошибка при одобрении новости: ' + error.message);
       }
@@ -558,7 +548,6 @@ const AdminPage = () => {
         
         alert('Новость успешно одобрена и опубликована!');
       } catch (error) {
-        console.error('Ошибка при одобрении новости:', error);
         setIsLoading(false);
         alert('Ошибка при одобрении новости: ' + error.message);
       }
@@ -577,7 +566,6 @@ const AdminPage = () => {
         
         alert('Новость отклонена!');
       } catch (error) {
-        console.error('Ошибка при отклонении новости:', error);
         setIsLoading(false);
         alert('Ошибка при отклонении новости: ' + error.message);
       }
@@ -643,7 +631,6 @@ const AdminPage = () => {
       
       alert('Новость успешно обновлена!');
     } catch (error) {
-      console.error('Ошибка при обновлении новости:', error);
       setIsLoading(false);
       alert('Ошибка при обновлении новости: ' + error.message);
     }
@@ -662,7 +649,6 @@ const AdminPage = () => {
         
         alert('Новость успешно удалена!');
       } catch (error) {
-        console.error('Ошибка при удалении новости:', error);
         setIsLoading(false);
         alert('Ошибка при удалении новости: ' + error.message);
       }
@@ -708,7 +694,6 @@ const AdminPage = () => {
       }, 1500);
       
     } catch (error) {
-      console.error('Ошибка при выдаче предмета пользователю:', error);
       setGiveItemStatus({
         message: error.message || 'Ошибка при выдаче предмета',
         isError: true
@@ -751,7 +736,6 @@ const AdminPage = () => {
       fetchUsers(); // Обновляем список пользователей
       setShowUserModal(false);
     } catch (error) {
-      console.error('Ошибка при выполнении действия:', error);
       alert('Ошибка: ' + error.message);
     } finally {
       setIsLoading(false);
@@ -764,7 +748,6 @@ const AdminPage = () => {
       alert('Роль пользователя успешно изменена');
       fetchUsers(); // Обновляем список пользователей
     } catch (error) {
-      console.error('Ошибка при изменении роли:', error);
       alert('Ошибка при изменении роли: ' + error.message);
     }
   };

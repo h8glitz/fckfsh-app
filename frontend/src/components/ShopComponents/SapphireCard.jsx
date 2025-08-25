@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { telegramStarsService } from '../../services/api';
+import { telegramStarsService } from "../../api";
 // Импортируем SDK напрямую с правильной проверкой в useEffect
 import * as TelegramWebAppSDK from '@twa-dev/sdk';
 
@@ -14,15 +14,12 @@ const SapphireCard = ({ id, amount, price, image }) => {
   useEffect(() => {
     // Проверяем доступность Telegram WebApp в окне
     if (window.Telegram && window.Telegram.WebApp) {
-      console.log("Telegram WebApp доступен в window.Telegram.WebApp");
       setTelegramWebApp(window.Telegram.WebApp);
     } 
     // Проверяем SDK
     else if (TelegramWebAppSDK && TelegramWebAppSDK.WebApp) {
-      console.log("Telegram WebApp доступен через SDK");
       setTelegramWebApp(TelegramWebAppSDK.WebApp);
     } else {
-      console.warn("Telegram WebApp не доступен. Работаем в режиме разработки.");
     }
 
     // Очистка таймера при размонтировании компонента
@@ -47,13 +44,11 @@ const SapphireCard = ({ id, amount, price, image }) => {
 
     setIsLoading(true);
     try {
-      console.log(`Отправка запроса на покупку сапфиров с ID пака ${id}`);
       
       // Получаем данные инвойса от сервера через Telegram Stars API
       const response = await telegramStarsService.createInvoice(id);
       
       // Выводим полученный ответ для диагностики
-      console.log("Ответ от сервера при запросе инвойса:", response);
       
       // Проверяем наличие корректного объекта invoice в ответе
       if (!response || !response.invoice) {
@@ -64,13 +59,11 @@ const SapphireCard = ({ id, amount, price, image }) => {
       
       // Если сервер вернул флаг режима разработки, сразу переходим к имитации
       if (invoice.developmentMode === true) {
-        console.log("Сервер вернул ответ в режиме разработки:", invoice);
         return handleDevModePurchase(invoice);
       }
       
       // Проверяем наличие URL в объекте invoice
       if (!invoice.url || typeof invoice.url !== 'string') {
-        console.error("URL инвойса отсутствует или имеет неверный формат:", invoice);
         return handleDevModePurchase(invoice);
       }
       
@@ -78,20 +71,16 @@ const SapphireCard = ({ id, amount, price, image }) => {
       if (telegramWebApp && typeof telegramWebApp.openInvoice === 'function') {
         try {
           // Открываем инвойс в Telegram WebApp
-          console.log("Открываем инвойс с URL:", invoice.url);
           
           // Устанавливаем таймаут для отмены загрузки через 60 секунд
           paymentTimeoutRef.current = setTimeout(() => {
-            console.warn("Превышено время ожидания платежа (60 секунд)");
             alert("Время ожидания платежа истекло. Пожалуйста, попробуйте снова или обратитесь в поддержку.");
             setIsLoading(false);
             paymentTimeoutRef.current = null;
           }, 60000);
           
-          console.log("Перед вызовом openInvoice");
           
           telegramWebApp.openInvoice(invoice.url, (status) => {
-            console.log("Callback статуса openInvoice вызван с статусом:", status);
             
             // Очищаем таймаут, так как колбэк сработал
             if (paymentTimeoutRef.current) {
@@ -100,14 +89,14 @@ const SapphireCard = ({ id, amount, price, image }) => {
             }
             
             if (status === 'paid') {
-              console.log("Получен статус 'paid', платеж успешно завершен");
               
               // Отправляем запрос на сохранение платежа на сервер
               try {
                 // Создаем уникальный идентификатор платежа на основе времени и пользователя
                 const paymentId = `tg_${Date.now()}_${user.id}`;
                 
-                console.log("Отправляем запрос на подтверждение платежа:", {
+                // Отправляем запрос на сервер для подтверждения платежа
+                 telegramStarsService.confirmPayment({
                   telegramPaymentChargeId: paymentId,
                   donateCoinsPackId: id,
                   payload: invoice.payload
@@ -116,11 +105,9 @@ const SapphireCard = ({ id, amount, price, image }) => {
                 // Асинхронно выполняем запрос и не блокируем интерфейс
                 telegramStarsService.checkPaymentStatus(paymentId)
                   .then(response => {
-                    console.log("Ответ от сервера при подтверждении платежа:", response);
                     
                     // Если ответ содержит обновленный баланс - используем его
                     if (response && response.currentBalance) {
-                      console.log("Обновляем баланс из ответа сервера:", response.currentBalance);
                       if (user && updateUser) {
                         updateUser({
                           ...user,
@@ -155,11 +142,9 @@ const SapphireCard = ({ id, amount, price, image }) => {
               alert(`Спасибо за покупку! Вы успешно приобрели ${amount} сапфиров.`);
               setIsLoading(false);
             } else if (status === 'cancelled') {
-              console.log("Платеж отменен пользователем");
               alert("Платеж отменен");
               setIsLoading(false);
             } else if (status === 'failed') {
-              console.log("Платеж не удался");
               alert("Ошибка при оплате");
               setIsLoading(false);
             } else {
@@ -169,7 +154,6 @@ const SapphireCard = ({ id, amount, price, image }) => {
             }
           });
           
-          console.log("После вызова openInvoice");
           
         } catch (e) {
           // Очищаем таймаут в случае ошибки
@@ -209,14 +193,13 @@ const SapphireCard = ({ id, amount, price, image }) => {
       // Имитируем успешную обработку платежа
       try {
         const mockPaymentId = `dev_test_${Date.now()}`;
-        console.log('Отправка запроса на подтверждение в режиме разработки:', {
+        await telegramStarsService.confirmPayment({
           telegramPaymentChargeId: mockPaymentId,
           donateCoinsPackId: id,
           payload: invoice.payload
         });
         
         const response = await telegramStarsService.checkPaymentStatus(mockPaymentId);
-        console.log('Ответ от сервера в режиме разработки:', response);
         
         alert(`Разработка: Успешно добавлено ${amount} сапфиров`);
         

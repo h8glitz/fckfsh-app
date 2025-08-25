@@ -22,9 +22,7 @@ const sequelize = new Sequelize(
 const testConnection = async () => {
   try {
     await sequelize.authenticate();
-    console.log('Соединение с базой данных установлено успешно.');
   } catch (error) {
-    console.error('Невозможно подключиться к базе данных:', error);
   }
 };
 

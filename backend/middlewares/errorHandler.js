@@ -12,13 +12,15 @@ const errorHandler = (err, req, res, next) => {
   error.message = err.message;
 
   // Логирование ошибки
-  console.error('Error:', {
+  console.error('🚨 ErrorHandler: Обработка ошибки:', {
     message: err.message,
+    name: err.name,
     stack: err.stack,
     url: req.originalUrl,
     method: req.method,
     ip: req.ip,
-    userAgent: req.get('User-Agent')
+    userAgent: req.get('User-Agent'),
+    userId: req.user?.id || 'неавторизован'
   });
 
   // Обработка ошибок Sequelize
@@ -43,10 +45,12 @@ const errorHandler = (err, req, res, next) => {
 
   // Обработка ошибок JWT
   if (err.name === 'JsonWebTokenError') {
+    console.log('🚫 ErrorHandler: JWT ошибка - недействительный токен для', req.originalUrl);
     error = ApiError.unauthorized('Недействительный токен');
   }
 
   if (err.name === 'TokenExpiredError') {
+    console.log('⏰ ErrorHandler: JWT ошибка - токен истек для', req.originalUrl);
     error = ApiError.unauthorized('Токен истек');
   }
 
@@ -97,6 +101,7 @@ const errorHandler = (err, req, res, next) => {
  * @param {Function} next - функция next Express
  */
 const notFoundHandler = (req, res, next) => {
+  console.log('🔍 ErrorHandler: Маршрут не найден:', req.method, req.originalUrl, 'IP:', req.ip);
   const error = ApiError.notFound(`Маршрут ${req.originalUrl} не найден`);
   next(error);
 };

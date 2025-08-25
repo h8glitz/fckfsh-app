@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { showService } from '../../services/showService';
+import { showService } from '../../api';
 
 const ShowStage = () => {
   const { participationId } = useParams();

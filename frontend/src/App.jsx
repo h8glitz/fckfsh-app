@@ -1,8 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from './context/AuthContext';
-import { getReferralCode, clearReferralCode, initTelegramWebApp } from './utils/telegramInitializer';
-import { authService } from './services/api';
+import { authService } from './api';
+import { canAttemptAuth, extractTelegramUserData, extractReferralCode, logAuthState } from './utils/authUtils';
 import Layout from './components/Layout';
 import Footer from './components/Footer';
 import Main from './components/Main';
@@ -36,15 +36,12 @@ import Loading from './components/Loading'; // Импортируем новый
 
 import TelegramAnalytics from '@telegram-apps/analytics'
 
-console.log('Инициализация аналитики Telegram...');
 try {
   TelegramAnalytics.init({
     token: 'eyJhcHBfbmFtZSI6ImZja19mYXNoaW9uIiwiYXBwX3VybCI6Imh0dHBzOi8vdC5tZS9mY2tmc2hib3QiLCJhcHBfZG9tYWluIjoiaHR0cHM6Ly90Z2Zja2ZzaGFwcC5ydS8ifQ==!QhLM3eXj6/TxJbUkW270Ugogqkq8pfVZLUmhv6Cp3so=',
     appName: 'FCK FASHION',
   });
-  console.log('Аналитика Telegram успешно инициализирована.');
 } catch (err) {
-  console.error('Ошибка инициализации Telegram Analytics:', err);
 }
 
 // Импорт страниц
@@ -53,23 +50,6 @@ const Friends = () => <div className="p-4">Друзья</div>;
 // const Games = () => <div className="p-4">Игры</div>;
 const Settings = () => <div className="p-4">Настройки</div>;
 
-// Проверка, были ли ресурсы уже загружены ранее
-const checkPreviousLoading = () => {
-  try {
-    const savedData = localStorage.getItem('modelLoadingState');
-    if (savedData) {
-      const data = JSON.parse(savedData);
-      // Если загрузка была завершена полностью и прошло менее 24 часов
-      if (data.progress === 100 && Date.now() - data.timestamp < 24 * 60 * 60 * 1000) {
-        return true;
-      }
-    }
-    return false;
-  } catch (e) {
-    console.error('Ошибка при проверке предыдущей загрузки:', e);
-    return false;
-  }
-};
 
 // Компонент для обработки маршрута Telegram Mini App
 const TelegramEntrypoint = () => {
@@ -80,11 +60,14 @@ const TelegramEntrypoint = () => {
 
 function AppContent() {
   const location = useLocation();
-  const { loginByTelegramId, isAuthenticated, loading } = useAuth();
-  const [authAttempted, setAuthAttempted] = useState(false);
+  const { loginByTelegramId, isAuthenticated, loading, isInitialized } = useAuth();
   const hideFooterRoutes = ['/news-details', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
   // Состояние для загрузочного экрана
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  // Флаг для предотвращения множественных попыток авторизации в рамках одной сессии
+  const [hasAttemptedThisSession, setHasAttemptedThisSession] = useState(false);
+  // Флаг для предотвращения одновременных вызовов авторизации
+  const [isAuthInProgress, setIsAuthInProgress] = useState(false);
   
   // Проверка, является ли текущий путь страницей бренда с ID
   const shouldHideFooter = hideFooterRoutes.includes(location.pathname) ||
@@ -104,60 +87,84 @@ function AppContent() {
 
   useEffect(() => {
     const handleTelegramAuth = async () => {
-      // Авторизуемся только если еще не аутентифицированы и не пытались авторизоваться
-      if (!isAuthenticated && !authAttempted && !loading && window.Telegram && window.Telegram.WebApp) {
-        try {
-          setAuthAttempted(true);
+      // Предотвращаем одновременные вызовы авторизации
+      if (isAuthInProgress) {
+        console.log('⏭️ App: Авторизация уже выполняется, пропускаем');
+        return;
+      }
+      
+      console.log('🤖 App: Проверка возможности авторизации через Telegram WebApp');
+      
+      const authState = {
+        isAuthenticated,
+
+        loading,
+        isInitialized,
+        hasAttemptedThisSession
+      };
+      
+      logAuthState(authState, 'App');
+      
+      if (canAttemptAuth(authState)) {
+         console.log('✅ App: Все условия для авторизации выполнены, начинаем процесс');
+         setHasAttemptedThisSession(true);
+         setIsAuthInProgress(true);
+         
+         try {
           const tg = window.Telegram.WebApp;
+          console.log('🔧 App: Инициализация Telegram WebApp');
           tg.ready();
           
-          // Сначала инициализируем Telegram WebApp для обработки реферального кода
-          const initResult = initTelegramWebApp();
-          console.log('Результат инициализации Telegram WebApp:', initResult);
+          console.log('📱 App: Telegram WebApp готов, извлекаем данные пользователя');
           
-          if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            const { id, username, first_name, last_name, photo_url, language_code, is_premium } = tg.initDataUnsafe.user;
+          const userData = extractTelegramUserData();
+          const referralCode = extractReferralCode();
+          
+          if (userData) {
+            console.log('👤 App: Данные пользователя получены:', userData.username);
+            if (referralCode) {
+              console.log('🎁 App: Реферальный код найден:', referralCode);
+            }
             
-            // Получаем реферальный код после инициализации
-            const referralCode = getReferralCode();
-            console.log('Реферальный код при авторизации:', referralCode);
-            console.log('Telegram initDataUnsafe:', tg.initDataUnsafe);
-            console.log('Start param:', tg.initDataUnsafe?.start_param);
-            
-            await loginByTelegramId(id, username, {
-              firstName: first_name,
-              lastName: last_name,
-              photoUrl: photo_url,
-              languageCode: language_code,
-              isPremium: is_premium,
-              referralCode: referralCode // Передаем реферальный код
+            console.log('🚀 App: Начинаем авторизацию пользователя через Telegram');
+            await loginByTelegramId(userData.telegramId, userData.username, {
+              ...userData,
+              referralCode
             });
           } else {
-            console.warn('Данные пользователя Telegram не найдены, вход не выполнен.');
-          }
-        } catch (error) {
-          console.error("Ошибка автоматической авторизации через Telegram:", error);
+             console.warn('⚠️ App: Данные пользователя Telegram не найдены');
+           }
+         } catch (error) {
+          console.error('❌ App: Ошибка авторизации через Telegram:', error);
+          // При ошибке сбрасываем флаги, чтобы можно было попробовать снова
+          setHasAttemptedThisSession(false);
+        } finally {
+          setIsAuthInProgress(false);
         }
+      } else {
+        console.log('⏭️ App: Авторизация через Telegram пропущена - условия не выполнены');
       }
     };
     
-    // Небольшая задержка перед попыткой авторизации
-    const timer = setTimeout(handleTelegramAuth, 100);
+    // Используем debounce для предотвращения частых вызовов
+    const timer = setTimeout(handleTelegramAuth, 300);
     return () => clearTimeout(timer);
-  }, [isAuthenticated, loginByTelegramId, authAttempted, loading]);
+  }, [isAuthenticated, isInitialized, hasAttemptedThisSession, isAuthInProgress]);
 
-  // Очистка реферального кода после успешной авторизации
+  // Показываем уведомление о реферальном коде после успешной авторизации
   useEffect(() => {
-    if (isAuthenticated) {
-      const referralCode = getReferralCode();
-      if (referralCode) {
-        console.log('Очищаем реферальный код после авторизации');
-        clearReferralCode();
-        
-        // Показываем уведомление пользователю
-        if (window.Telegram?.WebApp?.showAlert) {
-          window.Telegram.WebApp.showAlert('🎉 Вы успешно присоединились по приглашению друга!');
-        }
+    if (isAuthenticated && window.Telegram?.WebApp?.initDataUnsafe?.start_param) {
+      const startParam = window.Telegram.WebApp.initDataUnsafe.start_param;
+      let referralType = 'друга';
+      
+      // Определяем тип приглашения
+      if (startParam.startsWith('brand_invite_')) {
+        referralType = 'бренда';
+      }
+      
+      // Показываем уведомление пользователю
+      if (window.Telegram?.WebApp?.showAlert) {
+        window.Telegram.WebApp.showAlert(`🎉 Вы успешно присоединились по приглашению ${referralType}!`);
       }
     }
   }, [isAuthenticated]);

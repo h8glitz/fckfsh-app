@@ -1,6 +1,6 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { brandService } from "../../services/api";
+import { brandService } from "../../api";
 
 const brandFooterItems = [
   { name: "Заявки", icon: "/icons/brand-invite.svg", page: "brand-invites" },

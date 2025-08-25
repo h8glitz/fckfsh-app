@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loading from "../Loading"; // Используем новый компонент Loading
-import { brandService } from "../../services/api";
+import { brandService } from "../../api";
 import { useTranslation } from "../../utils/i18n";
 import ModalWindow from "../ModalWindows";
 import ErrorModal from "./ErrorModal";

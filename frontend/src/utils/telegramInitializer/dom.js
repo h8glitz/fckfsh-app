@@ -11,7 +11,6 @@ export const removeElementsBySelectors = (selectors) => {
           el.style.pointerEvents = 'none';
           if (el.parentNode) el.parentNode.removeChild(el);
         } catch (e) {
-          console.log('Не удалось удалить элемент:', e);
         }
       });
     });

@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
-import { initTelegramWebApp } from '../utils/telegramInitializer';
+// Telegram initializer removed - not needed for mini apps
 
 const Layout = ({ children }) => {
-  useEffect(() => {
-    // Инициализируем Telegram WebApp для извлечения реферального кода
-    initTelegramWebApp();
-  }, []);
+  // Telegram WebApp initialization removed
 
   return (
     <div className="min-h-screen bg-[#e2e2e2]">

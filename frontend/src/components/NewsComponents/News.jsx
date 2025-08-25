@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { newsService } from "../../services/api";
+import { newsService } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { getImageUrl } from "../../utils/urlConfig";
@@ -34,7 +34,6 @@ const News = () => {
         );
       }
     } catch (err) {
-      console.error("Ошибка при увеличении просмотров:", err);
     }
   }, [viewedNews]);
 
@@ -90,7 +89,6 @@ const News = () => {
         setNews(response || []);
         setError(null);
       } catch (err) {
-        console.error("Ошибка при загрузке новостей:", err);
         setError('Ошибка при загрузке новостей');
       } finally {
         setLoading(false);
@@ -110,7 +108,6 @@ const News = () => {
       setNews(response || []);
       setError(null);
     } catch (err) {
-      console.error("Ошибка при обновлении новостей:", err);
       setError('Ошибка при обновлении новостей');
     } finally {
       setIsRefreshing(false);
@@ -137,7 +134,6 @@ const News = () => {
 
       await toggleNewsLikeAndUpdateCache(newsId);
     } catch (err) {
-      console.error("Ошибка при обновлении лайка:", err);
       handleRefresh();
     }
   };

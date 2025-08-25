@@ -67,12 +67,10 @@ exports.startMiniGame = async (req, res, next) => {
     // Преобразуем gameId в число для корректного сравнения
     const gameIdNum = parseInt(gameId, 10);
     
-    console.log(`Попытка запуска мини-игры ID=${gameId} (${gameIdNum}) пользователем ID=${userId}`);
     
     // Получаем данные пользователя
     const user = await User.findByPk(userId);
     if (!user) {
-      console.log(`Пользователь с ID=${userId} не найден`);
       return next(ApiError.notFound('Пользователь не найден'));
     }
     
@@ -92,11 +90,9 @@ exports.startMiniGame = async (req, res, next) => {
       lastPlayedField = 'lastGemFeverGame';
       cooldownHours = 6;
     } else {
-      console.log(`Неизвестный ID игры: ${gameId} (${gameIdNum})`);
       return next(ApiError.badRequest('Неизвестный ID игры'));
     }
     
-    console.log(`Игра: ID=${gameId}, поле=${lastPlayedField}, кулдаун=${cooldownHours} часов`);
     
     // Проверка кулдауна
     const lastPlayed = user[lastPlayedField];
@@ -104,27 +100,19 @@ exports.startMiniGame = async (req, res, next) => {
       const now = new Date();
       const cooldownMillis = cooldownHours * 60 * 60 * 1000;
       const nextAvailableTime = new Date(new Date(lastPlayed).getTime() + cooldownMillis);
-      
-      console.log(`Последний запуск: ${lastPlayed}`);
-      console.log(`Доступно с: ${nextAvailableTime}`);
-      console.log(`Текущее время: ${now}`);
-      
       if (now < nextAvailableTime) {
         const remainingMillis = nextAvailableTime - now;
-        console.log(`Игра на кулдауне. Осталось ${Math.floor(remainingMillis / (60 * 1000))} минут`);
         return next(ApiError.forbidden(`Игра на кулдауне. Осталось: ${Math.floor(remainingMillis / 1000)} секунд`));
       }
     }
     
     // НЕ обновляем время начала игры здесь - это будет сделано в finishMiniGame
-    console.log(`Игра разрешена к запуску. Кулдаун будет установлен после завершения игры.`);
     
     return success(res, {
       gameId,
       startTime: new Date()
     }, 'Игра успешно начата');
   } catch (error) {
-    console.error('Ошибка при запуске мини-игры:', error);
     return next(ApiError.internal('Ошибка сервера при запуске мини-игры'));
   }
 };
@@ -136,8 +124,6 @@ exports.finishMiniGame = async (req, res, next) => {
     const { gameId, score } = req.body;
     const gameIdNum = parseInt(gameId, 10);
     const rawScore = score || 0;
-
-    console.log(`Завершение игры gameId=${gameId} (${gameIdNum}), score=${rawScore} для пользователя ID=${userId}`);
 
     const user = await User.findByPk(userId);
     if (!user) {
@@ -176,7 +162,6 @@ exports.finishMiniGame = async (req, res, next) => {
 
       await Transaction.create({ userId, type: 'game_reward', amount: reward, description });
 
-      console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
       return success(res, {
         reward: reward,
         newBalance: user.coins
@@ -185,10 +170,6 @@ exports.finishMiniGame = async (req, res, next) => {
     } else {
       return next(ApiError.badRequest('Неизвестный ID игры'));
     }
-
-    // --- Общий блок для Typer и Match ---
-    console.log(`Расчет награды для ${gameType}: score=${rawScore}, reward=${reward}`);
-
     user.coins += reward;
     user[lastPlayedField] = new Date();
     await user.save();

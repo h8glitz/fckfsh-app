@@ -3,7 +3,7 @@ import AvatarScene from "../features/avatar/AvatarScene";
 import Footer from "../components/Footer";
 import ModalWindow from "../components/ModalWindows";
 import { useState, useEffect, useContext } from "react";
-import { authService } from "../services/api";
+import { authService } from "../api";
 import { AuthContext } from "../context/AuthContext";
 
 export default function Home() {

@@ -10,7 +10,6 @@ const isUserSubscribedToChannel = async (telegramId) => {
   }
 
   try {
-    console.log(`[telegramHelper] Checking subscription for Telegram ID: ${telegramId} on channel: @${TELEGRAM_CHANNEL_USERNAME}`);
     const response = await axios.get(
       `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getChatMember`,
       {
@@ -22,11 +21,9 @@ const isUserSubscribedToChannel = async (telegramId) => {
     );
 
     const status = response.data.result.status;
-    console.log(`[telegramHelper] Telegram API response status for ${telegramId}: ${status}`);
     // Пользователь считается подписанным, если его статус "member", "administrator" или "creator"
     return ['member', 'administrator', 'creator'].includes(status);
   } catch (error) {
-    console.error('Ошибка при проверке подписки на канал Telegram:', error.response ? error.response.data : error.message);
     // В случае ошибки API Telegram, предположим, что пользователь не подписан,
     // чтобы предотвратить злоупотребления.
     return false;

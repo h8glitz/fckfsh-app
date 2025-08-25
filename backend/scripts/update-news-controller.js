@@ -59,5 +59,3 @@ replacements.forEach(replacement => {
 
 // Записываем обновленный файл
 fs.writeFileSync(controllerPath, content, 'utf8');
-
-console.log('newsController.js успешно обновлен с новой системой ошибок!');

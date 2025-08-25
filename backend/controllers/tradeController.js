@@ -8,6 +8,8 @@ const { success } = require('../utils/responseHelper');
 exports.getUserTrades = async (req, res, next) => {
   try {
     const userId = req.user.id;
+    console.log(`[TRADE] Запрос трейдов пользователя: ${userId}`);
+    
     const trades = await Trade.findAll({
       where: {
         [Op.or]: [
@@ -31,6 +33,12 @@ exports.getUserTrades = async (req, res, next) => {
       ],
       order: [['createdAt', 'DESC']]
     });
+    
+    console.log(`[TRADE] Найдено трейдов для пользователя ${userId}: ${trades.length}`);
+    trades.forEach(trade => {
+      console.log(`[TRADE] Трейд ID: ${trade.id}, статус: ${trade.status}, инициатор: ${trade.initiatorId}, получатель: ${trade.receiverId}`);
+    });
+    
     return success(res, trades, 'Трейды получены успешно');
   } catch (error) {
     console.error('Ошибка при получении трейдов:', error);
@@ -41,16 +49,23 @@ exports.getUserTrades = async (req, res, next) => {
 // Получение конкретного трейда
 exports.getTradeById = async (req, res, next) => {
   try {
-    const trade = await Trade.findByPk(req.params.id, {
+    const tradeId = req.params.id;
+    console.log(`[TRADE] Запрос трейда по ID: ${tradeId}`);
+    
+    const trade = await Trade.findByPk(tradeId, {
       include: [
         { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
         { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
         { model: TradeItem, as: 'TradeItems' }
       ]
     });
+    
     if (!trade) {
+      console.log(`[TRADE] Трейд с ID ${tradeId} не найден`);
       return next(ApiError.notFound('Трейд не найден'));
     }
+    
+    console.log(`[TRADE] Найден трейд ID: ${trade.id}, статус: ${trade.status}, инициатор: ${trade.initiatorId}, получатель: ${trade.receiverId}`);
     return success(res, trade, 'Трейд получен успешно');
   } catch (error) {
     console.error('Ошибка при получении трейда по ID:', error);
@@ -63,19 +78,30 @@ exports.createTrade = async (req, res, next) => {
   const { receiverId, initiatorItems, receiverItems, message } = req.body;
   const initiatorId = req.user.id;
   
+  console.log(`[TRADE] Создание трейда: инициатор ${initiatorId} -> получатель ${receiverId}`);
+  console.log(`[TRADE] Предметы инициатора:`, initiatorItems);
+  console.log(`[TRADE] Предметы получателя:`, receiverItems);
+  console.log(`[TRADE] Сообщение:`, message);
+  
   try {
     // Проверяем, может ли получатель принимать трейды
+    console.log(`[TRADE] Поиск получателя с ID: ${receiverId}`);
     const receiver = await User.findByPk(receiverId);
     if (!receiver) {
+      console.log(`[TRADE] Получатель с ID ${receiverId} не найден`);
       return next(ApiError.notFound('Получатель не найден'));
     }
     
+    console.log(`[TRADE] Получатель найден: ${receiver.username}, canReceiveTrades: ${receiver.canReceiveTrades}`);
     if (!receiver.canReceiveTrades) {
+      console.log(`[TRADE] Получатель ${receiverId} отключил возможность получения трейдов`);
       return next(ApiError.badRequest('Этот пользователь отключил возможность получения трейдов'));
     }
     
     // Проверяем существование и доступность предметов инициатора
+    console.log(`[TRADE] Проверка предметов инициатора (${initiatorItems.length} предметов)`);
     for (const item of initiatorItems) {
+      console.log(`[TRADE] Проверка предмета инициатора: userItemId=${item.userItemId}, quantity=${item.quantity}`);
       const userItem = await UserItem.findOne({
         where: { 
           id: item.userItemId,
@@ -84,20 +110,27 @@ exports.createTrade = async (req, res, next) => {
       });
       
       if (!userItem) {
+        console.log(`[TRADE] Предмет с ID ${item.userItemId} не найден в инвентаре инициатора`);
         return next(ApiError.notFound(`Предмет с ID ${item.userItemId} не найден в вашем инвентаре`));
       }
       
+      console.log(`[TRADE] Найден предмет: ID=${userItem.id}, quantity=${userItem.quantity}, isEquipped=${userItem.isEquipped}`);
+      
       if (userItem.isEquipped) {
+        console.log(`[TRADE] Предмет ${item.userItemId} экипирован`);
         return next(ApiError.badRequest('Вещь экипирована и не может участвовать в обмене'));
       }
       
       if (userItem.quantity < item.quantity) {
+        console.log(`[TRADE] Недостаточное количество предмета ${item.userItemId}: требуется ${item.quantity}, доступно ${userItem.quantity}`);
         return next(ApiError.badRequest(`Недостаточное количество предмета (требуется: ${item.quantity}, доступно: ${userItem.quantity})`));
       }
     }
     
     // Проверяем существование и доступность предметов получателя
+    console.log(`[TRADE] Проверка предметов получателя (${receiverItems.length} предметов)`);
     for (const item of receiverItems) {
+      console.log(`[TRADE] Проверка предмета получателя: userItemId=${item.userItemId}, quantity=${item.quantity}`);
       const userItem = await UserItem.findOne({
         where: { 
           id: item.userItemId,
@@ -106,14 +139,19 @@ exports.createTrade = async (req, res, next) => {
       });
       
       if (!userItem) {
+        console.log(`[TRADE] Предмет с ID ${item.userItemId} не найден в инвентаре получателя`);
         return next(ApiError.notFound(`Предмет с ID ${item.userItemId} не найден в инвентаре получателя`));
       }
       
+      console.log(`[TRADE] Найден предмет получателя: ID=${userItem.id}, quantity=${userItem.quantity}, isEquipped=${userItem.isEquipped}`);
+      
       if (userItem.isEquipped) {
+        console.log(`[TRADE] Предмет получателя ${item.userItemId} экипирован`);
         return next(ApiError.badRequest('Предмет в инвентаре получателя экипирован и не может участвовать в обмене'));
       }
       
       if (userItem.quantity < item.quantity) {
+        console.log(`[TRADE] Недостаточное количество предмета у получателя ${item.userItemId}: требуется ${item.quantity}, доступно ${userItem.quantity}`);
         return next(ApiError.badRequest('Недостаточное количество предмета у получателя'));
       }
     }

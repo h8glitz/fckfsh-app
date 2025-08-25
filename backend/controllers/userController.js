@@ -148,15 +148,19 @@ exports.checkRewardStatus = async (req, res, next) => {
 exports.updateWelcomeModalStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
+    console.log('📤 Backend: Updating welcome modal status for user ID:', userId);
     const user = await User.findByPk(userId);
     
     if (!user) {
+      console.log('❌ Backend: User not found for ID:', userId);
       return next(ApiError.notFound('Пользователь не найден'));
     }
 
+    console.log('📋 Backend: Current hasSeenWelcomeModal status:', user.hasSeenWelcomeModal);
     // Устанавливаем флаг в true - пользователь увидел модальное окно
     user.hasSeenWelcomeModal = true;
     await user.save();
+    console.log('✅ Backend: Welcome modal status updated to true for user:', userId);
     
     return success(res, {}, 'Статус модального окна обновлен');
   } catch (error) {
@@ -169,15 +173,20 @@ exports.updateWelcomeModalStatus = async (req, res, next) => {
 exports.getWelcomeModalStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
+    console.log('🔍 Backend: Getting welcome modal status for user ID:', userId);
     const user = await User.findByPk(userId);
     
     if (!user) {
+      console.log('❌ Backend: User not found for ID:', userId);
       return next(ApiError.notFound('Пользователь не найден'));
     }
 
-    return success(res, {
+    console.log('📋 Backend: User hasSeenWelcomeModal status:', user.hasSeenWelcomeModal);
+    const response = {
       hasSeenWelcomeModal: user.hasSeenWelcomeModal
-    }, 'Статус модального окна получен успешно');
+    };
+    console.log('📤 Backend: Sending response:', response);
+    return success(res, response, 'Статус модального окна получен успешно');
   } catch (error) {
     console.error('Ошибка при получении статуса модального окна:', error);
     return next(ApiError.internal('Ошибка сервера при получении статуса'));

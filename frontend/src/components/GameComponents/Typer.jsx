@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../utils/i18n';
-import { finishMiniGame } from '../../services/api';
+import { finishMiniGame } from '../../api';
 import GameResultModal from './GameResultModal';
 
 // Game constants
@@ -198,17 +198,14 @@ const Typer = () => {
       if (isGameOver && !isRewardClaimed) {
         try {
           const gameId = 1; // ID для Typer
-          console.log(`Завершаем игру Typer: gameId=${gameId}, score=${score}`);
           
           const response = await finishMiniGame(gameId, score);
-          console.log('Награда получена:', response.data);
           
           // Используем награду, полученную от сервера
           setGlamReward(response.data.earnedCoins);
           
           setIsRewardClaimed(true);
         } catch (error) {
-          console.error('Ошибка при получении награды:', error);
           // В случае ошибки можно показать 0 или расчетное значение как фолбэк
           // Используем серверную логику для расчета фолбэка (maxReward для Typer = 30)
           const fallbackReward = Math.floor((score / 100) * 30);

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { tradeService } from "../../services/api";
+import { tradeService } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import ExchangeHeader from "./ExchangeHeader";
 import PlayerSelect from "./PlayerSelect";
@@ -8,8 +8,8 @@ import ExchangeOffersList from "./ExchangeOffersList";
 import ExchangeModal from "./ExchangeModal";
 import Inventory from "../Inventory";
 import WarningModal from "./WarningModal";
-import { userService } from "../../services/api";
-import { userItemService } from "../../services/api";
+import { userService } from "../../api";
+import { userItemService } from "../../api";
 import { useTranslation } from "../../utils/i18n";
 
 const Exchange = () => {
@@ -60,18 +60,14 @@ const Exchange = () => {
       let sentTrades = [];
       try {
         sentTrades = await tradeService.getSentTrades();
-        console.log('Загружены отправленные трейды:', sentTrades);
       } catch (sentError) {
-        console.error('Ошибка при загрузке отправленных трейдов:', sentError);
       }
       
       // Получаем полученные трейды
       let receivedTrades = [];
       try {
         receivedTrades = await tradeService.getReceivedTrades();
-        console.log('Загружены полученные трейды:', receivedTrades);
       } catch (receivedError) {
-        console.error('Ошибка при загрузке полученных трейдов:', receivedError);
       }
       
       // Обновляем состояния
@@ -132,31 +128,23 @@ const Exchange = () => {
   }, [searchText]);
 
   const hasActiveOffers = () => {
-    console.log('Проверка активных предложений:');
-    console.log('Отправленные:', exchangeOffers.length);
-    console.log('Полученные:', receivedOffers.length);
     return exchangeOffers.length > 0 || receivedOffers.length > 0;
   };
 
   // Обработчик переключения статуса трейда
   const handleToggleExchange = async () => {
-    console.log('Попытка переключения статуса трейда');
     
     if (isToggled) {
       // Если пытаемся выключить, проверяем наличие активных предложений
       const activeOffers = hasActiveOffers();
-      console.log('Есть активные предложения:', activeOffers);
       
       if (activeOffers) {
-        console.log('Показываем предупреждение');
         setShowWarningModal(true);
       } else {
-        console.log('Выключаем трейд');
         await updateTradeStatus(false);
       }
     } else {
       // Включение всегда разрешено
-      console.log('Включаем трейд');
       await updateTradeStatus(true);
     }
   };
@@ -166,10 +154,7 @@ const Exchange = () => {
     try {
       await userService.updateTradeStatus(canReceiveTrades);
       setIsToggled(canReceiveTrades);
-      console.log('Статус трейдов обновлен:', canReceiveTrades);
     } catch (error) {
-      console.error('Ошибка при обновлении статуса трейдов:', error);
-      // В случае ошибки не меняем состояние переключателя
     }
   };
 
@@ -306,14 +291,11 @@ const Exchange = () => {
           message: ''
         };
         
-        console.log('Отправка упрощенного трейда:', simplifiedTradeData);
         
         try {
           const myItem = await userItemService.getUserItemById(selectedMyItem.id);
           const playerItem = await userItemService.getUserItemById(selectedPlayerItem.id, selectedPlayer.id);
           
-          console.log('Мой предмет:', myItem);
-          console.log('Предмет игрока:', playerItem);
           
           if (!myItem) {
             throw new Error(t('exchange.itemNotAvailable'));
