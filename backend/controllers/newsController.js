@@ -2,9 +2,11 @@ const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView } = requ
 const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success, successWithPagination } = require('../utils/responseHelper');
 
 // Получение всех одобренных новостей
-exports.getAllNews = async (req, res) => {
+exports.getAllNews = async (req, res, next) => {
   try {
     const { limit = 10, offset = 0, brandId } = req.query;
     const userId = req.user ? req.user.id : null;
@@ -62,20 +64,20 @@ exports.getAllNews = async (req, res) => {
       order: [['createdAt', 'DESC']]
     });
     
-    res.status(200).json({
+    return successWithPagination(res, {
       news: news.rows,
-      totalCount: news.count,
+      total: news.count,
       limit: parseInt(limit),
       offset: parseInt(offset)
-    });
+    }, 'Новости получены успешно');
   } catch (error) {
     console.error('Ошибка при получении новостей:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении новостей' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Получение новости по ID
-exports.getNewsById = async (req, res) => {
+exports.getNewsById = async (req, res, next) => {
   try {
     const { id } = req.params;
     
@@ -107,7 +109,7 @@ exports.getNewsById = async (req, res) => {
     });
     
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Преобразуем объект новости для ответа
@@ -121,15 +123,15 @@ exports.getNewsById = async (req, res) => {
       }
     }
     
-    res.status(200).json(newsData);
+    return success(res, newsData, 'Новость получена успешно');
   } catch (error) {
     console.error('Ошибка при получении новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении новости' });
+    return next(ApiError.internal('Ошибка сервера при получении новости'));
   }
 };
 
 // Добавление новости на модерацию
-exports.createNews = async (req, res) => {
+exports.createNews = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { title, content, brandId } = req.body;
@@ -146,7 +148,7 @@ exports.createNews = async (req, res) => {
       });
       
       if (!isBrandMember) {
-        return res.status(403).json({ message: 'У вас нет прав для создания новостей от имени этого бренда' });
+        return next(ApiError.forbidden('У вас нет прав для создания новостей от имени этого бренда'));
       }
     }
     
@@ -168,18 +170,15 @@ exports.createNews = async (req, res) => {
       status: 'pending'
     });
     
-    res.status(201).json({
-      message: 'Новость отправлена на модерацию',
-      news: newsItem
-    });
+    return success(res, newsItem, 'Новость отправлена на модерацию', 201);
   } catch (error) {
     console.error('Ошибка при создании новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при создании новости' });
+    return next(ApiError.internal('Ошибка сервера при создании новости'));
   }
 };
 
 // Модерация новости (только для админов)
-exports.moderateNews = async (req, res) => {
+exports.moderateNews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { approved, rejectionReason } = req.body;
@@ -188,7 +187,7 @@ exports.moderateNews = async (req, res) => {
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для модерации новостей' });
+      return next(ApiError.forbidden('У вас нет прав для модерации новостей'));
     }
     
     // Поиск новости на модерации
@@ -204,7 +203,7 @@ exports.moderateNews = async (req, res) => {
     });
     
     if (!newsItem) {
-      return res.status(404).json({ message: 'Новость на модерации не найдена' });
+      return next(ApiError.notFound('Новость на модерации не найдена'));
     }
     
     // Обработка решения
@@ -229,10 +228,9 @@ exports.moderateNews = async (req, res) => {
       
       // TODO: Уведомление создателя об одобрении (если есть)
       
-      res.status(200).json({
-        message: 'Новость успешно одобрена и опубликована',
+      return success(res, {
         news: approvedNews
-      });
+      }, 'Новость успешно одобрена и опубликована');
     } else {
       // Отклонение новости
       await newsItem.update({
@@ -244,19 +242,18 @@ exports.moderateNews = async (req, res) => {
       
       // TODO: Уведомление создателя об отклонении (если есть)
       
-      res.status(200).json({
-        message: 'Новость отклонена',
+      return success(res, {
         news: newsItem
-      });
+      }, 'Новость отклонена');
     }
   } catch (error) {
     console.error('Ошибка при модерации новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при модерации новости', error: error.message });
+    return next(ApiError.internal('Ошибка сервера при модерации новости'));
   }
 };
 
 // Получение новостей на модерации (только для админов)
-exports.getNewsForModeration = async (req, res) => {
+exports.getNewsForModeration = async (req, res, next) => {
   try {
     const { limit = 20, offset = 0, status = 'pending' } = req.query;
     const userId = req.user.id;
@@ -264,7 +261,7 @@ exports.getNewsForModeration = async (req, res) => {
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для просмотра новостей на модерации' });
+      return next(ApiError.forbidden('У вас нет прав для просмотра новостей на модерации'));
     }
     
     // Получение новостей на модерации
@@ -288,20 +285,20 @@ exports.getNewsForModeration = async (req, res) => {
       order: [['createdAt', 'ASC']]
     });
     
-    res.status(200).json({
+    return successWithPagination(res, {
       news: news.rows,
       totalCount: news.count,
       limit: parseInt(limit),
       offset: parseInt(offset)
-    });
+    }, 'Новости на модерации получены успешно');
   } catch (error) {
     console.error('Ошибка при получении новостей на модерации:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении новостей на модерации', error: error.message });
+    return next(ApiError.internal('Ошибка сервера при получении новостей на модерации'));
   }
 };
 
 // Обновление новости (только для создателя или админа)
-exports.updateNews = async (req, res) => {
+exports.updateNews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { title, content, image } = req.body;
@@ -310,13 +307,13 @@ exports.updateNews = async (req, res) => {
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (news.createdBy !== userId && user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для обновления этой новости' });
+      return next(ApiError.forbidden('У вас нет прав для обновления этой новости'));
     }
     
     // Обновление новости
@@ -327,18 +324,15 @@ exports.updateNews = async (req, res) => {
     
     await news.update(updateData);
     
-    res.status(200).json({
-      message: 'Новость успешно обновлена',
-      news
-    });
+    return success(res, { news }, 'Новость успешно обновлена');
   } catch (error) {
     console.error('Ошибка при обновлении новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении новости' });
+    return next(ApiError.internal('Ошибка сервера при обновлении новости'));
   }
 };
 
 // Удаление новости (только для создателя или админа)
-exports.deleteNews = async (req, res) => {
+exports.deleteNews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
@@ -346,29 +340,27 @@ exports.deleteNews = async (req, res) => {
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (news.createdBy !== userId && user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для удаления этой новости' });
+      return next(ApiError.forbidden('У вас нет прав для удаления этой новости'));
     }
     
     // Удаление новости
     await news.destroy();
     
-    res.status(200).json({
-      message: 'Новость успешно удалена'
-    });
+    return success(res, null, 'Новость успешно удалена');
   } catch (error) {
     console.error('Ошибка при удалении новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при удалении новости' });
+    return next(ApiError.internal('Ошибка сервера при удалении новости'));
   }
 };
 
 // Увеличение счетчика просмотров новости
-exports.incrementViews = async (req, res) => {
+exports.incrementViews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user ? req.user.id : null;
@@ -378,7 +370,7 @@ exports.incrementViews = async (req, res) => {
     const news = await News.findByPk(id);
     
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
 
     // Проверяем, просматривал ли этот пользователь/IP новость в течение последнего часа
@@ -409,27 +401,25 @@ exports.incrementViews = async (req, res) => {
       news.views += 1;
       await news.save();
       
-      res.status(200).json({
-        message: 'Счетчик просмотров увеличен',
+      return success(res, {
         views: news.views,
         isNewView: true
-      });
+      }, 'Счетчик просмотров увеличен');
     } else {
       // Если просмотр уже был, возвращаем текущее количество просмотров без увеличения
-      res.status(200).json({
-        message: 'Просмотр уже засчитан в последний час',
+      return success(res, {
         views: news.views,
         isNewView: false
-      });
+      }, 'Просмотр уже засчитан в последний час');
     }
   } catch (error) {
     console.error('Ошибка при обновлении просмотров новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении просмотров новости' });
+    return next(ApiError.internal('Ошибка сервера при обновлении просмотров новости'));
   }
 };
 
 // Поставить/убрать лайк новости (с аутентификацией)
-exports.toggleLikeNews = async (req, res) => {
+exports.toggleLikeNews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
@@ -437,7 +427,7 @@ exports.toggleLikeNews = async (req, res) => {
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Проверка наличия лайка от пользователя
@@ -461,11 +451,10 @@ exports.toggleLikeNews = async (req, res) => {
         
         await t.commit();
         
-        res.status(200).json({
-          message: 'Лайк удален',
+        return success(res, {
           likes: news.likes,
           liked: false
-        });
+        }, 'Лайк удален');
       } else {
         // Если лайка нет - добавляем
         await NewsLike.create({
@@ -479,11 +468,10 @@ exports.toggleLikeNews = async (req, res) => {
         
         await t.commit();
         
-        res.status(200).json({
-          message: 'Лайк добавлен',
+        return success(res, {
           likes: news.likes,
           liked: true
-        });
+        }, 'Лайк добавлен');
       }
     } catch (error) {
       // При ошибке откатываем транзакцию
@@ -492,12 +480,12 @@ exports.toggleLikeNews = async (req, res) => {
     }
   } catch (error) {
     console.error('Ошибка при обновлении лайков новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении лайков новости' });
+    return next(ApiError.internal('Ошибка сервера при обновлении лайков новости'));
   }
 };
 
 // Проверка лайка пользователя
-exports.checkUserLike = async (req, res) => {
+exports.checkUserLike = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
@@ -505,7 +493,7 @@ exports.checkUserLike = async (req, res) => {
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Проверка наличия лайка от пользователя
@@ -513,20 +501,20 @@ exports.checkUserLike = async (req, res) => {
       where: { newsId: id, userId }
     });
     
-    res.status(200).json({
+    return success(res, {
       liked: !!existingLike,
       likes: news.likes
     });
   } catch (error) {
     console.error('Ошибка при проверке лайка новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при проверке лайка новости' });
+    return next(ApiError.internal('Ошибка сервера при проверке лайка новости'));
   }
 };
 
 // ==================== Модерация новостей ====================
 
 // Получение всех неподтвержденных новостей (только для модераторов)
-exports.getAllNewsNoApprove = async (req, res) => {
+exports.getAllNewsNoApprove = async (req, res, next) => {
   try {
     const { limit = 50, page = 1 } = req.query;
     const offset = (page - 1) * limit;
@@ -547,20 +535,19 @@ exports.getAllNewsNoApprove = async (req, res) => {
       offset: parseInt(offset)
     });
 
-    res.status(200).json({
-      items: newsNoApprove.rows,
+    return successWithPagination(res, newsNoApprove.rows, {
       total: newsNoApprove.count,
       totalPages: Math.ceil(newsNoApprove.count / limit),
       currentPage: parseInt(page)
     });
   } catch (error) {
     console.error('Ошибка при получении неподтвержденных новостей:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении неподтвержденных новостей' });
+    return next(ApiError.internal('Ошибка сервера при получении неподтвержденных новостей'));
   }
 };
 
 // Получение конкретной неподтвержденной новости по ID (только для модераторов)
-exports.getNewsNoApproveById = async (req, res) => {
+exports.getNewsNoApproveById = async (req, res, next) => {
   try {
     const { id } = req.params;
     
@@ -578,18 +565,18 @@ exports.getNewsNoApproveById = async (req, res) => {
     });
 
     if (!newsNoApprove) {
-      return res.status(404).json({ message: 'Неподтвержденная новость не найдена' });
+      return next(ApiError.notFound('Неподтвержденная новость не найдена'));
     }
 
-    res.status(200).json(newsNoApprove);
+    return success(res, newsNoApprove);
   } catch (error) {
     console.error('Ошибка при получении неподтвержденной новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении неподтвержденной новости' });
+    return next(ApiError.internal('Ошибка сервера при получении неподтвержденной новости'));
   }
 };
 
 // Добавление новости в модерацию (для системы)
-exports.submitNewsForApproval = async (req, res) => {
+exports.submitNewsForApproval = async (req, res, next) => {
   try {
     const { title, content, source, sourceUrl, category, brandId, importanceLevel } = req.body;
     const createdBy = req.body.createdBy || null;
@@ -613,18 +600,15 @@ exports.submitNewsForApproval = async (req, res) => {
       createdBy
     });
 
-    res.status(201).json({
-      message: 'Новость успешно отправлена на модерацию',
-      newsNoApprove
-    });
+    return success(res, newsNoApprove, 'Новость успешно отправлена на модерацию');
   } catch (error) {
     console.error('Ошибка при отправке новости на модерацию:', error);
-    res.status(500).json({ message: 'Ошибка сервера при отправке новости на модерацию' });
+    return next(ApiError.internal('Ошибка сервера при отправке новости на модерацию'));
   }
 };
 
 // Одобрение новости модератором (только для модераторов)
-exports.approveNews = async (req, res) => {
+exports.approveNews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { category } = req.body;
@@ -632,7 +616,7 @@ exports.approveNews = async (req, res) => {
     // Проверка существования неподтвержденной новости
     const newsNoApprove = await NewsNoApprove.findByPk(id);
     if (!newsNoApprove) {
-      return res.status(404).json({ message: 'Неподтвержденная новость не найдена' });
+      return next(ApiError.notFound('Неподтвержденная новость не найдена'));
     }
 
     // Начало транзакции
@@ -656,10 +640,7 @@ exports.approveNews = async (req, res) => {
       // Подтверждение транзакции
       await t.commit();
 
-      res.status(200).json({
-        message: 'Новость успешно одобрена и опубликована',
-        news
-      });
+      return success(res, news, 'Новость успешно одобрена и опубликована');
     } catch (error) {
       // Откат транзакции в случае ошибки
       await t.rollback();
@@ -667,12 +648,12 @@ exports.approveNews = async (req, res) => {
     }
   } catch (error) {
     console.error('Ошибка при одобрении новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при одобрении новости' });
+    return next(ApiError.internal('Ошибка сервера при одобрении новости'));
   }
 };
 
 // Отклонение новости модератором (только для модераторов)
-exports.rejectNews = async (req, res) => {
+exports.rejectNews = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { moderationNote } = req.body;
@@ -680,7 +661,7 @@ exports.rejectNews = async (req, res) => {
     // Проверка существования неподтвержденной новости
     const newsNoApprove = await NewsNoApprove.findByPk(id);
     if (!newsNoApprove) {
-      return res.status(404).json({ message: 'Неподтвержденная новость не найдена' });
+      return next(ApiError.notFound('Неподтвержденная новость не найдена'));
     }
 
     // Удаление изображения, если оно есть
@@ -694,18 +675,15 @@ exports.rejectNews = async (req, res) => {
     // Удаление неподтвержденной новости
     await newsNoApprove.destroy();
 
-    res.status(200).json({
-      message: 'Новость отклонена',
-      moderationNote
-    });
+    return success(res, { moderationNote }, 'Новость отклонена');
   } catch (error) {
     console.error('Ошибка при отклонении новости:', error);
-    res.status(500).json({ message: 'Ошибка сервера при отклонении новости' });
+    return next(ApiError.internal('Ошибка сервера при отклонении новости'));
   }
 };
 
 // Обновление новости на модерации (только для админов)
-exports.updateNewsNoApprove = async (req, res) => {
+exports.updateNewsNoApprove = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { title, content, brandId } = req.body;
@@ -714,13 +692,13 @@ exports.updateNewsNoApprove = async (req, res) => {
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для редактирования новостей на модерации' });
+      return next(ApiError.forbidden('У вас нет прав для редактирования новостей на модерации'));
     }
     
     // Проверка существования новости на модерации
     const newsItem = await NewsNoApprove.findByPk(id);
     if (!newsItem) {
-      return res.status(404).json({ message: 'Новость на модерации не найдена' });
+      return next(ApiError.notFound('Новость на модерации не найдена'));
     }
     
     // Подготовка данных для обновления
@@ -743,12 +721,9 @@ exports.updateNewsNoApprove = async (req, res) => {
     // Обновление новости
     await newsItem.update(updateData);
     
-    res.status(200).json({
-      message: 'Новость на модерации успешно обновлена',
-      news: newsItem
-    });
+    return success(res, newsItem, 'Новость на модерации успешно обновлена');
   } catch (error) {
     console.error('Ошибка при обновлении новости на модерации:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении новости на модерации', error: error.message });
+    return next(ApiError.internal('Ошибка сервера при обновлении новости на модерации'));
   }
 };

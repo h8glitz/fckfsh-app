@@ -2,6 +2,8 @@ const { User, Referral } = require('../models');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { getJwtSecret } = require('../utils/jwtHelper');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Вспомогательные функции
 const createUserResponse = (user) => {
@@ -78,7 +80,7 @@ const handleReferral = async (user, referralCode) => {
 };
 
 // Обновление профиля
-exports.updateProfile = async (req, res) => {
+exports.updateProfile = async (req, res, next) => {
   try {
     const { username } = req.body;
     const user = await User.findByPk(req.user.id);
@@ -89,7 +91,7 @@ exports.updateProfile = async (req, res) => {
       });
       
       if (existingUser) {
-        return res.status(400).json({ message: 'Пользователь с таким именем уже существует' });
+        return next(ApiError.badRequest('Пользователь с таким именем уже существует'));
       }
       
       user.username = username;
@@ -101,25 +103,24 @@ exports.updateProfile = async (req, res) => {
     
     await user.save();
     
-    res.json({
-      message: 'Профиль обновлен',
+    return success(res, {
       user: createUserResponse(user)
-    });
+    }, 'Профиль обновлен');
   } catch (error) {
     console.error('Ошибка обновления профиля:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Получение профиля
-exports.getProfile = async (req, res) => {
+exports.getProfile = async (req, res, next) => {
   try {
     const user = await User.findByPk(req.user.id, {
       attributes: { exclude: ['password'] }
     });
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
     
     // Проверяем, истек ли срок бана
@@ -134,33 +135,33 @@ exports.getProfile = async (req, res) => {
       console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован.`);
     }
 
-    res.json(createUserResponse(user));
+    return success(res, createUserResponse(user));
   } catch (error) {
     console.error('Ошибка получения профиля:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Получение профиля по ID
-exports.getUserProfile = async (req, res) => {
+exports.getUserProfile = async (req, res, next) => {
   try {
     const user = await User.findByPk(req.params.userId, {
       attributes: ['id', 'username', 'avatar', 'createdAt']
     });
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
     
-    res.json(user);
+    return success(res, user);
   } catch (error) {
     console.error('Ошибка получения профиля пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Получение друзей (теперь только рефералы)
-exports.getFriends = async (req, res) => {
+exports.getFriends = async (req, res, next) => {
   try {
     const userId = req.user.id;
     
@@ -195,7 +196,7 @@ exports.getFriends = async (req, res) => {
       potentialBonus: r.totalEarnings || 0
     }));
     
-    res.json({
+    return success(res, {
       friends: friends,
       referrer: myReferrer ? {
         id: myReferrer.referrer.id,
@@ -208,12 +209,12 @@ exports.getFriends = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка получения друзей:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Авторизация через Telegram
-exports.telegramLogin = async (req, res) => {
+exports.telegramLogin = async (req, res, next) => {
   try {
     // Извлекаем данные (поддержка разных форматов)
     const telegramData = req.body.telegramId && typeof req.body.telegramId === 'object' 
@@ -225,7 +226,7 @@ exports.telegramLogin = async (req, res) => {
     console.log('Данные авторизации:', { telegramId, username, firstName, photoUrl, languageCode, referralCode });
     
     if (!telegramId) {
-      return res.status(400).json({ message: 'Telegram ID обязателен' });
+      return next(ApiError.badRequest('Telegram ID обязателен'));
     }
     
     let user = await User.findOne({ where: { telegramId: telegramId.toString() } });
@@ -248,10 +249,10 @@ exports.telegramLogin = async (req, res) => {
         if (createError.name === 'SequelizeUniqueConstraintError') {
           user = await User.findOne({ where: { telegramId: telegramId.toString() } });
           if (!user) {
-            return res.status(500).json({ message: 'Ошибка создания пользователя' });
+            return next(ApiError.internal('Ошибка создания пользователя'));
           }
         } else {
-          return res.status(500).json({ message: 'Ошибка создания пользователя' });
+          return next(ApiError.internal('Ошибка создания пользователя'));
         }
       }
     } else {
@@ -286,20 +287,20 @@ exports.telegramLogin = async (req, res) => {
       console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при входе.`);
     }
 
-    res.json({ token, user: createUserResponse(user) });
+    return success(res, { token, user: createUserResponse(user) });
   } catch (error) {
     console.error('Ошибка авторизации Telegram:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Проверка существования пользователя по Telegram ID
-exports.checkTelegramUser = async (req, res) => {
+exports.checkTelegramUser = async (req, res, next) => {
   try {
     const { telegramId } = req.body;
     
     if (!telegramId) {
-      return res.status(400).json({ message: 'Telegram ID обязателен' });
+      return next(ApiError.badRequest('Telegram ID обязателен'));
     }
     
     const user = await User.findOne({
@@ -319,9 +320,9 @@ exports.checkTelegramUser = async (req, res) => {
       console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при проверке.`);
     }
 
-    res.json(user ? { exists: true, user: createUserResponse(user) } : { exists: false });
+    return success(res, user ? { exists: true, user: createUserResponse(user) } : { exists: false });
   } catch (error) {
     console.error('Ошибка проверки пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера'));
   }
 };

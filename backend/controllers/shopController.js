@@ -1,6 +1,8 @@
 const { Shop, Item, User, Transaction, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const { createInvoiceLink } = require('../utils/telegramBot');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 const updateShop = async () => {
   try {
@@ -58,7 +60,7 @@ const updateShop = async () => {
   }
 };
 
-const getShopItems = async (req, res) => {
+const getShopItems = async (req, res, next) => {
     try {
         const items = await Shop.findAll({
             include: [{ model: Item, as: 'item' }]
@@ -87,15 +89,15 @@ const getShopItems = async (req, res) => {
             } : null
         }));
         
-        res.json(formattedItems);
+        return success(res, formattedItems, 'Товары магазина получены успешно');
      } catch (error) {
          console.error('Ошибка при получении товаров магазина:', error);
-         res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+         return next(ApiError.internal('Внутренняя ошибка сервера'));
      }
  };
 
 
-const getShopStatus = async (req, res) => {
+const getShopStatus = async (req, res, next) => {
     try {
         // Логика для определения времени следующего обновления
         // Для простоты, предположим, что обновление происходит каждые 3 дня
@@ -104,33 +106,33 @@ const getShopStatus = async (req, res) => {
         const lastUpdate = new Date(); // Заглушка
         const nextUpdate = new Date(lastUpdate.getTime() + 3 * 24 * 60 * 60 * 1000);
 
-        res.json({
+        return success(res, {
             nextUpdate: nextUpdate.toISOString(),
-        });
+        }, 'Статус магазина получен успешно');
     } catch (error) {
         console.error('Ошибка при получении статуса магазина:', error);
-        res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+        return next(ApiError.internal('Внутренняя ошибка сервера'));
     }
 };
 
-const forceUpdateShop = async (req, res) => {
+const forceUpdateShop = async (req, res, next) => {
     try {
         await updateShop();
-        res.status(200).json({ message: 'Магазин успешно обновлен.' });
+        return success(res, null, 'Магазин успешно обновлен');
     } catch (error) {
         console.error('Ошибка при принудительном обновлении магазина:', error);
-        res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+        return next(ApiError.internal('Внутренняя ошибка сервера'));
     }
 };
 
 // Создание инвойса для покупки сапфиров через Telegram Stars
-const createStarsInvoice = async (req, res) => {
+const createStarsInvoice = async (req, res, next) => {
     try {
         const { packageType } = req.body;
         const userId = req.user.id;
         
         if (!packageType) {
-            return res.status(400).json({ message: 'Не указан тип пакета' });
+            return next(ApiError.badRequest('Не указан тип пакета'));
         }
         
         // Определяем пакеты сапфиров
@@ -148,7 +150,7 @@ const createStarsInvoice = async (req, res) => {
         
         const selectedPackage = packages[packageType];
         if (!selectedPackage) {
-            return res.status(400).json({ message: 'Неизвестный тип пакета' });
+            return next(ApiError.badRequest('Неизвестный тип пакета'));
         }
         
         // Создаем уникальный payload
@@ -163,8 +165,7 @@ const createStarsInvoice = async (req, res) => {
             [{ label: selectedPackage.title, amount: selectedPackage.stars }]
         );
         
-        res.json({
-            success: true,
+        success(res, {
             invoice: {
                 url: invoiceUrl,
                 payload: payload,
@@ -174,12 +175,12 @@ const createStarsInvoice = async (req, res) => {
         
     } catch (error) {
         console.error('Ошибка при создании Stars инвойса:', error);
-        res.status(500).json({ message: 'Ошибка при создании платежа' });
+        next(ApiError.internal('Ошибка при создании платежа'));
     }
 };
 
 // Обработка webhook от Telegram для Stars платежей
-const handleStarsWebhook = async (req, res) => {
+const handleStarsWebhook = async (req, res, next) => {
     try {
         const update = req.body;
         
@@ -213,7 +214,7 @@ const handleStarsWebhook = async (req, res) => {
                 const sapphiresToAdd = packages[packageType];
                 if (!sapphiresToAdd) {
                     console.error('Неизвестный тип пакета:', packageType);
-                    return res.status(400).json({ message: 'Неизвестный тип пакета' });
+                    return next(ApiError.badRequest('Неизвестный тип пакета'));
                 }
                 
                 // Начинаем транзакцию
@@ -224,7 +225,7 @@ const handleStarsWebhook = async (req, res) => {
                     const user = await User.findByPk(userId, { transaction: t });
                     if (!user) {
                         await t.rollback();
-                        return res.status(404).json({ message: 'Пользователь не найден' });
+                        return next(ApiError.notFound('Пользователь не найден'));
                     }
                     
                     // Проверяем, не был ли этот платеж уже обработан
@@ -236,7 +237,7 @@ const handleStarsWebhook = async (req, res) => {
                     if (existingTransaction) {
                         await t.rollback();
                         console.log('Платеж уже был обработан:', payment.telegram_payment_charge_id);
-                        return res.json({ success: true, message: 'Платеж уже обработан' });
+                        return success(res, { message: 'Платеж уже обработан' });
                     }
                     
                     // Логируем состояние пользователя до начисления
@@ -270,16 +271,16 @@ const handleStarsWebhook = async (req, res) => {
             }
         }
         
-        res.json({ success: true });
+        success(res, {});
         
     } catch (error) {
         console.error('Ошибка при обработке Stars webhook:', error);
-        res.status(500).json({ message: 'Ошибка обработки платежа' });
+        next(ApiError.internal('Ошибка обработки платежа'));
     }
 };
 
 // Получение доступных пакетов Stars
-const getStarsPackages = async (req, res) => {
+const getStarsPackages = async (req, res, next) => {
     try {
         const packages = [
             {
@@ -356,11 +357,11 @@ const getStarsPackages = async (req, res) => {
             }
         ];
         
-        res.json({ packages });
+        success(res, { packages });
         
     } catch (error) {
         console.error('Ошибка при получении пакетов Stars:', error);
-        res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+        next(ApiError.internal('Внутренняя ошибка сервера'));
     }
 };
 

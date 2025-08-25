@@ -3,9 +3,11 @@ const { User } = require('../models');
 const { Op } = require('sequelize');
 const { calculateReferralEarnings } = require('./referralController');
 const { isUserSubscribedToChannel } = require('../utils/telegramHelper');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Поиск пользователей по username
-exports.searchUsers = async (req, res) => {
+exports.searchUsers = async (req, res, next) => {
   try {
     const { search } = req.query;
     if (!search || search.trim() === '') {
@@ -20,37 +22,31 @@ exports.searchUsers = async (req, res) => {
       attributes: ['id', 'username', 'avatar'],
       limit: 20
     });
-    res.json(users);
+    return success(res, users, 'Пользователи найдены успешно');
   } catch (error) {
     console.error('Ошибка при поиске пользователей:', error);
-    res.status(500).json({ message: 'Ошибка сервера при поиске пользователей' });
+    return next(ApiError.internal('Ошибка сервера при поиске пользователей'));
   }
 };
 
 // Получение награды каждые 3 часа
-exports.claimReward = async (req, res) => {
+exports.claimReward = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     // Проверяем подписку на Telegram канал
     if (!user.telegramId) {
-      return res.status(400).json({
-        success: false,
-        message: 'Для получения награды необходимо привязать Telegram аккаунт.'
-      });
+      return next(ApiError.badRequest('Для получения награды необходимо привязать Telegram аккаунт.'));
     }
 
     const isSubscribed = await isUserSubscribedToChannel(user.telegramId);
     if (!isSubscribed) {
-      return res.status(403).json({
-        success: false,
-        message: 'Для получения награды необходимо подписаться на наш Telegram канал @fckfsh.'
-      });
+      return next(ApiError.forbidden('Для получения награды необходимо подписаться на наш Telegram канал @fckfsh.'));
     }
 
 
@@ -69,15 +65,13 @@ exports.claimReward = async (req, res) => {
         const hours = Math.floor(remainingMinutes / 60);
         const minutes = remainingMinutes % 60;
         
-        return res.status(400).json({
-          success: false,
-          message: 'Вы еще не можете получить награду',
+        return next(ApiError.badRequest('Вы еще не можете получить награду', {
           nextReward: {
             hours,
             minutes,
             timestamp: new Date(lastClaimed.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
           }
-        });
+        }));
       }
     }
     
@@ -90,27 +84,25 @@ exports.claimReward = async (req, res) => {
     await calculateReferralEarnings(userId, REWARD_AMOUNT);
     
     // Возвращаем успешный ответ с информацией
-    res.json({
-      success: true,
-      message: `Вы получили ${REWARD_AMOUNT} глэмов!`,
+    return success(res, {
       newBalance: user.coins,
       nextRewardTime: new Date(now.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
-    });
+    }, `Вы получили ${REWARD_AMOUNT} глэмов!`);
     
   } catch (error) {
     console.error('Ошибка при получении награды:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении награды' });
+    return next(ApiError.internal('Ошибка сервера при получении награды'));
   }
 };
 
 // Проверка статуса награды (доступна или нет)
-exports.checkRewardStatus = async (req, res) => {
+exports.checkRewardStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     const now = new Date();
@@ -118,131 +110,123 @@ exports.checkRewardStatus = async (req, res) => {
     
     // Если награда еще не была получена или прошло достаточно времени
     if (!user.lastClaimed) {
-      return res.json({
-        canClaim: true,
-        message: 'Награда доступна!'
-      });
+      return success(res, {
+        canClaim: true
+      }, 'Награда доступна!');
     }
     
     const lastClaimed = new Date(user.lastClaimed);
     const hoursSinceLastClaim = (now - lastClaimed) / (1000 * 60 * 60);
     
     if (hoursSinceLastClaim >= REWARD_COOLDOWN_HOURS) {
-      return res.json({
-        canClaim: true,
-        message: 'Награда доступна!'
-      });
+      return success(res, {
+        canClaim: true
+      }, 'Награда доступна!');
     } else {
       // Рассчитываем оставшееся время
       const remainingMinutes = Math.floor((REWARD_COOLDOWN_HOURS * 60) - (hoursSinceLastClaim * 60));
       const hours = Math.floor(remainingMinutes / 60);
       const minutes = remainingMinutes % 60;
       
-      return res.json({
+      return success(res, {
         canClaim: false,
-        message: 'Награда пока недоступна',
         nextReward: {
           hours,
           minutes,
           timestamp: new Date(lastClaimed.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
         }
-      });
+      }, 'Награда пока недоступна');
     }
     
   } catch (error) {
     console.error('Ошибка при проверке статуса награды:', error);
-    res.status(500).json({ message: 'Ошибка сервера при проверке статуса награды' });
+    return next(ApiError.internal('Ошибка сервера при проверке статуса награды'));
   }
 };
 
 // Обновление статуса отображения приветственного модального окна
-exports.updateWelcomeModalStatus = async (req, res) => {
+exports.updateWelcomeModalStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     // Устанавливаем флаг в true - пользователь увидел модальное окно
     user.hasSeenWelcomeModal = true;
     await user.save();
     
-    res.json({
-      success: true,
-      message: 'Статус модального окна обновлен'
-    });
+    return success(res, {}, 'Статус модального окна обновлен');
   } catch (error) {
     console.error('Ошибка при обновлении статуса модального окна:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении статуса' });
+    return next(ApiError.internal('Ошибка сервера при обновлении статуса'));
   }
 };
 
 // Проверка статуса приветственного модального окна
-exports.getWelcomeModalStatus = async (req, res) => {
+exports.getWelcomeModalStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
-    res.json({
+    return success(res, {
       hasSeenWelcomeModal: user.hasSeenWelcomeModal
-    });
+    }, 'Статус модального окна получен успешно');
   } catch (error) {
     console.error('Ошибка при получении статуса модального окна:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении статуса' });
+    return next(ApiError.internal('Ошибка сервера при получении статуса'));
   }
 };
 
 // Обновление статуса возможности получать трейды
-exports.updateTradeStatus = async (req, res) => {
+exports.updateTradeStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { canReceiveTrades } = req.body;
     
     if (typeof canReceiveTrades !== 'boolean') {
-      return res.status(400).json({ message: 'Некорректное значение canReceiveTrades' });
+      return next(ApiError.badRequest('Некорректное значение canReceiveTrades'));
     }
 
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     user.canReceiveTrades = canReceiveTrades;
     await user.save();
     
-    res.json({
-      success: true,
-      canReceiveTrades: user.canReceiveTrades,
-      message: 'Статус трейдов обновлен'
-    });
+    return success(res, {
+      canReceiveTrades: user.canReceiveTrades
+    }, 'Статус трейдов обновлен');
   } catch (error) {
     console.error('Ошибка при обновлении статуса трейдов:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении статуса трейдов' });
+    return next(ApiError.internal('Ошибка сервера при обновлении статуса трейдов'));
   }
 };
 
 // Получение статуса возможности получать трейды
-exports.getTradeStatus = async (req, res) => {
+exports.getTradeStatus = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
-    res.json({
+    return success(res, {
       canReceiveTrades: user.canReceiveTrades
-    });
+    }, 'Статус трейдов получен успешно');
   } catch (error) {
     console.error('Ошибка при получении статуса трейдов:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении статуса трейдов' });
+    return next(ApiError.internal('Ошибка сервера при получении статуса трейдов'));
   }
 };

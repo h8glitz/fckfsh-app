@@ -31,7 +31,7 @@ const BrandSelectionPage = () => {
     };
 
     fetchBrands();
-  }, [getAllBrands, getCachedData]);
+  }, []); // Убрали getAllBrands и getCachedData из зависимостей
 
   const handleRefresh = async () => {
     if (isRefreshing) return;

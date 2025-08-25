@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { newsService } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { useData } from "../../context/DataContext";
 import { getImageUrl } from "../../utils/urlConfig";
 
 
@@ -9,6 +10,7 @@ const NewsDetails = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const { getNewsComments } = useData();
   const [newsId, setNewsId] = useState(null);
   const [newsData, setNewsData] = useState(null);
   const [comments, setComments] = useState([]);
@@ -55,13 +57,10 @@ const NewsDetails = () => {
         }
         
         try {
-          const response = await newsService.getComments(id);
-          const commentsData = response.comments || response;
+          const commentsData = await getNewsComments(id);
           setComments(commentsData);
           
-          if (response.totalCount !== undefined) {
-            setCommentsCount(response.totalCount);
-          } else if (news.commentsCount !== undefined) {
+          if (news.commentsCount !== undefined) {
             setCommentsCount(news.commentsCount);
           } else {
             setCommentsCount(commentsData.length);

@@ -78,14 +78,6 @@ class TokenService {
   }
 }
 
-// Создаем единственный экземпляр сервиса
 const tokenService = new TokenService();
-
-// Экспортируем методы для использования
-export const getToken = () => tokenService.getToken();
-export const setToken = (token) => tokenService.setToken(token);
-export const removeToken = () => tokenService.removeToken();
-export const subscribeToTokenChanges = (listener) => tokenService.subscribe(listener);
-export const isTokenValid = () => tokenService.isTokenValid();
 
 export default tokenService;

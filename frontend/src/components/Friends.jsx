@@ -73,7 +73,7 @@ const Friends = () => {
     };
 
     loadFriends();
-  }, [getFriends, getCachedData, page, limit, searchTerm]); // Добавляем зависимости page, limit, searchTerm
+  }, [page, limit, searchTerm]); // Убрали getFriends и getCachedData из зависимостей
 
   const friendsInfo = [
     { icon: "/icons/invite/mailing.svg", text: t("shareReferral") },
@@ -96,7 +96,7 @@ const Friends = () => {
     };
 
     loadReferralLink();
-  }, [getReferralLink]);
+  }, []); // Убрали getReferralLink из зависимостей
 
   const handleCopyLink = async () => {
     if (!referralLink) return; // Не копировать, если ссылки нет

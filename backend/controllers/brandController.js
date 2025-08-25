@@ -2,6 +2,8 @@ const { Brand, BrandMember, BrandInvite, User, Transaction, sequelize } = requir
 const path = require('path');
 const fs = require('fs');
 const sharp = require('sharp');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Создание директории для загрузки, если она не существует
 const uploadsDir = path.join(__dirname, '../uploads');
@@ -54,13 +56,13 @@ const validRoles = ['member', 'дизайнер', 'менеджер', 'креа�
 const validStatTypes = ['reputation', 'profitability', 'innovation'];
 
 // Создание нового бренда
-exports.createBrand = async (req, res) => {
+exports.createBrand = async (req, res, next) => {
   try {
     const { name, description } = req.body;
     const userId = req.user.id;
 
     if (!name) {
-      return res.status(400).json({ message: 'Название бренда обязательно' });
+      return next(ApiError.badRequest('Название бренда обязательно'));
     }
 
     let logo = '/logos/default.png';
@@ -82,7 +84,7 @@ exports.createBrand = async (req, res) => {
     // Проверка на существование бренда с таким именем
     const existingBrand = await Brand.findOne({ where: { name } });
     if (existingBrand) {
-      return res.status(400).json({ message: 'Бренд с таким именем уже существует' });
+      return next(ApiError.badRequest('Бренд с таким именем уже существует'));
     }
 
     const t = await sequelize.transaction();
@@ -97,61 +99,61 @@ exports.createBrand = async (req, res) => {
       }, { transaction: t });
 
       await t.commit();
-      res.status(201).json({ message: 'Бренд успешно создан', brand: createBrandResponse(brand) });
+      return success(res, { brand: createBrandResponse(brand) }, 'Бренд успешно создан', 201);
     } catch (error) {
       await t.rollback();
       throw error;
     }
   } catch (error) {
     console.error('Ошибка при создании бренда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при создании бренда' });
+    return next(ApiError.internal('Ошибка сервера при создании бренда'));
   }
 };
 
 // Получение всех брендов
-exports.getAllBrands = async (req, res) => {
+exports.getAllBrands = async (req, res, next) => {
   try {
     const brands = await Brand.findAll({
       include: [{ model: User, attributes: ['id', 'username', 'avatar'], through: { attributes: [] } }]
     });
-    res.status(200).json(brands.map(brand => createBrandResponse(brand)));
+    return success(res, brands.map(brand => createBrandResponse(brand)), 'Бренды получены успешно');
   } catch (error) {
     console.error('Ошибка при получении брендов:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении брендов' });
+    return next(ApiError.internal('Ошибка сервера при получении брендов'));
   }
 };
 
 // Получение бренда по ID
-exports.getBrandById = async (req, res) => {
+exports.getBrandById = async (req, res, next) => {
   try {
     const brand = await Brand.findByPk(req.params.id, {
       include: [{ model: BrandMember, include: [{ model: User, attributes: ['id', 'username', 'avatar'] }] }]
     });
 
     if (!brand) {
-      return res.status(404).json({ message: 'Бренд не найден' });
+      return next(ApiError.notFound('Бренд не найден'));
     }
 
-    res.status(200).json(brand);
+    return success(res, brand, 'Бренд получен успешно');
   } catch (error) {
     console.error('Ошибка при получении бренда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении бренда' });
+    return next(ApiError.internal('Ошибка сервера при получении бренда'));
   }
 };
 
 // Обновление бренда
-exports.updateBrand = async (req, res) => {
+exports.updateBrand = async (req, res, next) => {
   try {
     const { name, description, reputation, profitability, innovation } = req.body;
     const brand = await Brand.findByPk(req.params.id);
     
     if (!brand) {
-      return res.status(404).json({ message: 'Бренд не найден' });
+      return next(ApiError.notFound('Бренд не найден'));
     }
 
     const member = await validateBrandAccess(req.user.id, req.params.id);
     if (!member) {
-      return res.status(403).json({ message: 'У вас нет прав для обновления этого бренда' });
+      return next(ApiError.forbidden('У вас нет прав для обновления этого бренда'));
     }
 
     const updateData = { 
@@ -167,23 +169,23 @@ exports.updateBrand = async (req, res) => {
     }
 
     await brand.update(updateData);
-    res.status(200).json({ message: 'Бренд успешно обновлен', brand: createBrandResponse(brand) });
+    return success(res, { brand: createBrandResponse(brand) }, 'Бренд успешно обновлен');
   } catch (error) {
     console.error('Ошибка при обновлении бренда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении бренда' });
+    return next(ApiError.internal('Ошибка сервера при обновлении бренда'));
   }
 };
 
 // Удаление бренда
-exports.deleteBrand = async (req, res) => {
+exports.deleteBrand = async (req, res, next) => {
   try {
     const brand = await Brand.findByPk(req.params.id);
     if (!brand) {
-      return res.status(404).json({ message: 'Бренд не найден' });
+      return next(ApiError.notFound('Бренд не найден'));
     }
 
     if (brand.creatorId !== req.user.id) {
-      return res.status(403).json({ message: 'У вас нет прав для удаления этого бренда' });
+      return next(ApiError.forbidden('У вас нет прав для удаления этого бренда'));
     }
 
     const t = await sequelize.transaction();
@@ -201,19 +203,19 @@ exports.deleteBrand = async (req, res) => {
       
       await brand.destroy({ transaction: t });
       await t.commit();
-      res.status(204).send();
+      return success(res, null, 'Бренд успешно удален', 204);
     } catch (error) {
       await t.rollback();
       throw error;
     }
   } catch (error) {
     console.error('Ошибка при удалении бренда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при удалении бренда' });
+    return next(ApiError.internal('Ошибка сервера при удалении бренда'));
   }
 };
 
 // Получение брендов пользователя
-exports.getUserBrands = async (req, res) => {
+exports.getUserBrands = async (req, res, next) => {
   try {
     const brandMembers = await BrandMember.findAll({
       where: { userId: req.user.id },
@@ -221,10 +223,9 @@ exports.getUserBrands = async (req, res) => {
     });
 
     const brands = brandMembers.map(member => createBrandResponse(member.Brand, member.role));
-    res.status(200).json(brands);
+    return success(res, brands, 'Бренды пользователя получены успешно');
   } catch (error) {
-    console.error('Ошибка при получении брендов пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении брендов пользователя' });
+    next(new ApiError('Ошибка при получении брендов пользователя', 500));
   }
 };
 
@@ -354,47 +355,50 @@ exports.improveBrandStat = async (req, res) => {
     updateData.experience = experience;
 
     await brand.update(updateData);
-    res.status(200).json({
-      message: `Характеристика ${statType} успешно улучшена`,
-      brand: createBrandResponse(brand)
-    });
+    return success(res, { brand: createBrandResponse(brand) }, `Характеристика ${statType} успешно улучшена`);
   } catch (error) {
     console.error('Ошибка при улучшении характеристики:', error);
-    res.status(500).json({ message: 'Ошибка сервера при улучшении характеристики' });
+    return next(ApiError.internal('Ошибка сервера при улучшении характеристики'));
   }
 };
 
 // Получение статистики бренда
-exports.getBrandStats = async (req, res) => {
+exports.getBrandStats = async (req, res, next) => {
   try {
     const brand = await Brand.findByPk(req.params.brandId);
     if (!brand) {
-      return res.status(404).json({ message: 'Бренд не найден' });
+      return next(ApiError.notFound('Бренд не найден'));
     }
 
-    res.status(200).json({
-      reputation: brand.reputation, profitability: brand.profitability, innovation: brand.innovation,
-      level: brand.level, experience: brand.experience, totalMembers: brand.membersCount
-    });
+    const stats = {
+      reputation: brand.reputation, 
+      profitability: brand.profitability, 
+      innovation: brand.innovation,
+      level: brand.level, 
+      experience: brand.experience, 
+      totalMembers: brand.membersCount
+    };
+    
+    return success(res, stats, 'Статистика бренда получена успешно');
   } catch (error) {
     console.error('Ошибка при получении статистики бренда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении статистики бренда' });
+    return next(ApiError.internal('Ошибка сервера при получении статистики бренда'));
   }
 };
 
 // Приглашение пользователя в бренд
-exports.inviteUser = async (req, res) => {
+exports.inviteUser = async (req, res, next) => {
   try {
     const { brandId, userId, role } = req.body;
 
     const brand = await Brand.findByPk(brandId);
     if (!brand) {
-      return res.status(404).json({ message: 'Бренд не найден' });
+      return next(ApiError.notFound('Бренд не найден'));
     }
 
     const inviter = await validateBrandAccess(req.user.id, brandId);
     if (!inviter) {
-      return res.status(403).json({ message: 'У вас нет прав для отправки приглашений' });
+      return next(ApiError.forbidden('У вас нет прав для отправки приглашений'));
     }
 
     const [user, existingMember, existingInvite] = await Promise.all([
@@ -404,15 +408,15 @@ exports.inviteUser = async (req, res) => {
     ]);
 
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     if (existingMember) {
-      return res.status(400).json({ message: 'Пользователь уже является участником бренда' });
+      return next(ApiError.badRequest('Пользователь уже является участником бренда'));
     }
 
     if (existingInvite) {
-      return res.status(400).json({ message: 'Приглашение уже отправлено пользователю' });
+      return next(ApiError.badRequest('Приглашение уже отправлено пользователю'));
     }
 
     const invite = await BrandInvite.create({
@@ -424,10 +428,10 @@ exports.inviteUser = async (req, res) => {
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
     });
 
-    res.status(201).json({ message: 'Приглашение успешно отправлено', invite });
+    return success(res, { invite }, 'Приглашение успешно отправлено', 201);
   } catch (error) {
     console.error('Ошибка при отправке приглашения:', error);
-    res.status(500).json({ message: 'Ошибка сервера при отправке приглашения' });
+    return next(ApiError.internal('Ошибка сервера при отправке приглашения'));
   }
 };
 
@@ -820,14 +824,14 @@ exports.processReferralLink = async (req, res) => {
 };
 
 // Проверка статуса заявки на вступление в бренд
-exports.checkRequestStatus = async (req, res) => {
+exports.checkRequestStatus = async (req, res, next) => {
   try {
     const request = await BrandInvite.findOne({
       where: { userId: req.user.id, brandId: req.params.brandId, status: 'pending' }
     });
-    res.json({ hasActiveRequest: !!request });
+    return success(res, { hasActiveRequest: !!request }, 'Статус заявки получен успешно');
   } catch (error) {
     console.error('Ошибка при проверке статуса заявки:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    return next(ApiError.internal('Ошибка сервера при проверке статуса заявки'));
   }
 };

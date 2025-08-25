@@ -1,8 +1,10 @@
 const { Show, ShowStage, ShowParticipation, User } = require('../models');
 const { Op } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Получить все показы (админ)
-const getAllShows = async (req, res) => {
+const getAllShows = async (req, res, next) => {
   try {
     const shows = await Show.findAll({
       include: [
@@ -14,15 +16,15 @@ const getAllShows = async (req, res) => {
       order: [['createdAt', 'DESC']],
     });
 
-    res.json(shows);
+    return success(res, shows, 'Показы получены успешно');
   } catch (error) {
     console.error('Ошибка при получении показов:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Создать новый показ
-const createShow = async (req, res) => {
+const createShow = async (req, res, next) => {
   try {
     const {
       name,
@@ -75,22 +77,22 @@ const createShow = async (req, res) => {
       include: [ShowStage]
     });
 
-    res.status(201).json(createdShow);
+    return success(res, createdShow, 'Показ создан успешно', 201);
   } catch (error) {
     console.error('Ошибка при создании показа:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Обновить показ
-const updateShow = async (req, res) => {
+const updateShow = async (req, res, next) => {
   try {
     const { showId } = req.params;
     const updateData = req.body;
 
     const show = await Show.findByPk(showId);
     if (!show) {
-      return res.status(404).json({ error: 'Показ не найден' });
+      return next(ApiError.notFound('Показ не найден'));
     }
 
     await show.update(updateData);
@@ -99,21 +101,21 @@ const updateShow = async (req, res) => {
       include: [ShowStage]
     });
 
-    res.json(updatedShow);
+    return success(res, updatedShow, 'Показ обновлен успешно');
   } catch (error) {
     console.error('Ошибка при обновлении показа:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Удалить показ
-const deleteShow = async (req, res) => {
+const deleteShow = async (req, res, next) => {
   try {
     const { showId } = req.params;
 
     const show = await Show.findByPk(showId);
     if (!show) {
-      return res.status(404).json({ error: 'Показ не найден' });
+      return next(ApiError.notFound('Показ не найден'));
     }
 
     // Проверяем, есть ли активные участия
@@ -125,21 +127,19 @@ const deleteShow = async (req, res) => {
     });
 
     if (activeParticipations > 0) {
-      return res.status(400).json({ 
-        error: 'Нельзя удалить показ с активными участиями' 
-      });
+      return next(ApiError.badRequest('Нельзя удалить показ с активными участиями'));
     }
 
     await show.destroy();
-    res.json({ message: 'Показ удален' });
+    return success(res, null, 'Показ удален');
   } catch (error) {
     console.error('Ошибка при удалении показа:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Получить статистику показов
-const getShowsStats = async (req, res) => {
+const getShowsStats = async (req, res, next) => {
   try {
     const stats = await ShowParticipation.findAll({
       attributes: [
@@ -159,15 +159,15 @@ const getShowsStats = async (req, res) => {
       group: ['showId', 'Show.id', 'Show.name', 'Show.brand']
     });
 
-    res.json(stats);
+    return success(res, stats, 'Статистика показов получена успешно');
   } catch (error) {
     console.error('Ошибка при получении статистики:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Получить участия в показах
-const getParticipations = async (req, res) => {
+const getParticipations = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, status, showId } = req.query;
     const offset = (page - 1) * limit;
@@ -193,27 +193,27 @@ const getParticipations = async (req, res) => {
       offset: parseInt(offset)
     });
 
-    res.json({
+    return success(res, {
       participations: participations.rows,
       total: participations.count,
       page: parseInt(page),
       totalPages: Math.ceil(participations.count / limit)
-    });
+    }, 'Участия получены успешно');
   } catch (error) {
     console.error('Ошибка при получении участий:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Принудительно завершить участие
-const forceCompleteParticipation = async (req, res) => {
+const forceCompleteParticipation = async (req, res, next) => {
   try {
     const { participationId } = req.params;
     const { status = 'failed' } = req.body;
 
     const participation = await ShowParticipation.findByPk(participationId);
     if (!participation) {
-      return res.status(404).json({ error: 'Участие не найдено' });
+      return next(ApiError.notFound('Участие не найдено'));
     }
 
     await participation.update({
@@ -221,10 +221,10 @@ const forceCompleteParticipation = async (req, res) => {
       lastActivityTime: new Date()
     });
 
-    res.json({ message: 'Участие обновлено', participation });
+    return success(res, { participation }, 'Участие обновлено');
   } catch (error) {
     console.error('Ошибка при обновлении участия:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 

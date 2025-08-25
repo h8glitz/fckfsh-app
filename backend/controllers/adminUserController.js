@@ -1,8 +1,10 @@
 const User = require('../models/User');
 const { Op, Sequelize } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Получить всех пользователей
-const getAllUsers = async (req, res) => {
+const getAllUsers = async (req, res, next) => {
   try {
     let { page = 1, limit = 20, search = '' } = req.query;
     search = search.trim();
@@ -40,7 +42,7 @@ const getAllUsers = async (req, res) => {
       return userObj;
     }));
 
-    res.json({
+    success(res, {
       users: usersWithBanInfo,
       totalUsers: count,
       totalPages: Math.ceil(count / limit),
@@ -48,12 +50,12 @@ const getAllUsers = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка при получении пользователей:', error);
-    res.status(500).json({ error: 'Ошибка при получении пользователей' });
+    next(ApiError.internal('Ошибка при получении пользователей'));
   }
 };
 
 // Забанить пользователя
-const banUser = async (req, res) => {
+const banUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const { reason, duration } = req.body; // duration в часах, если null - перманентный бан
@@ -61,15 +63,15 @@ const banUser = async (req, res) => {
 
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ error: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     if (user.role === 'admin') {
-      return res.status(403).json({ error: 'Нельзя забанить администратора' });
+      return next(ApiError.forbidden('Нельзя забанить администратора'));
     }
 
     if (user.isBanned) {
-      return res.status(400).json({ error: 'Пользователь уже забанен' });
+      return next(ApiError.badRequest('Пользователь уже забанен'));
     }
 
     const banExpiresAt = duration ? new Date(Date.now() + duration * 60 * 60 * 1000) : null;
@@ -82,7 +84,7 @@ const banUser = async (req, res) => {
       banExpiresAt
     });
 
-    res.json({ 
+    success(res, { 
       message: 'Пользователь успешно забанен',
       user: {
         id: user.id,
@@ -95,22 +97,22 @@ const banUser = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка при бане пользователя:', error);
-    res.status(500).json({ error: 'Ошибка при бане пользователя' });
+    next(ApiError.internal('Ошибка при бане пользователя'));
   }
 };
 
 // Разбанить пользователя
-const unbanUser = async (req, res) => {
+const unbanUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ error: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     if (!user.isBanned) {
-      return res.status(400).json({ error: 'Пользователь не забанен' });
+      return next(ApiError.badRequest('Пользователь не забанен'));
     }
 
     await user.update({
@@ -121,7 +123,7 @@ const unbanUser = async (req, res) => {
       banExpiresAt: null
     });
 
-    res.json({ 
+    success(res, { 
       message: 'Пользователь успешно разбанен',
       user: {
         id: user.id,
@@ -131,60 +133,60 @@ const unbanUser = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка при разбане пользователя:', error);
-    res.status(500).json({ error: 'Ошибка при разбане пользователя' });
+    next(ApiError.internal('Ошибка при разбане пользователя'));
   }
 };
 
 // Удалить аккаунт пользователя
-const deleteUser = async (req, res) => {
+const deleteUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const adminId = req.user.id;
 
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ error: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     if (user.role === 'admin') {
-      return res.status(403).json({ error: 'Нельзя удалить администратора' });
+      return next(ApiError.forbidden('Нельзя удалить администратора'));
     }
 
     if (user.id === adminId) {
-      return res.status(403).json({ error: 'Нельзя удалить самого себя' });
+      return next(ApiError.forbidden('Нельзя удалить самого себя'));
     }
 
     await user.destroy();
 
-    res.json({ message: 'Аккаунт пользователя успешно удален' });
+    success(res, { message: 'Аккаунт пользователя успешно удален' });
   } catch (error) {
     console.error('Ошибка при удалении пользователя:', error);
-    res.status(500).json({ error: 'Ошибка при удалении пользователя' });
+    next(ApiError.internal('Ошибка при удалении пользователя'));
   }
 };
 
 // Изменить роль пользователя
-const changeUserRole = async (req, res) => {
+const changeUserRole = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const { role } = req.body;
 
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ error: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     // Валидация роли
     const validRoles = ['admin', 'moderator', 'editor', 'user'];
     if (role && !validRoles.includes(role)) {
-      return res.status(400).json({ error: 'Недопустимая роль' });
+      return next(ApiError.badRequest('Недопустимая роль'));
     }
 
     if (role) {
       await user.update({ role });
     }
 
-    res.json({ 
+    success(res, { 
       message: `Роль пользователя изменена на ${user.role}`,
       user: {
         id: user.id,
@@ -194,12 +196,12 @@ const changeUserRole = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка при изменении роли пользователя:', error);
-    res.status(500).json({ error: 'Ошибка при изменении роли пользователя' });
+    next(ApiError.internal('Ошибка при изменении роли пользователя'));
   }
 };
 
 // Получить статистику пользователей
-const getUserStats = async (req, res) => {
+const getUserStats = async (req, res, next) => {
   try {
     const totalUsers = await User.count();
     const bannedUsers = await User.count({ where: { isBanned: true } });
@@ -212,7 +214,7 @@ const getUserStats = async (req, res) => {
       } 
     });
 
-    res.json({
+    success(res, {
       totalUsers,
       bannedUsers,
       adminUsers,
@@ -220,7 +222,7 @@ const getUserStats = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка при получении статистики пользователей:', error);
-    res.status(500).json({ error: 'Ошибка при получении статистики пользователей' });
+    next(ApiError.internal('Ошибка при получении статистики пользователей'));
   }
 };
 

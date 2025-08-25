@@ -1,14 +1,16 @@
 const { Show, ShowParticipation, ShowStage, User, Transaction } = require('../models');
 const { Op } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Получить все доступные показы для пользователя
-const getShows = async (req, res) => {
+const getShows = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
     
     if (!user) {
-      return res.status(404).json({ error: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     const shows = await Show.findAll({
@@ -82,15 +84,15 @@ const getShows = async (req, res) => {
       };
     }));
 
-    res.json(showsWithStatus);
+    return success(res, showsWithStatus, 'Показы получены успешно');
   } catch (error) {
     console.error('Ошибка при получении показов:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Начать участие в показе
-const startShow = async (req, res) => {
+const startShow = async (req, res, next) => {
   try {
     const { showId } = req.params;
     const userId = req.user.id;
@@ -99,12 +101,12 @@ const startShow = async (req, res) => {
     const show = await Show.findByPk(showId);
 
     if (!user || !show) {
-      return res.status(404).json({ error: 'Пользователь или показ не найден' });
+      return next(ApiError.notFound('Пользователь или показ не найден'));
     }
 
     // Проверяем уровень пользователя
     if (user.level < show.requiredLevel) {
-      return res.status(403).json({ error: 'Недостаточный уровень для участия' });
+      return next(ApiError.forbidden('Недостаточный уровень для участия'));
     }
 
     // Проверяем активное участие
@@ -117,7 +119,7 @@ const startShow = async (req, res) => {
     });
 
     if (activeParticipation) {
-      return res.status(400).json({ error: 'Вы уже участвуете в этом показе' });
+      return next(ApiError.badRequest('Вы уже участвуете в этом показе'));
     }
 
     // Проверяем кулдаун
@@ -137,10 +139,7 @@ const startShow = async (req, res) => {
       
       if (now < cooldownEnd) {
         const cooldownRemaining = Math.ceil((cooldownEnd - now) / (1000 * 60));
-        return res.status(400).json({ 
-          error: 'Кулдаун еще не закончился',
-          cooldownRemaining
-        });
+        return next(ApiError.badRequest('Кулдаун еще не закончился', { cooldownRemaining }));
       }
     }
 
@@ -156,7 +155,7 @@ const startShow = async (req, res) => {
     });
 
     if (todayParticipations >= show.maxAttemptsPerStage) {
-      return res.status(400).json({ error: 'Превышено максимальное количество попыток на сегодня' });
+      return next(ApiError.badRequest('Превышено максимальное количество попыток на сегодня'));
     }
 
     // Создаем новое участие
@@ -169,22 +168,21 @@ const startShow = async (req, res) => {
       attemptsCount: todayParticipations + 1
     });
 
-    res.json({
-      message: 'Участие в показе начато',
+    return success(res, {
       participation: {
         id: participation.id,
         currentStage: participation.currentStage,
         status: participation.status
       }
-    });
+    }, 'Участие в показе начато');
   } catch (error) {
     console.error('Ошибка при начале участия в показе:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Получить информацию о текущем участии
-const getParticipation = async (req, res) => {
+const getParticipation = async (req, res, next) => {
   try {
     const { participationId } = req.params;
     const userId = req.user.id;
@@ -208,7 +206,7 @@ const getParticipation = async (req, res) => {
     });
 
     if (!participation) {
-      return res.status(404).json({ error: 'Участие не найдено' });
+      return next(ApiError.notFound('Участие не найдено'));
     }
 
     // Проверяем, не истекло ли время этапа
@@ -223,10 +221,10 @@ const getParticipation = async (req, res) => {
           lastActivityTime: new Date()
         });
         
-        return res.json({
+        return success(res, {
           ...participation.toJSON(),
           timeExpired: true
-        });
+        }, 'Время этапа истекло');
       }
     }
 
@@ -237,19 +235,19 @@ const getParticipation = async (req, res) => {
 
     const needsCaptcha = Math.random() < 0.3; // 30% шанс капчи
 
-    res.json({
+    return success(res, {
       ...participation.toJSON(),
       needsCaptcha,
       currentStageInfo
-    });
+    }, 'Информация об участии получена');
   } catch (error) {
     console.error('Ошибка при получении участия:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Завершить этап
-const completeStage = async (req, res) => {
+const completeStage = async (req, res, next) => {
   try {
     const { participationId } = req.params;
     const { captchaCompleted } = req.body;
@@ -265,7 +263,7 @@ const completeStage = async (req, res) => {
     });
 
     if (!participation) {
-      return res.status(404).json({ error: 'Активное участие не найдено' });
+      return next(ApiError.notFound('Активное участие не найдено'));
     }
 
     const show = participation.Show;
@@ -282,7 +280,7 @@ const completeStage = async (req, res) => {
           lastActivityTime: now
         });
         
-        return res.status(400).json({ error: 'Время этапа истекло' });
+        return next(ApiError.badRequest('Время этапа истекло'));
       }
     }
 
@@ -316,11 +314,10 @@ const completeStage = async (req, res) => {
         lastActivityTime: now
       });
 
-      res.json({
-        message: 'Показ завершен!',
+      return success(res, {
         reward: show.rewardCoins,
         participation: participation.toJSON()
-      });
+      }, 'Показ завершен!');
     } else {
       // Переходим к следующему этапу
       const nextStage = participation.currentStage + 1;
@@ -334,21 +331,20 @@ const completeStage = async (req, res) => {
         lastActivityTime: now
       });
 
-      res.json({
-        message: 'Этап завершен',
+      return success(res, {
         nextStage,
         waitTimeMinutes: show.waitTimeMinutes,
         participation: participation.toJSON()
-      });
+      }, 'Этап завершен');
     }
   } catch (error) {
     console.error('Ошибка при завершении этапа:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 
 // Покинуть показ
-const abandonShow = async (req, res) => {
+const abandonShow = async (req, res, next) => {
   try {
     const { participationId } = req.params;
     const userId = req.user.id;
@@ -362,7 +358,7 @@ const abandonShow = async (req, res) => {
     });
 
     if (!participation) {
-      return res.status(404).json({ error: 'Активное участие не найдено' });
+      return next(ApiError.notFound('Активное участие не найдено'));
     }
 
     await participation.update({
@@ -370,10 +366,10 @@ const abandonShow = async (req, res) => {
       lastActivityTime: new Date()
     });
 
-    res.json({ message: 'Участие в показе прекращено' });
+    return success(res, {}, 'Участие в показе прекращено');
   } catch (error) {
     console.error('Ошибка при покидании показа:', error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    return next(ApiError.internal('Внутренняя ошибка сервера'));
   }
 };
 

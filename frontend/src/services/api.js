@@ -1,5 +1,5 @@
 import { getReferralCode, clearReferralCode } from '../utils/telegramInitializer.js';
-import { getToken, removeToken } from './tokenService';
+import tokenService from './tokenService';
 import axios from 'axios';
 
 import { API_BASE_URL } from '../utils/urlConfig';
@@ -29,62 +29,62 @@ window.addEventListener('popstate', () => {
 
 // Вспомогательная функция для выполнения запросов с авторизацией
 const authFetch = async (url, options = {}) => {
-  // Получаем токен через tokenService
-  const token = getToken();
-  
-  // Логируем токен для отладки
-  if (url.includes('/profile') || url.includes('/telegram-login')) {
-    console.log(`Токен авторизации: ${token ? token.substring(0, 15) + '...' : 'отсутствует'}`);
-  }
-  
+  const token = tokenService.getToken();
+
   const headers = {
     ...options.headers,
   };
 
-  // Не устанавливаем Content-Type для FormData, браузер сделает это сам с нужным boundary
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }
-  
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
-  } else if (!url.includes('/auth/telegram-login') && !url.includes('/auth/check-telegram-user')) {
-    // Если нет токена и это не запрос авторизации, выбрасываем ошибку
-    throw new Error('Требуется авторизация: токен отсутствует или имеет неверный формат');
   }
-  
+
+  const apiUrl = `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+
   try {
-    // Используем только относительный путь для локальной разработки
-    const apiUrl = `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
-    console.log(`Fetching: ${apiUrl}`); // Отладочная информация
     const response = await fetch(apiUrl, {
       ...options,
       headers,
     });
-    
+
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: `Ошибка запроса: ${response.status} ${response.statusText}`
-      }));
+      let errorData;
+      try {
+        errorData = await response.json();
+      } catch (e) {
+        errorData = { message: `Ошибка сети: ${response.status} ${response.statusText}` };
+      }
       
-      // Если ошибка авторизации, автоматически удаляем токен
+      const errorMessage = errorData.message || errorData.error || `Ошибка запроса: ${response.status}`;
+
       if (response.status === 401) {
-        console.warn('Ошибка авторизации 401, удаляем токен');
-        removeToken();
-        // Генерируем событие для обновления состояния в AuthContext
+        console.warn(`Ошибка авторизации (401) при запросе к ${url}. Токен будет удален.`);
+        tokenService.removeToken();
         window.dispatchEvent(new Event('tokenRemoved'));
       }
       
-      throw new Error(error.message || `Ошибка запроса: ${response.status}`);
+      // Создаем кастомный объект ошибки
+      const error = new Error(errorMessage);
+      error.status = response.status;
+      error.data = errorData;
+      throw error;
     }
-    
+
     if (response.status === 204) {
       return null;
     }
 
     return response.json();
   } catch (error) {
-    console.error(`Ошибка при запросе к ${url}:`, error);
+    // Логируем ошибку, если это не кастомная ошибка, созданная выше
+    if (!error.status) {
+      console.error(`Критическая ошибка при запросе к ${url}:`, error);
+    }
+    // Пробрасываем ошибку дальше для обработки в вызывающем коде
     throw error;
   }
 };
@@ -120,12 +120,12 @@ export const authService = {
       });
       
       // Проверяем полученные данные
-      if (!data || !data.token) {
+      if (!data || !data.data || !data.data.token) {
         throw new Error('Сервер не вернул токен авторизации');
       }
       
       console.log('Авторизация успешна, получен токен');
-      return data;
+      return data.data;
     } catch (error) {
       console.error('Детали ошибки авторизации:', error.message);
       throw error;
@@ -134,12 +134,14 @@ export const authService = {
   
   // Проверка существования пользователя по Telegram ID
   checkTelegramUser: async (telegramId) => {
-    return await authFetch(`/auth/check-telegram-user/${telegramId}`);
+    const response = await authFetch(`/auth/check-telegram-user/${telegramId}`);
+    return response.data;
   },
   
   // Получение профиля пользователя
   getProfile: async () => {
-    return await authFetch('/auth/profile');
+    const response = await authFetch('/auth/profile');
+    return response.data;
   },
   
   // Обновление профиля
@@ -153,7 +155,8 @@ export const authService = {
   // Методы для работы с друзьями (реферальная система)
   getFriends: async (params = {}) => {
     const query = new URLSearchParams(params).toString();
-    return await authFetch(`/referral/friends?${query}`);
+    const response = await authFetch(`/referral/friends?${query}`);
+    return response.data;
   },
 
   generateFriendReferralLink: async () => {
@@ -178,7 +181,8 @@ export const authService = {
   },
 
   getReferralStats: async () => {
-    return await authFetch('/referral/stats');
+    const response = await authFetch('/referral/stats');
+    return response.data;
   },
 
   // Заглушки для совместимости со старым API
@@ -193,12 +197,14 @@ export const authService = {
   },
 
   getUserProfile: async (userId) => {
-    return await authFetch(`/users/${userId}`);
+    const response = await authFetch(`/users/${userId}`);
+    return response.data;
   },
 
   // Новые методы для работы с приветственным модальным окном
   getWelcomeModalStatus: async () => {
-    return await authFetch('/users/welcome-modal');
+    const response = await authFetch('/users/welcome-modal');
+    return response.data;
   },
 
   updateWelcomeModalStatus: async () => {
@@ -212,20 +218,24 @@ export const authService = {
 // Сервис для работы с брендами
 export const brandService = {
   getAllBrands: async () => {
-    return authFetch('/brands');
+    const response = await authFetch('/brands');
+    return response.data;
   },
   
   getUserBrands: async () => {
-    return authFetch('/brands/user');
+    const response = await authFetch('/brands/user');
+    return response.data;
   },
   
   getBrandById: async (brandId) => {
-    return authFetch(`/brands/${brandId}`);
+    const response = await authFetch(`/brands/${brandId}`);
+    return response.data;
   },
   
   // Проверка статуса заявки на вступление в бренд
   checkBrandRequestStatus: async (brandId) => {
-    return authFetch(`/brands/request-status/${brandId}`);
+    const response = await authFetch(`/brands/request-status/${brandId}`);
+    return response.data;
   },
   
   createBrand: async (brandData) => {
@@ -248,11 +258,12 @@ export const brandService = {
       formData.append("logo", brandData.logo);
     }
     
-    return authFetch('/brands', {
+    const response = await authFetch('/brands', {
       method: 'POST',
       body: formData,
       headers: {}, // Удаляем content-type, чтобы браузер установил правильный для FormData
     });
+    return response.data;
   },
   
   updateBrand: async (brandId, brandData) => {
@@ -262,95 +273,110 @@ export const brandService = {
       formData.append(key, brandData[key]);
     });
     
-    return authFetch(`/brands/${brandId}`, {
+    const response = await authFetch(`/brands/${brandId}`, {
       method: 'PUT',
       body: formData,
       headers: {}, // Удаляем content-type для FormData
     });
+    return response.data;
   },
   
   deleteBrand: async (brandId) => {
-    return authFetch(`/brands/${brandId}`, { method: 'DELETE' });
+    const response = await authFetch(`/brands/${brandId}`, { method: 'DELETE' });
+    return response.data;
   },
   
   getBrandStats: async (brandId) => {
-    return authFetch(`/brands/${brandId}/stats`);
+    const response = await authFetch(`/brands/${brandId}/stats`);
+    return response.data;
   },
   
   inviteUser: async (brandId, userId, role) => {
-    return authFetch('/brands/invite', {
+    const response = await authFetch('/brands/invite', {
       method: 'POST',
       body: JSON.stringify({ brandId, userId, role }),
     });
+    return response.data;
   },
   
   getBrandInvites: async (brandId) => {
-    return authFetch(`/brands/${brandId}/invites`);
+    const response = await authFetch(`/brands/${brandId}/invites`);
+    return response.data;
   },
   
   acceptInvite: async (inviteId) => {
-    return authFetch(`/brands/invite/${inviteId}/accept`, { method: 'POST' });
+    const response = await authFetch(`/brands/invite/${inviteId}/accept`, { method: 'POST' });
+    return response.data;
   },
   
   rejectInvite: async (inviteId) => {
-    return authFetch(`/brands/invite/${inviteId}/reject`, { method: 'POST' });
+    const response = await authFetch(`/brands/invite/${inviteId}/reject`, { method: 'POST' });
+    return response.data;
   },
   
   leaveBrand: async (brandId) => {
-    return authFetch(`/brands/${brandId}/leave`, { method: 'POST' });
+    const response = await authFetch(`/brands/${brandId}/leave`, { method: 'POST' });
+    return response.data;
   },
   
   improveBrandStat: async (brandId, statType, amount) => {
-    return authFetch(`/brands/${brandId}/improve-stat`, {
+    const response = await authFetch(`/brands/${brandId}/improve-stat`, {
       method: 'POST',
       body: JSON.stringify({ statType, amount }),
     });
+    return response.data;
   },
   
   // Генерация реферальной ссылки для приглашения в бренд
   generateBrandReferralLink: async (brandId, role = 'member') => {
-    return authFetch(`/brands/${brandId}/referral/generate`, {
+    const response = await authFetch(`/brands/${brandId}/referral/generate`, {
       method: 'POST',
       body: JSON.stringify({ role }),
     });
+    return response.data;
   },
   
   // Проверка и принятие реферальной ссылки для вступления в бренд
   processBrandReferralLink: async (referralCode) => {
-    return authFetch('/brands/referral/process', {
+    const response = await authFetch('/brands/referral/process', {
       method: 'POST',
       body: JSON.stringify({ referralCode }),
     });
+    return response.data;
   },
   
   // Отправка заявки на вступление в бренд
   requestJoinBrand: async (brandId, userId) => {
-    return authFetch('/brands/join-request', {
+    const response = await authFetch('/brands/join-request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ brandId, userId })
     });
+    return response.data;
   },
 
   // Одобрение заявки руководителем бренда
   approveMemberRequest: async (inviteId) => {
-    return authFetch(`/brands/invite/${inviteId}/approve`, {
+    const response = await authFetch(`/brands/invite/${inviteId}/approve`, {
       method: 'POST'
     });
+    return response.data;
   },
 
   // Отклонение заявки руководителем бренда
   rejectMemberRequest: async (inviteId) => {
-    return authFetch(`/brands/invite/${inviteId}/reject-request`, {
+    const response = await authFetch(`/brands/invite/${inviteId}/reject-request`, {
       method: 'POST'
     });
+    return response.data;
   },
 
   // Удаление участника из бренда
   removeMember: async (memberId) => {
-    return authFetch(`/brands/member/${memberId}`, {
+    const response = await authFetch(`/brands/member/${memberId}`, {
       method: 'DELETE'
     });
+    return response.data;
   },
 
   // Повышение роли участника бренда
@@ -563,7 +589,7 @@ export const newsService = {
   
   // Метод для увеличения счетчика просмотров
   incrementViews: async (newsId) => {
-    const token = getToken();
+    const token = tokenService.getToken();
     const headers = {
       'Content-Type': 'application/json'
     };
@@ -693,9 +719,37 @@ export const userService = {
   getTradeStatus: async () => {
     return await authFetch('/users/trade-status');
   }
+};  
+
+// Вспомогательная функция для получения ID пользователя
+const getUserId = async () => {
+  // Пытаемся получить данные пользователя из localStorage
+  const userDataStr = localStorage.getItem('user');
+  if (userDataStr) {
+    try {
+      const userData = JSON.parse(userDataStr);
+      if (userData && userData.id) {
+        return userData.id;
+      }
+    } catch (e) {
+      console.error('Ошибка при парсинге данных пользователя:', e);
+    }
+  }
+  
+  // Если ID пользователя не найден, запрашиваем профиль
+  try {
+    const profile = await authFetch('/auth/profile');
+    if (profile && profile.id) {
+      return profile.id;
+    }
+  } catch (e) {
+    console.error('Ошибка при получении профиля:', e);
+  }
+  
+  return null;
 };
 
-// Сервис для работы с обменом
+// Сервис для работы с трейдами
 export const tradeService = {
   getUserTrades: async () => {
     return authFetch('/trades');
@@ -731,34 +785,7 @@ export const tradeService = {
   getSentTrades: async () => {
     try {
       const trades = await authFetch('/trades');
-      
-      // Получаем ID пользователя из токена или из контекста
-      let userId = null;
-      
-      // Пытаемся получить данные пользователя из localStorage
-      const userDataStr = localStorage.getItem('user');
-      if (userDataStr) {
-        try {
-          const userData = JSON.parse(userDataStr);
-          if (userData && userData.id) {
-            userId = userData.id;
-          }
-        } catch (e) {
-          console.error('Ошибка при парсинге данных пользователя:', e);
-        }
-      }
-      
-      // Если ID пользователя не найден, запрашиваем профиль
-      if (!userId) {
-        try {
-          const profile = await authFetch('/auth/profile');
-          if (profile && profile.id) {
-            userId = profile.id;
-          }
-        } catch (e) {
-          console.error('Ошибка при получении профиля:', e);
-        }
-      }
+      const userId = await getUserId();
       
       // Если ID все еще не найден, возвращаем пустой массив
       if (!userId) {
@@ -781,34 +808,7 @@ export const tradeService = {
   getReceivedTrades: async () => {
     try {
       const trades = await authFetch('/trades');
-      
-      // Получаем ID пользователя из токена или из контекста
-      let userId = null;
-      
-      // Пытаемся получить данные пользователя из localStorage
-      const userDataStr = localStorage.getItem('user');
-      if (userDataStr) {
-        try {
-          const userData = JSON.parse(userDataStr);
-          if (userData && userData.id) {
-            userId = userData.id;
-          }
-        } catch (e) {
-          console.error('Ошибка при парсинге данных пользователя:', e);
-        }
-      }
-      
-      // Если ID пользователя не найден, запрашиваем профиль
-      if (!userId) {
-        try {
-          const profile = await authFetch('/auth/profile');
-          if (profile && profile.id) {
-            userId = profile.id;
-          }
-        } catch (e) {
-          console.error('Ошибка при получении профиля:', e);
-        }
-      }
+      const userId = await getUserId();
       
       // Если ID все еще не найден, возвращаем пустой массив
       if (!userId) {

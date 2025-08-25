@@ -33,6 +33,9 @@ const BrandPage = () => {
   const brandId = urlBrandId || (location.state && location.state.brandId);
   const { t } = useTranslation();
 
+  const { getBrandDetails } = useData();
+  const { user } = useAuth();
+
   useEffect(() => {
     const fetchBrandData = async () => {
       if (!brandId) {
@@ -41,25 +44,23 @@ const BrandPage = () => {
         return;
       }
       
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      
       try {
         setLoading(true);
         
-        const [brandDetails, brandStats, profile] = await Promise.all([
-          brandService.getBrandById(brandId),
-          brandService.getBrandStats(brandId),
-          authService.getProfile()
-        ]);
+        // Используем кэшированные данные из DataContext
+        const brandDetails = await getBrandDetails(brandId);
         
-        setCurrentUserId(profile.id);
-        
-        setBrandData({
-          ...brandDetails,
-          stats: brandStats
-        });
+        setCurrentUserId(user.id);
+        setBrandData(brandDetails);
         
         // Проверяем, является ли текущий пользователь руководителем бренда
         const currentUserMember = brandDetails.BrandMembers?.find(
-          member => member.User && member.User.id === profile.id
+          member => member.User && member.User.id === user.id
         );
         
         const isLeader = currentUserMember && 
@@ -67,7 +68,7 @@ const BrandPage = () => {
                          currentUserMember.role === 'Руководитель' || 
                          currentUserMember.role === 'admin');
         
-        console.log('Текущий пользователь:', profile.id);
+        console.log('Текущий пользователь:', user.id);
         console.log('Роль в бренде:', currentUserMember?.role);
         console.log('Является руководителем:', isLeader);
         
@@ -81,7 +82,7 @@ const BrandPage = () => {
     };
 
     fetchBrandData();
-  }, [brandId]);
+  }, [brandId, user]); // Убрали getBrandDetails из зависимостей
 
   const handleBack = () => {
     navigate("/main");

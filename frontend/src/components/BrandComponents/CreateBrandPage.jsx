@@ -65,7 +65,7 @@ const CreateBrandPage = () => {
       console.log("Создание бренда с названием:", brandName);
       
       // Формируем объект с данными бренда для отображения в консоли
-      const brandData = {
+      const brandInfo = {
         name: brandName,
         description: brandDescription,
       };
@@ -79,9 +79,12 @@ const CreateBrandPage = () => {
       
       console.log("Ответ сервера:", response);
       
+      // Обрабатываем новый формат ответа API с полем data
+      const brandData = response.data?.brand || response.brand;
+      
       // Если бренд успешно создан, переходим на страницу бренда
-      if (response.brand && response.brand.id) {
-        navigate(`/brand/${response.brand.id}`);
+      if (brandData && brandData.id) {
+        navigate(`/brand/${brandData.id}`);
       } else {
         console.error("Не удалось получить ID созданного бренда.");
         setError("Произошла ошибка при создании бренда. Попробуйте снова.");

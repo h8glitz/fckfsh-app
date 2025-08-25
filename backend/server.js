@@ -10,6 +10,7 @@ const { startBot } = require('./utils/telegramBot');
 const { startClient } = require('./utils/telegramNewsBot');
 const cron = require('node-cron');
 const { updateShop } = require('./controllers/shopController');
+const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
 
 // Инициализация JWT Secret
 ensureJwtSecret();
@@ -46,11 +47,11 @@ app.get('/dev-login', (req, res) => {
 // Маршруты API
 app.use('/api', routes);
 
-// Обработка ошибок
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Внутренняя ошибка сервера' });
-});
+// Обработка несуществующих маршрутов
+app.use(notFoundHandler);
+
+// Централизованная обработка ошибок
+app.use(errorHandler);
 
 // Запуск сервера
 const startServer = async () => {

@@ -5,7 +5,18 @@ import { useAuth } from './AuthContext';
 const DataContext = createContext();
 
 export const DataProvider = ({ children }) => {
-  const { user, isAuthenticated, updateUser } = useAuth();
+  const authContext = useAuth();
+  const { user, isAuthenticated, setUser } = authContext || {};
+  const updateUser = useCallback((updates) => {
+      if (setUser) {
+        setUser(prevUser => ({ ...prevUser, ...updates }));
+      }
+    }, [setUser]);
+  
+  // Проверяем, что AuthProvider инициализирован
+  if (!authContext) {
+    return <div>Инициализация...</div>;
+  }
   
   // Кэш данных
   const [cache, setCache] = useState({
@@ -78,6 +89,12 @@ export const DataProvider = ({ children }) => {
     }
     
     try {
+      // Проверяем, что пользователь аутентифицирован
+      if (!isAuthenticated || !user) {
+        console.warn('Пользователь не аутентифицирован, пропускаем загрузку баланса');
+        return null;
+      }
+      
       // Устанавливаем флаг загрузки
       setCache(prev => ({
         ...prev,
@@ -88,7 +105,7 @@ export const DataProvider = ({ children }) => {
       const userData = await authService.getProfile();
       
       // Обновляем данные в AuthContext
-      updateUser(userData);
+      setUser(userData);
       
       // Сохраняем баланс в кэш
       setCache(prev => ({
@@ -119,7 +136,7 @@ export const DataProvider = ({ children }) => {
       // Возвращаем кэшированные данные если есть, иначе null
       return cache.userBalance.data || null;
     }
-  }, [cache, isCacheValid, updateUser]);
+  }, [cache, isCacheValid, setUser, isAuthenticated, user]);
 
   // Универсальная функция для получения данных с кэшированием
   const fetchWithCache = useCallback(async (cacheKey, fetchFunction, forceRefresh = false, itemId = null) => {
@@ -308,7 +325,7 @@ export const DataProvider = ({ children }) => {
   const getNewsList = useCallback(async (limit = 10, offset = 0, brandId = null, forceRefresh = false) => {
     try {
       const response = await newsService.getAllNews(limit, offset, brandId);
-      return response.news || response; // Обрабатываем разные форматы ответа API
+      return response.data?.news || response.news || response.data || response; // Обрабатываем разные форматы ответа API
     } catch (error) {
       console.error('Ошибка при загрузке новостей:', error);
       throw error;
@@ -322,13 +339,15 @@ export const DataProvider = ({ children }) => {
     }
     
     try {
-      const newsData = await newsService.getNewsById(newsId);
+      const response = await newsService.getNewsById(newsId);
+      const newsData = response.data || response;
       
       // Если авторизован, проверяем лайк пользователя
       let liked = false;
       if (isAuthenticated) {
         try {
-          const likeData = await newsService.checkUserLike(newsId);
+          const likeResponse = await newsService.checkUserLike(newsId);
+          const likeData = likeResponse.data || likeResponse;
           liked = likeData.liked;
         } catch (err) {
           console.warn('Ошибка проверки лайка:', err);
@@ -507,7 +526,7 @@ export const DataProvider = ({ children }) => {
       Object.values(intervals.current).forEach(clearInterval);
       intervals.current = {};
     };
-  }, [isAuthenticated, getUserBalance, getFriends, getReferralStats, getUserBrands, getNewsList]);
+  }, [isAuthenticated, getUserBalance, getFriends, getReferralStats, getNewsList]);
   
   // Очистка кэша при выходе из системы
   useEffect(() => {

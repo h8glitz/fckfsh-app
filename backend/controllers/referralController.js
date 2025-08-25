@@ -1,6 +1,8 @@
 const { User, Referral, Transaction } = require('../models');
 const { Op } = require('sequelize');
 const crypto = require('crypto');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Генерация уникального реферального кода
 const generateReferralCode = async () => {
@@ -19,12 +21,12 @@ const generateReferralCode = async () => {
 };
 
 // Получение или создание реферального кода пользователя
-exports.getReferralCode = async (req, res) => {
+exports.getReferralCode = async (req, res, next) => {
   try {
     const user = await User.findByPk(req.user.id);
     
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
     
     // Если у пользователя нет реферального кода, создаем его
@@ -34,15 +36,15 @@ exports.getReferralCode = async (req, res) => {
       user.referralCode = referralCode;
     }
     
-    res.json({ referralCode: user.referralCode });
+    success(res, { referralCode: user.referralCode });
   } catch (error) {
     console.error('Ошибка получения реферального кода:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Получение статистики рефералов
-exports.getReferralStats = async (req, res) => {
+exports.getReferralStats = async (req, res, next) => {
   try {
     const userId = req.user.id;
     
@@ -67,7 +69,7 @@ exports.getReferralStats = async (req, res) => {
     const activeReferrals = referrals.filter(r => r.status === 'active').length;
     const totalEarnings = user.totalReferralEarnings || 0;
     
-    res.json({
+    success(res, {
       totalReferrals,
       activeReferrals,
       totalEarnings,
@@ -82,29 +84,29 @@ exports.getReferralStats = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка получения статистики рефералов:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    next(ApiError.internal('Ошибка сервера'));
   }
 };
 
 // Обработка реферальной ссылки при регистрации
-exports.processReferralCode = async (req, res) => {
+exports.processReferralCode = async (req, res, next) => {
   try {
     const { referralCode } = req.body;
     const userId = req.user.id;
     
     if (!referralCode) {
-      return res.status(400).json({ message: 'Реферальный код не указан' });
+      return next(ApiError.badRequest('Реферальный код не указан'));
     }
     
     // Находим пользователя по реферальному коду
     const referrer = await User.findOne({ where: { referralCode } });
     
     if (!referrer) {
-      return res.status(404).json({ message: 'Неверный реферальный код' });
+      return next(ApiError.notFound('Неверный реферальный код'));
     }
-    
+
     if (referrer.id === userId) {
-      return res.status(400).json({ message: 'Нельзя использовать собственный реферальный код' });
+      return next(ApiError.badRequest('Нельзя использовать собственный реферальный код'));
     }
     
     // Проверяем, не использовал ли пользователь уже реферальный код
@@ -113,7 +115,7 @@ exports.processReferralCode = async (req, res) => {
     });
     
     if (existingReferral) {
-      return res.status(400).json({ message: 'Вы уже использовали реферальный код' });
+      return next(ApiError.badRequest('Вы уже использовали реферальный код'));
     }
     
     // Создаем запись о реферале
@@ -158,14 +160,14 @@ exports.processReferralCode = async (req, res) => {
       description: `Бонус за приглашение пользователя ${req.user.username || userId}`
     });
     
-    res.json({
+    success(res, {
       success: true,
       message: `Реферальный код применен! Вы получили ${newUserBonus} монет`,
       bonus: newUserBonus
     });
   } catch (error) {
     console.error('Ошибка обработки реферального кода:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    next(ApiError.internal('Ошибка сервера'));
   }
 };
 
@@ -232,7 +234,7 @@ exports.calculateReferralEarnings = async (userId, amount) => {
 };
 
 // Получение списка друзей (только рефералы) с пагинацией и поиском
-exports.getFriends = async (req, res) => {
+exports.getFriends = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { limit, offset = 0, search = '' } = req.query;
@@ -288,7 +290,7 @@ exports.getFriends = async (req, res) => {
       potentialBonus: r.totalEarnings || 0
     }));
 
-    res.json({
+    success(res, {
       friends: friends,
       total: count,
       referrer: myReferrer ? {
@@ -302,7 +304,7 @@ exports.getFriends = async (req, res) => {
     });
   } catch (error) {
     console.error('Ошибка получения списка друзей:', error);
-    res.status(500).json({ message: 'Ошибка сервера' });
+    next(ApiError.internal('Ошибка сервера'));
   }
 };
 

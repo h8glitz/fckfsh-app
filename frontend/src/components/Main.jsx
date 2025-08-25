@@ -126,6 +126,16 @@ const Main = () => {
 
   // Обновление данных о валюте
   useEffect(() => {
+    if (!user?.id || !isAuthenticated) {
+      // Если пользователь не аутентифицирован, очищаем валюту
+      setUserCurrency({
+        coins: 0,
+        donateCoins: 0,
+        isLoading: false
+      });
+      return;
+    }
+
     // Инициализация данных о валюте из пользователя
     setUserCurrency({
       coins: user?.coins || 0,
@@ -142,7 +152,7 @@ const Main = () => {
     return () => {
       clearInterval(balanceInterval);
     };
-  }, [user?.id]);
+  }, [user?.id, isAuthenticated]);
 
   // Также обновляем состояние валюты при изменении данных пользователя
   useEffect(() => {
@@ -155,7 +165,10 @@ const Main = () => {
 
   // Функция для загрузки баланса пользователя
   const fetchUserBalance = async () => {
-    if (!user?.id) return;
+    if (!user?.id || !isAuthenticated) {
+      console.log('Пользователь не аутентифицирован, пропускаем загрузку баланса');
+      return;
+    }
 
     try {
       setUserCurrency(prev => ({ ...prev, isLoading: true }));
@@ -178,6 +191,9 @@ const Main = () => {
           donateCoins: balance.donate_coins || 0,
           isLoading: false
         });
+      } else {
+        // Если баланс не получен (пользователь не аутентифицирован)
+        setUserCurrency(prev => ({ ...prev, isLoading: false }));
       }
     } catch (err) {
       console.error('Ошибка при загрузке баланса:', err);
@@ -400,13 +416,21 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
         if (user?.id) {
           userItemService.getUserEquippedItems(user.id)
             .then(result => {
-              const itemsBySlot = result.equippedItems;
-              Object.entries(itemsBySlot).forEach(([slot, items]) => {
-                items.forEach(item => {
-                  const modelPath = item.model3d;
-                  handleEquipItem(slot, modelPath);
+              const itemsBySlot = result?.equippedItems;
+              if (itemsBySlot && typeof itemsBySlot === 'object') {
+                Object.entries(itemsBySlot).forEach(([slot, items]) => {
+                  if (Array.isArray(items)) {
+                    items.forEach(item => {
+                      const modelPath = item.model3d;
+                      if (modelPath) {
+                        handleEquipItem(slot, modelPath);
+                      }
+                    });
+                  }
                 });
-              });
+              } else {
+                console.warn('Некорректная структура данных экипированных предметов:', result);
+              }
             })
             .catch(err => console.error('Ошибка загрузки экипированных предметов:', err));
         } else {
