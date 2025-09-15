@@ -1,14 +1,16 @@
 const { User, Transaction } = require('../models');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Метод для получения статуса кулдаунов для всех мини-игр
-exports.getGameCooldowns = async (req, res) => {
+exports.getGameCooldowns = async (req, res, next) => {
   try {
     const userId = req.user.id;
     
     // Получаем данные пользователя
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
     
     const now = new Date();
@@ -49,15 +51,15 @@ exports.getGameCooldowns = async (req, res) => {
       }
     });
     
-    res.status(200).json(cooldowns);
+    return success(res, cooldowns, 'Кулдауны игр получены успешно');
   } catch (error) {
     console.error('Ошибка при получении кулдаунов игр:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении кулдаунов игр' });
+    return next(ApiError.internal('Ошибка сервера при получении кулдаунов игр'));
   }
 };
 
 // Метод для запуска мини-игры с проверкой кулдауна
-exports.startMiniGame = async (req, res) => {
+exports.startMiniGame = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { gameId } = req.body;
@@ -65,13 +67,11 @@ exports.startMiniGame = async (req, res) => {
     // Преобразуем gameId в число для корректного сравнения
     const gameIdNum = parseInt(gameId, 10);
     
-    console.log(`Попытка запуска мини-игры ID=${gameId} (${gameIdNum}) пользователем ID=${userId}`);
     
     // Получаем данные пользователя
     const user = await User.findByPk(userId);
     if (!user) {
-      console.log(`Пользователь с ID=${userId} не найден`);
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
     
     // Проверяем, какая игра запускается
@@ -90,11 +90,9 @@ exports.startMiniGame = async (req, res) => {
       lastPlayedField = 'lastGemFeverGame';
       cooldownHours = 6;
     } else {
-      console.log(`Неизвестный ID игры: ${gameId} (${gameIdNum})`);
-      return res.status(400).json({ message: 'Неизвестный ID игры' });
+      return next(ApiError.badRequest('Неизвестный ID игры'));
     }
     
-    console.log(`Игра: ID=${gameId}, поле=${lastPlayedField}, кулдаун=${cooldownHours} часов`);
     
     // Проверка кулдауна
     const lastPlayed = user[lastPlayedField];
@@ -102,47 +100,34 @@ exports.startMiniGame = async (req, res) => {
       const now = new Date();
       const cooldownMillis = cooldownHours * 60 * 60 * 1000;
       const nextAvailableTime = new Date(new Date(lastPlayed).getTime() + cooldownMillis);
-      
-      console.log(`Последний запуск: ${lastPlayed}`);
-      console.log(`Доступно с: ${nextAvailableTime}`);
-      console.log(`Текущее время: ${now}`);
-      
       if (now < nextAvailableTime) {
         const remainingMillis = nextAvailableTime - now;
-        console.log(`Игра на кулдауне. Осталось ${Math.floor(remainingMillis / (60 * 1000))} минут`);
-        return res.status(403).json({
-          message: 'Игра на кулдауне',
-          remainingTimeInMs: remainingMillis,
-        });
+        return next(ApiError.forbidden(`Игра на кулдауне. Осталось: ${Math.floor(remainingMillis / 1000)} секунд`));
       }
     }
     
     // НЕ обновляем время начала игры здесь - это будет сделано в finishMiniGame
-    console.log(`Игра разрешена к запуску. Кулдаун будет установлен после завершения игры.`);
     
-    res.status(200).json({
-      message: 'Игра успешно начата',
+    return success(res, {
       gameId,
-    });
+      startTime: new Date()
+    }, 'Игра успешно начата');
   } catch (error) {
-    console.error('Ошибка при запуске мини-игры:', error);
-    res.status(500).json({ message: 'Ошибка сервера при запуске мини-игры' });
+    return next(ApiError.internal('Ошибка сервера при запуске мини-игры'));
   }
 };
 
 // Метод для завершения мини-игры и получения награды
-exports.finishMiniGame = async (req, res) => {
+exports.finishMiniGame = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { gameId, score } = req.body;
     const gameIdNum = parseInt(gameId, 10);
     const rawScore = score || 0;
 
-    console.log(`Завершение игры gameId=${gameId} (${gameIdNum}), score=${rawScore} для пользователя ID=${userId}`);
-
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     let reward = 0;
@@ -177,20 +162,14 @@ exports.finishMiniGame = async (req, res) => {
 
       await Transaction.create({ userId, type: 'game_reward', amount: reward, description });
 
-      console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
-      return res.status(200).json({
-        message: `Игра GemFever завершена`,
-        earnedCoins: reward,
+      return success(res, {
+        reward: reward,
         newBalance: user.coins
-      });
+      }, 'Игра GemFever завершена');
 
     } else {
-      return res.status(400).json({ message: 'Неизвестный ID игры' });
+      return next(ApiError.badRequest('Неизвестный ID игры'));
     }
-
-    // --- Общий блок для Typer и Match ---
-    console.log(`Расчет награды для ${gameType}: score=${rawScore}, reward=${reward}`);
-
     user.coins += reward;
     user[lastPlayedField] = new Date();
     await user.save();
@@ -199,14 +178,13 @@ exports.finishMiniGame = async (req, res) => {
 
     console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
 
-    res.status(200).json({
-      message: 'Игра успешно завершена',
-      earnedCoins: reward,
+    return success(res, {
+      reward: reward,
       newBalance: user.coins
-    });
+    }, 'Игра успешно завершена');
 
   } catch (error) {
     console.error('Ошибка при завершении мини-игры:', error);
-    res.status(500).json({ message: 'Ошибка сервера при завершении мини-игры' });
+    return next(ApiError.internal('Ошибка сервера при завершении мини-игры'));
   }
 };

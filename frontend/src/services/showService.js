@@ -1,4 +1,4 @@
-import { authFetch } from './api';
+import { authFetch } from './apiUtils';
 
 // Используем authFetch напрямую для запросов к API показов
 const makeRequest = async (url, options = {}) => {

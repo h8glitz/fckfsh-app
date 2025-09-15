@@ -4,9 +4,11 @@ const fs = require('fs');
 const path = require('path');
 const { calculateReferralEarnings } = require('./referralController');
 const { Op } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success, successWithPagination } = require('../utils/responseHelper');
 
 // Получение всех предметов
-exports.getAllItems = async (req, res) => {
+exports.getAllItems = async (req, res, next) => {
   try {
     let { page = 1, limit = 10, search = '', type, rarity, slot, isAvailableInShop } = req.query;
     search = search.trim();
@@ -32,37 +34,39 @@ exports.getAllItems = async (req, res) => {
       order: [['createdAt', 'DESC']]
     });
 
-    res.status(200).json({
+    return successWithPagination(
+      res,
       items,
-      totalItems: count,
-      totalPages: Math.ceil(count / limit),
-      currentPage: parseInt(page)
-    });
+      count,
+      parseInt(limit),
+      (parseInt(page) - 1) * parseInt(limit),
+      'Предметы получены успешно'
+    );
   } catch (error) {
     console.error('Ошибка при получении предметов:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении предметов' });
+    return next(ApiError.internal('Ошибка сервера при получении предметов'));
   }
 };
 
 // Получение предмета по ID
-exports.getItemById = async (req, res) => {
+exports.getItemById = async (req, res, next) => {
   try {
     const { id } = req.params;
     const item = await Item.findByPk(id);
 
     if (!item) {
-      return res.status(404).json({ message: 'Предмет не найден' });
+      return next(ApiError.notFound('Предмет не найден'));
     }
 
-    res.status(200).json(item);
+    return success(res, item, 'Предмет получен успешно');
   } catch (error) {
     console.error('Ошибка при получении предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении предмета' });
+    return next(ApiError.internal('Ошибка сервера при получении предмета'));
   }
 };
 
 // Создание нового предмета
-exports.createItem = async (req, res) => {
+exports.createItem = async (req, res, next) => {
   try {
     const {
       name,
@@ -79,11 +83,11 @@ exports.createItem = async (req, res) => {
 
     // Валидация названия
     if (!name || name.trim().length === 0) {
-      return res.status(400).json({ message: 'Название предмета не может быть пустым' });
+      return next(ApiError.badRequest('Название предмета не может быть пустым'));
     }
 
     if (name.trim().length > 255) {
-      return res.status(400).json({ message: 'Название предмета не может быть длиннее 255 символов' });
+      return next(ApiError.badRequest('Название предмета не может быть длиннее 255 символов'));
     }
 
     // Создаем предмет или возвращаем ошибку, если название занято
@@ -105,21 +109,18 @@ exports.createItem = async (req, res) => {
       }
     });
     if (!created) {
-      return res.status(400).json({ message: 'Предмет с таким названием уже существует' });
+      return next(ApiError.badRequest('Предмет с таким названием уже существует'));
     }
 
-    res.status(201).json({
-      message: 'Предмет успешно создан',
-      item
-    });
+    return success(res, item, 'Предмет успешно создан');
   } catch (error) {
     console.error('Ошибка при создании предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при создании предмета' });
+    return next(ApiError.internal('Ошибка сервера при создании предмета'));
   }
 };
 
 // Обновление предмета
-exports.updateItem = async (req, res) => {
+exports.updateItem = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { 
@@ -139,7 +140,7 @@ exports.updateItem = async (req, res) => {
     // Проверка существования предмета
     const item = await Item.findByPk(id);
     if (!item) {
-      return res.status(404).json({ message: 'Предмет не найден' });
+      return next(ApiError.notFound('Предмет не найден'));
     }
 
     // Обработка загрузки изображения
@@ -194,25 +195,22 @@ exports.updateItem = async (req, res) => {
 
     await item.save();
 
-    res.status(200).json({
-      message: 'Предмет успешно обновлен',
-      item
-    });
+    return success(res, item, 'Предмет успешно обновлен');
   } catch (error) {
     console.error('Ошибка при обновлении предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении предмета' });
+    return next(ApiError.internal('Ошибка сервера при обновлении предмета'));
   }
 };
 
 // Удаление предмета
-exports.deleteItem = async (req, res) => {
+exports.deleteItem = async (req, res, next) => {
   try {
     const { id } = req.params;
 
     // Проверка существования предмета
     const item = await Item.findByPk(id);
     if (!item) {
-      return res.status(404).json({ message: 'Предмет не найден' });
+      return next(ApiError.notFound('Предмет не найден'));
     }
 
     // Удаление файлов изображения и 3D-модели
@@ -233,15 +231,15 @@ exports.deleteItem = async (req, res) => {
     // Удаление предмета
     await item.destroy();
 
-    res.status(200).json({ message: 'Предмет успешно удален' });
+    return success(res, null, 'Предмет успешно удален');
   } catch (error) {
     console.error('Ошибка при удалении предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при удалении предмета' });
+    return next(ApiError.internal('Ошибка сервера при удалении предмета'));
   }
 };
 
 // Покупка предмета пользователем
-exports.buyItem = async (req, res) => {
+exports.buyItem = async (req, res, next) => {
   try {
     const { itemId, quantity = 1, currency = 'coins' } = req.body;
     const userId = req.user.id;
@@ -254,28 +252,28 @@ exports.buyItem = async (req, res) => {
     });
     
     if (!shopItem) {
-      return res.status(404).json({ message: 'Предмет не найден в магазине' });
+      return next(ApiError.notFound('Предмет не найден в магазине'));
     }
 
     const item = shopItem.item;
     if (!item) {
-      return res.status(404).json({ message: 'Предмет не найден' });
+      return next(ApiError.notFound('Предмет не найден'));
     }
 
     // Проверка соответствия валюты
     if (shopItem.priceType !== currency) {
-      return res.status(400).json({ message: 'Неверная валюта для покупки этого предмета' });
+      return next(ApiError.badRequest('Неверная валюта для покупки этого предмета'));
     }
 
     // Проверка ограниченной доступности
     if (item.isLimited && (item.remainingStock < quantity)) {
-      return res.status(400).json({ message: 'Недостаточно товара в наличии' });
+      return next(ApiError.badRequest('Недостаточно товара в наличии'));
     }
 
     // Получение пользователя
     const user = await User.findByPk(userId);
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     // Проверка достаточности средств в зависимости от валюты
@@ -286,13 +284,13 @@ exports.buyItem = async (req, res) => {
       currencyField = 'donate_coins';
       currencyName = 'сапфиров';
       if (user.donate_coins < totalCost) {
-        return res.status(400).json({ message: 'Недостаточно сапфиров для покупки' });
+        return next(ApiError.badRequest('Недостаточно сапфиров для покупки'));
       }
     } else {
       currencyField = 'coins';
       currencyName = 'глэмов';
       if (user.coins < totalCost) {
-        return res.status(400).json({ message: 'Недостаточно глэмов для покупки' });
+        return next(ApiError.badRequest('Недостаточно глэмов для покупки'));
       }
     }
 
@@ -357,12 +355,11 @@ exports.buyItem = async (req, res) => {
       // Начисляем реферальный доход (1% от потраченной суммы)
       await calculateReferralEarnings(userId, totalCost);
 
-      res.status(200).json({
-        message: 'Предмет успешно куплен',
+      return success(res, {
         userItem,
         transaction,
         newBalance: user[currencyField]
-      });
+      }, 'Предмет успешно куплен');
     } catch (error) {
       // Откат транзакции в случае ошибки
       await t.rollback();
@@ -370,12 +367,12 @@ exports.buyItem = async (req, res) => {
     }
   } catch (error) {
     console.error('Ошибка при покупке предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при покупке предмета' });
+    return next(ApiError.internal('Ошибка сервера при покупке предмета'));
   }
 };
 
 // Получение предметов пользователя (инвентарь)
-exports.getUserItems = async (req, res) => {
+exports.getUserItems = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { type, slot, equipped } = req.query;
@@ -420,15 +417,15 @@ exports.getUserItems = async (req, res) => {
       item: userItem.Item
     }));
 
-    res.status(200).json(formattedItems);
+    return success(res, formattedItems, 'Предметы пользователя получены успешно');
   } catch (error) {
     console.error('Ошибка при получении предметов пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении предметов пользователя' });
+    return next(ApiError.internal('Ошибка сервера при получении предметов пользователя'));
   }
 };
 
 // Экипировка/снятие предмета
-exports.toggleEquipItem = async (req, res) => {
+exports.toggleEquipItem = async (req, res, next) => {
   try {
     const { userItemId } = req.params;
     const { equip } = req.body;
@@ -444,7 +441,7 @@ exports.toggleEquipItem = async (req, res) => {
     });
 
     if (!userItem) {
-      return res.status(404).json({ message: 'Предмет не найден в вашем инвентаре' });
+      return next(ApiError.notFound('Предмет не найден в вашем инвентаре'));
     }
 
     // Если надеваем предмет, проверяем, не надет ли уже другой предмет в этот слот
@@ -492,18 +489,15 @@ exports.toggleEquipItem = async (req, res) => {
       details: equip ? `Предмет экипирован в слот ${userItem.Item.slot}` : 'Предмет снят'
     });
 
-    res.status(200).json({
-      message: equip ? 'Предмет успешно экипирован' : 'Предмет успешно снят',
-      userItem
-    });
+    return success(res, userItem, equip ? 'Предмет успешно экипирован' : 'Предмет успешно снят');
   } catch (error) {
     console.error('Ошибка при экипировке/снятии предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при экипировке/снятии предмета' });
+    return next(ApiError.internal('Ошибка сервера при экипировке/снятии предмета'));
   }
 };
 
 // Получение экипированных предметов пользователя
-exports.getEquippedItems = async (req, res) => {
+exports.getEquippedItems = async (req, res, next) => {
   try {
     const userId = req.params.userId || req.user.id;
 
@@ -513,7 +507,7 @@ exports.getEquippedItems = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
 
     // Получение экипированных предметов
@@ -549,18 +543,18 @@ exports.getEquippedItems = async (req, res) => {
       });
     });
 
-    res.status(200).json({
+    return success(res, {
       user,
       equippedItems: itemsBySlot
-    });
+    }, 'Экипированные предметы получены успешно');
   } catch (error) {
     console.error('Ошибка при получении экипированных предметов:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении экипированных предметов' });
+    return next(ApiError.internal('Ошибка сервера при получении экипированных предметов'));
   }
 };
 
 // Получение истории действий с предметом
-exports.getItemHistory = async (req, res) => {
+exports.getItemHistory = async (req, res, next) => {
   try {
     const { itemId } = req.params;
     const { userId } = req.query;
@@ -587,15 +581,15 @@ exports.getItemHistory = async (req, res) => {
       order: [['createdAt', 'DESC']]
     });
 
-    res.status(200).json(history);
+    return success(res, history, 'История предмета получена успешно');
   } catch (error) {
     console.error('Ошибка при получении истории предмета:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении истории предмета' });
+    return next(ApiError.internal('Ошибка сервера при получении истории предмета'));
   }
 };
 
 // Выдача предмета пользователю (admin)
-exports.giveItemToUser = async (req, res) => {
+exports.giveItemToUser = async (req, res, next) => {
   const t = await sequelize.transaction();
   
   try {
@@ -609,14 +603,14 @@ exports.giveItemToUser = async (req, res) => {
     
     if (!user) {
       await t.rollback();
-      return res.status(404).json({ message: 'Пользователь не найден' });
+      return next(ApiError.notFound('Пользователь не найден'));
     }
     
     // Находим предмет
     const item = await Item.findByPk(itemId, { transaction: t });
     if (!item) {
       await t.rollback();
-      return res.status(404).json({ message: 'Предмет не найден' });
+      return next(ApiError.notFound('Предмет не найден'));
     }
     
     // Проверяем, есть ли у пользователя уже такой предмет
@@ -653,13 +647,12 @@ exports.giveItemToUser = async (req, res) => {
     
     await t.commit();
     
-    res.status(200).json({
-      message: `Предмет успешно выдан пользователю ${username}`,
+    return success(res, {
       userItem
-    });
+    }, `Предмет успешно выдан пользователю ${username}`);
   } catch (error) {
     await t.rollback();
     console.error('Ошибка при выдаче предмета пользователю:', error);
-    res.status(500).json({ message: 'Ошибка сервера при выдаче предмета' });
+    return next(ApiError.internal('Ошибка сервера при выдаче предмета'));
   }
 };

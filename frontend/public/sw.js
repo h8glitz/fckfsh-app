@@ -9,16 +9,13 @@ const PRECACHE_URLS = [
 
 // Установка сервис-воркера
 self.addEventListener('install', event => {
-  console.log('Service Worker installing...');
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
-        console.log('Service Worker: Caching basic files');
         return cache.addAll(PRECACHE_URLS);
       })
       .then(() => self.skipWaiting())
       .catch(error => {
-        console.error('Service Worker: Ошибка при кешировании файлов:', error);
         // Даже если кеширование не удалось, продолжим установку
         return self.skipWaiting();
       })
@@ -27,13 +24,11 @@ self.addEventListener('install', event => {
 
 // Активация сервис-воркера
 self.addEventListener('activate', event => {
-  console.log('Service Worker activating...');
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
           if (cacheName !== CACHE_NAME) {
-            console.log('Service Worker: Clearing old cache', cacheName);
             return caches.delete(cacheName);
           }
         })

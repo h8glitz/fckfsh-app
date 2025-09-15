@@ -5,7 +5,7 @@ import { useSettings } from '../context/SettingsContext'; // импорт кон
 import { useAuth } from '../context/AuthContext'; // импорт контекста авторизации
 import { useModels } from '../context/ModelContext'; // импорт контекста моделей
 import { useData } from '../context/DataContext'; // импорт контекста данных
-import { getTelegramUserData } from '../utils/telegramInitializer'; // импорт утилиты telegram
+// Telegram initializer removed - not needed for mini apps
 import SettingsMenu from './SettingsMenu'; // импорт меню
 import Inventory from './Inventory'; // импорт компонента инвентаря
 import Wardrobe from './Wardrobe'; // импорт компонента гардероба
@@ -15,7 +15,7 @@ import Footer from './Footer'; // импорт футера
 import ModalWindow from './ModalWindows'; // импорт модального окна
 import BanScreen from './BanScreen'; // импорт компонента экрана бана
 import { useNavigate } from 'react-router-dom'; // импорт навигатора
-import { userItemService, userService, preloadService, authService } from '../services/api'; // сервис предметов пользователя и пользовательский сервис
+import { userItemService, userService, preloadService, authService } from '../api'; // сервис предметов пользователя и пользовательский сервис
 import { useTranslation } from '../utils/i18n'; // импорт функции перевода
 
 // Сохраненные координаты камеры
@@ -75,17 +75,9 @@ const Main = () => {
   // Ссылки на источники света
   const hemisphericLightRef = useRef(null);
   const pointLightRef = useRef(null);
-  // Настройки света
+  // Настройки света - localStorage removed, using default settings
   const [lightSettings, setLightSettings] = useState(() => {
-    try {
-      const savedSettings = localStorage.getItem('lightSettings');
-      if (savedSettings) {
-        return JSON.parse(savedSettings);
-      }
-    } catch (error) {
-      console.error('Ошибка загрузки настроек света:', error);
-    }
-    return { // Default settings if nothing is found or an error occurs
+    return { // Default settings - no localStorage persistence
       hemisphericIntensity: 0.7,
       pointIntensity: 0.5,
       pointPositionY: 5,
@@ -111,21 +103,25 @@ const Main = () => {
     isLoading: false
   });
 
-  // Получение данных из Telegram при инициализации
+  // Проверяем доступность награды при загрузке (только после авторизации)
   useEffect(() => {
-    const tgUserData = getTelegramUserData();
-    if (tgUserData) {
-      setTelegramUser(tgUserData);
+    if (isAuthenticated) {
+      checkRewardAvailability();
     }
-  }, []);
-  
-  // Проверяем доступность награды при загрузке
-  useEffect(() => {
-    checkRewardAvailability();
-  }, []);
+  }, [isAuthenticated]);
 
   // Обновление данных о валюте
   useEffect(() => {
+    if (!user?.id || !isAuthenticated) {
+      // Если пользователь не аутентифицирован, очищаем валюту
+      setUserCurrency({
+        coins: 0,
+        donateCoins: 0,
+        isLoading: false
+      });
+      return;
+    }
+
     // Инициализация данных о валюте из пользователя
     setUserCurrency({
       coins: user?.coins || 0,
@@ -142,7 +138,7 @@ const Main = () => {
     return () => {
       clearInterval(balanceInterval);
     };
-  }, [user?.id]);
+  }, [user?.id, isAuthenticated]);
 
   // Также обновляем состояние валюты при изменении данных пользователя
   useEffect(() => {
@@ -155,7 +151,9 @@ const Main = () => {
 
   // Функция для загрузки баланса пользователя
   const fetchUserBalance = async () => {
-    if (!user?.id) return;
+    if (!user?.id || !isAuthenticated) {
+      return;
+    }
 
     try {
       setUserCurrency(prev => ({ ...prev, isLoading: true }));
@@ -178,6 +176,9 @@ const Main = () => {
           donateCoins: balance.donate_coins || 0,
           isLoading: false
         });
+      } else {
+        // Если баланс не получен (пользователь не аутентифицирован)
+        setUserCurrency(prev => ({ ...prev, isLoading: false }));
       }
     } catch (err) {
       console.error('Ошибка при загрузке баланса:', err);
@@ -189,9 +190,14 @@ const Main = () => {
   const checkRewardAvailability = async () => {
     try {
       const response = await userService.checkRewardStatus();
-      setCanClaim(response.canClaim);
-      if (!response.canClaim && response.nextReward) {
-        setNextRewardTime(response.nextReward.timestamp);
+      
+      // Правильно извлекаем canClaim из response.data
+      const canClaimValue = response.data?.canClaim || response.canClaim;
+      setCanClaim(canClaimValue);
+      
+      if (!canClaimValue && (response.data?.nextReward || response.nextReward)) {
+        const nextReward = response.data?.nextReward || response.nextReward;
+        setNextRewardTime(nextReward.timestamp);
       } else {
         setNextRewardTime(null);
       }
@@ -258,11 +264,6 @@ const Main = () => {
       ...prev,
       [key]: value
     }));
-    // Сохраняем настройки в localStorage
-    localStorage.setItem('lightSettings', JSON.stringify({
-      ...lightSettings,
-      [key]: value
-    }));
     
     // Обновляем освещение всех объектов сцены
     updateSceneLighting();
@@ -271,13 +272,18 @@ const Main = () => {
 
   // Проверяем статус модального окна
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user?.id && !showModalWindow) {
       const checkModalStatus = async () => {
         try {
           const response = await authService.getWelcomeModalStatus();
+          console.log('🔍 Modal status check:', response);
+          console.log('🔍 Modal status data:', response.data);
           // Если hasSeenWelcomeModal равен false, показываем модальное окно
-          if (!response.hasSeenWelcomeModal) {
+          if (!response.data.hasSeenWelcomeModal) {
+            console.log('📋 Showing modal window - user has not seen welcome modal');
             setShowModalWindow(true);
+          } else {
+            console.log('✅ Modal window not shown - user has already seen welcome modal');
           }
         } catch (error) {
           console.error("Ошибка при получении статуса модального окна:", error);
@@ -286,7 +292,7 @@ const Main = () => {
       
       checkModalStatus();
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?.id]);
 
   // Управление свайпами Telegram Web App
   useEffect(() => {
@@ -308,14 +314,11 @@ const Main = () => {
   useEffect(() => {
     // Если 3D-модели ещё не загружены, ждём загрузки
     if (!initialLoadComplete) {
-      console.log('Ожидаем завершения загрузки моделей...');
       return;
     }
     
     // Создаём новый движок и сцену - использование существующих может вызывать проблемы с контекстами
-    console.log('Создаём новые объекты Babylon.js в Main');
     if (!canvasRef.current) {
-      console.error('Canvas element is not available for Babylon.js initialization.');
       return;
     }
 const engine = new BABYLON.Engine(canvasRef.current, true);
@@ -358,7 +361,6 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
     
     // Всегда загружаем модель напрямую, а не используем кэш
     // Это предотвращает ошибки "isEnabled is not a function" при клонировании мешей между разными сценами
-    console.log('Загружаем модель аватара напрямую');
     
     BABYLON.SceneLoader.ImportMesh(
       "",
@@ -373,7 +375,6 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
           avatarSkeletonRef.current = skeletons[0];
         }
         
-        console.log("Model loaded successfully:", meshes.length, "meshes");
         
         // После загрузки модели снова принудительно применяем дефолтные координаты
         setTimeout(() => {
@@ -398,26 +399,33 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
 
         // Загрузка ранее экипированных предметов после загрузки аватара
         if (user?.id) {
-          userItemService.getUserEquippedItems(user.id)
-            .then(result => {
-              const itemsBySlot = result.equippedItems;
-              Object.entries(itemsBySlot).forEach(([slot, items]) => {
-                items.forEach(item => {
-                  const modelPath = item.model3d;
-                  handleEquipItem(slot, modelPath);
-                });
-              });
-            })
-            .catch(err => console.error('Ошибка загрузки экипированных предметов:', err));
-        } else {
-          console.warn('User not logged in – skipping loading equipped items.');
+          // Добавляем небольшую задержку для полной инициализации сцены
+          setTimeout(() => {
+            userItemService.getUserEquippedItems(user.id)
+              .then(result => {
+                // Правильно извлекаем данные из response.data
+                const itemsBySlot = result?.data?.equippedItems || result?.equippedItems;
+                if (itemsBySlot && typeof itemsBySlot === 'object') {
+                  Object.entries(itemsBySlot).forEach(([slot, items]) => {
+                    if (Array.isArray(items)) {
+                      items.forEach(item => {
+                        const modelPath = item.model3d;
+                        if (modelPath) {
+                          handleEquipItem(slot, modelPath);
+                        }
+                      });
+                    }
+                  });
+                }
+              })
+              .catch(err => console.error('Ошибка загрузки экипированных предметов:', err));
+          }, 500);
         }
       },
       (progress) => {
         // Загрузка модели отслеживается через прогресс
         if (progress.lengthComputable) {
           const percentage = (progress.loaded * 100 / progress.total).toFixed(2);
-          console.log(`Loading model: ${percentage}%`);
         }
       },
       (scene, message, exception) => {
@@ -467,12 +475,6 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
     }
   }, [lightSettings]); // Зависимость только от lightSettings
 
-  // Сохранение lightSettings в localStorage при их изменении
-  useEffect(() => {
-    localStorage.setItem('lightSettings', JSON.stringify(lightSettings));
-  }, [lightSettings]);
-
-  // Добавляем обработчик для клавиши "E"
   useEffect(() => {
     const handleKeyDown = (event) => {
       // Не реагируем, если открыты другие окна
@@ -571,9 +573,10 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
 
   // Функция для надевания модели 3D на аватар
   const handleEquipItem = (slot, model3dPath) => {
-    console.log(`handleEquipItem: slot=${slot}, path=${model3dPath}`, { avatarMeshes, sceneRef });
     const scene = sceneRef.current;
-    if (!scene) return;
+    if (!scene) {
+      return;
+    }
     
     // Удаляем предыдущие модели для слота
     if (equippedMeshes[slot]) {
@@ -591,10 +594,8 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
     if (!/^https?:\/\//.test(modelUrl)) {
       modelUrl = window.location.origin + model3dPath;
     }
-    console.log(`handleEquipItem modelUrl: ${modelUrl}`);
     
     // Всегда загружаем модель напрямую, это избегает проблем с клонированием
-    console.log(`Загружаем модель для слота ${slot} напрямую:`, modelUrl);
     
     // Загружаем новую модель по абсолютному URL
     BABYLON.SceneLoader.ImportMesh(
@@ -603,11 +604,14 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
       modelUrl,
       scene,
       (meshes, particleSystems, skeletons) => {
-        console.log(`Loaded clothing for slot ${slot}:`, meshes);
         // Привязываем одежду к основной модели аватара
         meshes.forEach(mesh => {
-          if (avatarMeshesRef.current[0]) mesh.parent = avatarMeshesRef.current[0];
-          if (avatarSkeletonRef.current) mesh.skeleton = avatarSkeletonRef.current;
+          if (avatarMeshesRef.current[0]) {
+            mesh.parent = avatarMeshesRef.current[0];
+          }
+          if (avatarSkeletonRef.current) {
+            mesh.skeleton = avatarSkeletonRef.current;
+          }
           
           // Убедимся, что меш получает освещение
           if (mesh.material) {
@@ -626,14 +630,16 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
       },
       null,
       (scene, message, exception) => {
-        console.error('Ошибка загрузки модели:', message, exception);
+        console.error(`Ошибка загрузки модели для слота ${slot}:`, message, exception);
       }
     );
   };
 
   // Обработчик нажатия на кнопку "Забрать!"
   const handleClaim = async () => {
-    if (!canClaim || claimLoading) return;
+    if (!canClaim || claimLoading) {
+      return;
+    }
     
     try {
       setClaimLoading(true);
@@ -666,6 +672,8 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
         
         // Принудительно обновляем баланс из API
         fetchUserBalance();
+      } else {
+        console.error('Ошибка в ответе сервера:', response);
       }
     } catch (error) {
       console.error("Ошибка при получении награды:", error);
@@ -708,17 +716,6 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
     }
   };
 
-  // Обработчик нажатия на кнопку управления светом
-  const handleOpenLighting = () => {
-    setShowLighting(true);
-    setShowOverlay(false);
-  };
-
-  // Обработчик закрытия управления светом
-  const handleCloseLighting = () => {
-    setShowLighting(false);
-  };
-
   // Улучшенный эффект для управления отображением футера
   useEffect(() => {
     // Находим все элементы футера (может быть несколько из-за роутинга)
@@ -746,15 +743,20 @@ const engine = new BABYLON.Engine(canvasRef.current, true);
 
   // Обработчик закрытия модального окна
   const handleCloseModalWindow = async () => {
+    console.log('🚪 Closing modal window...');
     try {
-      // Отправляем запрос на обновление статуса
+      // Отправляем запрос на обновление статуса на сервере
+      console.log('📤 Updating welcome modal status on server...');
       await authService.updateWelcomeModalStatus();
-      // Скрываем модальное окно
+      console.log('✅ Welcome modal status updated successfully');
+      // Скрываем модальное окно после успешного обновления
       setShowModalWindow(false);
+      console.log('🔒 Modal window hidden');
     } catch (error) {
       console.error("Ошибка при обновлении статуса модального окна:", error);
       // Скрываем модальное окно даже при ошибке, чтобы не блокировать пользователя
       setShowModalWindow(false);
+      console.log('🔒 Modal window hidden despite error');
     }
   };
 

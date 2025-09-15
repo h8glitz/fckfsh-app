@@ -23,10 +23,6 @@ const now = new Date();
 const dateStr = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}`;
 const fileName = path.join(backupDir, `backup_${dbConfig.database}_${dateStr}.sql`);
 
-console.log('Создаю резервную копию базы данных...');
-console.log(`База: ${dbConfig.database}`);
-console.log(`Файл: ${fileName}`);
-
 // Команда для создания бэкапа
 const env = { ...process.env, PGPASSWORD: dbConfig.password };
 const pg_dump = spawn('pg_dump', [

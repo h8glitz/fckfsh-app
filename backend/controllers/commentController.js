@@ -1,15 +1,17 @@
 const { Comment, User, News, sequelize } = require('../models');
 const { Op } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success, successWithPagination } = require('../utils/responseHelper');
 
 // Получение всех комментариев к новости
-exports.getCommentsByNewsId = async (req, res) => {
+exports.getCommentsByNewsId = async (req, res, next) => {
   try {
     const { newsId } = req.params;
     
     // Проверка существования новости
     const news = await News.findByPk(newsId);
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Получение комментариев к новости
@@ -63,13 +65,17 @@ exports.getCommentsByNewsId = async (req, res) => {
       where: { newsId }
     });
     
-    res.status(200).json({
-      comments: commentsWithReplies,
-      totalCount
-    });
+    return success(
+      res,
+      {
+        comments: commentsWithReplies,
+        totalCount
+      },
+      'Комментарии получены успешно'
+    );
   } catch (error) {
     console.error('Ошибка при получении комментариев:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении комментариев' });
+    return next(ApiError.internal('Ошибка сервера при получении комментариев'));
   }
 };
 
@@ -83,19 +89,19 @@ exports.addComment = async (req, res) => {
     // Проверка существования новости
     const news = await News.findByPk(newsId);
     if (!news) {
-      return res.status(404).json({ message: 'Новость не найдена' });
+      return next(ApiError.notFound('Новость не найдена'));
     }
     
     // Проверка существования родительского комментария, если есть
     if (parentId) {
       const parentComment = await Comment.findByPk(parentId);
       if (!parentComment) {
-        return res.status(404).json({ message: 'Родительский комментарий не найден' });
+        return next(ApiError.notFound('Родительский комментарий не найден'));
       }
       
       // Проверка, что родительский комментарий относится к той же новости
       if (parentComment.newsId !== parseInt(newsId)) {
-        return res.status(400).json({ message: 'Родительский комментарий не относится к данной новости' });
+        return next(ApiError.badRequest('Родительский комментарий не относится к данной новости'));
       }
     }
     
@@ -124,7 +130,7 @@ exports.addComment = async (req, res) => {
         ]
       });
       
-      return res.status(200).json(existingComment);
+      return success(res, existingComment, 'Комментарий уже существует');
     }
     
     // Создание комментария
@@ -145,15 +151,15 @@ exports.addComment = async (req, res) => {
       ]
     });
     
-    res.status(201).json(newComment);
+    return success(res, newComment, 'Комментарий успешно создан');
   } catch (error) {
     console.error('Ошибка при создании комментария:', error);
-    res.status(500).json({ message: 'Ошибка сервера при создании комментария' });
+    return next(ApiError.internal('Ошибка сервера при создании комментария'));
   }
 };
 
 // Редактирование комментария
-exports.updateComment = async (req, res) => {
+exports.updateComment = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
@@ -163,26 +169,26 @@ exports.updateComment = async (req, res) => {
     const comment = await Comment.findByPk(id);
     
     if (!comment) {
-      return res.status(404).json({ message: 'Комментарий не найден' });
+      return next(ApiError.notFound('Комментарий не найден'));
     }
     
     // Проверка прав доступа (только автор может редактировать)
     if (comment.userId !== userId) {
-      return res.status(403).json({ message: 'У вас нет прав для редактирования этого комментария' });
+      return next(ApiError.forbidden('У вас нет прав для редактирования этого комментария'));
     }
     
     // Обновление комментария
     await comment.update({ content });
     
-    res.status(200).json({ message: 'Комментарий успешно обновлен', comment });
+    return success(res, comment, 'Комментарий успешно обновлен');
   } catch (error) {
     console.error('Ошибка при обновлении комментария:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении комментария' });
+    return next(ApiError.internal('Ошибка сервера при обновлении комментария'));
   }
 };
 
 // Удаление комментария
-exports.deleteComment = async (req, res) => {
+exports.deleteComment = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
@@ -191,13 +197,13 @@ exports.deleteComment = async (req, res) => {
     const comment = await Comment.findByPk(id);
     
     if (!comment) {
-      return res.status(404).json({ message: 'Комментарий не найден' });
+      return next(ApiError.notFound('Комментарий не найден'));
     }
     
     // Проверка прав доступа (только автор может удалять)
     const user = await User.findByPk(userId);
     if (comment.userId !== userId && user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для удаления этого комментария' });
+      return next(ApiError.forbidden('У вас нет прав для удаления этого комментария'));
     }
     
     // Транзакция для удаления комментария и всех ответов на него
@@ -212,9 +218,9 @@ exports.deleteComment = async (req, res) => {
       await comment.destroy({ transaction: t });
     });
     
-    res.status(200).json({ message: 'Комментарий успешно удален' });
+    return success(res, null, 'Комментарий успешно удален');
   } catch (error) {
     console.error('Ошибка при удалении комментария:', error);
-    res.status(500).json({ message: 'Ошибка сервера при удалении комментария' });
+    return next(ApiError.internal('Ошибка сервера при удалении комментария'));
   }
-}; 
+};

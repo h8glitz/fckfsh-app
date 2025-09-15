@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { shopService } from '../../services/api';
+import { shopService } from "../../api";
 import { useTranslation } from 'react-i18next';
 
 const ShopManagement = () => {

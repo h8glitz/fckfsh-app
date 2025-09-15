@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { brandService } from "../services/api";
+import { brandService } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useAuthReady } from "../hooks/useAuthReady";
 import { useTranslation } from "../utils/i18n";
@@ -26,7 +26,7 @@ const Footer = () => {
   // Слушаем событие успешной авторизации
   useEffect(() => {
     const handleUserAuthenticated = () => {
-      console.log("Получено событие успешной авторизации, сбрасываем состояние бренда");
+
       setBrandFetched(false);
       setUserBrand(null);
     };
@@ -40,25 +40,22 @@ const Footer = () => {
     const fetchUserBrand = async () => {
       // Проверяем, что пользователь авторизован, есть токен и мы еще не загружали бренд
       if (!isAuthenticated || !token || !isReady || brandFetched || loading) {
-        if (!isAuthenticated || !token) {
-          console.log("Пользователь не авторизован, пропускаем загрузку бренда");
-        }
+
         return;
       }
 
       try {
         setLoading(true);
         setBrandFetched(true);
-        console.log("Загружаем бренд пользователя...");
+
         const userBrands = await brandService.getUserBrands();
         if (userBrands && userBrands.length > 0) {
           setUserBrand(userBrands[0]); // Берем первый бренд пользователя
-          console.log("Бренд пользователя загружен:", userBrands[0].name);
+
         }
       } catch (err) {
         // Не логируем ошибку 401, так как это нормально для неавторизованных пользователей
         if (err.message && !err.message.includes('401') && !err.message.includes('Требуется авторизация')) {
-          console.error("Ошибка при получении бренда пользователя:", err);
         }
         setBrandFetched(false); // Сбрасываем флаг, чтобы можно было повторить попытку
       } finally {

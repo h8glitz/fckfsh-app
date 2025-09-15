@@ -32,9 +32,6 @@ router.use('/admin/users', adminUserRoutes);
 router.use('/shows', showRoutes);
 router.use('/referral', referralRoutes);
 
-// Добавляем маршрут items для поддержки загрузки моделей
-router.use('/items', userItemRoutes);
-
 // Базовый маршрут API
 router.get('/', (req, res) => {
   res.json({ message: 'Добро пожаловать в API!' });

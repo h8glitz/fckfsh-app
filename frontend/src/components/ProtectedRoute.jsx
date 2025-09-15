@@ -1,29 +1,24 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import LoadingSpinner from './LoadingSpinner';
 
 const ProtectedRoute = ({ children, requireAuth = true }) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, isInitialized } = useAuth();
+  const location = useLocation();
 
-  // Показываем загрузку пока проверяется авторизация
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Загрузка...</p>
-        </div>
-      </div>
-    );
+  // Показываем загрузчик, пока не завершилась первоначальная проверка
+  if (!isInitialized || loading) {
+    return <LoadingSpinner />;
   }
 
-  // Если требуется авторизация, но пользователь не авторизован
+  // Логика для защищенных роутов
   if (requireAuth && !isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
-  // Если не требуется авторизация, но пользователь авторизован (например, для страницы логина)
+  // Логика для публичных роутов (например, страница входа), которые не должны быть доступны авторизованным пользователям
   if (!requireAuth && isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/profile" replace />;
   }
 
   return children;

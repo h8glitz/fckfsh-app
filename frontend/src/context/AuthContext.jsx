@@ -1,207 +1,148 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { authService } from '../services/api';
-import { getToken, setToken as setTokenService, removeToken as removeTokenService, subscribeToTokenChanges } from '../services/tokenService';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { tokenService } from '../api';
+import { authService } from '../api';
 
-// Создание контекста
-const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
-// Провайдер контекста
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => getToken());
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
-  const isAuthenticating = useRef(false);
-  const isCheckingAuth = useRef(false);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const authCheckInProgress = useRef(false);
+  const initialAuthDone = useRef(false);
+  const profileRetryCount = useRef(0);
 
-  // Подписываемся на изменения токена
-  useEffect(() => {
-    const unsubscribe = subscribeToTokenChanges((newToken) => {
-      console.log('Токен изменился:', newToken ? 'установлен' : 'удален');
-      setToken(newToken);
-      if (!newToken) {
-        setUser(null);
-      }
-    });
-
-    return unsubscribe;
-  }, []);
-
-  // Слушаем событие удаления токена (для обратной совместимости)
-  useEffect(() => {
-    const handleTokenRemoved = () => {
-      console.log('Получено событие удаления токена');
-      removeTokenService();
-      setToken(null);
-      setUser(null);
-    };
-
-    window.addEventListener('tokenRemoved', handleTokenRemoved);
-    return () => window.removeEventListener('tokenRemoved', handleTokenRemoved);
-  }, []);
-
-  // При загрузке компонента пытаемся получить данные пользователя если есть токен
-  useEffect(() => {
-    const checkAuth = async () => {
-      if (token && !user && !isAuthenticating.current && !isCheckingAuth.current) {
-        isCheckingAuth.current = true;
-        try {
-          const userData = await authService.getProfile();
-          setUser(userData);
-        } catch (error) {
-          console.error('Ошибка при получении профиля в checkAuth:', error);
-          // Не удаляем токен здесь, так как это уже сделано в authFetch
-          setToken(null);
-          setUser(null);
-        } finally {
-          isCheckingAuth.current = false;
-        }
-      }
-      setLoading(false);
-    };
-
-    checkAuth();
-  }, [token, user]);
-
-  // Авторизация через Telegram ID
-  const loginByTelegramId = useCallback(async (telegramId, username, additionalData = {}) => {
-    if (isAuthenticating.current) {
-      console.log('Авторизация уже в процессе, пропускаем повторный вызов');
+  const checkAuth = useCallback(async () => {
+    // Предотвращаем одновременные вызовы checkAuth
+    if (authCheckInProgress.current) {
+      console.log('⏭️ AuthContext: Проверка авторизации уже выполняется, пропускаем');
       return;
     }
-    isAuthenticating.current = true;
+    
+    authCheckInProgress.current = true;
+    console.log('🔍 AuthContext: Начало проверки авторизации');
+    setLoading(true);
+    try {
+      const token = tokenService.getToken();
+      if (token) {
+        console.log('🔑 AuthContext: Токен найден, получаем профиль пользователя');
+        try {
+          const profileData = await authService.getProfile();
+          console.log('✅ AuthContext: Профиль получен:', profileData.username, '(ID:', profileData.id, ')');
+          setUser(profileData);
+          setIsAuthenticated(true);
+          profileRetryCount.current = 0; // Сбрасываем счетчик при успешном получении профиля
+        } catch (profileError) {
+          console.error('❌ AuthContext: Ошибка при получении профиля (попытка', profileRetryCount.current + 1, '):', profileError);
+          
+          // Даем несколько попыток перед сбросом токена
+          if (profileRetryCount.current < 2) {
+            profileRetryCount.current += 1;
+            console.log('🔄 AuthContext: Повторная попытка получения профиля через 2 секунды');
+            setTimeout(() => {
+              if (!authCheckInProgress.current) {
+                checkAuth();
+              }
+            }, 2000);
+            return; // Не сбрасываем токен сразу
+          } else {
+            console.log('❌ AuthContext: Превышено количество попыток, сбрасываем токен');
+            // Если превышено количество попыток, сбрасываем токен
+            tokenService.clearToken();
+            setUser(null);
+            setIsAuthenticated(false);
+            profileRetryCount.current = 0;
+          }
+        }
+      } else {
+        console.log('❌ AuthContext: Токен отсутствует');
+        console.log('❌ AuthContext: Токен отсутствует, сбрасываем авторизацию');
+        setUser(null);
+        setIsAuthenticated(false);
+      }
+    } catch (error) {
+      console.error('❌ AuthContext: Ошибка при проверке аутентификации:', error);
+      // Не сбрасываем авторизацию при общих ошибках
+    } finally {
+      setLoading(false);
+      setIsInitialized(true);
+      authCheckInProgress.current = false;
+      console.log('✅ AuthContext: Проверка авторизации завершена');
+    }
+  }, []);
+
+  // Единственный useEffect для инициализации авторизации
+  useEffect(() => {
+    if (!initialAuthDone.current) {
+      initialAuthDone.current = true;
+      console.log('🚀 AuthContext: Инициализация авторизации');
+      checkAuth();
+    }
+  }, [checkAuth]);
+
+  const loginByTelegramId = async (telegramId, username, additionalData = {}) => {
+    console.log('🚀 AuthContext: Начало авторизации через Telegram ID:', telegramId);
     setLoading(true);
 
     try {
-      const authData = {
+      const userData = {
         telegramId,
         username,
-        firstName: additionalData.firstName || null,
-        lastName: additionalData.lastName || null,
-        photoUrl: additionalData.photoUrl || null,
-        languageCode: additionalData.languageCode || null,
-        isPremium: additionalData.isPremium || false,
-        referralCode: additionalData.referralCode || null
+        ...additionalData
       };
-      
-      // Удаляем токены перед новой авторизацией
-      removeTokenService();
-      setToken(null);
-      setUser(null);
-      
-      const data = await authService.loginByTelegramId(authData);
-      
-      if (data && data.token) {
-        const receivedToken = data.token;
-        
-        // Сохраняем токен через tokenService
-        setTokenService(receivedToken);
-        
-        // Обновляем состояние
-        setToken(receivedToken);
-        setUser(data.user);
-        
-        console.log('Авторизация успешна, пользователь установлен:', data.user.username);
-        
-        // Проверяем, что токен действительно сохранен
-        const savedToken = getToken();
-        if (!savedToken || savedToken !== receivedToken) {
-          console.error('Ошибка при сохранении токена');
-        } else {
-          console.log('Токен успешно сохранен');
-        }
-        
-        // Генерируем событие для обновления компонентов
-        window.dispatchEvent(new Event('userAuthenticated'));
-        
-        return data;
-      } else {
-        console.error('Сервер не вернул токен при авторизации');
-        throw new Error('Ошибка авторизации: сервер не вернул токен');
-      }
+      console.log('📤 AuthContext: Отправка данных для авторизации:', userData);
+      const { token, user: userProfile } = await authService.loginByTelegramId(userData);
+      console.log('✅ AuthContext: Авторизация успешна, получен токен и профиль:', userProfile.username);
+      tokenService.setToken(token);
+      setUser(userProfile);
+      setIsAuthenticated(true);
+      return { user: userProfile, token };
     } catch (error) {
-      console.error('Ошибка авторизации в loginByTelegramId:', error);
-      removeTokenService();
-      setToken(null);
+      console.error('❌ AuthContext: Ошибка входа через Telegram:', error);
+      // При ошибке авторизации сбрасываем состояние
       setUser(null);
+      setIsAuthenticated(false);
+      tokenService.clearToken();
       throw error;
     } finally {
-      isAuthenticating.current = false;
       setLoading(false);
     }
-  }, []);
+  };
 
-  // Проверка существования пользователя по Telegram ID
-  const checkTelegramUser = useCallback(async (telegramId) => {
-    try {
-      return await authService.checkTelegramUser(telegramId);
-    } catch (error) {
-      console.error('Ошибка проверки пользователя:', error);
-      return { exists: false };
-    }
-  }, []);
-
-  // Выход из аккаунта
   const logout = useCallback(() => {
-    removeTokenService();
-    
-    setToken(null);
+    console.log('🚪 AuthContext: Выход из системы');
+    tokenService.clearToken();
     setUser(null);
-    
-    sessionStorage.removeItem('telegram_user');
-    
-    console.log('Пользователь вышел из системы');
+    setIsAuthenticated(false);
+    profileRetryCount.current = 0; // Сбрасываем счетчик попыток
   }, []);
 
-  // Обновление профиля пользователя
-  const updateProfile = useCallback(async (profileData) => {
-    try {
-      const updatedUser = await authService.updateProfile(profileData);
-      setUser((currentUser) => ({ ...currentUser, ...updatedUser }));
-      return updatedUser;
-    } catch (error) {
-      console.error('Ошибка при обновлении профиля:', error);
-      throw error;
-    }
+  const updateUser = useCallback((updates) => {
+    setUser(prev => ({ ...prev, ...updates }));
   }, []);
 
-  // Локальное обновление данных пользователя без обращения к API
-  const updateUserData = useCallback((userData) => {
-    setUser(userData);
-  }, []);
-  
-  // Обновление данных пользователя
-  const updateUser = useCallback((updatedUserData) => {
-    setUser(prevUser => ({
-      ...prevUser,
-      ...updatedUserData
-    }));
-  }, []);
+  const value = {
+    user,
+    setUser,
+    updateUser,
+    isAuthenticated,
+    loading,
+    isInitialized,
+    loginByTelegramId,
+    logout,
+    checkAuth,
+  };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        loading,
-        loginByTelegramId,
-        checkTelegramUser,
-        logout,
-        updateProfile,
-        updateUserData,
-        updateUser,
-        isAuthenticated: !!token && !!user,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-// Хук для использования контекста
+// Hook for using the context
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth должен использоваться внутри AuthProvider');
+    console.warn('useAuth must be used within an AuthProvider');
+    return null;
   }
   return context;
-}; 
+};

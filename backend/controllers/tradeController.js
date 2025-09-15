@@ -1,11 +1,15 @@
 const { Trade, TradeItem, User, UserItem, Item, ItemHistory } = require('../models');
 const sequelize = require('../config/db');
 const { Op } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { success } = require('../utils/responseHelper');
 
 // Получение всех трейдов пользователя
-exports.getUserTrades = async (req, res) => {
+exports.getUserTrades = async (req, res, next) => {
   try {
     const userId = req.user.id;
+    console.log(`[TRADE] Запрос трейдов пользователя: ${userId}`);
+    
     const trades = await Trade.findAll({
       where: {
         [Op.or]: [
@@ -29,51 +33,75 @@ exports.getUserTrades = async (req, res) => {
       ],
       order: [['createdAt', 'DESC']]
     });
-    res.json(trades);
+    
+    console.log(`[TRADE] Найдено трейдов для пользователя ${userId}: ${trades.length}`);
+    trades.forEach(trade => {
+      console.log(`[TRADE] Трейд ID: ${trade.id}, статус: ${trade.status}, инициатор: ${trade.initiatorId}, получатель: ${trade.receiverId}`);
+    });
+    
+    return success(res, trades, 'Трейды получены успешно');
   } catch (error) {
     console.error('Ошибка при получении трейдов:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении трейдов' });
+    return next(ApiError.internal('Ошибка сервера при получении трейдов'));
   }
 };
 
 // Получение конкретного трейда
-exports.getTradeById = async (req, res) => {
+exports.getTradeById = async (req, res, next) => {
   try {
-    const trade = await Trade.findByPk(req.params.id, {
+    const tradeId = req.params.id;
+    console.log(`[TRADE] Запрос трейда по ID: ${tradeId}`);
+    
+    const trade = await Trade.findByPk(tradeId, {
       include: [
         { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
         { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
         { model: TradeItem, as: 'TradeItems' }
       ]
     });
+    
     if (!trade) {
-      return res.status(404).json({ message: 'Трейд не найден' });
+      console.log(`[TRADE] Трейд с ID ${tradeId} не найден`);
+      return next(ApiError.notFound('Трейд не найден'));
     }
-    res.json(trade);
+    
+    console.log(`[TRADE] Найден трейд ID: ${trade.id}, статус: ${trade.status}, инициатор: ${trade.initiatorId}, получатель: ${trade.receiverId}`);
+    return success(res, trade, 'Трейд получен успешно');
   } catch (error) {
     console.error('Ошибка при получении трейда по ID:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении трейда' });
+    return next(ApiError.internal('Ошибка сервера при получении трейда'));
   }
 };
 
 // Создание трейда
-exports.createTrade = async (req, res) => {
+exports.createTrade = async (req, res, next) => {
   const { receiverId, initiatorItems, receiverItems, message } = req.body;
   const initiatorId = req.user.id;
   
+  console.log(`[TRADE] Создание трейда: инициатор ${initiatorId} -> получатель ${receiverId}`);
+  console.log(`[TRADE] Предметы инициатора:`, initiatorItems);
+  console.log(`[TRADE] Предметы получателя:`, receiverItems);
+  console.log(`[TRADE] Сообщение:`, message);
+  
   try {
     // Проверяем, может ли получатель принимать трейды
+    console.log(`[TRADE] Поиск получателя с ID: ${receiverId}`);
     const receiver = await User.findByPk(receiverId);
     if (!receiver) {
-      return res.status(404).json({ message: 'Получатель не найден' });
+      console.log(`[TRADE] Получатель с ID ${receiverId} не найден`);
+      return next(ApiError.notFound('Получатель не найден'));
     }
     
+    console.log(`[TRADE] Получатель найден: ${receiver.username}, canReceiveTrades: ${receiver.canReceiveTrades}`);
     if (!receiver.canReceiveTrades) {
-      return res.status(400).json({ message: 'Этот пользователь отключил возможность получения трейдов' });
+      console.log(`[TRADE] Получатель ${receiverId} отключил возможность получения трейдов`);
+      return next(ApiError.badRequest('Этот пользователь отключил возможность получения трейдов'));
     }
     
     // Проверяем существование и доступность предметов инициатора
+    console.log(`[TRADE] Проверка предметов инициатора (${initiatorItems.length} предметов)`);
     for (const item of initiatorItems) {
+      console.log(`[TRADE] Проверка предмета инициатора: userItemId=${item.userItemId}, quantity=${item.quantity}`);
       const userItem = await UserItem.findOne({
         where: { 
           id: item.userItemId,
@@ -82,26 +110,27 @@ exports.createTrade = async (req, res) => {
       });
       
       if (!userItem) {
-        return res.status(404).json({ 
-          message: `Предмет с ID ${item.userItemId} не найден в вашем инвентаре` 
-        });
+        console.log(`[TRADE] Предмет с ID ${item.userItemId} не найден в инвентаре инициатора`);
+        return next(ApiError.notFound(`Предмет с ID ${item.userItemId} не найден в вашем инвентаре`));
       }
       
+      console.log(`[TRADE] Найден предмет: ID=${userItem.id}, quantity=${userItem.quantity}, isEquipped=${userItem.isEquipped}`);
+      
       if (userItem.isEquipped) {
-        return res.status(400).json({ 
-          message: `Вещь экипирована и не может участвовать в обмене` 
-        });
+        console.log(`[TRADE] Предмет ${item.userItemId} экипирован`);
+        return next(ApiError.badRequest('Вещь экипирована и не может участвовать в обмене'));
       }
       
       if (userItem.quantity < item.quantity) {
-        return res.status(400).json({ 
-          message: `Недостаточное количество предмета (требуется: ${item.quantity}, доступно: ${userItem.quantity})` 
-        });
+        console.log(`[TRADE] Недостаточное количество предмета ${item.userItemId}: требуется ${item.quantity}, доступно ${userItem.quantity}`);
+        return next(ApiError.badRequest(`Недостаточное количество предмета (требуется: ${item.quantity}, доступно: ${userItem.quantity})`));
       }
     }
     
     // Проверяем существование и доступность предметов получателя
+    console.log(`[TRADE] Проверка предметов получателя (${receiverItems.length} предметов)`);
     for (const item of receiverItems) {
+      console.log(`[TRADE] Проверка предмета получателя: userItemId=${item.userItemId}, quantity=${item.quantity}`);
       const userItem = await UserItem.findOne({
         where: { 
           id: item.userItemId,
@@ -110,21 +139,20 @@ exports.createTrade = async (req, res) => {
       });
       
       if (!userItem) {
-        return res.status(404).json({ 
-          message: `Предмет с ID ${item.userItemId} не найден в инвентаре получателя` 
-        });
+        console.log(`[TRADE] Предмет с ID ${item.userItemId} не найден в инвентаре получателя`);
+        return next(ApiError.notFound(`Предмет с ID ${item.userItemId} не найден в инвентаре получателя`));
       }
       
+      console.log(`[TRADE] Найден предмет получателя: ID=${userItem.id}, quantity=${userItem.quantity}, isEquipped=${userItem.isEquipped}`);
+      
       if (userItem.isEquipped) {
-        return res.status(400).json({ 
-          message: `Предмет в инвентаре получателя экипирован и не может участвовать в обмене` 
-        });
+        console.log(`[TRADE] Предмет получателя ${item.userItemId} экипирован`);
+        return next(ApiError.badRequest('Предмет в инвентаре получателя экипирован и не может участвовать в обмене'));
       }
       
       if (userItem.quantity < item.quantity) {
-        return res.status(400).json({ 
-          message: `Недостаточное количество предмета у получателя` 
-        });
+        console.log(`[TRADE] Недостаточное количество предмета у получателя ${item.userItemId}: требуется ${item.quantity}, доступно ${userItem.quantity}`);
+        return next(ApiError.badRequest('Недостаточное количество предмета у получателя'));
       }
     }
     
@@ -146,9 +174,7 @@ exports.createTrade = async (req, res) => {
     });
     
     if (existingTradeItems.length > 0) {
-      return res.status(400).json({ 
-        message: 'Некоторые предметы уже участвуют в других активных обменах' 
-      });
+      return next(ApiError.badRequest('Некоторые предметы уже участвуют в других активных обменах'));
     }
     
     // Создаем трейд с проверенными данными
@@ -199,18 +225,15 @@ exports.createTrade = async (req, res) => {
       ]
     });
     
-    res.status(201).json(result);
+    return success(res, result, 'Трейд создан успешно');
   } catch (error) {
     console.error('Ошибка при создании трейда:', error);
-    res.status(500).json({ 
-      message: 'Ошибка сервера при создании трейда', 
-      error: error.message 
-    });
+    return next(ApiError.internal('Ошибка сервера при создании трейда'));
   }
 };
 
 // Принятие трейда
-exports.acceptTrade = async (req, res) => {
+exports.acceptTrade = async (req, res, next) => {
   const t = await sequelize.transaction();
   try {
     const trade = await Trade.findByPk(req.params.id, {
@@ -224,17 +247,17 @@ exports.acceptTrade = async (req, res) => {
     });
     if (!trade) {
       await t.rollback();
-      return res.status(404).json({ message: 'Трейд не найден' });
+      return next(ApiError.notFound('Трейд не найден'));
     }
     if (trade.receiverId !== req.user.id) {
       await t.rollback();
-      return res.status(403).json({ message: 'Нет прав для принятия трейда' });
+      return next(ApiError.forbidden('Нет прав для принятия трейда'));
     }
 
     // Запрещаем принятие неактивных трейдов
     if (trade.status !== 'pending') {
       await t.rollback();
-      return res.status(400).json({ message: 'Нельзя принять трейд со статусом ' + trade.status });
+      return next(ApiError.badRequest('Нельзя принять трейд со статусом ' + trade.status));
     }
     for (const ti of trade.TradeItems) {
       const { userItemId, userId, quantity } = ti;
@@ -281,52 +304,52 @@ exports.acceptTrade = async (req, res) => {
     }
     await trade.update({ status: 'accepted', updatedAt: new Date() }, { transaction: t });
     await t.commit();
-    res.json({ message: 'Трейд принят' });
+    return success(res, null, 'Трейд принят');
   } catch (error) {
     await t.rollback();
     console.error('Ошибка при принятии трейда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при принятии трейда' });
+    return next(ApiError.internal('Ошибка сервера при принятии трейда'));
   }
 };
 
 // Отклонение трейда
-exports.rejectTrade = async (req, res) => {
+exports.rejectTrade = async (req, res, next) => {
   try {
     const trade = await Trade.findByPk(req.params.id);
     if (!trade) {
-      return res.status(404).json({ message: 'Трейд не найден' });
+      return next(ApiError.notFound('Трейд не найден'));
     }
     if (trade.receiverId !== req.user.id) {
-      return res.status(403).json({ message: 'Нет прав для отклонения трейда' });
+      return next(ApiError.forbidden('Нет прав для отклонения трейда'));
     }
 
     // Запрещаем отклонение неактивных трейдов
     if (trade.status !== 'pending') {
-      return res.status(400).json({ message: 'Нельзя отклонить трейд со статусом ' + trade.status });
+      return next(ApiError.badRequest('Нельзя отклонить трейд со статусом ' + trade.status));
     }
 
     await trade.update({ status: 'rejected', updatedAt: new Date() });
-    res.json({ message: 'Трейд отклонен' });
+    return success(res, null, 'Трейд отклонен');
   } catch (error) {
     console.error('Ошибка при отклонении трейда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при отклонении трейда' });
+    return next(ApiError.internal('Ошибка сервера при отклонении трейда'));
   }
 };
 
 // Отмена трейда
-exports.cancelTrade = async (req, res) => {
+exports.cancelTrade = async (req, res, next) => {
   try {
     const trade = await Trade.findByPk(req.params.id);
     if (!trade) {
-      return res.status(404).json({ message: 'Трейд не найден' });
+      return next(ApiError.notFound('Трейд не найден'));
     }
     if (trade.initiatorId !== req.user.id) {
-      return res.status(403).json({ message: 'Нет прав для отмены трейда' });
+      return next(ApiError.forbidden('Нет прав для отмены трейда'));
     }
     await trade.update({ status: 'cancelled', updatedAt: new Date() });
-    res.json({ message: 'Трейд отменен' });
+    return success(res, null, 'Трейд отменен');
   } catch (error) {
     console.error('Ошибка при отмене трейда:', error);
-    res.status(500).json({ message: 'Ошибка сервера при отмене трейда' });
+    return next(ApiError.internal('Ошибка сервера при отмене трейда'));
   }
 };

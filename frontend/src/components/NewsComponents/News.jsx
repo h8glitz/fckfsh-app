@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { newsService } from "../../services/api";
+import { newsService } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { getImageUrl } from "../../utils/urlConfig";
-import { useTranslation } from "../../utils/i18n";
 
 const News = () => {
   const navigate = useNavigate();
@@ -16,7 +15,6 @@ const News = () => {
   const { isAuthenticated } = useAuth();
   const { getNewsList, isLoading, toggleNewsLikeAndUpdateCache } = useData();
   const observerRef = useRef(null);
-  const { t } = useTranslation();
 
   // Функция для увеличения просмотров
   const incrementNewsViews = useCallback(async (newsId) => {
@@ -36,7 +34,6 @@ const News = () => {
         );
       }
     } catch (err) {
-      console.error("Ошибка при увеличении просмотров:", err);
     }
   }, [viewedNews]);
 
@@ -92,15 +89,14 @@ const News = () => {
         setNews(response || []);
         setError(null);
       } catch (err) {
-        console.error("Ошибка при загрузке новостей:", err);
-        setError(t('news.loadError'));
+        setError('Ошибка при загрузке новостей');
       } finally {
         setLoading(false);
       }
     };
 
     fetchNews();
-  }, [isAuthenticated, getNewsList, t]);
+  }, [isAuthenticated, getNewsList]);
 
   // Функция принудительного обновления новостей
   const handleRefresh = async () => {
@@ -112,8 +108,7 @@ const News = () => {
       setNews(response || []);
       setError(null);
     } catch (err) {
-      console.error("Ошибка при обновлении новостей:", err);
-      setError(t('news.refreshError'));
+      setError('Ошибка при обновлении новостей');
     } finally {
       setIsRefreshing(false);
     }
@@ -139,7 +134,6 @@ const News = () => {
 
       await toggleNewsLikeAndUpdateCache(newsId);
     } catch (err) {
-      console.error("Ошибка при обновлении лайка:", err);
       handleRefresh();
     }
   };
@@ -204,12 +198,12 @@ const News = () => {
       <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-4 pb-20">
         {isLoading('newsList') && news.length > 0 && !isRefreshing && (
           <div className="w-full max-w-md mb-4 bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-center mx-auto">
-            {t('news.updating')}
+            Обновление...
           </div>
         )}
 
         {news.length === 0 ? (
-          <p className="text-lg text-center mt-8">{t('news.empty')}</p>
+          <p className="text-lg text-center mt-8">Новостей пока нет</p>
         ) : (
           <div className="flex flex-col items-center w-full">
             {news.map((item, index) => {
@@ -243,18 +237,18 @@ const News = () => {
                         <div className="flex items-center gap-1 cursor-pointer" onClick={() => handleLikeToggle(item.id, index)}>
                           <img
                             src={item.liked ? "/icons/news_liked.svg" : "/icons/news_like.svg"}
-                            alt={t('news.altLike')}
+                            alt="Лайк"
                             className="h-6 w-6"
                           />
                           <span className="font-gill-semibold text-[18px]">{item.likes || 0}</span>
                         </div>
                         <div className="flex items-center gap-1 cursor-pointer" onClick={() => handleCommentsClick(item.id)}>
-                          <img src="/icons/comments.svg" alt={t('news.altComments')} className="h-6 w-6" />
+                          <img src="/icons/comments.svg" alt="Комментарии" className="h-6 w-6" />
                           <span className="font-gill-semibold text-[18px]">{item.commentsCount || 0}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <img src="/icons/viewers.svg" alt={t('news.altViews')} className="h-6 w-6" />
+                        <img src="/icons/viewers.svg" alt="Просмотры" className="h-6 w-6" />
                         <span className="font-gill-light text-[20px] text-[gray]">{item.views || 0}</span>
                       </div>
                     </div>

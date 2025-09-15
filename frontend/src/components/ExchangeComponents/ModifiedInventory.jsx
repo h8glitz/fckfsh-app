@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { userItemService } from "../../services/api";
+import { userItemService } from "../../api";
 
 const ModifiedInventory = ({
   isPlayerInventory = false,

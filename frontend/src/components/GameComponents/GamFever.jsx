@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../utils/i18n';
 import { GEMS, INITIAL_GEM_TYPES } from './gemConfig.js';
-import { finishMiniGame } from '../../services/api';
+import { finishMiniGame } from '../../api';
 import GameResultModal from './GameResultModal';
 
 const GemFever = () => {
@@ -97,7 +97,6 @@ const GemFever = () => {
 
         // If gems are close enough, merge them
         if (dist < min_dist) {
-          console.log(`Merging gems of type ${gemA.type}`, gemA, gemB);
           wasMerge = true;
           collidedIds.add(gemA.id);
           collidedIds.add(gemB.id);
@@ -330,10 +329,8 @@ const GemFever = () => {
           // By sending `finalReward`, we ensure the user gets the correct amount.
           const scoreToSend = finalReward;
           
-          console.log(`Завершаем игру GemFever: gameId=${gameId}, score=${scoreToSend}, isWon=${isGameWon}`);
           
           const response = await finishMiniGame(gameId, scoreToSend);
-          console.log('Награда получена:', response.data);
           
           // Используем значение, рассчитанное на клиенте, чтобы избежать расхождений с бэкендом
           setRewardAmount(finalReward);
@@ -528,4 +525,4 @@ const GemFever = () => {
   );
 };
 
-export default GemFever; 
+export default GemFever;

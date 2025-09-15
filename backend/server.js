@@ -10,6 +10,7 @@ const { startBot } = require('./utils/telegramBot');
 const { startClient } = require('./utils/telegramNewsBot');
 const cron = require('node-cron');
 const { updateShop } = require('./controllers/shopController');
+const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
 
 // Инициализация JWT Secret
 ensureJwtSecret();
@@ -46,11 +47,11 @@ app.get('/dev-login', (req, res) => {
 // Маршруты API
 app.use('/api', routes);
 
-// Обработка ошибок
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Внутренняя ошибка сервера' });
-});
+// Обработка несуществующих маршрутов
+app.use(notFoundHandler);
+
+// Централизованная обработка ошибок
+app.use(errorHandler);
 
 // Запуск сервера
 const startServer = async () => {
@@ -66,7 +67,12 @@ const startServer = async () => {
       
       // Запуск телеграм-бота для взаимодействия с пользователями
       // Убедитесь, что TELEGRAM_BOT_TOKEN и TELEGRAM_WEB_APP_URL заданы в вашем .env файле
-      startBot();
+      try {
+        startBot();
+      } catch (botError) {
+        console.error('Ошибка при запуске Telegram бота:', botError);
+        console.log('Бот будет перезапущен автоматически при следующей попытке.');
+      }
 
       // Запуск телеграм-клиента для парсинга новостей
       if (process.env.TELEGRAM_API_ID && process.env.TELEGRAM_API_HASH) {

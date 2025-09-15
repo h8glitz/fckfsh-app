@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as BABYLON from '@babylonjs/core';
 import { useAuth } from '../context/AuthContext';
 import { useModels } from '../context/ModelContext';
-import { preloadService } from '../services/api';
+import { preloadService } from '../api';
 
 const LOADING_MESSAGES = {
   INIT: 'Инициализация приложения...',
@@ -230,11 +230,9 @@ const Loading = ({ initialProgress = 0, onLoadingComplete }) => {
   return (
     <div className="flex flex-col items-center justify-center h-screen w-full bg-[#121212] text-white fixed top-0 left-0 z-[9999]">
       <div className="mb-6">
-        <img
-          src="/icons/LoadingLogo.svg"
-          alt="FCK FSH"
-          className="w-[250px] animate-pulse"
-        />
+        <div className="text-4xl font-bold text-white">
+          Loading...
+        </div>
       </div>
       <p className="text-xl mb-2 font-gill-light">{message}</p>
       {loadingErrors.length > 0 && retryCount >= MAX_RETRY_COUNT && (

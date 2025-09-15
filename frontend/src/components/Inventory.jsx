@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { userItemService } from "../services/api";
+import { userItemService } from "../api";
 import { useTranslation } from "../utils/i18n";
 
 // Категории инвентаря

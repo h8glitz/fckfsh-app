@@ -18,9 +18,6 @@ const ExchangeOffersList = ({
   const hasOffers = exchangeOffers.length > 0 || receivedOffers.length > 0;
 
   useEffect(() => {
-    console.log('ExchangeOffersList обновлен:');
-    console.log('Отправленные предложения:', exchangeOffers);
-    console.log('Полученные предложения:', receivedOffers);
   }, [exchangeOffers, receivedOffers]);
 
   return (

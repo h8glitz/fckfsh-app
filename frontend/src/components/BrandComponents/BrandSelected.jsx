@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { brandService } from "../../services/api";
+import { brandService } from "../../api";
+
 import Loading from "../Loading";
 import { useTranslation } from "../../utils/i18n";
 
@@ -29,6 +30,7 @@ const BrandSelected = () => {
   const navigate = useNavigate();
   const { brandId: urlBrandId } = useParams();
   const location = useLocation();
+
   const [brandData, setBrandData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,11 +38,15 @@ const BrandSelected = () => {
   const [requestSent, setRequestSent] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const { t } = useTranslation();
+  const requestStatusChecked = useRef(false);
   
   // Получаем ID бренда либо из URL, либо из location.state
   const brandId = urlBrandId || (location.state && location.state.brand && location.state.brand.id);
 
   useEffect(() => {
+    // Сбрасываем флаг проверки статуса при изменении brandId
+    requestStatusChecked.current = false;
+    
     const fetchBrandData = async () => {
       if (!brandId) {
         setError(t('brandIdMissing'));
@@ -59,16 +65,16 @@ const BrandSelected = () => {
           return;
         }
         
-        const requestStatus = await brandService.checkBrandRequestStatus(brandId);
-        setRequestSent(requestStatus.hasActiveRequest);
+        // Проверяем статус заявки только один раз
+        if (!requestStatusChecked.current) {
+          const requestStatus = await brandService.checkBrandRequestStatus(brandId);
+          setRequestSent(requestStatus.hasActiveRequest);
+          requestStatusChecked.current = true;
+        }
         
         const brandDetails = await brandService.getBrandById(brandId);
-        const brandStats = await brandService.getBrandStats(brandId);
         
-        setBrandData({
-          ...brandDetails,
-          stats: brandStats
-        });
+        setBrandData(brandDetails);
       } catch (err) {
         console.error("Ошибка при загрузке данных бренда:", err);
         setError(t('brandLoadError'));
@@ -253,4 +259,4 @@ const BrandSelected = () => {
   );
 };
 
-export default BrandSelected; 
+export default BrandSelected;

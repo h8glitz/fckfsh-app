@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { brandService } from "../../services/api";
+import { brandService } from "../../api";
 import { useData } from "../../context/DataContext";
 import { useTranslation } from "../../utils/i18n";
 
@@ -31,7 +31,7 @@ const BrandSelectionPage = () => {
     };
 
     fetchBrands();
-  }, [getAllBrands, getCachedData]);
+  }, []); // Убрали getAllBrands и getCachedData из зависимостей
 
   const handleRefresh = async () => {
     if (isRefreshing) return;

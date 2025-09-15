@@ -74,6 +74,9 @@ const Item = sequelize.define('Item', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   }
+}, {
+  tableName: 'Items',
+  timestamps: false
 });
 
-module.exports = Item; 
+module.exports = Item;

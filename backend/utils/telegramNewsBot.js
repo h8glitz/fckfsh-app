@@ -71,16 +71,13 @@ async function handleNewMessage(event) {
     // Проверяем, находится ли канал в списке мониторинга
     const channelInfo = monitoredChannels[channelUsername];
     if (!channelInfo) {
-      console.log(`Пропуск сообщения из неотслеживаемого канала: ${channelUsername}`);
       return;
     }
     
-    console.log(`Новое сообщение из канала ${channelUsername}`);
     
     // Получаем контент сообщения
     const content = message.text || message.caption || '';
     if (!content) {
-      console.log('Пропуск сообщения без текста');
       return;
     }
     
@@ -116,7 +113,6 @@ async function handleNewMessage(event) {
       createdAt: new Date()
     });
     
-    console.log(`Новость добавлена на модерацию: ${title}`);
   } catch (error) {
     console.error('Ошибка при обработке сообщения:', error);
   }
@@ -125,14 +121,11 @@ async function handleNewMessage(event) {
 // Функция для запуска клиента
 async function startClient() {
   try {
-    console.log('Запуск Telegram клиента для парсинга новостей...');
-    console.log(`API_ID: ${API_ID}, тип: ${typeof API_ID}`);
     
     // Подключаемся к Telegram API
     await client.connect();
     
     // Запускаем процесс авторизации независимо от наличия SESSION_STRING
-    console.log('Начинаем процесс авторизации в Telegram...');
     try {
       await client.start({
         phoneNumber: async () => await input.text('Введите номер телефона: '),
@@ -145,19 +138,10 @@ async function startClient() {
       throw error;
     }
     
-    // Сохраняем строку сессии для будущего использования
-    console.log('Строка сессии для сохранения в .env TELEGRAM_SESSION_STRING:');
-    console.log(client.session.save());
-    
-    // Проверяем, что мы авторизованы
     if (!client.connected) {
       throw new Error('Не удалось подключиться к Telegram API. Проверьте учетные данные.');
     }
     
-    // Получаем список каналов для мониторинга
-    console.log('Проверка доступа к каналам...');
-    
-    // Отфильтрованный список каналов, к которым удалось получить доступ
     const validChannels = {};
     
     for (const channelUsername of Object.keys(monitoredChannels)) {

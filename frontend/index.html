@@ -9,6 +9,58 @@
     <meta name="MobileOptimized" content="176" />
     <meta name="HandheldFriendly" content="True" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- Фильтр для подавления console.log сообщений от Telegram WebApp -->
+    <script>
+      // Сохраняем оригинальные методы console
+      const originalConsoleLog = console.log;
+      const originalConsoleWarn = console.warn;
+      const originalConsoleError = console.error;
+      
+      // Список префиксов для фильтрации
+       const FILTERED_PREFIXES = [
+         '[Telegram.WebView]',
+         '[Telegram.WebApp]',
+         'Telegram.WebView',
+         'Telegram.WebApp',
+         'Download the React DevTools',
+         'TokenService:',
+         'Loaded translations for',
+         'Attach ton-connect',
+         'BJS -',
+         'Loading model:',
+         'Model loaded successfully:'
+       ];
+      
+      // Функция для проверки, нужно ли фильтровать сообщение
+      const shouldFilter = (...args) => {
+        return args.some(arg => {
+          if (typeof arg === 'string') {
+            return FILTERED_PREFIXES.some(prefix => arg.includes(prefix));
+          }
+          if (typeof arg === 'object' && arg !== null) {
+            const stringified = JSON.stringify(arg);
+            return FILTERED_PREFIXES.some(prefix => stringified.includes(prefix));
+          }
+          return false;
+        });
+      };
+      
+      // Переопределяем console методы
+      console.log = function(...args) {
+        if (shouldFilter(...args)) return;
+        originalConsoleLog.apply(console, args);
+      };
+      
+      console.warn = function(...args) {
+        if (shouldFilter(...args)) return;
+        originalConsoleWarn.apply(console, args);
+      };
+      
+      console.error = function(...args) {
+        if (shouldFilter(...args)) return;
+        originalConsoleError.apply(console, args);
+      };
+    </script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>FCKFSH - Telegram Mini App</title>
   </head>
@@ -20,9 +72,7 @@
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
           navigator.serviceWorker.register('./sw.js').then(function(registration) {
-            console.log('ServiceWorker registration successful with scope: ', registration.scope);
           }, function(err) {
-            console.log('ServiceWorker registration failed: ', err);
           });
         });
       }

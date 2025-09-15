@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../utils/i18n';
-import { finishMiniGame } from '../../services/api';
+import { finishMiniGame } from '../../api';
 import GameResultModal from './GameResultModal';
 
 const ICON_COUNT = 10;
@@ -37,7 +37,6 @@ const generateLevels = (count) => {
       targetMinTiles = 12;
     }
 
-    console.log(`Level ${levelIndex}: baseSize=${baseSize}, layers=${layers}, targetMinTiles=${targetMinTiles}`);
 
     // Генерируем начальные тайлы
     for (let z = 0; z < layers; z++) {
@@ -154,7 +153,6 @@ const generateLevels = (count) => {
       }
     }
 
-    console.log(`Level ${levelIndex} generated: ${tiles.length} tiles (${tiles.length / 3} triples)`);
 
     // Нормализуем координаты (сдвигаем к началу координат)
     const minX = Math.min(...tiles.map((t) => t.x));
@@ -254,16 +252,13 @@ const Match = () => {
     // Перемешиваем финальный список
     const finalSymbolsList = shuffleArray(symbolsList);
     
-    console.log('Level', level, 'tripleCount:', tripleCount, 'pool:', pool, 'finalSymbolsList length:', finalSymbolsList.length);
     
     // Проверим правильность распределения
     const symbolCounts = finalSymbolsList.reduce((acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {});
-    console.log('Symbol distribution:', symbolCounts);
     
     // Убедимся, что каждый символ встречается кратно 3
     const isValid = Object.values(symbolCounts).every(count => count % 3 === 0);
     if (!isValid) {
-      console.error('Invalid symbol distribution! Some symbols are not multiples of 3:', symbolCounts);
     }
 
     const { width: cw, height: ch } = gameRef.current.getBoundingClientRect();
@@ -305,7 +300,6 @@ const Match = () => {
   useEffect(startLevel, [startLevel]);
 
   useEffect(() => {
-    console.log('resize listener');
     const onResize = () => {
       if (!gameRef.current) return;
       const { width: cw, height: ch } = gameRef.current.getBoundingClientRect();
@@ -357,7 +351,6 @@ const Match = () => {
     if (changed) {
       setScore((s) => s + 10);
       setCoins((c) => c + 2);
-      console.log('checkSlotForTriples: removed triple, new score=', score, 'coins=', coins);
       setSlot(next);
       checkSlotForTriples(next);
     }
@@ -381,13 +374,10 @@ const Match = () => {
 
   // Изменяем useEffect для проверки завершения уровня
   useEffect(() => {
-    console.log('end-check useEffect: layout=', layout.length, 'slot=', slot.length, 'modal=', modal, 'level=', level);
     if (modal || !layout.length) return;
 
     const visibleTiles = layout.filter((t) => t.visible);
-    console.log('end-check: visibleTiles=', visibleTiles.length);
     const unblocked = visibleTiles.filter((t) => !t.isLocked);
-    console.log('end-check: unblocked=', unblocked.length);
     
     const visibleSymbols = visibleTiles.map(t => t.symbol);
     const allSymbolsToConsider = [...visibleSymbols, ...slot];
@@ -395,7 +385,6 @@ const Match = () => {
       (acc, s) => ({ ...acc, [s]: (acc[s] || 0) + 1 }), {}
     );
     const noTriple = !Object.values(symbolCounts).some((c) => c >= 3);
-    console.log('end-check: noTriple=', noTriple);
 
 
     // Проверка на завершение игры
@@ -407,7 +396,6 @@ const Match = () => {
         setModal('win');
         setIsGameOver(true);
       } else {
-        console.log('Level completed, advancing from level', level, 'to', level + 1);
         setCoins((c) => c + 20);
         setSlot([]);
         setModal(null);
@@ -423,7 +411,6 @@ const Match = () => {
                         (unblocked.length === 0 && visibleTiles.length > 0);
 
     if (noValidMoves) {
-      console.log('Game lost, setting modal=lose');
       setModal('lose');
       setIsGameOver(true);
     }
@@ -439,15 +426,12 @@ const Match = () => {
           // Это единственный источник правды для расчета награды.
           const scoreToSend = levelsCompleted * 5;
 
-          console.log(`Завершение игры. Пройдено уровней: ${levelsCompleted}. Отправляем score: ${scoreToSend}`);
 
           const response = await finishMiniGame(gameId, scoreToSend);
           const earnedCoins = response.data.earnedCoins;
-          console.log('Награда получена:', response.data);
           setGlamReward(earnedCoins);
           setIsRewardClaimed(true);
         } catch (error) {
-          console.error('Ошибка при получении награды:', error);
           // В случае ошибки, все равно покажем корректно рассчитанную награду
           setGlamReward(levelsCompleted * 5);
           setIsRewardClaimed(true);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { UserIcon } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BrandFooter from './BrandFooter';
-import { brandService } from "../../services/api";
+import { brandService } from "../../api";
 import { useTranslation } from "../../utils/i18n";
 
 const roleToDisplay = (role, t) => {
