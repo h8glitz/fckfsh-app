@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '@/features/auth';
 import { telegramStarsService } from '../../services/api';
 // Импортируем SDK напрямую с правильной проверкой в useEffect
 import * as TelegramWebAppSDK from '@twa-dev/sdk';

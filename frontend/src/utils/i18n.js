@@ -1,4 +1,4 @@
-import { useSettings } from '../context/SettingsContext';
+import { useSettings } from '../context/SettingsContextMigration';
 import enSettings from '../locales/en/settings.json';
 import ruSettings from '../locales/ru/settings.json';
 import enMenu from '../locales/en/menu.json';

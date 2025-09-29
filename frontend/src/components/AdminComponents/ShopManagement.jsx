@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '@/features/auth';
 import { shopService } from '../../services/api';
 import { useTranslation } from 'react-i18next';
 

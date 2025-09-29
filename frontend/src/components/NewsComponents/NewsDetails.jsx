@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { newsService } from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "@/features/auth";
 import { getImageUrl } from "../../utils/urlConfig";
 
 const NewsDetails = () => {

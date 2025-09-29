@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as BABYLON from '@babylonjs/core';
-import { useAuth } from '../context/AuthContext';
-import { useModels } from '../context/ModelContext';
+import { useAuth } from '@/features/auth';
+import { useModels } from '../context/ModelContextMigration';
 import { preloadService } from '../services/api';
 import DesktopRedirect from './DesktopRedirect';
 

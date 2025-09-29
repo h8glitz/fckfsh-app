@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as BABYLON from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
-import { useSettings } from '../context/SettingsContext'; // импорт контекста
-import { useAuth } from '../context/AuthContext'; // импорт контекста авторизации
-import { useModels } from '../context/ModelContext'; // импорт контекста моделей
-import { useData } from '../context/DataContext'; // импорт контекста данных
+import { useSettings } from '../context/SettingsContextMigration'; // импорт контекста
+import { useAuth } from '@/features/auth'; // импорт контекста авторизации
+import { useModels } from '../context/ModelContextMigration'; // импорт контекста моделей
+import { useData } from '../context/DataContextMigration'; // импорт контекста данных
 import { getTelegramUserData } from '../utils/telegramInitializer'; // импорт утилиты telegram
 import SettingsMenu from './SettingsMenu'; // импорт меню
 import Inventory from './Inventory'; // импорт компонента инвентаря
@@ -133,16 +133,18 @@ const Main = () => {
       isLoading: false
     });
 
-    // Первичная загрузка баланса
-    fetchUserBalance();
+    // Первичная загрузка баланса только если авторизован
+    if (isAuthenticated && user?.id) {
+      fetchUserBalance();
 
-    // Создаем интервал для обновления данных о балансе
-    const balanceInterval = setInterval(fetchUserBalance, 15000); // каждые 15 секунд
+      // Создаем интервал для обновления данных о балансе
+      const balanceInterval = setInterval(fetchUserBalance, 15000); // каждые 15 секунд
 
-    return () => {
-      clearInterval(balanceInterval);
-    };
-  }, [user?.id]);
+      return () => {
+        clearInterval(balanceInterval);
+      };
+    }
+  }, [user?.id, isAuthenticated]);
 
   // Также обновляем состояние валюты при изменении данных пользователя
   useEffect(() => {
@@ -155,7 +157,7 @@ const Main = () => {
 
   // Функция для загрузки баланса пользователя
   const fetchUserBalance = async () => {
-    if (!user?.id) return;
+    if (!user?.id || !isAuthenticated) return;
 
     try {
       setUserCurrency(prev => ({ ...prev, isLoading: true }));

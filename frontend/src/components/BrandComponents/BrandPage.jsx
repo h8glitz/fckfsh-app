@@ -3,8 +3,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import BrandFooter from './BrandFooter';
 import { brandService, authService } from "../../services/api";
 import Loading from "../Loading";
-import { useData } from "../../context/DataContext";
-import { useAuth } from "../../context/AuthContext";
+import { useData } from "../../context/DataContextMigration";
+import { useAuth } from "@/features/auth";
 import { useTranslation } from "../../utils/i18n";
 
 // Порядок ролей от низшей к высшей

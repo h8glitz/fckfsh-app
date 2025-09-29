@@ -1,6 +1,6 @@
 "use client"
 
-import { useSettings } from "../context/SettingsContext"
+import { useSettings } from "../context/SettingsContextMigration"
 import { useTranslation } from "../utils/i18n"
 
 const SettingsMenu = ({ onClose }) => {

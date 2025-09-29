@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { brandService } from "../../services/api";
-import { useData } from "../../context/DataContext";
+import { useData } from "../../context/DataContextMigration";
 import { useTranslation } from "../../utils/i18n";
 
 const BrandSelectionPage = () => {
@@ -25,7 +25,7 @@ const BrandSelectionPage = () => {
         
         // Затем загружаем актуальные данные
         const brandsData = await getAllBrands();
-        setBrands(brandsData);
+        setBrands(brandsData || []);
         setError("");
       } catch (err) {
         console.error("Ошибка при получении брендов:", err);
@@ -34,7 +34,7 @@ const BrandSelectionPage = () => {
     };
 
     fetchBrands();
-  }, [getAllBrands, getCachedData]);
+  }, []); // Убираем зависимости, чтобы избежать бесконечного цикла
 
   // Функция для принудительного обновления списка брендов
   const handleRefresh = async () => {
@@ -43,7 +43,7 @@ const BrandSelectionPage = () => {
     try {
       setIsRefreshing(true);
       const brandsData = await getAllBrands(true); // Принудительное обновление
-      setBrands(brandsData);
+      setBrands(brandsData || []);
       setError("");
     } catch (err) {
       console.error("Ошибка при обновлении брендов:", err);
@@ -140,14 +140,14 @@ const BrandSelectionPage = () => {
         )}
 
         {/* Индикатор загрузки */}
-        {isLoading('allBrands') && !isRefreshing && brands.length === 0 && (
+        {isLoading('allBrands') && !isRefreshing && (!brands || brands.length === 0) && (
           <div className="flex justify-center items-center py-8">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#555]"></div>
           </div>
         )}
 
         {/* Поясняющий текст */}
-        {!isLoading('allBrands') && brands.length === 0 && (
+        {!isLoading('allBrands') && brands && brands.length === 0 && (
           <div className="text-[14px] font-gill-bold text-[#8e8e8e] mb-6 text-center w-[90%]">
             {t("noBrands")}
           </div>
@@ -155,7 +155,7 @@ const BrandSelectionPage = () => {
 
         {/* Список брендов */}
         <div className="flex-1 w-full flex flex-col items-center overflow-y-auto pb-20 pt-2">
-          {brands.length > 0 && brands.map((brand) => (
+          {brands && brands.length > 0 && brands.map((brand) => (
             <div
               key={brand.id}
               onClick={() => selectingBrand !== brand.id && handleSelectBrand(brand.id)}

@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { brandService } from "../services/api";
-import { useAuth } from "../context/AuthContext";
+import { brandApi } from "@/shared/api";
+import { useAuth } from "@/features/auth";
 import { useAuthReady } from "../hooks/useAuthReady";
 import { useTranslation } from "../utils/i18n";
 
@@ -50,7 +50,7 @@ const Footer = () => {
         setLoading(true);
         setBrandFetched(true);
         console.log("Загружаем бренд пользователя...");
-        const userBrands = await brandService.getUserBrands();
+        const userBrands = await brandApi.getUserBrands();
         if (userBrands && userBrands.length > 0) {
           setUserBrand(userBrands[0]); // Берем первый бренд пользователя
           console.log("Бренд пользователя загружен:", userBrands[0].name);

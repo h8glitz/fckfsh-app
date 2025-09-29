@@ -1,13 +1,13 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
-import { useAuth } from './context/AuthContext';
+import { useAuth } from '@/features/auth';
 import { getReferralCode, clearReferralCode, initTelegramWebApp } from './utils/telegramInitializer';
 import { authService } from './services/api';
-import Layout from './components/Layout';
-import Footer from './components/Footer';
+import { Layout } from '@/widgets/layout';
+import { Footer } from '@/widgets/Footer';
 import Main from './components/Main';
-import Menu from './components/Menu';
-import FriendsPage from './components/Friends';
+import { Menu } from '@/widgets/menu';
+import { FriendsPage } from '@/features/friends';
 import News from './components/NewsComponents/News';
 import NewsDetails from './components/NewsComponents/NewsDetails';
 import BrandSelectionPage from './components/BrandComponents/BrandSelectionPage';
@@ -15,21 +15,21 @@ import CreateBrandPage from './components/BrandComponents/CreateBrandPage';
 import BrandPage from './components/BrandComponents/BrandPage';
 import BrandSelected from './components/BrandComponents/BrandSelected';
 import MemberRequest from './components/BrandComponents/MemberRequest';
-import Shop from './components/ShopComponents/Shop';
-import Games from './components/GameComponents/Games';
+import { ShopPage } from '@/features/shop';
+import { GamesPage, MatchGame, TyperGame, GemFeverGame } from '@/features/games';
 import Exchange from './components/ExchangeComponents/Exchange';
-import ShowList from './components/ShowComponents/ShowList';
+import { ShowListPage } from '@/features/shows';
 import StagesShow from './components/ShowComponents/StagesShow';
 import ShowStage from './components/ShowComponents/ShowStage';
 import ShowResults from './components/ShowComponents/ShowResults';
 import MiniGamesPage from './components/BrandComponents/BrandGames';
-import Match from './components/GameComponents/Match';
-import Typer from './components/GameComponents/Typer';
-import GamFever from './components/GameComponents/GamFever';
-import { SettingsProvider } from './context/SettingsContext';
-import { AuthProvider } from './context/AuthContext';
-import { ModelProvider } from './context/ModelContext';
-import { DataProvider } from './context/DataContext';
+import { SettingsProvider } from './context/SettingsContextMigration';
+import { SettingsProvider as AppSettingsProvider } from '@/features/app-settings';
+import { AuthProvider } from '@/features/auth';
+import { ModelProvider } from './context/ModelContextMigration';
+import { DataProvider } from './context/DataContextMigration';
+import { DataCacheProvider } from '@/features/data-cache';
+import { ModelsProvider } from '@/features/3d-models';
 import { Fragment } from 'react';
 import AdminPage from './components/AdminPage'; // компонент админ-панели
 import Loading from './components/Loading'; // Импортируем новый загрузочный экран
@@ -171,9 +171,9 @@ function AppContent() {
         <Route path="/main" element={<Main />} />
         <Route path="/news" element={<News />} />
         <Route path="/news-details" element={<NewsDetails />} /> {/* 👈 добавили маршрут для деталей новости */}
-        <Route path="/shop" element={<Shop />} />
+        <Route path="/shop" element={<ShopPage />} />
         <Route path="/friends" element={<FriendsPage />} />
-        <Route path="/games" element={<Games />} />
+        <Route path="/games" element={<GamesPage />} />
         <Route path="/exchange" element={<Exchange />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/menu" element={<Menu />} />
@@ -184,15 +184,15 @@ function AppContent() {
         <Route path="/brand-selected" element={<BrandSelected />} />
         <Route path="/brand-invites/:brandId" element={<MemberRequest />} />
         <Route path="/brand-invites" element={<MemberRequest />} />
-        <Route path="/shows" element={<ShowList />} />
-        <Route path="/showlist" element={<ShowList />} />
+        <Route path="/shows" element={<ShowListPage />} />
+        <Route path="/showlist" element={<ShowListPage />} />
         <Route path="/stagesshow" element={<StagesShow />} />
         <Route path="/show-stage/:participationId" element={<ShowStage />} />
         <Route path="/show-results" element={<ShowResults />} />
         <Route path="/minigames" element={<MiniGamesPage />} />
-        <Route path="/match" element={<Match />} />
-        <Route path="/typer" element={<Typer />} />
-        <Route path="/gemfever" element={<GamFever />} />
+        <Route path="/match" element={<MatchGame />} />
+        <Route path="/typer" element={<TyperGame />} />
+        <Route path="/gemfever" element={<GemFeverGame />} />
         <Route path="/admin" element={<AdminPage />} /> {/* маршрут админ-панели */}
       </Routes>
       {!shouldHideFooter && <Footer />} {/* 👈 Футер показывается только там, где нужно */}
@@ -204,13 +204,19 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <DataProvider>
-          <SettingsProvider>
-            <ModelProvider>
-              <AppContent />
-            </ModelProvider>
-          </SettingsProvider>
-        </DataProvider>
+        <AppSettingsProvider>
+          <ModelsProvider>
+            <DataCacheProvider>
+              <DataProvider>
+                <SettingsProvider>
+                  <ModelProvider>
+                    <AppContent />
+                  </ModelProvider>
+                </SettingsProvider>
+              </DataProvider>
+            </DataCacheProvider>
+          </ModelsProvider>
+        </AppSettingsProvider>
       </AuthProvider>
     </Router>
   );

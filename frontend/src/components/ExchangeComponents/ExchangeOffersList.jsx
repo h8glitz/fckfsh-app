@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "@/features/auth";
 import ExchangeOfferCard from "./ExchangeOfferCard";
 import { useTranslation } from "../../utils/i18n";
 

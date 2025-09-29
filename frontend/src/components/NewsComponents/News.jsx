@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { newsService } from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
-import { useData } from "../../context/DataContext";
+import { useAuth } from "@/features/auth";
+import { useData } from "../../context/DataContextMigration";
 import { getImageUrl } from "../../utils/urlConfig";
 
 const News = () => {

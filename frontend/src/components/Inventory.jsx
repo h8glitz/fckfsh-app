@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { userItemService } from "../services/api";
+import { userItemApi } from "@/shared/api";
 import { useTranslation } from "../utils/i18n";
 
 // Категории инвентаря
@@ -28,8 +28,8 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
         setIsLoading(true);
         const response = await (
           userId
-            ? userItemService.getUserInventoryByUser(userId)
-            : userItemService.getUserInventory()
+            ? userItemApi.getUserInventoryByUser(userId)
+            : userItemApi.getUserInventory()
         );
         
         // Группируем предметы по категориям (slot)
@@ -88,7 +88,7 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
     try {
       // Если предмет уже экипирован и пользователь кликает на него, снимаем его
       if (isCurrentlyEquipped) {
-        await userItemService.toggleEquipItem(id, false);
+        await userItemApi.toggleEquipItem(id, false);
         
         // Обновляем состояние инвентаря
         const updatedCategoryItems = inventoryItems[selectedCategory].map(item => ({
@@ -107,11 +107,11 @@ const Inventory = ({ onClose, title, onEquip, selectionMode = false, onSelectIte
         // Если предмет не экипирован, сначала снимаем все текущие предметы в этой категории
         const currentlyEquippedItem = inventoryItems[selectedCategory].find(item => item.isEquipped);
         if (currentlyEquippedItem) {
-          await userItemService.toggleEquipItem(currentlyEquippedItem.id, false);
+          await userItemApi.toggleEquipItem(currentlyEquippedItem.id, false);
         }
         
         // Затем экипируем новый предмет
-        await userItemService.toggleEquipItem(id, true);
+        await userItemApi.toggleEquipItem(id, true);
         
         // Обновляем состояние инвентаря - только один предмет в категории может быть экипирован
         const updatedCategoryItems = inventoryItems[selectedCategory].map(item => ({

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { authService } from "../services/api";
-import { useAuth } from "../context/AuthContext";
-import { useData } from "../context/DataContext";
+import { authApi } from "@/shared/api";
+import { useAuth } from "@/features/auth";
+import { useData } from "../context/DataContextMigration";
 import { useTranslation } from "../utils/i18n";
 
 const Friends = () => {

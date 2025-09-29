@@ -5,8 +5,8 @@ import ItemCard from "./ItemCards";
 import SapphireCard from "./SapphireCard";
 import { shopService } from "../../services/api";
 import Loading from "../Loading";
-import { useAuth } from "../../context/AuthContext";
-import { useData } from "../../context/DataContext";
+import { useAuth } from "@/features/auth";
+import { useData } from "../../context/DataContextMigration";
 import { useTranslation } from "../../utils/i18n";
 
 // Пакеты сапфиров для покупки за Telegram Stars

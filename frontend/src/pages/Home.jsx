@@ -2,20 +2,20 @@ import Header from "../components/Header";
 import AvatarScene from "../features/avatar/AvatarScene";
 import Footer from "../components/Footer";
 import ModalWindow from "../components/ModalWindows";
-import { useState, useEffect, useContext } from "react";
-import { authService } from "../services/api";
-import { AuthContext } from "../context/AuthContext";
+import { useState, useEffect } from "react";
+import { authApi } from "@/shared/api";
+import { useAuth } from "@/features/auth";
 
 export default function Home() {
   const [showModal, setShowModal] = useState(false);
-  const { isAuthenticated, isAuthReady } = useContext(AuthContext);
+  const { isAuthenticated, isAuthReady } = useAuth();
 
   useEffect(() => {
     // Проверяем статус модального окна только если пользователь авторизован
     if (isAuthenticated && isAuthReady) {
       const checkModalStatus = async () => {
         try {
-          const response = await authService.getWelcomeModalStatus();
+          const response = await authApi.getWelcomeModalStatus();
           // Если hasSeenWelcomeModal равен false, показываем модальное окно
           if (!response.hasSeenWelcomeModal) {
             setShowModal(true);
@@ -32,7 +32,7 @@ export default function Home() {
   const handleCloseModal = async () => {
     try {
       // Отправляем запрос на обновление статуса
-      await authService.updateWelcomeModalStatus();
+      await authApi.updateWelcomeModalStatus();
       // Скрываем модальное окно
       setShowModal(false);
     } catch (error) {

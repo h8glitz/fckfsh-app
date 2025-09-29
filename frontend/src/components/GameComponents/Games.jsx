@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "@/features/auth";
 import { getGameCooldowns, startMiniGame } from "../../services/api";
 import { useTranslation } from "../../utils/i18n";
-import { useSettings } from "../../context/SettingsContext";
+import { useSettings } from "../../context/SettingsContextMigration";
 
 const games = [
   { 
