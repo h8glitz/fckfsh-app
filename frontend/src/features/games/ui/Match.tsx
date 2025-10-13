@@ -1,6 +1,7 @@
-import React from 'react';
-import MatchLegacy from '@/components/GameComponents/Match';
+﻿import React from 'react';
+import { MatchGame } from './MatchGame';
 
-export const Match: React.FC = () => {
-  return <MatchLegacy />;
-};
+export const Match: React.FC = () => <MatchGame />;
+
+export default Match;
+

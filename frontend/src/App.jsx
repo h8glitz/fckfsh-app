@@ -5,34 +5,29 @@ import { getReferralCode, clearReferralCode, initTelegramWebApp } from './utils/
 import { authService } from './services/api';
 import { Layout } from '@/widgets/layout';
 import { Footer } from '@/widgets/Footer';
-import Main from './components/Main';
+import { HomePage } from '@/pages/home';
 import { Menu } from '@/widgets/menu';
 import { FriendsPage } from '@/features/friends';
-import News from './components/NewsComponents/News';
-import NewsDetails from './components/NewsComponents/NewsDetails';
-import BrandSelectionPage from './components/BrandComponents/BrandSelectionPage';
-import CreateBrandPage from './components/BrandComponents/CreateBrandPage';
-import BrandPage from './components/BrandComponents/BrandPage';
-import BrandSelected from './components/BrandComponents/BrandSelected';
-import MemberRequest from './components/BrandComponents/MemberRequest';
+import { NewsPage, NewsDetailsPage } from '@/features/news';
+import {
+  BrandSelectionPage,
+  CreateBrandPage,
+  BrandPage,
+  BrandSelectedPage,
+  MemberRequestPage,
+} from '@/features/brand';
 import { ShopPage } from '@/features/shop';
 import { GamesPage, MatchGame, TyperGame, GemFeverGame } from '@/features/games';
-import Exchange from './components/ExchangeComponents/Exchange';
-import { ShowListPage } from '@/features/shows';
-import StagesShow from './components/ShowComponents/StagesShow';
-import ShowStage from './components/ShowComponents/ShowStage';
-import ShowResults from './components/ShowComponents/ShowResults';
-import MiniGamesPage from './components/BrandComponents/BrandGames';
-import { SettingsProvider } from './context/SettingsContextMigration';
+import { ExchangePage } from '@/features/exchange';
+import { ShowListPage, StagesShowPage, ShowStagePage, ShowResultsPage } from '@/features/shows';
+import { MiniGamesPage } from '@/features/brand';
 import { SettingsProvider as AppSettingsProvider } from '@/features/app-settings';
 import { AuthProvider } from '@/features/auth';
-import { ModelProvider } from './context/ModelContextMigration';
-import { DataProvider } from './context/DataContextMigration';
 import { DataCacheProvider } from '@/features/data-cache';
 import { ModelsProvider } from '@/features/3d-models';
 import { Fragment } from 'react';
-import AdminPage from './components/AdminPage'; // компонент админ-панели
-import Loading from './components/Loading'; // Импортируем новый загрузочный экран
+import { AdminPage } from '@/pages/admin'; // компонент админ-панели (FSD)
+import { Loading } from '@/shared/ui/loading'; // FSD-compliant loading screen
 
 import TelegramAnalytics from '@telegram-apps/analytics'
 
@@ -78,13 +73,14 @@ function AppContent() {
   const location = useLocation();
   const { loginByTelegramId, isAuthenticated, loading } = useAuth();
   const [authAttempted, setAuthAttempted] = useState(false);
-  const hideFooterRoutes = ['/news-details', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
+  const hideFooterRoutes = ['/news/', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
   // Состояние для загрузочного экрана
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   
   // Проверка, является ли текущий путь страницей бренда с ID
   const shouldHideFooter = hideFooterRoutes.includes(location.pathname) ||
                            location.pathname.startsWith('/brand/') ||
+                           location.pathname.startsWith('/news/') ||
                            location.pathname.startsWith('/show-stage/');
 
   // Обработчик завершения загрузки
@@ -166,29 +162,29 @@ function AppContent() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<Main />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/app" element={<TelegramEntrypoint />} /> {/* Специальный маршрут для Telegram Mini App */}
-        <Route path="/main" element={<Main />} />
-        <Route path="/news" element={<News />} />
-        <Route path="/news-details" element={<NewsDetails />} /> {/* 👈 добавили маршрут для деталей новости */}
+        <Route path="/main" element={<HomePage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:id" element={<NewsDetailsPage />} /> {/* 👈 добавили маршрут для деталей новости */}
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/games" element={<GamesPage />} />
-        <Route path="/exchange" element={<Exchange />} />
+        <Route path="/exchange" element={<ExchangePage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/menu" element={<Menu />} />
         <Route path="/brand-selection" element={<BrandSelectionPage />} />
         <Route path="/create-brand" element={<CreateBrandPage />} />
         <Route path="/brand/:brandId" element={<BrandPage />} />
         <Route path="/brand/" element={<BrandPage />} />
-        <Route path="/brand-selected" element={<BrandSelected />} />
-        <Route path="/brand-invites/:brandId" element={<MemberRequest />} />
-        <Route path="/brand-invites" element={<MemberRequest />} />
+        <Route path="/brand-selected" element={<BrandSelectedPage />} />
+        <Route path="/brand-invites/:brandId" element={<MemberRequestPage />} />
+        <Route path="/brand-invites" element={<MemberRequestPage />} />
         <Route path="/shows" element={<ShowListPage />} />
         <Route path="/showlist" element={<ShowListPage />} />
-        <Route path="/stagesshow" element={<StagesShow />} />
-        <Route path="/show-stage/:participationId" element={<ShowStage />} />
-        <Route path="/show-results" element={<ShowResults />} />
+        <Route path="/stagesshow" element={<StagesShowPage />} />
+        <Route path="/show-stage/:participationId" element={<ShowStagePage />} />
+        <Route path="/show-results" element={<ShowResultsPage />} />
         <Route path="/minigames" element={<MiniGamesPage />} />
         <Route path="/match" element={<MatchGame />} />
         <Route path="/typer" element={<TyperGame />} />
@@ -207,13 +203,7 @@ function App() {
         <AppSettingsProvider>
           <ModelsProvider>
             <DataCacheProvider>
-              <DataProvider>
-                <SettingsProvider>
-                  <ModelProvider>
-                    <AppContent />
-                  </ModelProvider>
-                </SettingsProvider>
-              </DataProvider>
+              <AppContent />
             </DataCacheProvider>
           </ModelsProvider>
         </AppSettingsProvider>

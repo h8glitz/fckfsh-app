@@ -1,164 +1,197 @@
-import { useState, useCallback, useEffect } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { getGameCooldowns, startMiniGame } from '@/services/api';
-import { GameState, GameType, Game } from './types';
+import { gameModel } from '@/entities/game';
+import type { GameType } from '@/entities/game';
+import { FEATURE_GAMES } from '../config/gameConstants';
+import type { FeatureGame, GamesState } from './gameTypes';
 
-const GAMES_CONFIG: Game[] = [
-  {
-    id: 'match',
-    name: 'Найди пару',
-    description: 'Найди все парные карточки',
-    icon: '/icons/games/match.svg',
-    reward: 10,
-    cooldown: 300, // 5 минут
-    isAvailable: true,
-  },
-  {
-    id: 'typer',
-    name: 'Быстрый набор',
-    description: 'Набирай слова как можно быстрее',
-    icon: '/icons/games/typer.svg',
-    reward: 15,
-    cooldown: 600, // 10 минут
-    isAvailable: true,
-  },
-  {
-    id: 'gamfever',
-    name: 'Игровая лихорадка',
-    description: 'Набери максимум очков',
-    icon: '/icons/games/gamfever.svg',
-    reward: 20,
-    cooldown: 900, // 15 минут
-    isAvailable: true,
-  },
-];
+const createInitialState = (): GamesState => ({
+  games: FEATURE_GAMES.map(game => ({ ...game })),
+  cooldowns: {} as Record<GameType, number>,
+  isLoading: false,
+  error: null,
+  selectedGame: null,
+});
 
 export const useGames = () => {
-  const [state, setState] = useState<GameState>({
-    games: GAMES_CONFIG,
-    cooldowns: {} as Record<GameType, number>,
-    isLoading: false,
-    error: null,
-    selectedGame: null,
+  const [state, setState] = useState<GamesState>(() => {
+    gameModel.initGames(
+      FEATURE_GAMES.map(({ apiId: _apiId, apiKey: _apiKey, route: _route, isAvailable: _available, nextAvailableAt: _next, ...game }) => game)
+    );
+    return createInitialState();
   });
 
-  // Загрузка кулдаунов
   const loadCooldowns = useCallback(async () => {
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+
     try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
-      
-      const cooldowns = await getGameCooldowns();
-      
-      // Обновляем доступность игр на основе кулдаунов
-      const updatedGames = GAMES_CONFIG.map(game => ({
-        ...game,
-        isAvailable: !cooldowns[game.id] || cooldowns[game.id] <= 0,
-        nextAvailableAt: cooldowns[game.id] > 0 
-          ? new Date(Date.now() + cooldowns[game.id] * 1000).toISOString()
-          : undefined,
-      }));
-      
-      setState(prev => ({
-        ...prev,
-        games: updatedGames,
-        cooldowns,
-        isLoading: false,
-      }));
+      const response = await getGameCooldowns();
+      const payload = response?.data ?? {};
+
+      setState(prev => {
+        const updatedCooldowns: Record<GameType, number> = {};
+
+        const updatedGames = prev.games.map(game => {
+          const apiData = payload?.[game.apiKey];
+          if (!apiData) {
+            return { ...game, isAvailable: true, nextAvailableAt: undefined };
+          }
+
+          if (apiData.canPlay) {
+            return { ...game, isAvailable: true, nextAvailableAt: undefined };
+          }
+
+          const seconds = Math.max(0, Math.ceil((apiData.remainingTimeInMs ?? 0) / 1000));
+          if (seconds > 0) {
+            updatedCooldowns[game.id] = seconds;
+          }
+
+          return {
+            ...game,
+            isAvailable: seconds <= 0,
+            nextAvailableAt: seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : undefined,
+          };
+        });
+
+        return {
+          ...prev,
+          games: updatedGames,
+          cooldowns: updatedCooldowns,
+          isLoading: false,
+        };
+      });
     } catch (error) {
-      console.error('Ошибка загрузки кулдаунов:', error);
+      console.error('Не удалось получить статусы мини-игр', error);
       setState(prev => ({
         ...prev,
         isLoading: false,
-        error: 'Не удалось загрузить информацию об играх',
+        error: 'Не удалось загрузить статусы мини-игр',
       }));
     }
   }, []);
 
-  // Запуск игры
-  const startGame = useCallback(async (gameType: GameType) => {
-    try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
-      
-      const result = await startMiniGame(gameType);
-      
-      if (result.success) {
-        setState(prev => ({
-          ...prev,
-          selectedGame: gameType,
-          isLoading: false,
-        }));
-        
-        // Обновляем кулдауны после запуска
-        await loadCooldowns();
-      } else {
-        setState(prev => ({
-          ...prev,
-          isLoading: false,
-          error: result.message || 'Не удалось запустить игру',
-        }));
+  const startGame = useCallback(
+    async (gameType: GameType): Promise<boolean> => {
+      const targetGame = state.games.find(game => game.id === gameType);
+      if (!targetGame) {
+        console.warn('Игра не найдена:', gameType);
+        return false;
       }
-    } catch (error) {
-      console.error('Ошибка запуска игры:', error);
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: 'Произошла ошибка при запуске игры',
-      }));
-    }
-  }, [loadCooldowns]);
 
-  // Выбор игры
+      if (!targetGame.isAvailable) {
+        return false;
+      }
+
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+
+      try {
+        await startMiniGame(targetGame.apiId);
+        setState(prev => ({
+          ...prev,
+          isLoading: false,
+          selectedGame: gameType,
+        }));
+        await loadCooldowns();
+        return true;
+      } catch (error: any) {
+        console.error('Не удалось запустить мини-игру', error);
+        const remainingMs = error?.response?.data?.remainingTimeInMs;
+        const message = error?.response?.data?.message || 'Не удалось запустить игру';
+
+        setState(prev => {
+          const nextState: GamesState = {
+            ...prev,
+            isLoading: false,
+            error: message,
+          };
+
+          if (typeof remainingMs === 'number') {
+            const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+            const updatedCooldowns: Record<GameType, number> = {
+              ...prev.cooldowns,
+              [gameType]: seconds,
+            };
+
+            const updatedGames = prev.games.map(game => (
+              game.id === gameType
+                ? {
+                    ...game,
+                    isAvailable: false,
+                    nextAvailableAt: seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : undefined,
+                  }
+                : game
+            ));
+
+            nextState.cooldowns = updatedCooldowns;
+            nextState.games = updatedGames;
+          }
+
+          return nextState;
+        });
+        
+        return false;
+      }
+    },
+    [loadCooldowns, state.games]
+  );
+
   const selectGame = useCallback((gameType: GameType | null) => {
     setState(prev => ({ ...prev, selectedGame: gameType }));
   }, []);
 
-  // Обновление кулдаунов каждую секунду
   useEffect(() => {
-    const interval = setInterval(() => {
+    const timer = setInterval(() => {
       setState(prev => {
-        const newCooldowns = { ...prev.cooldowns };
-        let hasChanges = false;
-        
-        Object.keys(newCooldowns).forEach((key) => {
-          const gameType = key as GameType;
-          if (newCooldowns[gameType] > 0) {
-            newCooldowns[gameType] -= 1;
-            hasChanges = true;
-          }
-        });
-        
-        if (hasChanges) {
-          // Обновляем доступность игр
-          const updatedGames = prev.games.map(game => ({
-            ...game,
-            isAvailable: !newCooldowns[game.id] || newCooldowns[game.id] <= 0,
-            nextAvailableAt: newCooldowns[game.id] > 0 
-              ? new Date(Date.now() + newCooldowns[game.id] * 1000).toISOString()
-              : undefined,
-          }));
-          
-          return {
-            ...prev,
-            cooldowns: newCooldowns,
-            games: updatedGames,
-          };
+        if (!Object.keys(prev.cooldowns).length) {
+          return prev;
         }
-        
-        return prev;
+
+        const updatedCooldowns: Record<GameType, number> = {};
+
+        const entries = Object.entries(prev.cooldowns) as Array<[GameType, number]>;
+
+        for (const [gameType, totalSeconds] of entries) {
+          if (totalSeconds > 1) {
+            updatedCooldowns[gameType] = totalSeconds - 1;
+          }
+        }
+
+        const updatedGames: FeatureGame[] = prev.games.map(game => {
+          const wasTracked = prev.cooldowns[game.id] !== undefined;
+          const remaining = updatedCooldowns[game.id];
+
+          if (remaining !== undefined) {
+            return {
+              ...game,
+              isAvailable: false,
+              nextAvailableAt: new Date(Date.now() + remaining * 1000).toISOString(),
+            };
+          }
+
+          if (wasTracked) {
+            return { ...game, isAvailable: true, nextAvailableAt: undefined };
+          }
+
+          return game;
+        });
+
+        return {
+          ...prev,
+          games: updatedGames,
+          cooldowns: updatedCooldowns,
+        };
       });
     }, 1000);
 
-    return () => clearInterval(interval);
+    return () => clearInterval(timer);
   }, []);
 
-  // Загрузка при монтировании
   useEffect(() => {
     loadCooldowns();
   }, [loadCooldowns]);
 
   return {
     ...state,
-    
-    // Actions
     startGame,
     selectGame,
     refresh: loadCooldowns,

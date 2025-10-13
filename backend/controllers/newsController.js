@@ -78,21 +78,39 @@ exports.getAllNews = async (req, res) => {
 exports.getNewsById = async (req, res) => {
   try {
     const { id } = req.params;
+    const userId = req.user?.id; // Получаем ID пользователя из optionalAuthMiddleware
+    
+    // Формируем атрибуты запроса
+    const attributes = {
+      include: [
+        [
+          sequelize.literal(`(
+            SELECT COUNT(*)
+            FROM "Comments" AS "comments"
+            WHERE
+              "comments"."newsId" = "News"."id"
+          )`),
+          'commentsCount'
+        ]
+      ]
+    };
+    
+    // Если пользователь авторизован, добавляем проверку лайка
+    if (userId) {
+      attributes.include.push([
+        sequelize.literal(`(
+          SELECT COUNT(*) > 0
+          FROM "NewsLikes" AS "likes"
+          WHERE
+            "likes"."newsId" = "News"."id" AND
+            "likes"."userId" = ${userId}
+        )`),
+        'liked'
+      ]);
+    }
     
     const news = await News.findByPk(id, {
-      attributes: {
-        include: [
-          [
-            sequelize.literal(`(
-              SELECT COUNT(*)
-              FROM "Comments" AS "comments"
-              WHERE
-                "comments"."newsId" = "News"."id"
-            )`),
-            'commentsCount'
-          ]
-        ]
-      },
+      attributes,
       include: [
         {
           model: User,
@@ -120,6 +138,8 @@ exports.getNewsById = async (req, res) => {
         newsData.image = '/' + newsData.image;
       }
     }
+    
+    console.log(`[getNewsById] News ${id} - userId: ${userId}, liked: ${newsData.liked}, likes: ${newsData.likes}`);
     
     res.status(200).json(newsData);
   } catch (error) {
@@ -492,6 +512,13 @@ exports.toggleLikeNews = async (req, res) => {
     }
   } catch (error) {
     console.error('Ошибка при обновлении лайков новости:', error);
+    
+    // Обработка ошибки дубликата (race condition)
+    if (error.name === 'SequelizeUniqueConstraintError' && error.parent?.code === '23505') {
+      console.log('[toggleLikeNews] Duplicate like detected (race condition), returning 429');
+      return res.status(429).json({ message: 'Duplicate request' });
+    }
+    
     res.status(500).json({ message: 'Ошибка сервера при обновлении лайков новости' });
   }
 };

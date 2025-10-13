@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/features/auth';
 import { Logo, Spinner } from '@/shared/ui';
-// @ts-ignore - временно до миграции
-import DesktopRedirect from '../../../components/DesktopRedirect';
+import { DesktopRedirect } from '@/shared/ui/desktop-redirect';
 
 export interface LoadingScreenProps {
   initialProgress?: number;

@@ -1,9 +1,5 @@
-import React from 'react';
-import ExchangeLegacy from '@/components/ExchangeComponents/Exchange';
-import { ExchangeProps } from '../model/types';
+// Legacy wrapper for backward compatibility
+// @deprecated Use ExchangePage instead
+import { ExchangePage } from './ExchangePage';
 
-export const Exchange: React.FC<ExchangeProps> = (props) => {
-  // Временно используем старый компонент
-  // TODO: Мигрировать полностью на TypeScript и новую архитектуру
-  return <ExchangeLegacy {...props} />;
-};
+export const Exchange = ExchangePage;

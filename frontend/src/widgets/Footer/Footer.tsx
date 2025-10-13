@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({
     { 
       name: t("brands"), 
       icon: "/icons/brands.svg", 
-      activeIcon: "/icons/brands-active.svg", 
+      activeIcon: "/icons/brands.svg", 
       page: "brand-selection" 
     },
     { 

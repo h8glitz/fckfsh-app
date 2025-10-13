@@ -22,7 +22,6 @@ export const NavItem: React.FC<NavItemProps> = ({
 }) => {
   const iconSrc = isActive && activeIcon ? activeIcon : icon;
   const isNewsItem = name === 'Новости' || name === 'News';
-  const isBrandActivePage = isActive && activeIcon;
 
   return (
     <Link
@@ -32,7 +31,7 @@ export const NavItem: React.FC<NavItemProps> = ({
     >
       <div
         className={`icon-container flex justify-center items-center transition-all duration-300 ease-in-out ${
-          isNewsItem || isBrandActivePage
+          isNewsItem
             ? "bg-white rounded-full p-1 -mt-2 -translate-y-2 outline outline-black outline-[10px]"
             : isActive 
             ? "scale-110 brightness-125"
@@ -43,10 +42,11 @@ export const NavItem: React.FC<NavItemProps> = ({
           src={iconSrc}
           alt={name}
           className={`${
-            isNewsItem || isBrandActivePage
-              ? "w-10 h-10"
+            isNewsItem
+              ? "w-10 h-10 brightness-0"
               : "w-8 h-8"
           } transition-transform duration-300 ease-in-out`}
+          style={isNewsItem ? { filter: 'brightness(0) saturate(100%)' } : {}}
         />
       </div>
       {isNewsItem && (

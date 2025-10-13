@@ -174,9 +174,18 @@ class BrandService extends BaseService {
   static async getBrandStats(brandId) {
     const brand = await this.getBrandOrThrow(brandId);
     
+    // Вычисляем реальное количество участников из базы данных
+    const totalMembers = await BrandMember.count({
+      where: { brandId: brand.id }
+    });
+    
     return {
-      reputation: brand.reputation, profitability: brand.profitability, innovation: brand.innovation,
-      level: brand.level, experience: brand.experience, totalMembers: brand.membersCount
+      reputation: brand.reputation, 
+      profitability: brand.profitability, 
+      innovation: brand.innovation,
+      level: brand.level, 
+      experience: brand.experience, 
+      totalMembers
     };
   }
 }

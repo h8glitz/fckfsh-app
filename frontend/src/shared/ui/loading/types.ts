@@ -3,4 +3,6 @@ export interface LoadingProps {
   text?: string;
   fullScreen?: boolean;
   className?: string;
+  onLoadingComplete?: () => void;
+  initialProgress?: number;
 }

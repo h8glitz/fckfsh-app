@@ -1,7 +1,8 @@
-/**
- * Общие типы для игровых компонентов
- */
+﻿import type { Game as BaseGame, GameStats as SingleGameStats, GameType } from '@/entities/game';
 
+/**
+ * Внутренние идентификаторы мини-игр
+ */
 export enum GameId {
   TYPER = 1,
   MATCH = 2,
@@ -25,7 +26,7 @@ export interface GameState {
   level?: number;
 }
 
-// Типы для Match игры
+// Структуры для Match игры
 export interface MatchTile {
   id: number;
   x: number;
@@ -50,7 +51,7 @@ export interface MatchGameState extends GameState {
   isGameWon: boolean;
 }
 
-// Типы для Typer игры
+// Структуры для Typer игры
 export interface TyperObject {
   id: number;
   type: 'coin' | 'bomb' | 'freeze';
@@ -65,7 +66,7 @@ export interface TyperGameState extends GameState {
   timeLeft: number;
 }
 
-// Типы для GemFever игры
+// Структуры для GemFever игры
 export interface GemConfig {
   id: number;
   size: number;
@@ -90,17 +91,90 @@ export interface GemFeverGameState extends GameState {
   discoveredGemTypes: number[];
 }
 
-// Общие пропсы для игровых компонентов
-export interface GameProps {
+// Общие пропсы для мини-игр
+export interface MiniGameProps {
   onGameEnd?: (result: GameResult) => void;
   onBack?: () => void;
 }
 
-// Типы для GameResultModal
+// Пропсы модалки результатов
 export interface GameResultModalProps {
   isOpen: boolean;
   score: number;
   glamReward: number;
   title?: string;
   onClose?: () => void;
+}
+
+export interface GameConfig {
+  ICON_COUNT: number;
+  MAX_SLOT: number;
+  STACK_OFFSET: number;
+  LEVELS_TO_GENERATE: number;
+  INITIAL_TILES: number;
+}
+
+export const GAME_CONFIG: GameConfig = {
+  ICON_COUNT: 10,
+  MAX_SLOT: 6,
+  STACK_OFFSET: 10,
+  LEVELS_TO_GENERATE: 11,
+  INITIAL_TILES: 12,
+};
+
+// Пользовательская статистика по играм
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon?: string;
+  unlockedAt?: string;
+  progress?: number;
+  maxProgress?: number;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  userId: number;
+  userName: string;
+  userAvatar?: string;
+  score: number;
+  date: string;
+}
+
+export interface GameLeaderboard {
+  gameId: GameType;
+  entries: LeaderboardEntry[];
+  updatedAt: string;
+}
+
+export interface UserGameStats {
+  totalGamesPlayed: number;
+  totalWins: number;
+  winRate: number;
+  totalScore: number;
+  totalEarned: number;
+  favoriteGame?: GameType;
+  achievements: Achievement[];
+  gameStats: SingleGameStats[];
+  lastPlayed?: string;
+}
+
+/**
+ * Расширенная модель игры для UI-слоя
+ */
+export interface FeatureGame extends BaseGame {
+  apiId: GameId;
+  apiKey: 'match' | 'typer' | 'gemFever';
+  route: string;
+  isAvailable: boolean;
+  nextAvailableAt?: string;
+}
+
+export interface GamesState {
+  games: FeatureGame[];
+  cooldowns: Record<GameType, number>;
+  isLoading: boolean;
+  error: string | null;
+  selectedGame: GameType | null;
 }

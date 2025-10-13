@@ -30,7 +30,7 @@ router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/users', adminUserRoutes);
 router.use('/shows', showRoutes);
-router.use('/referral', referralRoutes);
+router.use('/referrals', referralRoutes);
 
 // Добавляем маршрут items для поддержки загрузки моделей
 router.use('/items', userItemRoutes);

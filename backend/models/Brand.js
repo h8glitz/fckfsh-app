@@ -26,6 +26,11 @@ const Brand = sequelize.define('Brand', {
   membersCount: {
     type: DataTypes.INTEGER,
     defaultValue: 1,
+    comment: 'Deprecated: используйте COUNT из BrandMembers'
+  },
+  maxMembers: {
+    type: DataTypes.INTEGER,
+    defaultValue: 10,
   },
   rating: {
     type: DataTypes.FLOAT,

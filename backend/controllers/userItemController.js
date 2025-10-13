@@ -202,6 +202,51 @@ exports.toggleEquipItem = async (req, res) => {
   }
 };
 
+// Получение экипированных предметов текущего пользователя (требует аутентификацию)
+exports.getCurrentUserEquippedItems = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    
+    // Получение экипированных предметов по слотам
+    const equippedItems = await UserItem.findAll({
+      where: {
+        userId,
+        isEquipped: true
+      },
+      include: [Item]
+    });
+    
+    // Группировка по слотам
+    const itemsBySlot = {};
+    equippedItems.forEach(userItem => {
+      const slot = userItem.Item.slot;
+      if (!itemsBySlot[slot]) {
+        itemsBySlot[slot] = [];
+      }
+      itemsBySlot[slot].push({
+        id: userItem.id,
+        itemId: userItem.Item.id,
+        name: userItem.Item.name,
+        image: userItem.Item.image,
+        model3d: userItem.Item.model3d,
+        rarity: userItem.Item.rarity,
+        type: userItem.Item.type,
+        slot: userItem.Item.slot
+      });
+    });
+    
+    res.status(200).json({
+      userId,
+      username: req.user.username,
+      avatar: req.user.avatar,
+      equippedItems: itemsBySlot
+    });
+  } catch (error) {
+    console.error('Ошибка при получении экипированных предметов текущего пользователя:', error);
+    res.status(500).json({ message: 'Ошибка сервера при получении экипированных предметов' });
+  }
+};
+
 // Получение экипированных предметов пользователя (аватар)
 exports.getUserEquippedItems = async (req, res) => {
   try {

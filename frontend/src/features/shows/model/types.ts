@@ -1,73 +1,92 @@
+// Show types matching backend API and data-model.md
+
 export interface Show {
   id: number;
   name: string;
-  brandId: number;
-  brandName: string;
-  brandLogo: string;
-  startDate: string;
-  endDate: string;
-  status: 'upcoming' | 'active' | 'ended';
+  brand: string;
+  description: string;
+  requiredLevel: number;
   totalStages: number;
-  currentStage: number;
-  reward: number;
-  participants: number;
+  stageTimeMinutes: number;
+  waitTimeMinutes: number;
+  rewardCoins: number;
+  backgroundImage: string;
+  brandIcon: string;
+  isActive: boolean;
+  isUnlocked?: boolean;
+  canParticipate?: boolean;
+  cooldownRemaining?: number;
+  currentParticipation?: ShowParticipation;
+  ShowStages?: ShowStage[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ShowStage {
   id: number;
   showId: number;
   stageNumber: number;
-  name: string;
-  description: string;
-  startDate: string;
-  endDate: string;
-  task: string;
-  reward: number;
-  isCompleted: boolean;
-  userScore?: number;
-  maxScore: number;
+  title: string;
+  hasCaptcha: boolean;
+  captchaType?: CaptchaType;
+  timeMinutes: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ShowParticipation {
   id: number;
-  showId: number;
   userId: number;
+  showId: number;
   currentStage: number;
-  totalScore: number;
-  completedStages: number;
-  rank?: number;
-  isFinished: boolean;
+  status: ShowStatus;
+  completedStages: number[];
+  startedAt: string;
+  completedAt?: string;
+  failedAt?: string;
+  stageStartTime?: string;
+  Show?: Show;
+  currentStageInfo?: ShowStage;
+  needsCaptcha?: boolean;
+  timeExpired?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export enum ShowStatus {
+  Active = 'active',
+  Completed = 'completed',
+  Failed = 'failed',
+  Abandoned = 'abandoned',
+}
+
+export enum CaptchaType {
+  ButtonColor = 'button_color',
+  Math = 'math',
+  ImageSelect = 'image_select',
+  Text = 'text',
+  Memory = 'memory',
 }
 
 export interface ShowResult {
-  participationId: number;
-  userId: number;
-  userName: string;
-  userAvatar: string;
-  totalScore: number;
-  rank: number;
-  reward: number;
+  showData: Show;
+  stagesCompleted: number;
+  totalStages: number;
+  rewards: {
+    experience?: number;
+    glams?: number;
+    items?: any[];
+  };
 }
 
-export interface ShowsProps {
-  onSelectShow?: (show: Show) => void;
+// API Response types
+export interface StartShowResponse {
+  participation: ShowParticipation;
 }
 
-export interface ShowState {
-  shows: Show[];
-  selectedShow: Show | null;
-  currentParticipation: ShowParticipation | null;
-  currentStage: ShowStage | null;
-  leaderboard: ShowResult[];
-  isLoading: boolean;
-  error: string | null;
-}
-
-export interface ShowActions {
-  loadShows: () => Promise<void>;
-  selectShow: (show: Show) => void;
-  joinShow: (showId: number) => Promise<void>;
-  submitStageResult: (stageId: number, score: number) => Promise<void>;
-  loadLeaderboard: (showId: number) => Promise<void>;
-  goToNextStage: () => Promise<void>;
+export interface CompleteStageResponse {
+  participation?: ShowParticipation;
+  reward?: number;
+  items?: any[];
+  nextStage?: number;
 }

@@ -11,5 +11,16 @@
   "glam_received": "Получено глэмов",
   "glam": "Глэм",
   "back": "Вернуться",
-  "game_won": "Победа"
+  "game_won": "Победа",
+  "mini_games_title": "Мини-игры",
+  "your_stats_title": "Ваша статистика",
+  "total_games_played": "Игр сыграно",
+  "total_wins": "Победы",
+  "win_rate": "Процент побед",
+  "total_glam_earned": "Получено глэма",
+  "upcoming_events_title": "Скоро в игре",
+  "upcoming_events_description": "Следите за обновлениями — готовим новые режимы и награды.",
+  "loading": "Загрузка…",
+  "no_games_available": "Нет доступных игр",
+  "play": "Играть"
 }

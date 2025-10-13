@@ -20,16 +20,47 @@ const PORT = process.env.PORT || 5000;
 // Настройка доверия к прокси для правильного получения IP адресов
 app.set('trust proxy', true);
 
-// Настройка CORS
+// Настройка CORS - разрешаем все origins для отладки
 const corsOptions = {
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Разрешаем запросы без origin (Postman, curl, etc)
+    if (!origin) return callback(null, true);
+    
+    // Разрешаем все для отладки
+    console.log('[CORS] Request from origin:', origin);
+    callback(null, true);
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Idempotency-Key'],
+  credentials: true,
+  optionsSuccessStatus: 200
 };
 
 // Middleware
 app.use(cors(corsOptions));
+
+// ДИАГНОСТИКА: Логируем ВСЕ входящие запросы ДО парсинга body
+app.use((req, res, next) => {
+  const requestId = `req-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+  req.requestId = requestId;
+  
+  if (req.method === 'POST' && req.path === '/api/brands') {
+    console.log('\n🔍 [INCOMING REQUEST]', {
+      id: requestId,
+      method: req.method,
+      path: req.path,
+      idempotencyKey: req.headers['idempotency-key'],
+      ip: req.ip,
+      xff: req.headers['x-forwarded-for'],
+      userAgent: req.headers['user-agent'],
+      cfRay: req.headers['cf-ray'],
+      cfConnectingIp: req.headers['cf-connecting-ip'],
+      time: new Date().toISOString()
+    });
+  }
+  next();
+});
+
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(morgan('dev'));
@@ -59,10 +90,27 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('Подключение к базе данных установлено');
     
+    // Создаем HTTP сервер для Socket.IO
+    const http = require('http');
+    const httpServer = http.createServer(app);
+    
+    // Инициализация WebSocket для обменов (опционально)
+    try {
+      const { initializeTradeSocket } = require('./sockets/tradeSocket');
+      initializeTradeSocket(httpServer);
+      console.log(`WebSocket сервер инициализирован`);
+    } catch (error) {
+      console.warn('WebSocket не инициализирован (файл tradeSocket.js не найден). Сервер работает без real-time обновлений.');
+    }
+    
     // Запуск сервера
-    app.listen(PORT, () => {
-      console.log(`Сервер запущен на порту ${PORT}`);
+    httpServer.listen(PORT, () => {
+      console.log(`\n${'='.repeat(60)}`);
+      console.log(`🚀 Сервер запущен на порту ${PORT}`);
+      console.log(`📋 PID процесса: ${process.pid}`);
+      console.log(`⏰ Время запуска: ${new Date().toISOString()}`);
       console.log(`Страница для разработчиков: http://localhost:${PORT}/dev-login`);
+      console.log(`${'='.repeat(60)}\n`);
       
       // Запуск телеграм-бота для взаимодействия с пользователями
       // Убедитесь, что TELEGRAM_BOT_TOKEN и TELEGRAM_WEB_APP_URL заданы в вашем .env файле

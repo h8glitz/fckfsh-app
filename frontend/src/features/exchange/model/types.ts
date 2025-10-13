@@ -1,3 +1,5 @@
+// Exchange feature types for FSD architecture migration (T023)
+
 export interface ExchangeItem {
   id: number;
   name: string;
@@ -5,19 +7,38 @@ export interface ExchangeItem {
   rarity: string;
   category: string;
   userItemId: number;
+  model3d?: string;
+  type?: string;
+  slot?: string;
+}
+
+export enum ExchangeStatus {
+  PENDING = 'pending',
+  ACCEPTED = 'accepted',
+  REJECTED = 'rejected',
+  CANCELLED = 'cancelled',
+  COMPLETED = 'completed'
 }
 
 export interface ExchangeOffer {
   id: number;
-  fromUserId: number;
-  toUserId: number;
-  fromUserName: string;
-  toUserName: string;
-  offeredItems: ExchangeItem[];
-  requestedItems: ExchangeItem[];
-  status: 'pending' | 'accepted' | 'rejected' | 'cancelled';
+  initiatorId: number;
+  receiverId: number;
+  initiatorName: string;
+  receiverName: string;
+  initiatorItems: ExchangeItem[];
+  receiverItems: ExchangeItem[];
+  status: ExchangeStatus | string;
   createdAt: string;
   message?: string;
+}
+
+export interface ExchangeFilters {
+  rarity?: string;
+  priceMin?: number;
+  priceMax?: number;
+  category?: string;
+  search?: string;
 }
 
 export interface ExchangeProps {
@@ -38,13 +59,14 @@ export interface ExchangeState {
   selectedUser: {
     id: number;
     name: string;
+    avatar?: string;
   } | null;
 }
 
 export interface CreateOfferData {
-  toUserId: number;
-  offeredItemIds: number[];
-  requestedItemIds: number[];
+  receiverId: number;
+  initiatorItems: Array<{ userItemId: number; quantity: number }>;
+  receiverItems: Array<{ userItemId: number; quantity: number }>;
   message?: string;
 }
 
@@ -60,5 +82,12 @@ export interface ExchangeActions {
   selectRequestedItem: (item: ExchangeItem) => void;
   setActiveTab: (tab: 'create' | 'active' | 'incoming') => void;
   setSearchTerm: (term: string) => void;
-  selectUser: (user: { id: number; name: string } | null) => void;
+  selectUser: (user: { id: number; name: string; avatar?: string } | null) => void;
+}
+
+export interface UserSearchResult {
+  id: number;
+  username: string;
+  avatar?: string;
+  level?: number;
 }

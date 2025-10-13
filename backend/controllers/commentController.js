@@ -12,27 +12,9 @@ exports.getCommentsByNewsId = async (req, res) => {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
     
-    // Получение комментариев к новости
-    const comments = await Comment.findAll({
-      where: { 
-        newsId,
-        parentId: null // Получаем только комментарии верхнего уровня
-      },
-      include: [
-        {
-          model: User,
-          attributes: ['id', 'username', 'avatar']
-        }
-      ],
-      order: [['createdAt', 'DESC']]
-    });
-    
-    // Получаем все ответы на комментарии отдельно
-    const replies = await Comment.findAll({
-      where: { 
-        newsId,
-        parentId: { [Op.ne]: null } // Только ответы на комментарии
-      },
+    // Получаем ВСЕ комментарии к новости
+    const allComments = await Comment.findAll({
+      where: { newsId },
       include: [
         {
           model: User,
@@ -42,26 +24,29 @@ exports.getCommentsByNewsId = async (req, res) => {
       order: [['createdAt', 'ASC']]
     });
     
-    // Группируем ответы по parentId
-    const repliesByParentId = {};
-    replies.forEach(reply => {
-      if (!repliesByParentId[reply.parentId]) {
-        repliesByParentId[reply.parentId] = [];
-      }
-      repliesByParentId[reply.parentId].push(reply);
-    });
+    // Преобразуем в JSON
+    const commentsJson = allComments.map(c => c.toJSON());
     
-    // Добавляем ответы к комментариям
-    const commentsWithReplies = comments.map(comment => {
-      const commentObj = comment.toJSON();
-      commentObj.replies = repliesByParentId[comment.id] || [];
-      return commentObj;
-    });
+    // Рекурсивная функция для построения дерева комментариев
+    const buildCommentTree = (parentId = null) => {
+      return commentsJson
+        .filter(comment => comment.parentId === parentId)
+        .map(comment => ({
+          ...comment,
+          replies: buildCommentTree(comment.id)
+        }));
+    };
     
-    // Подсчитываем общее количество комментариев (основных + ответов)
-    const totalCount = await Comment.count({
-      where: { newsId }
-    });
+    // Строим дерево начиная с комментариев верхнего уровня
+    const commentsWithReplies = buildCommentTree(null);
+    
+    // Сортируем топ-уровневые комментарии по дате (DESC - новые сверху)
+    commentsWithReplies.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    // Подсчитываем общее количество комментариев
+    const totalCount = allComments.length;
+    
+    console.log(`[commentController] Returning ${commentsWithReplies.length} top-level comments with ${totalCount} total comments`);
     
     res.status(200).json({
       comments: commentsWithReplies,
@@ -75,16 +60,27 @@ exports.getCommentsByNewsId = async (req, res) => {
 
 // Добавление комментария
 exports.addComment = async (req, res) => {
+  console.log('[commentController] addComment called with:', {
+    userId: req.user?.id,
+    newsId: req.params.newsId,
+    content: req.body.content,
+    parentId: req.body.parentId,
+    timestamp: new Date().toISOString()
+  });
+  
   try {
     const userId = req.user.id;
     const { newsId } = req.params;
     const { content, parentId } = req.body;
     
+    console.log('[commentController] Checking if news exists...');
     // Проверка существования новости
     const news = await News.findByPk(newsId);
     if (!news) {
+      console.log('[commentController] News not found');
       return res.status(404).json({ message: 'Новость не найдена' });
     }
+    console.log('[commentController] News found');
     
     // Проверка существования родительского комментария, если есть
     if (parentId) {
@@ -99,41 +95,18 @@ exports.addComment = async (req, res) => {
       }
     }
     
-    // Защита от дублирования: проверяем, не добавлял ли пользователь такой же комментарий недавно
-    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-    const recentDuplicate = await Comment.findOne({
-      where: {
-        newsId,
-        userId,
-        content: content.trim(),
-        parentId: parentId || null,
-        createdAt: {
-          [Op.gte]: fiveMinutesAgo
-        }
-      }
-    });
-    
-    if (recentDuplicate) {
-      // Возвращаем существующий комментарий вместо создания дубликата
-      const existingComment = await Comment.findByPk(recentDuplicate.id, {
-        include: [
-          {
-            model: User,
-            attributes: ['id', 'username', 'avatar']
-          }
-        ]
-      });
-      
-      return res.status(200).json(existingComment);
-    }
+    console.log('[commentController] Creating comment...');
     
     // Создание комментария
+    // Дубликаты предотвращаются deduplicateMiddleware
     const comment = await Comment.create({
       newsId,
       userId,
       content: content.trim(),
       parentId: parentId || null
     });
+    
+    console.log('[commentController] Comment created with ID:', comment.id);
     
     // Получение созданного комментария с информацией о пользователе
     const newComment = await Comment.findByPk(comment.id, {
@@ -145,7 +118,12 @@ exports.addComment = async (req, res) => {
       ]
     });
     
-    res.status(201).json(newComment);
+    // Преобразуем в JSON и добавляем пустой массив replies
+    const commentJson = newComment.toJSON();
+    commentJson.replies = []; // Для новых комментариев replies пустой
+    
+    console.log('[commentController] Returning new comment:', commentJson);
+    res.status(201).json(commentJson);
   } catch (error) {
     console.error('Ошибка при создании комментария:', error);
     res.status(500).json({ message: 'Ошибка сервера при создании комментария' });

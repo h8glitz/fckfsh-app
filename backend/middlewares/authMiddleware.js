@@ -4,6 +4,7 @@ const { getJwtSecret } = require('../utils/jwtHelper');
 
 module.exports = async (req, res, next) => {
   console.log('--- Auth Middleware ---');
+  console.log('Method:', req.method, 'Path:', req.path, 'Time:', new Date().toISOString());
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {

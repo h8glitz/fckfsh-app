@@ -1,6 +1,7 @@
-import React from 'react';
-import TyperLegacy from '@/components/GameComponents/Typer';
+﻿import React from 'react';
+import { TyperGame } from './TyperGame';
 
-export const Typer: React.FC = () => {
-  return <TyperLegacy />;
-};
+export const Typer: React.FC = () => <TyperGame />;
+
+export default Typer;
+

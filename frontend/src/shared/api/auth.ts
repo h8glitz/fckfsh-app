@@ -44,22 +44,30 @@ export class AuthApi {
   }
 
   // Методы для работы с друзьями и рефералами
-  async getFriends(params?: { search?: string; page?: number; limit?: number }): Promise<any> {
+  async getFriends(params?: { search?: string; page?: number; limit?: number; offset?: number }): Promise<any> {
     const queryParams = new URLSearchParams();
     if (params?.search) queryParams.append('search', params.search);
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.offset !== undefined) queryParams.append('offset', params.offset.toString());
     
     const query = queryParams.toString();
-    return httpClient.get(`/friends${query ? `?${query}` : ''}`);
+    return httpClient.get(`/referrals/friends${query ? `?${query}` : ''}`);
   }
 
   async getReferralStats(): Promise<any> {
-    return httpClient.get('/referral-stats');
+    return httpClient.get('/referrals/stats');
   }
 
-  async generateFriendReferralLink(): Promise<{ referralLink: string }> {
-    return httpClient.post('/generate-referral-link');
+  async generateFriendReferralLink(): Promise<{ referralLink: string; code: string }> {
+    const response = await httpClient.get('/referrals/code');
+    // Backend возвращает { referralCode }, формируем URL самостоятельно
+    const botUsername = 'fckfshbot'; // TODO: вынести в конфиг
+    const referralLink = `https://t.me/${botUsername}?start=ref_${response.referralCode}`;
+    return {
+      referralLink,
+      code: response.referralCode
+    };
   }
 }
 

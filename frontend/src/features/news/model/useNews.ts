@@ -1,122 +1,56 @@
-import { useState, useCallback, useEffect } from 'react';
-import { newsService } from '@/services/api';
-import { useAuth } from '@/features/auth';
-import { NewsState, NewsItem } from './types';
+/**
+ * useNews Hook
+ * Custom hook for fetching news list with filters
+ */
 
-export const useNews = () => {
-  const { user } = useAuth();
-  const [state, setState] = useState<NewsState>({
-    news: [],
-    selectedNews: null,
-    isLoading: false,
-    error: null,
-    hasMore: true,
-    page: 1,
-    limit: 10,
-  });
+import { useState, useEffect, useCallback } from 'react';
+import { newsApi } from '../api/newsApi';
+import { News, NewsFilters } from './types';
 
-  // Загрузка новостей
-  const loadNews = useCallback(async (page = 1) => {
+export interface UseNewsReturn {
+  news: News[];
+  loading: boolean;
+  error: string | null;
+  refetch: () => Promise<void>;
+}
+
+/**
+ * Hook for fetching and managing news list
+ * @param filters - Optional filters for news (category, search, etc.)
+ * @returns News list, loading state, error, and refetch function
+ */
+export const useNews = (filters?: NewsFilters): UseNewsReturn => {
+  const [news, setNews] = useState<News[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchNews = useCallback(async () => {
     try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
-      
-      const response = await newsService.getNews({
-        page,
-        limit: state.limit,
-      });
-      
-      if (response && response.news) {
-        setState(prev => ({
-          ...prev,
-          news: page === 1 ? response.news : [...prev.news, ...response.news],
-          hasMore: response.news.length === state.limit,
-          page,
-          isLoading: false,
-        }));
-      } else {
-        setState(prev => ({
-          ...prev,
-          hasMore: false,
-          isLoading: false,
-        }));
-      }
-    } catch (error) {
-      console.error('Ошибка загрузки новостей:', error);
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: 'Не удалось загрузить новости',
-      }));
+      setLoading(true);
+      setError(null);
+
+      const data = await newsApi.getAll(filters);
+      setNews(data);
+    } catch (err) {
+      console.error('Error fetching news:', err);
+      setError(
+        err instanceof Error ? err.message : 'Failed to fetch news'
+      );
+      setNews([]);
+    } finally {
+      setLoading(false);
     }
-  }, [state.limit]);
+  }, [filters]);
 
-  // Загрузка дополнительных новостей
-  const loadMore = useCallback(async () => {
-    if (!state.hasMore || state.isLoading) return;
-    await loadNews(state.page + 1);
-  }, [state.hasMore, state.isLoading, state.page, loadNews]);
-
-  // Выбор новости
-  const selectNews = useCallback((news: NewsItem) => {
-    setState(prev => ({ ...prev, selectedNews: news }));
-  }, []);
-
-  // Лайк новости
-  const likeNews = useCallback(async (newsId: number) => {
-    try {
-      await newsService.likeNews(newsId);
-      
-      setState(prev => ({
-        ...prev,
-        news: prev.news.map(item =>
-          item.id === newsId
-            ? { ...item, likes: item.likes + (item.isLiked ? -1 : 1), isLiked: !item.isLiked }
-            : item
-        ),
-      }));
-    } catch (error) {
-      console.error('Ошибка при лайке новости:', error);
-    }
-  }, []);
-
-  // Просмотр новости
-  const viewNews = useCallback(async (newsId: number) => {
-    try {
-      await newsService.viewNews(newsId);
-      
-      setState(prev => ({
-        ...prev,
-        news: prev.news.map(item =>
-          item.id === newsId
-            ? { ...item, views: item.views + 1, isViewed: true }
-            : item
-        ),
-      }));
-    } catch (error) {
-      console.error('Ошибка при просмотре новости:', error);
-    }
-  }, []);
-
-  // Обновление списка
-  const refresh = useCallback(async () => {
-    setState(prev => ({ ...prev, page: 1, news: [] }));
-    await loadNews(1);
-  }, [loadNews]);
-
-  // Загрузка при монтировании
+  // Fetch news on mount and when filters change
   useEffect(() => {
-    loadNews();
-  }, []);
+    fetchNews();
+  }, [fetchNews]);
 
   return {
-    ...state,
-    
-    // Actions
-    loadNews,
-    loadMore,
-    selectNews,
-    likeNews,
-    viewNews,
-    refresh,
+    news,
+    loading,
+    error,
+    refetch: fetchNews,
   };
 };

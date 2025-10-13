@@ -1,63 +1,98 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '@/utils/i18n';
 import { useAuth } from '@/features/auth';
-import { useFriends } from '../model/useFriends';
-import { FriendCard } from '@/entities/friend';
+import { useDataCache as useData } from '@/features/data-cache';
 
 export const FriendsPage: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { getFriends, getCachedData, isLoading, getReferralLink } = useData();
+  const [friends, setFriends] = useState<any[]>([]);
+  const [totalFriends, setTotalFriends] = useState(0);
   const [page, setPage] = useState(1);
+  const [limit] = useState(5); // 5 друзей на странице
   const [searchTerm, setSearchTerm] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [pendingRequests, setPendingRequests] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [generatingReferral, setGeneratingReferral] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [referralLink, setReferralLink] = useState('');
-  const [generatingLink, setGeneratingLink] = useState(false);
-  
-  const limit = 5;
-  
-  const { 
-    friends, 
-    totalFriends, 
-    loading, 
-    error,
-    refreshFriends,
-    searchFriends 
-  } = useFriends({
-    limit,
-    offset: (page - 1) * limit,
-    search: searchTerm
-  });
+  const [isAnimating, setIsAnimating] = useState(false);
 
-  // Генерация реферальной ссылки
+  // Эффект для загрузки друзей при изменении страницы, поиска или лимита
   useEffect(() => {
-    const generateReferralLink = async () => {
-      if (!user) return;
-      
+    const loadFriends = async () => {
       try {
-        setGeneratingLink(true);
-        // TODO: Заменить на реальный API вызов
-        // const response = await authApi.generateReferralLink();
-        // setReferralLink(response.link);
-        
-        // Временная заглушка
-        setTimeout(() => {
-          setReferralLink(`https://t.me/fckfshbot?start=ref_${user.id}`);
-          setGeneratingLink(false);
-        }, 1000);
+        const params = {
+          limit,
+          offset: (page - 1) * limit,
+          search: searchTerm,
+        };
+
+        // Сначала показываем кэшированные данные если есть
+        const cachedData = getCachedData(`friends_${JSON.stringify(params)}`);
+        if (cachedData && Array.isArray(cachedData.friends)) {
+          const acceptedFriends = cachedData.friends.map((friend: any) => ({
+            id: friend.id,
+            name: friend.username,
+            avatar: friend.avatar || '/icons/avatar.svg',
+            income: friend.potentialBonus || 0,
+            isReferral: friend.isReferral,
+          }));
+          setFriends(acceptedFriends);
+          setTotalFriends(cachedData.total || 0);
+        }
+
+        // Затем загружаем актуальные данные
+        const friendsData = await getFriends(params, !cachedData); // Принудительное обновление, если нет кэша
+
+        if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
+          const acceptedFriends = friendsData.friends.map((friend: any) => ({
+            id: friend.id,
+            name: friend.username,
+            avatar: friend.avatar || '/icons/avatar.svg',
+            income: friend.potentialBonus || 0,
+            isReferral: friend.isReferral,
+          }));
+
+          setFriends(acceptedFriends);
+          setTotalFriends(friendsData.total || 0);
+        } else if (!cachedData) {
+          // Если нет ни новых данных, ни кэша
+          setFriends([]);
+          setTotalFriends(0);
+        }
+        setPendingRequests([]); // В новой системе нет pending запросов
+        setError(null);
       } catch (err) {
-        console.error('Ошибка при генерации реферальной ссылки:', err);
-        setGeneratingLink(false);
+        console.error('Ошибка при загрузке друзей:', err);
+        setError('Не удалось загрузить список друзей');
       }
     };
 
-    generateReferralLink();
-  }, [user]);
+    loadFriends();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, limit, searchTerm]);
 
-  // Обработка поиска
+  // Загрузка реферальной ссылки
   useEffect(() => {
-    searchFriends(searchTerm);
-  }, [searchTerm, searchFriends]);
+    const loadReferralLink = async () => {
+      try {
+        setGeneratingReferral(true);
+        const link = await getReferralLink();
+        setReferralLink(link);
+      } catch (err) {
+        console.error('Ошибка при загрузке реферальной ссылки:', err);
+        // Не устанавливаем глобальную ошибку, просто логируем
+      } finally {
+        setGeneratingReferral(false);
+      }
+    };
+
+    loadReferralLink();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Загружаем только один раз при монтировании
 
   const handleCopyLink = async () => {
     if (!referralLink) return;
@@ -82,6 +117,51 @@ export const FriendsPage: React.FC = () => {
       } else {
         alert('Не удалось скопировать ссылку.');
       }
+    }
+  };
+
+  const handlePressStartAnimation = () => {
+    setIsAnimating(true);
+  };
+
+  const handlePressEndAnimation = () => {
+    setIsAnimating(false);
+  };
+
+  // Функция для принудительного обновления
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+
+    try {
+      setIsRefreshing(true);
+      const params = {
+        limit,
+        offset: (page - 1) * limit,
+        search: searchTerm,
+      };
+      const friendsData = await getFriends(params, true); // Принудительное обновление
+
+      if (friendsData && friendsData.friends && Array.isArray(friendsData.friends)) {
+        const acceptedFriends = friendsData.friends.map((friend: any) => ({
+          id: friend.id,
+          name: friend.username,
+          avatar: friend.avatar || '/icons/avatar.svg',
+          income: friend.potentialBonus || 0,
+          isReferral: friend.isReferral,
+        }));
+
+        setFriends(acceptedFriends);
+        setTotalFriends(friendsData.total || 0);
+      } else {
+        setFriends([]);
+        setTotalFriends(0);
+      }
+      setError(null);
+    } catch (err) {
+      console.error('Ошибка при обновлении друзей:', err);
+      setError('Не удалось обновить список друзей');
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -137,56 +217,75 @@ export const FriendsPage: React.FC = () => {
           {/* Кнопка "Пригласить друга" */}
           <button
             onClick={handleCopyLink}
-            onMouseDown={() => setIsAnimating(true)}
-            onMouseUp={() => setIsAnimating(false)}
-            onTouchStart={() => setIsAnimating(true)}
-            onTouchEnd={() => setIsAnimating(false)}
-            disabled={generatingLink || !referralLink}
+            onMouseDown={handlePressStartAnimation}
+            onMouseUp={handlePressEndAnimation}
+            onTouchStart={handlePressStartAnimation}
+            onTouchEnd={handlePressEndAnimation}
+            disabled={generatingReferral || !referralLink}
             className={`block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 ease-in-out ${
               isAnimating ? 'scale-95' : 'scale-100'
             }`}
           >
-            {generatingLink ? t('generatingLink') : t('inviteFriend')}
+            {generatingReferral ? t('generatingLink') : t('inviteFriend')}
           </button>
 
-          {/* Список друзей */}
-          {loading && (
-            <div className="w-11/12 mt-6 text-center">
-              <div className="text-gray-500">Загрузка...</div>
-            </div>
-          )}
-
-          {error && (
-            <div className="w-11/12 mt-6 text-center">
-              <div className="text-red-500">{error}</div>
-              <button 
-                onClick={refreshFriends} 
-                className="mt-2 text-blue-600 underline"
-              >
-                Попробовать снова
-              </button>
-            </div>
-          )}
-
-          {!loading && !error && friends.length > 0 && (
+          {/* Входящие запросы дружбы */}
+          {pendingRequests.length > 0 && (
             <div className="w-11/12 mt-6">
-              <div className="rounded-lg p-4">
-                {friends.map((friend) => (
-                  <div key={friend.id} className="mb-3">
-                    <FriendCard
-                      friend={friend}
-                      showActions={false}
-                      className="bg-white rounded-full"
-                    />
+              <h3 className="text-lg font-bold mb-3">Входящие запросы</h3>
+              <div className="bg-white rounded-lg p-4">
+                {pendingRequests.map((request) => (
+                  <div key={request.id} className="flex items-center justify-between mb-3 p-3 border-b last:border-0">
+                    <div className="flex items-center">
+                      <img
+                        src={request.avatar}
+                        alt={`${request.name} avatar`}
+                        className="w-10 h-10 rounded-full object-cover"
+                      />
+                      <span className="ml-3 font-medium">{request.name}</span>
+                    </div>
+                    <div className="flex space-x-2">
+                      <button className="px-3 py-1 bg-green-500 text-white rounded-md text-sm">
+                        Принять
+                      </button>
+                      <button className="px-3 py-1 bg-red-500 text-white rounded-md text-sm">
+                        Отклонить
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {!loading && !error && friends.length === 0 && (
+          {/* Список друзей */}
+          {friends.length > 0 ? (
+            <div className="w-11/12 mt-6">
+              <div className="rounded-lg p-4">
+                {friends.map((friend) => (
+                  <div
+                    key={friend.id}
+                    className="flex items-center justify-between mb-3 pb-3 border-b last:border-0 bg-white rounded-full p-3"
+                  >
+                    <div className="flex items-center">
+                      <img
+                        src={friend.avatar}
+                        alt={`${friend.name} avatar`}
+                        className="w-10 h-10 rounded-full object-cover"
+                      />
+                      <div className="ml-3">
+                        <div className="font-gill-bold text-[20px] text-[#424242]">{friend.name}</div>
+                        <div className="text-sm text-gray-500">{t('friendStatus')}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
             <div className="w-11/12 mt-6 text-center text-gray-500">
-              {t('noFriends')}
+              {!error && t('noFriends')}
+              {error && <div className="text-red-500">{error}</div>}
             </div>
           )}
 

@@ -1,10 +1,13 @@
+// Hook for exchange listings and management (T025)
 import { useState, useCallback, useEffect } from 'react';
-import { tradeService } from '@/services/api';
+import { exchangeApi } from '../api/exchangeApi';
 import { useAuth } from '@/features/auth';
-import { ExchangeState, ExchangeItem, CreateOfferData, ExchangeOffer } from './types';
+import { useSocket } from '@/shared/lib/socket/useSocket';
+import { ExchangeState, ExchangeItem, CreateOfferData } from './types';
 
 export const useExchange = () => {
   const { user } = useAuth();
+  const { socket, isConnected } = useSocket();
   const [state, setState] = useState<ExchangeState>({
     myItems: [],
     availableItems: [],
@@ -56,37 +59,53 @@ export const useExchange = () => {
   }, [state.selectedUser]);
 
   // Загрузка предложений обмена
-  const loadOffers = useCallback(async () => {
+  const loadOffers = useCallback(async (silent = false) => {
+    if (!user?.id) {
+      return;
+    }
+
     try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      // Не показываем индикатор загрузки при фоновом обновлении
+      if (!silent) {
+        setState(prev => ({ ...prev, isLoading: true, error: null }));
+      }
       
       const [active, incoming] = await Promise.all([
-        tradeService.getActiveOffers(),
-        tradeService.getIncomingOffers(),
+        exchangeApi.getSentTrades(user.id),
+        exchangeApi.getReceivedTrades(user.id),
       ]);
       
-      setState(prev => ({
-        ...prev,
-        activeOffers: active || [],
-        incomingOffers: incoming || [],
-        isLoading: false,
-      }));
+      // Обновляем только если данные изменились
+      setState(prev => {
+        const hasChanges = 
+          JSON.stringify(prev.activeOffers) !== JSON.stringify(active) ||
+          JSON.stringify(prev.incomingOffers) !== JSON.stringify(incoming);
+        
+        return {
+          ...prev,
+          activeOffers: active || [],
+          incomingOffers: incoming || [],
+          isLoading: false,
+        };
+      });
     } catch (error) {
-      console.error('Ошибка загрузки предложений:', error);
-      setState(prev => ({ 
-        ...prev, 
-        error: 'Не удалось загрузить предложения',
-        isLoading: false,
-      }));
+      if (!silent) {
+        console.error('Ошибка загрузки предложений:', error);
+        setState(prev => ({ 
+          ...prev, 
+          error: 'Не удалось загрузить предложения',
+          isLoading: false,
+        }));
+      }
     }
-  }, []);
+  }, [user?.id]);
 
   // Создание предложения обмена
   const createOffer = useCallback(async (data: CreateOfferData) => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      await tradeService.createOffer(data);
+      const result = await exchangeApi.createListing(data);
       
       // Очищаем выбранные предметы
       setState(prev => ({
@@ -114,7 +133,7 @@ export const useExchange = () => {
   // Принятие предложения
   const acceptOffer = useCallback(async (offerId: number) => {
     try {
-      await tradeService.acceptOffer(offerId);
+      await exchangeApi.acceptOffer(offerId);
       await loadOffers();
     } catch (error) {
       console.error('Ошибка принятия предложения:', error);
@@ -128,7 +147,7 @@ export const useExchange = () => {
   // Отклонение предложения
   const rejectOffer = useCallback(async (offerId: number) => {
     try {
-      await tradeService.rejectOffer(offerId);
+      await exchangeApi.rejectOffer(offerId);
       await loadOffers();
     } catch (error) {
       console.error('Ошибка отклонения предложения:', error);
@@ -142,7 +161,7 @@ export const useExchange = () => {
   // Отмена предложения
   const cancelOffer = useCallback(async (offerId: number) => {
     try {
-      await tradeService.cancelOffer(offerId);
+      await exchangeApi.cancelListing(offerId);
       await loadOffers();
     } catch (error) {
       console.error('Ошибка отмены предложения:', error);
@@ -201,16 +220,51 @@ export const useExchange = () => {
 
   // Загрузка при монтировании
   useEffect(() => {
+    if (!user?.id) return;
+
+    // Первоначальная загрузка
     loadMyItems();
-    loadOffers();
-  }, []);
+    loadOffers(false); // С индикатором загрузки
+  }, [user?.id, loadOffers, loadMyItems]);
+
+  // WebSocket подписка на события обменов (real-time обновления)
+  useEffect(() => {
+    if (!socket || !isConnected) {
+      return;
+    }
+
+    // Новое входящее предложение (для получателя)
+    const handleNewTrade = () => {
+      loadOffers(true);
+    };
+
+    // Созданное предложение (для отправителя)
+    const handleCreatedTrade = () => {
+      loadOffers(true);
+    };
+
+    // Обновление статуса предложения (принято/отклонено/отменено)
+    const handleUpdatedTrade = () => {
+      loadOffers(true);
+    };
+
+    socket.on('trade:new', handleNewTrade);
+    socket.on('trade:created', handleCreatedTrade);
+    socket.on('trade:updated', handleUpdatedTrade);
+
+    return () => {
+      socket.off('trade:new', handleNewTrade);
+      socket.off('trade:created', handleCreatedTrade);
+      socket.off('trade:updated', handleUpdatedTrade);
+    };
+  }, [socket, isConnected, loadOffers]);
 
   // Загрузка предметов выбранного пользователя
   useEffect(() => {
     if (state.selectedUser) {
       loadAvailableItems(state.selectedUser.id);
     }
-  }, [state.selectedUser]);
+  }, [state.selectedUser, loadAvailableItems]);
 
   return {
     ...state,

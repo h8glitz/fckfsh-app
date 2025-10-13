@@ -1,5 +1,5 @@
 // Название и версия кеша
-const CACHE_NAME = 'fckfsh-cache-v1';
+const CACHE_NAME = 'fckfsh-cache-v2'; // ← Обновлена версия для сброса кэша
 
 // Ресурсы, которые должны быть закешированы при установке
 const PRECACHE_URLS = [
@@ -44,16 +44,25 @@ self.addEventListener('activate', event => {
 
 // Обработка запросов
 self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  
+  // ❌ НЕ кэшируем API запросы - пропускаем их напрямую
+  if (url.pathname.startsWith('/api/')) {
+    console.log('⚡ [SW] Bypassing API request:', url.pathname);
+    return; // Браузер обработает сам
+  }
+  
   // Пропускаем запросы, которые нельзя кешировать (POST, PUT и т.д.)
   if (event.request.method !== 'GET') {
-    return fetch(event.request);
+    return;
   }
   
   // Стратегия Network First с последующим возвратом кеша при ошибке
+  // Применяется ТОЛЬКО для статических ресурсов (HTML, CSS, JS, изображения)
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        // Если запрос успешен, клонируем ответ и кешируем (только для GET запросов)
+        // Кэшируем только статические ресурсы, НЕ API
         if (response.status === 200 && event.request.method === 'GET') {
           const responseToCache = response.clone();
           caches.open(CACHE_NAME)

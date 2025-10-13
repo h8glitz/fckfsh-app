@@ -35,7 +35,9 @@ export const brandApi = {
     if (input.settings) formData.append('settings', JSON.stringify(input.settings));
 
     return await httpClient.post('/brands', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 
+        'Content-Type': 'multipart/form-data'
+      }
     });
   },
 
@@ -104,7 +106,7 @@ export const brandApi = {
 
   // Получить бренды пользователя
   async getUserBrands(userId?: number): Promise<Brand[]> {
-    const endpoint = userId ? `/users/${userId}/brands` : '/user/brands';
+    const endpoint = userId ? `/users/${userId}/brands` : '/brands/user';
     return await httpClient.get(endpoint);
   }
 };

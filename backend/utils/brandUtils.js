@@ -11,22 +11,30 @@ const {
  * Создание ответа для бренда в стандартном формате
  * @param {Object} brand - Объект бренда
  * @param {string|null} role - Роль пользователя в бренде
- * @returns {Object} Стандартизированный объект бренда
+ * @returns {Promise<Object>} Стандартизированный объект бренда
  */
-const createBrandResponse = (brand, role = null) => ({
-  id: brand.id,
-  name: brand.name,
-  description: brand.description,
-  logo: brand.logo,
-  creatorId: brand.creatorId,
-  reputation: brand.reputation,
-  profitability: brand.profitability,
-  innovation: brand.innovation,
-  level: brand.level,
-  experience: brand.experience,
-  membersCount: brand.membersCount,
-  ...(role && { role })
-});
+const createBrandResponse = async (brand, role = null) => {
+  // Вычисляем реальное количество участников из базы данных
+  const membersCount = await BrandMember.count({
+    where: { brandId: brand.id }
+  });
+  
+  return {
+    id: brand.id,
+    name: brand.name,
+    description: brand.description,
+    logo: brand.logo,
+    creatorId: brand.creatorId,
+    reputation: brand.reputation,
+    profitability: brand.profitability,
+    innovation: brand.innovation,
+    level: brand.level,
+    experience: brand.experience,
+    membersCount,
+    maxMembers: brand.maxMembers || 10,
+    ...(role && { role })
+  };
+};
 
 /**
  * Проверка доступа пользователя к бренду

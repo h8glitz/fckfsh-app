@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
 import { useAuth } from '@/features/auth';
 import type { ExtendedUser } from '../model/extendedTypes';
-import { useSettings } from '@/features/settings';
-import { useData } from '@/features/data';
+import { useSettings } from '@/features/app-settings';
+import { useDataCache } from '@/features/data-cache';
 import { useHomeScene } from '../model/useHomeScene';
 import { useHomeUI } from '../model/useHomeUI';
 import { isAdminOrModerator } from '../model/extendedTypes';
@@ -27,7 +27,7 @@ export const HomePage: React.FC = () => {
   const { theme } = useSettings();
   const { user: authUser } = useAuth();
   const user = authUser as ExtendedUser | null;
-  const { getUserBalance, getCachedData, isLoading } = useData();
+  const { getUserBalance, getCachedData, isLoading } = useDataCache();
   
   // Используем хуки для управления сценой и UI
   const {

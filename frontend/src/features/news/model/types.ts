@@ -1,49 +1,86 @@
-export interface NewsItem {
+/**
+ * News Feature Types
+ * Based on News API contract specification
+ */
+
+export interface News {
   id: number;
   title: string;
   content: string;
-  image?: string;
-  createdAt: string;
-  updatedAt?: string;
-  brandId?: number;
-  brandName?: string;
-  brandLogo?: string;
-  likes: number;
+  image: string | null;
+  category?: string;
+  source?: string;
+  sourceUrl?: string;
   views: number;
-  isLiked?: boolean;
-  isViewed?: boolean;
+  likes: number;
+  commentsCount?: number;
+  publicationDate?: string;
+  createdBy?: number | null;
+  brandId?: number | null;
+  liked?: boolean; // Legacy field from old API
 }
 
-export interface NewsProps {
-  onSelectNews?: (news: NewsItem) => void;
+export interface NewsDetailed extends News {
+  comments?: NewsComment[];
+  isLikedByUser?: boolean;
+  liked?: boolean; // Legacy field from old API
 }
 
-export interface NewsDetailsProps {
+export interface NewsComment {
+  id: number;
   newsId: number;
-  onBack?: () => void;
-}
-
-export interface NewsState {
-  news: NewsItem[];
-  selectedNews: NewsItem | null;
-  isLoading: boolean;
-  error: string | null;
-  hasMore: boolean;
-  page: number;
-  limit: number;
+  userId: number;
+  content: string;
+  parentId: number | null;
+  createdAt: string;
+  user?: {
+    id: number;
+    username: string;
+    avatar: string;
+  };
+  User?: {
+    id: number;
+    username: string;
+    avatar: string;
+  };
+  replies?: NewsComment[];
 }
 
 export interface NewsFilters {
-  brandId?: number;
+  category?: string;
   search?: string;
-  sortBy?: 'latest' | 'popular';
+  brandId?: number;
+  limit?: number;
+  offset?: number;
 }
 
-export interface NewsActions {
-  loadNews: (page?: number) => Promise<void>;
-  loadMore: () => Promise<void>;
-  selectNews: (news: NewsItem) => void;
-  likeNews: (newsId: number) => Promise<void>;
-  viewNews: (newsId: number) => Promise<void>;
-  refresh: () => Promise<void>;
+export enum NewsModerationStatus {
+  Pending = 'pending',
+  Approved = 'approved',
+  Rejected = 'rejected',
+}
+
+export interface NewsNoApprove {
+  id: number;
+  title: string;
+  content: string;
+  image: string | null;
+  source: string;
+  sourceUrl: string;
+  category: string;
+  status: 'pending' | 'rejected';
+  importanceLevel: number;
+  moderationNote: string | null;
+  rejectionReason: string | null;
+  createdAt: string;
+}
+
+export interface LikeResponse {
+  message: string;
+  likes: number;
+}
+
+export interface CommentPostRequest {
+  content: string;
+  parentId?: number | null;
 }

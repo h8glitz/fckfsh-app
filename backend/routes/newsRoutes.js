@@ -5,12 +5,13 @@ const commentController = require('../controllers/commentController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const optionalAuthMiddleware = require('../middlewares/optionalAuthMiddleware');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
+const deduplicateMiddleware = require('../middlewares/deduplicateMiddleware');
 
 // Получение всех одобренных новостей
 router.get('/', optionalAuthMiddleware, newsController.getAllNews);
 
 // Получение новости по ID
-router.get('/:id', newsController.getNewsById);
+router.get('/:id', optionalAuthMiddleware, newsController.getNewsById);
 
 // Добавление новости на модерацию (требует аутентификацию)
 router.post('/', authMiddleware, uploadMiddleware.single('image'), newsController.createNews);
@@ -34,7 +35,7 @@ router.get('/moderation/pending', authMiddleware, newsController.getNewsForModer
 router.post('/:id/view', optionalAuthMiddleware, newsController.incrementViews);
 
 // Поставить/убрать лайк новости (требует аутентификацию)
-router.post('/:id/like', authMiddleware, newsController.toggleLikeNews);
+router.post('/:id/like', authMiddleware, deduplicateMiddleware, newsController.toggleLikeNews);
 
 // Проверка лайка пользователя
 router.get('/:id/like', authMiddleware, newsController.checkUserLike);
@@ -44,7 +45,7 @@ router.get('/:id/like', authMiddleware, newsController.checkUserLike);
 router.get('/:newsId/comments', commentController.getCommentsByNewsId);
 
 // Добавление комментария (требует аутентификацию)
-router.post('/:newsId/comments', authMiddleware, commentController.addComment);
+router.post('/:newsId/comments', authMiddleware, deduplicateMiddleware, commentController.addComment);
 
 // Обновление комментария (требует аутентификацию)
 router.put('/comments/:id', authMiddleware, commentController.updateComment);

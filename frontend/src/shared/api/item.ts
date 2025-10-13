@@ -22,14 +22,13 @@ export const itemApi = {
 
   // Получить предметы пользователя
   async getUserItems(userId?: number): Promise<UserItem[]> {
-    const endpoint = userId ? `/users/${userId}/items` : '/user/items';
+    const endpoint = userId ? `/user-items/inventory/${userId}` : '/user-items/inventory';
     return await httpClient.get(endpoint);
   },
 
   // Получить экипированные предметы
-  async getEquippedItems(userId?: number): Promise<EquippedItems> {
-    const endpoint = userId ? `/users/${userId}/equipped` : '/user/equipped';
-    return await httpClient.get(endpoint);
+  async getEquippedItems(userId: number): Promise<EquippedItems> {
+    return await httpClient.get(`/user-items/equipped/${userId}`);
   },
 
   // Купить предмет
