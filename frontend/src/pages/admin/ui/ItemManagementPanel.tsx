@@ -1,0 +1,424 @@
+/**
+ * Item Management Panel
+ * FSD Layer: pages/admin/ui
+ */
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { itemsApi } from '../api/adminApi';
+import type { AdminItem } from '../model/types';
+
+interface ItemManagementPanelProps {
+  currentUserRole: 'admin' | 'moderator' | 'editor' | 'user';
+}
+
+export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ currentUserRole }) => {
+  const [items, setItems] = useState<AdminItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+
+  // Give item modal
+  const [showGiveItemModal, setShowGiveItemModal] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [usernameToGive, setUsernameToGive] = useState('');
+  const [quantityToGive, setQuantityToGive] = useState(1);
+  const [giveItemStatus, setGiveItemStatus] = useState({ message: '', isError: false });
+
+  const fetchItems = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response = await itemsApi.getAllItems(currentPage, itemsPerPage, searchQuery);
+      if (response.items && response.totalItems !== undefined) {
+        setItems(response.items);
+        setTotalPages(response.totalPages || 1);
+        setTotalItems(response.totalItems || 0);
+      } else {
+        setItems(response as any);
+        setTotalPages(1);
+        setTotalItems((response as any).length || 0);
+      }
+    } catch (error) {
+      console.error('Error loading items:', error);
+      setItems([]);
+      setTotalPages(1);
+      setTotalItems(0);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentPage, itemsPerPage, searchQuery]);
+
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+
+  // Debounced search
+  useEffect(() => {
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+
+    if (searchQuery.trim() !== '') {
+      const timeout = setTimeout(() => {
+        setCurrentPage(1);
+        fetchItems();
+      }, 500);
+      setSearchTimeout(timeout);
+    } else {
+      fetchItems();
+    }
+
+    return () => {
+      if (searchTimeout) clearTimeout(searchTimeout);
+    };
+  }, [searchQuery]);
+
+  const deleteItem = async (id: number) => {
+    if (window.confirm('Are you sure you want to delete this item?')) {
+      setIsLoading(true);
+      try {
+        await itemsApi.deleteItem(id);
+        await fetchItems();
+        alert('Item successfully deleted!');
+      } catch (error: any) {
+        console.error('Error deleting item:', error);
+        alert('Error deleting item: ' + (error.message || 'Unknown error'));
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  const openGiveItemModal = (itemId: number) => {
+    setSelectedItemId(itemId);
+    setUsernameToGive('');
+    setQuantityToGive(1);
+    setGiveItemStatus({ message: '', isError: false });
+    setShowGiveItemModal(true);
+  };
+
+  const handleGiveItemToUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!selectedItemId || !usernameToGive || quantityToGive < 1) {
+      setGiveItemStatus({
+        message: 'Please fill all fields correctly',
+        isError: true,
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await itemsApi.giveItemToUser(selectedItemId, usernameToGive, quantityToGive);
+
+      setGiveItemStatus({
+        message: `Item successfully given to user ${usernameToGive}`,
+        isError: false,
+      });
+
+      setTimeout(() => {
+        setShowGiveItemModal(false);
+      }, 1500);
+    } catch (error: any) {
+      console.error('Error giving item to user:', error);
+      setGiveItemStatus({
+        message: error.message || 'Error giving item',
+        isError: true,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePageChange = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setItemsPerPage(Number(e.target.value));
+    setCurrentPage(1);
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setCurrentPage(1);
+  };
+
+  const getRarityColor = (rarity: string): string => {
+    const colors: Record<string, string> = {
+      common: 'bg-gray-500',
+      rare: 'bg-blue-500',
+      epic: 'bg-purple-500',
+      mythic: 'bg-red-600',
+      legendary: 'bg-yellow-500',
+    };
+    return colors[rarity] || 'bg-gray-500';
+  };
+
+  const getRarityLabel = (rarity: string): string => {
+    const labels: Record<string, string> = {
+      common: 'Common',
+      rare: 'Rare',
+      epic: 'Epic',
+      mythic: 'Mythic',
+      legendary: 'Legendary',
+    };
+    return labels[rarity] || rarity;
+  };
+
+  const getSlotLabel = (slot: string): string => {
+    const labels: Record<string, string> = {
+      head: 'Head',
+      chest: 'Chest',
+      legs: 'Legs',
+      feet: 'Feet',
+    };
+    return labels[slot] || slot;
+  };
+
+  // Pagination component
+  const Pagination = () => {
+    const pageNumbers: number[] = [];
+    const maxVisiblePages = 5;
+
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pageNumbers.push(i);
+    }
+
+    return (
+      <div className="flex flex-col items-center mt-6 space-y-4">
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => handlePageChange(1)}
+            disabled={currentPage === 1}
+            className={`px-3 py-1 rounded ${
+              currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+            }`}
+          >
+            &laquo;
+          </button>
+          <button
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+            className={`px-3 py-1 rounded ${
+              currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+            }`}
+          >
+            &lsaquo;
+          </button>
+
+          {pageNumbers.map((number) => (
+            <button
+              key={number}
+              onClick={() => handlePageChange(number)}
+              className={`px-3 py-1 rounded ${
+                currentPage === number ? 'bg-blue-700 text-white' : 'bg-blue-500 text-white hover:bg-blue-600'
+              }`}
+            >
+              {number}
+            </button>
+          ))}
+
+          <button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className={`px-3 py-1 rounded ${
+              currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+            }`}
+          >
+            &rsaquo;
+          </button>
+          <button
+            onClick={() => handlePageChange(totalPages)}
+            disabled={currentPage === totalPages}
+            className={`px-3 py-1 rounded ${
+              currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+            }`}
+          >
+            &raquo;
+          </button>
+        </div>
+        <div className="flex items-center space-x-2 text-sm">
+          <span>
+            Showing {(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, totalItems)} of{' '}
+            {totalItems}
+          </span>
+          <select value={itemsPerPage} onChange={handleItemsPerPageChange} className="px-2 py-1 border rounded">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="mb-8">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Item Management</h2>
+      </div>
+
+      <div className="flex justify-between items-center mb-4">
+        <input
+          type="text"
+          placeholder="Search items..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md mr-2"
+        />
+        <button onClick={handleClearSearch} className="px-4 py-2 bg-red-500 text-white rounded-md">
+          Clear
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center items-center py-8">
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+          <span className="ml-3">Loading data...</span>
+        </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white">
+              <thead>
+                <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
+                  <th className="py-3 px-6 text-left">ID</th>
+                  <th className="py-3 px-6 text-left">Image</th>
+                  <th className="py-3 px-6 text-left">Name</th>
+                  <th className="py-3 px-6 text-left">Type</th>
+                  <th className="py-3 px-6 text-left">Rarity</th>
+                  <th className="py-3 px-6 text-left">Price</th>
+                  <th className="py-3 px-6 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="text-gray-600">
+                {items.map((item) => (
+                  <tr key={item.id} className="border-b border-gray-200 hover:bg-gray-50">
+                    <td className="py-3 px-6 text-left">{item.id}</td>
+                    <td className="py-3 px-6 text-left">
+                      {item.image && (
+                        <img src={item.image} alt={item.name} className="w-12 h-12 object-cover rounded" />
+                      )}
+                    </td>
+                    <td className="py-3 px-6 text-left">{item.name}</td>
+                    <td className="py-3 px-6 text-left">{getSlotLabel(item.slot)}</td>
+                    <td className="py-3 px-6 text-left">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs text-white ${getRarityColor(item.rarity)}`}
+                      >
+                        {getRarityLabel(item.rarity)}
+                      </span>
+                    </td>
+                    <td className="py-3 px-6 text-left">{item.price}</td>
+                    <td className="py-3 px-6 text-center">
+                      <button
+                        onClick={() => deleteItem(item.id)}
+                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                      >
+                        Delete
+                      </button>
+                      <button
+                        onClick={() => openGiveItemModal(item.id)}
+                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                      >
+                        Give to User
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <Pagination />
+        </>
+      )}
+
+      {/* Give item modal */}
+      {showGiveItemModal && (
+        <div className="fixed inset-0 z-50 overflow-auto flex bg-black bg-opacity-50">
+          <div className="relative p-6 bg-white w-full max-w-md m-auto flex-col flex rounded-lg">
+            <h3 className="text-lg font-semibold mb-4">Give Item to User</h3>
+
+            {selectedItemId && (
+              <div className="mb-4 p-3 bg-gray-50 rounded-md">
+                <p className="text-sm">
+                  <strong>Item ID:</strong> {selectedItemId}
+                </p>
+                <p className="text-sm">
+                  <strong>Name:</strong> {items.find((item) => item.id === selectedItemId)?.name}
+                </p>
+              </div>
+            )}
+
+            <form onSubmit={handleGiveItemToUser}>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                <input
+                  type="text"
+                  value={usernameToGive}
+                  onChange={(e) => setUsernameToGive(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  required
+                />
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                <input
+                  type="number"
+                  value={quantityToGive}
+                  onChange={(e) => setQuantityToGive(parseInt(e.target.value) || 1)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  min="1"
+                  required
+                />
+              </div>
+
+              {giveItemStatus.message && (
+                <div
+                  className={`mb-4 p-3 rounded-md ${
+                    giveItemStatus.isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+                  }`}
+                >
+                  {giveItemStatus.message}
+                </div>
+              )}
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowGiveItemModal(false)}
+                  className="mr-2 px-4 py-2 text-gray-500 hover:text-gray-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-md"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Loading...' : 'Give'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+

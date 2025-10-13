@@ -1,38 +1,33 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
-import { useAuth } from './context/AuthContext';
+import { useAuth } from '@/features/auth';
 import { getReferralCode, clearReferralCode, initTelegramWebApp } from './utils/telegramInitializer';
 import { authService } from './services/api';
-import Layout from './components/Layout';
-import Footer from './components/Footer';
-import Main from './components/Main';
-import Menu from './components/Menu';
-import FriendsPage from './components/Friends';
-import News from './components/NewsComponents/News';
-import NewsDetails from './components/NewsComponents/NewsDetails';
-import BrandSelectionPage from './components/BrandComponents/BrandSelectionPage';
-import CreateBrandPage from './components/BrandComponents/CreateBrandPage';
-import BrandPage from './components/BrandComponents/BrandPage';
-import BrandSelected from './components/BrandComponents/BrandSelected';
-import MemberRequest from './components/BrandComponents/MemberRequest';
-import Shop from './components/ShopComponents/Shop';
-import Games from './components/GameComponents/Games';
-import Exchange from './components/ExchangeComponents/Exchange';
-import ShowList from './components/ShowComponents/ShowList';
-import StagesShow from './components/ShowComponents/StagesShow';
-import ShowStage from './components/ShowComponents/ShowStage';
-import ShowResults from './components/ShowComponents/ShowResults';
-import MiniGamesPage from './components/BrandComponents/BrandGames';
-import Match from './components/GameComponents/Match';
-import Typer from './components/GameComponents/Typer';
-import GamFever from './components/GameComponents/GamFever';
-import { SettingsProvider } from './context/SettingsContext';
-import { AuthProvider } from './context/AuthContext';
-import { ModelProvider } from './context/ModelContext';
-import { DataProvider } from './context/DataContext';
+import { Layout } from '@/widgets/layout';
+import { Footer } from '@/widgets/Footer';
+import { HomePage } from '@/pages/home';
+import { Menu } from '@/widgets/menu';
+import { FriendsPage } from '@/features/friends';
+import { NewsPage, NewsDetailsPage } from '@/features/news';
+import {
+  BrandSelectionPage,
+  CreateBrandPage,
+  BrandPage,
+  BrandSelectedPage,
+  MemberRequestPage,
+} from '@/features/brand';
+import { ShopPage } from '@/features/shop';
+import { GamesPage, MatchGame, TyperGame, GemFeverGame } from '@/features/games';
+import { ExchangePage } from '@/features/exchange';
+import { ShowListPage, StagesShowPage, ShowStagePage, ShowResultsPage } from '@/features/shows';
+import { MiniGamesPage } from '@/features/brand';
+import { SettingsProvider as AppSettingsProvider } from '@/features/app-settings';
+import { AuthProvider } from '@/features/auth';
+import { DataCacheProvider } from '@/features/data-cache';
+import { ModelsProvider } from '@/features/3d-models';
 import { Fragment } from 'react';
-import AdminPage from './components/AdminPage'; // компонент админ-панели
-import Loading from './components/Loading'; // Импортируем новый загрузочный экран
+import { AdminPage } from '@/pages/admin'; // компонент админ-панели (FSD)
+import { Loading } from '@/shared/ui/loading'; // FSD-compliant loading screen
 
 import TelegramAnalytics from '@telegram-apps/analytics'
 
@@ -78,13 +73,14 @@ function AppContent() {
   const location = useLocation();
   const { loginByTelegramId, isAuthenticated, loading } = useAuth();
   const [authAttempted, setAuthAttempted] = useState(false);
-  const hideFooterRoutes = ['/news-details', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
+  const hideFooterRoutes = ['/news/', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
   // Состояние для загрузочного экрана
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   
   // Проверка, является ли текущий путь страницей бренда с ID
   const shouldHideFooter = hideFooterRoutes.includes(location.pathname) ||
                            location.pathname.startsWith('/brand/') ||
+                           location.pathname.startsWith('/news/') ||
                            location.pathname.startsWith('/show-stage/');
 
   // Обработчик завершения загрузки
@@ -166,33 +162,33 @@ function AppContent() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<Main />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/app" element={<TelegramEntrypoint />} /> {/* Специальный маршрут для Telegram Mini App */}
-        <Route path="/main" element={<Main />} />
-        <Route path="/news" element={<News />} />
-        <Route path="/news-details" element={<NewsDetails />} /> {/* 👈 добавили маршрут для деталей новости */}
-        <Route path="/shop" element={<Shop />} />
+        <Route path="/main" element={<HomePage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:id" element={<NewsDetailsPage />} /> {/* 👈 добавили маршрут для деталей новости */}
+        <Route path="/shop" element={<ShopPage />} />
         <Route path="/friends" element={<FriendsPage />} />
-        <Route path="/games" element={<Games />} />
-        <Route path="/exchange" element={<Exchange />} />
+        <Route path="/games" element={<GamesPage />} />
+        <Route path="/exchange" element={<ExchangePage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/menu" element={<Menu />} />
         <Route path="/brand-selection" element={<BrandSelectionPage />} />
         <Route path="/create-brand" element={<CreateBrandPage />} />
         <Route path="/brand/:brandId" element={<BrandPage />} />
         <Route path="/brand/" element={<BrandPage />} />
-        <Route path="/brand-selected" element={<BrandSelected />} />
-        <Route path="/brand-invites/:brandId" element={<MemberRequest />} />
-        <Route path="/brand-invites" element={<MemberRequest />} />
-        <Route path="/shows" element={<ShowList />} />
-        <Route path="/showlist" element={<ShowList />} />
-        <Route path="/stagesshow" element={<StagesShow />} />
-        <Route path="/show-stage/:participationId" element={<ShowStage />} />
-        <Route path="/show-results" element={<ShowResults />} />
+        <Route path="/brand-selected" element={<BrandSelectedPage />} />
+        <Route path="/brand-invites/:brandId" element={<MemberRequestPage />} />
+        <Route path="/brand-invites" element={<MemberRequestPage />} />
+        <Route path="/shows" element={<ShowListPage />} />
+        <Route path="/showlist" element={<ShowListPage />} />
+        <Route path="/stagesshow" element={<StagesShowPage />} />
+        <Route path="/show-stage/:participationId" element={<ShowStagePage />} />
+        <Route path="/show-results" element={<ShowResultsPage />} />
         <Route path="/minigames" element={<MiniGamesPage />} />
-        <Route path="/match" element={<Match />} />
-        <Route path="/typer" element={<Typer />} />
-        <Route path="/gemfever" element={<GamFever />} />
+        <Route path="/match" element={<MatchGame />} />
+        <Route path="/typer" element={<TyperGame />} />
+        <Route path="/gemfever" element={<GemFeverGame />} />
         <Route path="/admin" element={<AdminPage />} /> {/* маршрут админ-панели */}
       </Routes>
       {!shouldHideFooter && <Footer />} {/* 👈 Футер показывается только там, где нужно */}
@@ -204,13 +200,13 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <DataProvider>
-          <SettingsProvider>
-            <ModelProvider>
+        <AppSettingsProvider>
+          <ModelsProvider>
+            <DataCacheProvider>
               <AppContent />
-            </ModelProvider>
-          </SettingsProvider>
-        </DataProvider>
+            </DataCacheProvider>
+          </ModelsProvider>
+        </AppSettingsProvider>
       </AuthProvider>
     </Router>
   );

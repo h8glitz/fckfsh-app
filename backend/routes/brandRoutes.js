@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const brandController = require('../controllers/brandController');
+const brandController = require('../controllers/brand');
 const authMiddleware = require('../middlewares/authMiddleware');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
+const deduplicateMiddleware = require('../middlewares/deduplicateMiddleware');
+const errorHandler = require('../utils/errors/errorHandler');
 
 // Получение всех брендов
 router.get('/', brandController.getAllBrands);
@@ -10,11 +12,18 @@ router.get('/', brandController.getAllBrands);
 // Получение брендов пользователя
 router.get('/user', authMiddleware, brandController.getUserBrands);
 
+// Изменение роли участника бренда (требует аутентификацию) - ВАЖНО: должно быть ДО роутов с /:id
+router.put('/member/:memberId/role', authMiddleware, brandController.changeMemberRole);
+router.delete('/member/:memberId', authMiddleware, brandController.removeMember);
+
 // Получение бренда по ID
 router.get('/:id', brandController.getBrandById);
 
-// Создание бренда (требует аутентификацию)
-router.post('/', authMiddleware, uploadMiddleware.single('logo'), brandController.createBrand);
+// Получение участников бренда
+router.get('/:id/members', brandController.getBrandMembers);
+
+// Создание бренда (требует аутентификацию + защита от Cloudflare дублей)
+router.post('/', authMiddleware, deduplicateMiddleware, uploadMiddleware.single('logo'), brandController.createBrand);
 
 // Обновление бренда (требует аутентификацию)
 router.put('/:id', authMiddleware, uploadMiddleware.single('logo'), brandController.updateBrand);
@@ -37,32 +46,19 @@ router.post('/invite/:inviteId/approve', authMiddleware, brandController.approve
 // Отклонение заявки руководителем бренда
 router.post('/invite/:inviteId/reject-request', authMiddleware, brandController.rejectMemberRequest);
 
-// Выход из бренда (требует аутентификацию)
-router.post('/:brandId/leave', authMiddleware, brandController.leaveBrand);
-
-// Изменение роли участника бренда (требует аутентификацию)
-router.put('/member/:memberId/role', authMiddleware, brandController.changeMemberRole);
-router.delete('/member/:memberId', authMiddleware, brandController.removeMember);
-
-// Повышение статистики бренда (требует аутентификацию)
-router.post('/:brandId/improve-stat', authMiddleware, brandController.improveBrandStat);
-
 // Получение статистики бренда
 router.get('/:brandId/stats', brandController.getBrandStats);
 
 // Отправка заявки на вступление в бренд
-router.post('/join-request', authMiddleware, brandController.joinBrandRequest);
+router.post('/join-request', authMiddleware, deduplicateMiddleware, brandController.joinBrandRequest);
 
 // Получение всех заявок для бренда
 router.get('/:brandId/invites', authMiddleware, brandController.getBrandInvites);
 
-// Генерация реферальной ссылки
-router.post('/:brandId/referral/generate', authMiddleware, brandController.generateReferralLink);
-
-// Обработка реферальной ссылки
-router.post('/referral/process', authMiddleware, brandController.processReferralLink);
-
 // Проверка статуса заявки на вступление в бренд
 router.get('/request-status/:brandId', authMiddleware, brandController.checkRequestStatus);
+
+// Error handler middleware (must be last)
+router.use(errorHandler);
 
 module.exports = router; 

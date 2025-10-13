@@ -1,0 +1,14 @@
+{
+  "name": "fckfsh-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:frontend": "prettier --write frontend/src",
+    "format:backend": "prettier --write backend"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

@@ -11,5 +11,16 @@
   "glam_received": "Glam Received",
   "glam": "Glam",
   "back": "Back",
-  "game_won": "Victory!"
+  "game_won": "Victory!",
+  "mini_games_title": "Mini Games",
+  "your_stats_title": "Your stats",
+  "total_games_played": "Games played",
+  "total_wins": "Wins",
+  "win_rate": "Win rate",
+  "total_glam_earned": "Glam earned",
+  "upcoming_events_title": "Updates coming soon",
+  "upcoming_events_description": "Stay tuned for new modes and rewards.",
+  "loading": "Loading…",
+  "no_games_available": "No games available right now",
+  "play": "Play"
 }

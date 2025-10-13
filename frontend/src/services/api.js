@@ -26,6 +26,10 @@ window.addEventListener('popstate', () => {
 
 // Вспомогательная функция для выполнения запросов с авторизацией
 const authFetch = async (url, options = {}) => {
+  // ДИАГНОСТИКА: логируем КАЖДЫЙ вызов authFetch
+  const fetchId = `fetch-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+  console.log(`🌐 [${fetchId}] authFetch ВЫЗВАН для ${url}`, new Error().stack.split('\n')[2]);
+  
   // Получаем токен через tokenService
   const token = getToken();
   
@@ -41,6 +45,9 @@ const authFetch = async (url, options = {}) => {
   // Не устанавливаем Content-Type для FormData, браузер сделает это сам с нужным boundary
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
+  } else {
+    // Для FormData удаляем Content-Type, но оставляем остальные заголовки (включая Idempotency-Key)
+    delete headers['Content-Type'];
   }
   
   if (token) {
@@ -53,11 +60,13 @@ const authFetch = async (url, options = {}) => {
   try {
     // Используем только относительный путь для локальной разработки
     const apiUrl = `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
-    console.log(`Fetching: ${apiUrl}`); // Отладочная информация
+    
+    console.log(`🚀 [${fetchId}] ОТПРАВКА fetch к ${apiUrl}`, options.method || 'GET');
     const response = await fetch(apiUrl, {
       ...options,
       headers,
     });
+    console.log(`✅ [${fetchId}] ОТВЕТ получен: ${response.status}`);
     
     if (!response.ok) {
       const error = await response.json().catch(() => ({
@@ -178,17 +187,6 @@ export const authService = {
     return await authFetch('/referral/stats');
   },
 
-  // Заглушки для совместимости со старым API
-  acceptFriend: async (userId) => {
-    console.warn('acceptFriend deprecated - используется реферальная система');
-    return { success: true };
-  },
-
-  rejectFriend: async (userId) => {
-    console.warn('rejectFriend deprecated - используется реферальная система');
-    return { success: true };
-  },
-
   getUserProfile: async (userId) => {
     return await authFetch(`/users/${userId}`);
   },
@@ -209,7 +207,10 @@ export const authService = {
 // Сервис для работы с брендами
 export const brandService = {
   getAllBrands: async () => {
-    return authFetch('/brands');
+    console.log('🌐 [brandService] getAllBrands: отправка запроса к /brands');
+    const result = await authFetch('/brands');
+    console.log('✅ [brandService] getAllBrands: получен ответ:', result);
+    return result;
   },
   
   getUserBrands: async () => {
@@ -233,6 +234,10 @@ export const brandService = {
       throw new Error('Название бренда обязательно');
     }
     
+    // Генерируем Idempotency-Key для предотвращения дублирования
+    const idempotencyKey = `brand-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    console.log('🆔 Создание запроса с Idempotency-Key:', idempotencyKey);
+    
     // Добавляем текстовые поля
     formData.append("name", brandData.name);
     
@@ -248,7 +253,9 @@ export const brandService = {
     return authFetch('/brands', {
       method: 'POST',
       body: formData,
-      headers: {}, // Удаляем content-type, чтобы браузер установил правильный для FormData
+      headers: {
+        'Idempotency-Key': idempotencyKey, // Добавляем ключ идемпотентности
+      },
     });
   },
   
@@ -1077,13 +1084,10 @@ export const adminService = {
 // Получить статусы кулдаунов всех игр
 export const getGameCooldowns = async () => {
   try {
-    const token = getToken();
     console.log('Запрашиваем кулдауны игр');
-    const response = await axios.get('/api/games/cooldowns', {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    console.log('Получены данные о кулдаунах:', response.data);
-    return response;
+    const response = await authFetch('/games/cooldowns');
+    console.log('Получены данные о кулдаунах:', response);
+    return { data: response }; // Для совместимости с axios
   } catch (error) {
     console.error('Ошибка при получении кулдаунов игр:', error);
     throw error;
@@ -1093,15 +1097,15 @@ export const getGameCooldowns = async () => {
 // Начать мини-игру (Typer, Match или GemFever)
 export const startMiniGame = async (gameId) => {
   try {
-    const token = getToken();
     console.log(`Отправляем запрос на запуск игры с ID=${gameId}`);
-    const response = await axios.post('/api/games/start', { gameId }, {
-      headers: { Authorization: `Bearer ${token}` }
+    const response = await authFetch('/games/start', {
+      method: 'POST',
+      body: JSON.stringify({ gameId })
     });
-    console.log('Игра успешно запущена:', response.data);
-    return response;
+    console.log('Игра успешно запущена:', response);
+    return { data: response }; // Для совместимости с axios
   } catch (error) {
-    console.error(`Ошибка при запуске игры ID=${gameId}:`, error.response?.data || error.message);
+    console.error(`Ошибка при запуске игры ID=${gameId}:`, error.message);
     throw error;
   }
 };
@@ -1109,15 +1113,15 @@ export const startMiniGame = async (gameId) => {
 // Завершить мини-игру и получить награду
 export const finishMiniGame = async (gameId, score) => {
   try {
-    const token = getToken();
     console.log(`Отправляем запрос на завершение игры с ID=${gameId}, score=${score}`);
-    const response = await axios.post('/api/games/finish', { gameId, score }, {
-      headers: { Authorization: `Bearer ${token}` }
+    const response = await authFetch('/games/finish', {
+      method: 'POST',
+      body: JSON.stringify({ gameId, score })
     });
-    console.log('Игра успешно завершена, получена награда:', response.data);
-    return response;
+    console.log('Игра успешно завершена, получена награда:', response);
+    return { data: response }; // Для совместимости с axios
   } catch (error) {
-    console.error(`Ошибка при завершении игры ID=${gameId}:`, error.response?.data || error.message);
+    console.error(`Ошибка при завершении игры ID=${gameId}:`, error.message);
     throw error;
   }
 };

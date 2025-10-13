@@ -11,6 +11,9 @@ const authMiddleware = require('../middlewares/authMiddleware');
 // Экипировка/снятие предмета (требует аутентификацию)
 router.post('/toggle-equip/:userItemId', authMiddleware, userItemController.toggleEquipItem);
 
+// Получение экипированных предметов текущего пользователя (требует аутентификацию)
+router.get('/equipped/current', authMiddleware, userItemController.getCurrentUserEquippedItems);
+
 // Получение экипированных предметов пользователя
 router.get('/equipped/:userId', userItemController.getUserEquippedItems);
 

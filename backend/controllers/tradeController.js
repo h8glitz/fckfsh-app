@@ -1,6 +1,7 @@
 const { Trade, TradeItem, User, UserItem, Item, ItemHistory } = require('../models');
 const sequelize = require('../config/db');
 const { Op } = require('sequelize');
+const { notifyNewTrade, notifyTradeStatusUpdate } = require('../sockets/tradeSocket');
 
 // Получение всех трейдов пользователя
 exports.getUserTrades = async (req, res) => {
@@ -60,6 +61,7 @@ exports.getTradeById = async (req, res) => {
 exports.createTrade = async (req, res) => {
   const { receiverId, initiatorItems, receiverItems, message } = req.body;
   const initiatorId = req.user.id;
+  const idempotencyKey = req.headers['x-idempotency-key'];
   
   try {
     // Проверяем, может ли получатель принимать трейды
@@ -153,6 +155,25 @@ exports.createTrade = async (req, res) => {
     
     // Создаем трейд с проверенными данными
     const trade = await sequelize.transaction(async (t) => {
+      // ВНУТРИ транзакции проверяем на дубликаты (защита от race condition)
+      const recentTrade = await Trade.findOne({
+        where: {
+          initiatorId,
+          receiverId,
+          createdAt: {
+            [Op.gte]: new Date(Date.now() - 5000) // последние 5 секунд
+          }
+        },
+        order: [['createdAt', 'DESC']],
+        lock: t.LOCK.UPDATE, // Блокируем строку
+        transaction: t
+      });
+      
+      if (recentTrade) {
+        // Дубликат обнаружен - откатываем транзакцию
+        throw new Error(`DUPLICATE_TRADE:${recentTrade.id}`);
+      }
+      
       const newTrade = await Trade.create({
         initiatorId,
         receiverId,
@@ -199,8 +220,39 @@ exports.createTrade = async (req, res) => {
       ]
     });
     
+    // Отправляем WebSocket уведомление о новом обмене
+    notifyNewTrade(result);
+    
     res.status(201).json(result);
   } catch (error) {
+    // Если это ошибка дубликата, возвращаем существующий трейд
+    if (error.message && error.message.startsWith('DUPLICATE_TRADE:')) {
+      const existingTradeId = error.message.split(':')[1];
+      
+      try {
+        const existingTrade = await Trade.findByPk(existingTradeId, {
+          include: [
+            { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
+            { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
+            {
+              model: TradeItem,
+              as: 'TradeItems',
+              include: [
+                {
+                  model: UserItem,
+                  include: [{ model: Item }]
+                }
+              ]
+            }
+          ]
+        });
+        
+        return res.status(201).json(existingTrade);
+      } catch (fetchError) {
+        console.error('Ошибка при получении существующего трейда:', fetchError);
+      }
+    }
+    
     console.error('Ошибка при создании трейда:', error);
     res.status(500).json({ 
       message: 'Ошибка сервера при создании трейда', 
@@ -281,6 +333,21 @@ exports.acceptTrade = async (req, res) => {
     }
     await trade.update({ status: 'accepted', updatedAt: new Date() }, { transaction: t });
     await t.commit();
+    
+    // Отправляем WebSocket уведомление об обновлении статуса
+    const updatedTrade = await Trade.findByPk(trade.id, {
+      include: [
+        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
+        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
+        {
+          model: TradeItem,
+          as: 'TradeItems',
+          include: [{ model: UserItem, include: [{ model: Item }] }]
+        }
+      ]
+    });
+    notifyTradeStatusUpdate(updatedTrade);
+    
     res.json({ message: 'Трейд принят' });
   } catch (error) {
     await t.rollback();
@@ -306,6 +373,16 @@ exports.rejectTrade = async (req, res) => {
     }
 
     await trade.update({ status: 'rejected', updatedAt: new Date() });
+    
+    // Отправляем WebSocket уведомление об обновлении статуса
+    const updatedTrade = await Trade.findByPk(trade.id, {
+      include: [
+        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
+        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] }
+      ]
+    });
+    notifyTradeStatusUpdate(updatedTrade);
+    
     res.json({ message: 'Трейд отклонен' });
   } catch (error) {
     console.error('Ошибка при отклонении трейда:', error);
@@ -324,6 +401,16 @@ exports.cancelTrade = async (req, res) => {
       return res.status(403).json({ message: 'Нет прав для отмены трейда' });
     }
     await trade.update({ status: 'cancelled', updatedAt: new Date() });
+    
+    // Отправляем WebSocket уведомление об обновлении статуса
+    const updatedTrade = await Trade.findByPk(trade.id, {
+      include: [
+        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
+        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] }
+      ]
+    });
+    notifyTradeStatusUpdate(updatedTrade);
+    
     res.json({ message: 'Трейд отменен' });
   } catch (error) {
     console.error('Ошибка при отмене трейда:', error);
