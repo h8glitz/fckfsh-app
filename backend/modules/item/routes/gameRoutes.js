@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const gamesController = require('../controllers/itemController');
+const gamesController = require('../controllers/gamesController');
 const { authMiddleware } = require('../../shared');
 
 // Все маршруты требуют аутентификации

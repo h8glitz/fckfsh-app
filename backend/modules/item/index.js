@@ -8,6 +8,7 @@
  */
 
 const itemController = require('./controllers/itemController');
+const gamesController = require('./controllers/gamesController');
 const ItemService = require('./services/itemService');
 const ItemHistoryService = require('./services/itemHistoryService');
 
@@ -26,9 +27,10 @@ module.exports = {
   getItemHistory: ItemHistoryService.getItemHistory,
   getUserHistory: ItemHistoryService.getUserHistory,
   
-  // Game mechanics (from controller)
-  getGameCooldowns: itemController.getGameCooldowns,
-  roulette: itemController.roulette,
+  // Game mechanics (from gamesController)
+  getGameCooldowns: gamesController.getGameCooldowns,
+  startMiniGame: gamesController.startMiniGame,
+  finishMiniGame: gamesController.finishMiniGame,
   
   // Routes for server.js registration
   routes: gameRoutes,
