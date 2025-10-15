@@ -1,6 +1,6 @@
 const path = require('path');
 const fs = require('fs');
-const { BrandMember, File } = require('../models');
+const { BrandMember, File } = require('../modules/database');
 const { 
   ADMIN_ROLES, 
   BRAND_LEVEL_CONSTANTS, 

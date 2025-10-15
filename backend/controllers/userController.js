@@ -1,5 +1,5 @@
 // Controller для работы с пользователями
-const { User } = require('../models');
+const { User } = require('../modules/database');
 const { Op } = require('sequelize');
 const { calculateReferralEarnings } = require('./referralController');
 const { isUserSubscribedToChannel } = require('../utils/telegramHelper');

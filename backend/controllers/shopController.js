@@ -1,4 +1,4 @@
-const { Shop, Item, User, Transaction, File, sequelize } = require('../models');
+const { Shop, Item, User, Transaction, File, sequelize } = require('../modules/database');
 const { Op } = require('sequelize');
 const { createInvoiceLink } = require('../utils/telegramBot');
 

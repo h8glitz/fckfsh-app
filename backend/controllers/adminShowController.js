@@ -1,4 +1,4 @@
-const { Show, ShowStage, ShowParticipation, User } = require('../models');
+const { Show, ShowStage, ShowParticipation, User } = require('../modules/database');
 const { Op } = require('sequelize');
 
 // Получить все показы (админ)

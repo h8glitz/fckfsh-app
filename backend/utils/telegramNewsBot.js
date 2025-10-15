@@ -4,7 +4,7 @@ const { NewMessage } = require('telegram/events');
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
-const { NewsNoApprove } = require('../models');
+const { NewsNoApprove } = require('../modules/database');
 const input = require('input');
 
 // Загрузка конфигурации из .env

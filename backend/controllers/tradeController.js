@@ -1,5 +1,4 @@
-const { Trade, TradeItem, User, UserItem, Item, ItemHistory } = require('../models');
-const sequelize = require('../config/db');
+const { Trade, TradeItem, User, UserItem, Item, ItemHistory, sequelize } = require('../modules/database');
 const { Op } = require('sequelize');
 const { notifyNewTrade, notifyTradeStatusUpdate } = require('../sockets/tradeSocket');
 

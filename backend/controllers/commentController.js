@@ -1,4 +1,4 @@
-const { Comment, User, News, sequelize } = require('../models');
+const { Comment, User, News, sequelize } = require('../modules/database');
 const { Op } = require('sequelize');
 
 // Получение всех комментариев к новости

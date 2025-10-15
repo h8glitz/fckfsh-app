@@ -1,7 +1,7 @@
 require('dotenv').config();
 const { Sequelize } = require('sequelize');
 const sequelize = require('./config/db');
-const models = require('./models');
+const { models } = require('./modules/database');
 
 // Функция для синхронизации моделей с базой данных
 const syncModels = async () => {

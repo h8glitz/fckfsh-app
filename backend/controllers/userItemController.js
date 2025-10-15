@@ -1,5 +1,4 @@
-const { UserItem, Item, User, ItemHistory, File } = require('../models');
-const sequelize = require('../config/db');
+const { UserItem, Item, User, ItemHistory, File, sequelize } = require('../modules/database');
 
 /**
  * Helper: Format Item with pre-signed URLs

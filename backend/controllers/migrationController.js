@@ -1,4 +1,4 @@
-const { MigrationCheckpoint, File } = require('../models');
+const { MigrationCheckpoint, File } = require('../modules/database');
 const MigrationService = require('../services/storage/MigrationService');
 const { Op } = require('sequelize');
 

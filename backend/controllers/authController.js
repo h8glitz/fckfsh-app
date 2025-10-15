@@ -1,4 +1,4 @@
-const { User, Referral, File } = require('../models');
+const { User, Referral, File } = require('../modules/database');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { getJwtSecret } = require('../utils/jwtHelper');

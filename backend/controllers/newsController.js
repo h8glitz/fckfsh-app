@@ -1,4 +1,4 @@
-const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView, File } = require('../models');
+const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView, File } = require('../modules/database');
 const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');

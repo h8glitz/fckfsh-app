@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { User } = require('../models');
+const { User } = require('../modules/database');
 const { getJwtSecret } = require('../utils/jwtHelper');
 
 module.exports = async (req, res, next) => {

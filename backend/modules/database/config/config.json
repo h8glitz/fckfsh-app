@@ -1,0 +1,23 @@
+{
+  "development": {
+    "username": "postgres",
+    "password": "9044",
+    "database": "fckfsh",
+    "host": "localhost",
+    "dialect": "postgres"
+  },
+  "test": {
+    "username": "postgres",
+    "password": "9044",
+    "database": "fckfsh_test",
+    "host": "localhost",
+    "dialect": "postgres"
+  },
+  "production": {
+    "username": "postgres",
+    "password": "9044",
+    "database": "fckfsh_prod",
+    "host": "localhost",
+    "dialect": "postgres"
+  }
+}

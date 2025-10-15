@@ -1,5 +1,4 @@
-const { Item, UserItem, ItemHistory, User, Transaction, File } = require('../models');
-const sequelize = require('../config/db');
+const { Item, UserItem, ItemHistory, User, Transaction, File, sequelize } = require('../modules/database');
 const fs = require('fs');
 const path = require('path');
 const { calculateReferralEarnings } = require('./referralController');
@@ -392,7 +391,7 @@ exports.buyItem = async (req, res) => {
     const userId = req.user.id;
 
     // Проверка существования предмета в магазине
-    const { Shop } = require('../models');
+    const { Shop } = require('../modules/database');
     const shopItem = await Shop.findOne({
       where: { itemId },
       include: [{ model: Item, as: 'item' }]

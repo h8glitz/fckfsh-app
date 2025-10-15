@@ -4,7 +4,7 @@ const {
   BrandInvite, 
   User, 
   sequelize 
-} = require('../models');
+} = require('../modules/database');
 const { 
   BRAND_ROLES,
   INVITE_STATUS,

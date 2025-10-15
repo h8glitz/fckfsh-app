@@ -1,4 +1,4 @@
-const { File } = require('../models');
+const { File } = require('../modules/database');
 const S3StorageService = require('../services/storage/S3StorageService');
 const FileQueueService = require('../services/storage/FileQueueService');
 const { Op } = require('sequelize');

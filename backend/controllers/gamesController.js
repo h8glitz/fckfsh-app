@@ -1,4 +1,4 @@
-const { User, Transaction } = require('../models');
+const { User, Transaction } = require('../modules/database');
 
 // Метод для получения статуса кулдаунов для всех мини-игр
 exports.getGameCooldowns = async (req, res) => {

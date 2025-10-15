@@ -1,4 +1,4 @@
-const { User, Referral, Transaction } = require('../models');
+const { User, Referral, Transaction } = require('../modules/database');
 const { Op } = require('sequelize');
 const crypto = require('crypto');
 

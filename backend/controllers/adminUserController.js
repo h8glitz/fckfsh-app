@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const { User } = require('../modules/database');
 const { Op, Sequelize } = require('sequelize');
 
 // Получить всех пользователей
