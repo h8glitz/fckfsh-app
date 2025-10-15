@@ -28,7 +28,9 @@ const referralRoutes_modular = userModule.routes.referral;
 const tradeRoutes = require('./tradeRoutes');
 const adminRoutes = require('./adminRoutes');
 const adminUserRoutes = require('./adminUserRoutes');
-const showRoutes = require('./showRoutes');
+// Show module
+const showModule = require('../modules/show');
+const showRoutes = showModule.routes;
 
 // Modular monolith routes (continued)
 const fileStorageModule = require('../modules/file-storage');
