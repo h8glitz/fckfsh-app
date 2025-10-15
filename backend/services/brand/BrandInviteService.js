@@ -13,14 +13,21 @@ const {
   MemberAlreadyExistsError,
   InsufficientPermissionsError
 } = require('../../utils/errors/BrandErrors');
-const { validateBrandAccess } = require('../../utils/brandUtils');
+const { validateBrandAccess, createBrandResponse } = require('../../utils/brandUtils');
 
 class BrandInviteService {
   /**
    * Send invite to user (admin invites user)
    */
   static async inviteUser(brandId, userId, inviterId, role = 'member') {
-    const brand = await Brand.findByPk(brandId);
+    const brand = await Brand.findByPk(brandId, {
+      include: [
+        {
+          association: 'logoFile',
+          required: false
+        }
+      ]
+    });
     if (!brand) {
       throw new BrandNotFoundError();
     }
@@ -68,7 +75,15 @@ class BrandInviteService {
    */
   static async acceptInvite(inviteId, userId) {
     const invite = await BrandInvite.findByPk(inviteId, { 
-      include: [{ model: Brand }] 
+      include: [{ 
+        model: Brand,
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
+      }] 
     });
 
     if (!invite) {
@@ -88,6 +103,16 @@ class BrandInviteService {
       throw new InviteExpiredError();
     }
 
+    // Check if user is already a member of ANY brand
+    const existingMembership = await BrandMember.findOne({ 
+      where: { userId } 
+    });
+    if (existingMembership) {
+      // Update invite status to cancelled
+      await invite.update({ status: 'cancelled' });
+      throw new MemberAlreadyExistsError('Вы уже состоите в другом бренде');
+    }
+
     const t = await sequelize.transaction();
     try {
       await Promise.all([
@@ -97,11 +122,23 @@ class BrandInviteService {
           role: invite.role,
           joinedAt: new Date()
         }, { transaction: t }),
-        invite.update({ status: 'accepted' }, { transaction: t })
+        invite.update({ status: 'accepted' }, { transaction: t }),
+        // Cancel all other pending invites for this user
+        BrandInvite.update(
+          { status: 'cancelled' },
+          { 
+            where: { 
+              userId, 
+              status: 'pending',
+              id: { [require('sequelize').Op.ne]: invite.id } // exclude current invite
+            },
+            transaction: t 
+          }
+        )
       ]);
 
       await t.commit();
-      return invite.Brand;
+      return await createBrandResponse(invite.Brand);
     } catch (error) {
       await t.rollback();
       throw error;
@@ -133,7 +170,14 @@ class BrandInviteService {
    * Send join request (user requests to join brand)
    */
   static async joinBrandRequest(brandId, userId) {
-    const brand = await Brand.findByPk(brandId);
+    const brand = await Brand.findByPk(brandId, {
+      include: [
+        {
+          association: 'logoFile',
+          required: false
+        }
+      ]
+    });
     if (!brand) {
       throw new BrandNotFoundError();
     }
@@ -177,7 +221,15 @@ class BrandInviteService {
    */
   static async approveMemberRequest(inviteId, approverId) {
     const invite = await BrandInvite.findByPk(inviteId, {
-      include: [{ model: Brand }]
+      include: [{ 
+        model: Brand,
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
+      }]
     });
 
     if (!invite) {
@@ -194,6 +246,16 @@ class BrandInviteService {
       throw new InsufficientPermissionsError('У вас нет прав для одобрения заявок');
     }
 
+    // Check if user is already a member of ANY brand
+    const existingMembership = await BrandMember.findOne({ 
+      where: { userId: invite.userId } 
+    });
+    if (existingMembership) {
+      // Update invite status to cancelled
+      await invite.update({ status: 'cancelled' });
+      throw new MemberAlreadyExistsError('Пользователь уже состоит в другом бренде');
+    }
+
     const t = await sequelize.transaction();
     try {
       await BrandMember.create({
@@ -204,6 +266,20 @@ class BrandInviteService {
       }, { transaction: t });
 
       await invite.update({ status: 'accepted' }, { transaction: t });
+      
+      // Cancel all other pending invites for this user
+      await BrandInvite.update(
+        { status: 'cancelled' },
+        { 
+          where: { 
+            userId: invite.userId, 
+            status: 'pending',
+            id: { [require('sequelize').Op.ne]: invite.id } // exclude current invite
+          },
+          transaction: t 
+        }
+      );
+
       await t.commit();
     } catch (error) {
       await t.rollback();
@@ -216,7 +292,15 @@ class BrandInviteService {
    */
   static async rejectMemberRequest(inviteId, rejecterId) {
     const invite = await BrandInvite.findByPk(inviteId, {
-      include: [{ model: Brand }]
+      include: [{ 
+        model: Brand,
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
+      }]
     });
 
     if (!invite) {

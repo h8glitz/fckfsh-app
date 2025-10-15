@@ -3,7 +3,7 @@
  * Handles all brand-related business logic separated from HTTP layer
  */
 
-const { Brand, BrandMember, User, sequelize } = require('../../models');
+const { Brand, BrandMember, BrandInvite, User, sequelize } = require('../../models');
 const { 
   BrandNotFoundError, 
   BrandAlreadyExistsError,
@@ -22,7 +22,14 @@ class BrandService {
    * Get all brands
    */
   static async getAllBrands() {
-    const brands = await Brand.findAll();
+    const brands = await Brand.findAll({
+      include: [
+        {
+          association: 'logoFile',
+          required: false
+        }
+      ]
+    });
     return await Promise.all(brands.map(brand => createBrandResponse(brand)));
   }
 
@@ -32,14 +39,21 @@ class BrandService {
   static async getBrandById(brandId, options = {}) {
     const { includeMembers = true } = options;
     
-    const queryOptions = includeMembers 
-      ? {
-          include: [{ 
-            model: BrandMember, 
-            include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }] 
-          }]
+    const queryOptions = {
+      include: [
+        {
+          association: 'logoFile',
+          required: false
         }
-      : {};
+      ]
+    };
+    
+    if (includeMembers) {
+      queryOptions.include.push({ 
+        model: BrandMember,
+        include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }] 
+      });
+    }
 
     const brand = await Brand.findByPk(brandId, queryOptions);
     
@@ -47,7 +61,8 @@ class BrandService {
       throw new BrandNotFoundError();
     }
 
-    return brand;
+    // Return formatted response with pre-signed logo URL
+    return await createBrandResponse(brand);
   }
 
   /**
@@ -60,21 +75,37 @@ class BrandService {
       throw new ValidationError('Название бренда обязательно');
     }
 
+    // Check if user is already a member of another brand
+    const existingMembership = await BrandMember.findOne({ where: { userId } });
+    if (existingMembership) {
+      throw new ValidationError('Вы уже состоите в бренде. Сначала покиньте текущий бренд.');
+    }
+
     // Check if brand with this name already exists
     const existingBrand = await Brand.findOne({ where: { name } });
     if (existingBrand) {
       throw new BrandAlreadyExistsError(name);
     }
 
-    const logo = handleFileUpload({ file }, '/logos/default.png');
-
     const t = await sequelize.transaction();
     try {
-      // Create brand
+      // Cancel all pending invites/requests for this user
+      await BrandInvite.update(
+        { status: 'cancelled' },
+        { 
+          where: { 
+            userId, 
+            status: 'pending' 
+          },
+          transaction: t 
+        }
+      );
+
+      // Create brand first to get ID
       const brand = await Brand.create({
         name,
         description,
-        logo,
+        logo: '/logos/default.png', // Temporary, will update if file provided
         creatorId: userId,
         reputation: 0,
         profitability: 0,
@@ -91,6 +122,31 @@ class BrandService {
 
       await t.commit();
       
+      // Upload logo to S3 after brand created (to have brandId)
+      if (file) {
+        const s3Key = await handleFileUpload({ file }, brand.logo, brand.id);
+        await brand.update({ logo: s3Key });
+        // Reload brand with logoFile association
+        await brand.reload({
+          include: [
+            {
+              association: 'logoFile',
+              required: false
+            }
+          ]
+        });
+      } else {
+        // Reload with logoFile association even if no file uploaded
+        await brand.reload({
+          include: [
+            {
+              association: 'logoFile',
+              required: false
+            }
+          ]
+        });
+      }
+      
       return await createBrandResponse(brand);
     } catch (error) {
       await t.rollback();
@@ -102,7 +158,12 @@ class BrandService {
    * Update brand
    */
   static async updateBrand(brandId, userId, data, file = null) {
-    const brand = await this.getBrandById(brandId, { includeMembers: false });
+    // Get raw Sequelize instance (not formatted response)
+    const brand = await Brand.findByPk(brandId);
+    
+    if (!brand) {
+      throw new BrandNotFoundError();
+    }
 
     // Check permissions
     const member = await BrandMember.findOne({
@@ -126,11 +187,34 @@ class BrandService {
     if (profitability !== undefined) updateData.profitability = profitability;
     if (innovation !== undefined) updateData.innovation = innovation;
 
-    if (file) {
-      updateData.logo = handleFileUpload({ file }, brand.logo);
-    }
-
+    // Update brand fields first
     await brand.update(updateData);
+
+    // Upload logo to S3 if provided
+    if (file) {
+      const s3Key = await handleFileUpload({ file }, brand.logo, brand.id);
+      await brand.update({ logo: s3Key });
+      // Reload brand with logoFile association
+      await brand.reload({
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
+      });
+    } else {
+      // Reload with logoFile association even if no file uploaded
+      await brand.reload({
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
+      });
+    }
+    
     return await createBrandResponse(brand);
   }
 
@@ -138,7 +222,12 @@ class BrandService {
    * Delete brand (disband)
    */
   static async deleteBrand(brandId, userId) {
-    const brand = await this.getBrandById(brandId, { includeMembers: false });
+    // Get raw Sequelize instance (not formatted response)
+    const brand = await Brand.findByPk(brandId);
+    
+    if (!brand) {
+      throw new BrandNotFoundError();
+    }
 
     if (brand.creatorId !== userId) {
       throw new InsufficientPermissionsError('У вас нет прав для удаления этого бренда');
@@ -146,8 +235,8 @@ class BrandService {
 
     const t = await sequelize.transaction();
     try {
-      // Delete logo file
-      deleteLogo(brand.logo);
+      // Delete logo file from S3
+      await deleteLogo(brand.logo, brand.id);
 
       // Delete all related data
       await Promise.all([
@@ -171,20 +260,34 @@ class BrandService {
       where: { userId },
       include: [{ 
         model: Brand, 
-        attributes: ['id', 'name', 'description', 'logo', 'creatorId', 'level', 'experience', 'reputation', 'profitability', 'innovation', 'maxMembers'] 
+        attributes: ['id', 'name', 'description', 'logo', 'creatorId', 'level', 'experience', 'reputation', 'profitability', 'innovation', 'maxMembers'],
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
       }]
     });
 
-    return await Promise.all(
+    const brands = await Promise.all(
       brandMembers.map(member => createBrandResponse(member.Brand, member.role))
     );
+    
+    // Filter out null values (in case of errors)
+    return brands.filter(brand => brand !== null);
   }
 
   /**
    * Get brand stats
    */
   static async getBrandStats(brandId) {
-    const brand = await this.getBrandById(brandId, { includeMembers: false });
+    // Get raw Sequelize instance (not formatted response)
+    const brand = await Brand.findByPk(brandId);
+    
+    if (!brand) {
+      throw new BrandNotFoundError();
+    }
 
     // Calculate real members count from database
     const totalMembers = await BrandMember.count({

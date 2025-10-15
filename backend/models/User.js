@@ -118,4 +118,50 @@ const User = sequelize.define('User', {
   underscored: false,
 });
 
+// S3 File associations (added for S3 storage migration)
+User.associate = (models) => {
+  // Virtual field for S3-stored avatar
+  // Note: Keep old 'avatar' field for backward compatibility during migration
+  User.hasOne(models.File, {
+    foreignKey: 'ownerId',
+    as: 'avatarFile',
+    scope: {
+      ownerType: 'user',
+      category: 'avatars'
+    }
+  });
+};
+
+// Helper method to get avatar URL (S3 or legacy)
+// @deprecated Use getAvatarS3Key() and generate pre-signed URL separately
+User.prototype.getAvatarUrl = function() {
+  // Prefer S3 avatar if available
+  if (this.avatarFile && this.avatarFile.s3Url) {
+    return this.avatarFile.s3Url;
+  }
+  // Fallback to legacy avatar field
+  return this.avatar || '/avatars/default.png';
+};
+
+// Get avatar S3 key for pre-signed URL generation
+User.prototype.getAvatarS3Key = function() {
+  if (this.avatarFile && this.avatarFile.s3Key) {
+    return this.avatarFile.s3Key;
+  }
+  return null;
+};
+
+// Get pre-signed avatar URL (async)
+User.prototype.getAvatarPresignedUrl = async function(expiresIn = 3600) {
+  const S3StorageService = require('../services/storage/S3StorageService');
+  const s3Key = this.getAvatarS3Key();
+  
+  if (s3Key) {
+    return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
+  }
+  
+  // Fallback to legacy avatar
+  return this.avatar || '/avatars/default.png';
+};
+
 module.exports = User;

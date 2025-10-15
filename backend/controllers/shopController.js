@@ -1,6 +1,29 @@
-const { Shop, Item, User, Transaction, sequelize } = require('../models');
+const { Shop, Item, User, Transaction, File, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const { createInvoiceLink } = require('../utils/telegramBot');
+
+/**
+ * Helper: Format Item with pre-signed URLs
+ */
+async function formatItemWithUrls(item) {
+  const itemData = item.toJSON ? item.toJSON() : item;
+  
+  // Generate pre-signed URLs for model and image
+  try {
+    if (item.getModelPresignedUrl) {
+      itemData.modelUrl = await item.getModelPresignedUrl();
+    }
+    if (item.getImagePresignedUrl) {
+      const imageUrl = await item.getImagePresignedUrl();
+      itemData.images = imageUrl ? [imageUrl] : [];
+      itemData.image = imageUrl; // For backward compatibility
+    }
+  } catch (error) {
+    console.error('Error generating pre-signed URLs for item:', item.id, error.message);
+  }
+  
+  return itemData;
+}
 
 const updateShop = async () => {
   try {
@@ -61,30 +84,37 @@ const updateShop = async () => {
 const getShopItems = async (req, res) => {
     try {
         const items = await Shop.findAll({
-            include: [{ model: Item, as: 'item' }]
+            include: [{ 
+                model: Item, 
+                as: 'item',
+                include: [
+                    { model: File, as: 'modelFile', required: false },
+                    { model: File, as: 'imageFile', required: false }
+                ]
+            }]
         });
         
         // Преобразуем данные для удобства использования во frontend
-        const formattedItems = items.map(shopItem => ({
-            id: shopItem.id,
-            itemId: shopItem.itemId,
-            priceType: shopItem.priceType,
-            price: shopItem.price,
-            isActive: shopItem.isActive,
-            addedAt: shopItem.addedAt,
-            lastUpdated: shopItem.lastUpdated,
-            sortOrder: shopItem.sortOrder,
-            // Вложенный объект item
-            item: shopItem.item ? {
-                id: shopItem.item.id,
-                name: shopItem.item.name,
-                description: shopItem.item.description,
-                image: shopItem.item.image,
-                rarity: shopItem.item.rarity,
-                type: shopItem.item.type,
-                slot: shopItem.item.slot,
-                stats: shopItem.item.stats
-            } : null
+        const formattedItems = await Promise.all(items.map(async (shopItem) => {
+            let itemData = null;
+            
+            if (shopItem.item) {
+                // Get pre-signed URLs for item
+                itemData = await formatItemWithUrls(shopItem.item);
+            }
+            
+            return {
+                id: shopItem.id,
+                itemId: shopItem.itemId,
+                priceType: shopItem.priceType,
+                price: shopItem.price,
+                isActive: shopItem.isActive,
+                addedAt: shopItem.addedAt,
+                lastUpdated: shopItem.lastUpdated,
+                sortOrder: shopItem.sortOrder,
+                // Вложенный объект item с pre-signed URLs
+                item: itemData
+            };
         }));
         
         res.json(formattedItems);

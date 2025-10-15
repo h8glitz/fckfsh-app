@@ -24,6 +24,11 @@ const NewsView = require('./NewsView');
 const Referral = require('./Referral');
 const Shop = require('./Shop');
 
+// S3 Storage models (added for S3 migration)
+const File = require('./File');
+const MigrationCheckpoint = require('./MigrationCheckpoint');
+const FileQueue = require('./FileQueue');
+
 // Связи между User и Brand через BrandMember
 User.belongsToMany(Brand, { through: BrandMember, foreignKey: 'userId' });
 Brand.belongsToMany(User, { through: BrandMember, foreignKey: 'brandId' });
@@ -151,6 +156,22 @@ ShowParticipation.belongsTo(Show, { foreignKey: 'showId' });
 Shop.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
 Item.hasMany(Shop, { foreignKey: 'itemId' });
 
+// S3 File associations (call associate methods)
+const models = {
+  User, Brand, News, Item, File, MigrationCheckpoint, FileQueue,
+  BrandMember, BrandInvite, NewsNoApprove, UserItem, Exchange, Transaction,
+  ItemHistory, Trade, TradeItem, Comment, NewsLike, Show, ShowParticipation,
+  ShowStage, NewsView, Referral, Shop
+};
+
+// Initialize S3 file associations
+if (User.associate) User.associate(models);
+if (Brand.associate) Brand.associate(models);
+if (News.associate) News.associate(models);
+if (Item.associate) Item.associate(models);
+if (Show.associate) Show.associate(models);
+if (File.associate) File.associate(models);
+
 module.exports = {
   User,
   Brand,
@@ -176,5 +197,11 @@ module.exports = {
   NewsView,
   Referral,
   Shop,
+  
+  // S3 Storage models
+  File,
+  MigrationCheckpoint,
+  FileQueue,
+  
   sequelize
 };

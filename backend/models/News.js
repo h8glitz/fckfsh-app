@@ -48,4 +48,50 @@ const News = sequelize.define('News', {
   }
 });
 
+// S3 File associations (added for S3 storage migration)
+News.associate = (models) => {
+  // Virtual field for S3-stored image
+  // Note: Keep old 'image' field for backward compatibility during migration
+  News.hasOne(models.File, {
+    foreignKey: 'ownerId',
+    as: 'imageFile',
+    scope: {
+      ownerType: 'news',
+      category: 'news'
+    }
+  });
+};
+
+// Helper method to get image URL (S3 or legacy)
+// @deprecated Use getImageS3Key() and generate pre-signed URL separately
+News.prototype.getImageUrl = function() {
+  // Prefer S3 image if available
+  if (this.imageFile && this.imageFile.s3Url) {
+    return this.imageFile.s3Url;
+  }
+  // Fallback to legacy image field
+  return this.image;
+};
+
+// Get image S3 key for pre-signed URL generation
+News.prototype.getImageS3Key = function() {
+  if (this.imageFile && this.imageFile.s3Key) {
+    return this.imageFile.s3Key;
+  }
+  return null;
+};
+
+// Get pre-signed image URL (async)
+News.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
+  const S3StorageService = require('../services/storage/S3StorageService');
+  const s3Key = this.getImageS3Key();
+  
+  if (s3Key) {
+    return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
+  }
+  
+  // Fallback to legacy image
+  return this.image;
+};
+
 module.exports = News; 

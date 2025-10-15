@@ -165,8 +165,11 @@ export const ShopPage: React.FC = () => {
           const itemData = shopItem.item;
           if (!itemData) return;
 
-          let imageUrl = itemData.image;
-          if (imageUrl && !imageUrl.startsWith('/icons/')) {
+          // Use pre-signed URL from S3 or fallback to local path
+          let imageUrl = itemData.image || (itemData.images && itemData.images[0]);
+          
+          // Don't modify if it's already a full URL (pre-signed S3 URL)
+          if (imageUrl && !imageUrl.startsWith('http') && !imageUrl.startsWith('/icons/')) {
             imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
           }
 

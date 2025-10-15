@@ -1131,11 +1131,39 @@ export const preloadService = {
   // Кэш загруженных моделей (для использования между вызовами)
   modelCache: {},
   babylonObjects: {},
+  sceneUrl: null, // Кэш для Scene.glb URL
   
   // Установка колбэков для управления кэшем из контекста
   setContextCallbacks(addModel, setAvatarData) {
     this.addLoadedModelToContext = addModel;
     this.setAvatarModelData = setAvatarData;
+  },
+  
+  // Получение URL Scene.glb из S3
+  getSceneUrl: async () => {
+    if (preloadService.sceneUrl) {
+      console.log('[preloadService] Returning cached Scene.glb URL:', preloadService.sceneUrl);
+      return preloadService.sceneUrl;
+    }
+    
+    try {
+      console.log('[preloadService] Fetching Scene.glb from /api/files/system/Scene.glb');
+      const fileData = await fileService.getSystemFile('Scene.glb');
+      console.log('[preloadService] Got Scene.glb response:', fileData);
+      
+      if (fileData && fileData.url) {
+        preloadService.sceneUrl = fileData.url;
+        console.log('[preloadService] Cached Scene.glb URL:', preloadService.sceneUrl);
+        return preloadService.sceneUrl;
+      } else {
+        console.error('[preloadService] Invalid response from fileService:', fileData);
+        throw new Error('Invalid response from fileService.getSystemFile');
+      }
+    } catch (error) {
+      console.error('[preloadService] Failed to get Scene.glb URL from S3:', error);
+      // Don't use local fallback - all files are in S3 now
+      throw error;
+    }
   },
   
   // Функция для получения списка доступных 3D-моделей
@@ -1148,10 +1176,11 @@ export const preloadService = {
       return await response.json();
     } catch (error) {
       console.warn('Эндпоинт списка моделей недоступен, используем базовый набор', error);
-      // Возвращаем хотя бы базовую модель при ошибке
+      // Получаем Scene.glb URL из S3
+      const sceneUrl = await preloadService.getSceneUrl();
       return { 
         models: [
-          { path: '/3D/Scene.glb', type: 'model', priority: 100 }
+          { path: sceneUrl, type: 'model', priority: 100 }
           // Не включаем SVG, так как они должны загружаться отдельно
         ],
         error: true
@@ -1263,7 +1292,9 @@ export const preloadService = {
                 };
                 
                 // Если это основная модель аватара, сохраняем её отдельно
-                if (modelPath === '/3D/Scene.glb' && preloadService.setAvatarModelData) {
+                // Проверяем по имени файла (работает и с S3 URL и с локальным путём)
+                const isSceneModel = modelPath.includes('Scene.glb');
+                if (isSceneModel && preloadService.setAvatarModelData) {
                   preloadService.setAvatarModelData(loadedMeshes, loadedSkeletons, scene);
                   // Сохраняем сцену для использования в будущем
                   preloadService.babylonObjects.scene = scene;
@@ -1535,6 +1566,30 @@ export const telegramStarsService = {
   }
 };
 
+// Сервис для работы с файлами (S3)
+export const fileService = {
+  // Получение системного файла (Scene.glb и др.)
+  getSystemFile: async (filename) => {
+    try {
+      const apiUrl = `${API_BASE_URL}/files/system/${filename}`;
+      console.log('[fileService] Fetching system file from:', apiUrl);
+      
+      const response = await fetch(apiUrl);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch system file: ${filename} (status: ${response.status})`);
+      }
+      const data = await response.json();
+      console.log('[fileService] Got response:', data);
+      
+      return data.success ? data.data : null;
+    } catch (error) {
+      console.error('[fileService] Error fetching system file:', error);
+      // Don't use fallback - all files are in S3 now
+      throw error;
+    }
+  }
+};
+
 // Экспортируем все сервисы
 export const api = {
   authService,
@@ -1546,7 +1601,8 @@ export const api = {
   tradeService,
   userService,
   adminService,
-  telegramStarsService
+  telegramStarsService,
+  fileService
 };
 
 // Экспорт по умолчанию для обратной совместимости

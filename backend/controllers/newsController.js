@@ -1,7 +1,37 @@
-const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView } = require('../models');
+const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView, File } = require('../models');
 const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
+const S3StorageService = require('../services/storage/S3StorageService');
+
+/**
+ * Helper: Upload news image to S3
+ */
+async function uploadNewsImageToS3(fileBuffer, originalName, newsId) {
+  const mimeType = require('mime-types').lookup(originalName) || 'image/jpeg';
+  
+  const { s3Key, size } = await S3StorageService.upload(fileBuffer, {
+    category: 'news',
+    fileName: originalName,
+    mimeType,
+  });
+
+  await File.create({
+    category: 'news',
+    originalName,
+    storedName: s3Key.split('/').pop(),
+    mimeType,
+    size,
+    s3Key,
+    s3Url: null, // No public URL for private buckets
+    migratedAt: new Date(),
+    s3Verified: true,
+    ownerType: 'news',
+    ownerId: newsId,
+  });
+
+  return s3Key;
+}
 
 // Получение всех одобренных новостей
 exports.getAllNews = async (req, res) => {
@@ -170,23 +200,21 @@ exports.createNews = async (req, res) => {
       }
     }
     
-    // Обработка загруженного изображения
-    if (req.file) {
-      // Путь должен соответствовать тому, как настроена раздача статики в server.js
-      // app.use('/uploads', express.static('uploads'));
-      // Файлы из uploadMiddleware сохраняются в 'uploads/news'
-      imagePath = `/uploads/news/${req.file.filename}`;
-    }
-    
-    // Создание новости на модерации
+    // Создание новости на модерации (image will be uploaded after)
     const newsItem = await NewsNoApprove.create({
       title,
       content,
-      image: imagePath,
+      image: null,
       createdBy: userId,
       brandId: brandId || null,
       status: 'pending'
     });
+
+    // Upload image to S3 if provided
+    if (req.file) {
+      await uploadNewsImageToS3(req.file.buffer, req.file.originalname, newsItem.id);
+      // Note: image URL is now stored in File table, accessed via news.imageFile association
+    }
     
     res.status(201).json({
       message: 'Новость отправлена на модерацию',
@@ -620,18 +648,12 @@ exports.submitNewsForApproval = async (req, res) => {
   try {
     const { title, content, source, sourceUrl, category, brandId, importanceLevel } = req.body;
     const createdBy = req.body.createdBy || null;
-    let image = null;
 
-    // Обработка загрузки изображения
-    if (req.file) {
-      image = `/news/images/${req.file.filename}`;
-    }
-
-    // Создание неподтвержденной новости
+    // Создание неподтвержденной новости (image will be uploaded after)
     const newsNoApprove = await NewsNoApprove.create({
       title,
       content,
-      image,
+      image: null,
       source,
       sourceUrl,
       category,
@@ -639,6 +661,12 @@ exports.submitNewsForApproval = async (req, res) => {
       importanceLevel: importanceLevel || 0,
       createdBy
     });
+
+    // Upload image to S3 if provided
+    if (req.file) {
+      await uploadNewsImageToS3(req.file.buffer, req.file.originalname, newsNoApprove.id);
+      // Note: image URL is now stored in File table, accessed via news.imageFile association
+    }
 
     res.status(201).json({
       message: 'Новость успешно отправлена на модерацию',
@@ -756,15 +784,23 @@ exports.updateNewsNoApprove = async (req, res) => {
     if (content) updateData.content = content;
     if (brandId !== undefined) updateData.brandId = brandId || null;
     
-    // Обработка загруженного изображения
+    // Обработка загруженного изображения (S3)
     if (req.file) {
-      // Удаляем старое изображение, если оно есть и это не внешняя ссылка
-      if (newsItem.image && !newsItem.image.startsWith('http') && fs.existsSync(path.join(__dirname, '..', newsItem.image))) {
-        fs.unlinkSync(path.join(__dirname, '..', newsItem.image));
+      // Delete old image from File table
+      if (newsItem.image) {
+        await File.destroy({
+          where: { ownerType: 'news', ownerId: newsItem.id, category: 'news' }
+        });
+
+        // Remove old local file if exists (backward compatibility)
+        if (!newsItem.image.startsWith('http') && fs.existsSync(path.join(__dirname, '..', newsItem.image))) {
+          fs.unlinkSync(path.join(__dirname, '..', newsItem.image));
+        }
       }
       
-      // Сохраняем новое изображение
-      updateData.image = `/uploads/news/${req.file.filename}`;
+      // Upload to S3
+      await uploadNewsImageToS3(req.file.buffer, req.file.originalname, newsItem.id);
+      // Note: image URL is now stored in File table, accessed via news.imageFile association
     }
     
     // Обновление новости

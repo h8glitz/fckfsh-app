@@ -1,9 +1,64 @@
-const { Item, UserItem, ItemHistory, User, Transaction } = require('../models');
+const { Item, UserItem, ItemHistory, User, Transaction, File } = require('../models');
 const sequelize = require('../config/db');
 const fs = require('fs');
 const path = require('path');
 const { calculateReferralEarnings } = require('./referralController');
 const { Op } = require('sequelize');
+const S3StorageService = require('../services/storage/S3StorageService');
+
+/**
+ * Helper: Format Item with pre-signed URLs
+ */
+async function formatItemWithUrls(item) {
+  const itemData = item.toJSON ? item.toJSON() : item;
+  
+  // Generate pre-signed URLs for model and image
+  try {
+    if (item.getModelPresignedUrl) {
+      itemData.modelUrl = await item.getModelPresignedUrl();
+    }
+    if (item.getImagePresignedUrl) {
+      const imageUrl = await item.getImagePresignedUrl();
+      itemData.images = imageUrl ? [imageUrl] : [];
+    }
+  } catch (error) {
+    console.error('Error generating pre-signed URLs for item:', item.id, error.message);
+  }
+  
+  return itemData;
+}
+
+/**
+ * Helper: Upload file to S3 and create File record
+ */
+async function uploadToS3(fileBuffer, originalName, category, itemId) {
+  const mimeType = originalName.endsWith('.glb') ? 'model/gltf-binary' : 
+                   require('mime-types').lookup(originalName) || 'application/octet-stream';
+  
+  // Upload to S3
+  const { s3Key, size } = await S3StorageService.upload(fileBuffer, {
+    category,
+    fileName: originalName,
+    mimeType,
+  });
+
+  // Create File record
+  await File.create({
+    category,
+    originalName,
+    storedName: s3Key.split('/').pop(),
+    mimeType,
+    size,
+    s3Key,
+    s3Url: null, // No public URL for private buckets
+    migratedAt: new Date(),
+    s3Verified: true,
+    ownerType: 'item',
+    ownerId: itemId,
+  });
+
+  return s3Key;
+}
 
 // Получение всех предметов
 exports.getAllItems = async (req, res) => {
@@ -29,11 +84,18 @@ exports.getAllItems = async (req, res) => {
       where,
       limit: parseInt(limit),
       offset: parseInt(offset),
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
+      include: [
+        { model: File, as: 'modelFile', required: false },
+        { model: File, as: 'imageFile', required: false }
+      ]
     });
 
+    // Format items with pre-signed URLs
+    const formattedItems = await Promise.all(items.map(item => formatItemWithUrls(item)));
+
     res.status(200).json({
-      items,
+      items: formattedItems,
       totalItems: count,
       totalPages: Math.ceil(count / limit),
       currentPage: parseInt(page)
@@ -48,13 +110,21 @@ exports.getAllItems = async (req, res) => {
 exports.getItemById = async (req, res) => {
   try {
     const { id } = req.params;
-    const item = await Item.findByPk(id);
+    const item = await Item.findByPk(id, {
+      include: [
+        { model: File, as: 'modelFile', required: false },
+        { model: File, as: 'imageFile', required: false }
+      ]
+    });
 
     if (!item) {
       return res.status(404).json({ message: 'Предмет не найден' });
     }
 
-    res.status(200).json(item);
+    // Format item with pre-signed URLs
+    const formattedItem = await formatItemWithUrls(item);
+
+    res.status(200).json(formattedItem);
   } catch (error) {
     console.error('Ошибка при получении предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении предмета' });
@@ -91,8 +161,8 @@ exports.createItem = async (req, res) => {
       where: { name: name.trim() },
       defaults: {
         description: description ? description.trim() : null,
-        image: req.files && req.files.image ? `/uploads/items/images/${req.files.image[0].filename}` : null,
-        model3d: req.files && req.files.model3d ? `/uploads/items/models/${req.files.model3d[0].filename}` : null,
+        image: null, // Will be set after S3 upload
+        model3d: null, // Will be set after S3 upload
         type,
         slot,
         rarity,
@@ -107,6 +177,43 @@ exports.createItem = async (req, res) => {
     if (!created) {
       return res.status(400).json({ message: 'Предмет с таким названием уже существует' });
     }
+
+    // Upload files to S3
+    if (req.files) {
+      if (req.files.image && req.files.image[0]) {
+        await uploadToS3(
+          req.files.image[0].buffer,
+          req.files.image[0].originalname,
+          'item_images',
+          item.id
+        );
+        // Note: image URL is now stored in File table, accessed via item.imageFile association
+      }
+
+      if (req.files.model3d && req.files.model3d[0]) {
+        await uploadToS3(
+          req.files.model3d[0].buffer,
+          req.files.model3d[0].originalname,
+          'item_models',
+          item.id
+        );
+        // Note: model URL is now stored in File table, accessed via item.modelFile association
+      }
+    }
+    
+    // Reload item with file associations
+    await item.reload({
+      include: [
+        {
+          association: 'imageFile',
+          required: false
+        },
+        {
+          association: 'modelFile',
+          required: false
+        }
+      ]
+    });
 
     res.status(201).json({
       message: 'Предмет успешно создан',
@@ -142,32 +249,54 @@ exports.updateItem = async (req, res) => {
       return res.status(404).json({ message: 'Предмет не найден' });
     }
 
-    // Обработка загрузки изображения
-    if (req.files && req.files.image) {
-      // Удаление старого изображения
+    // Обработка загрузки изображения (S3)
+    if (req.files && req.files.image && req.files.image[0]) {
+      // Delete old image from File table (S3 file will remain for 7 days as per migration policy)
       if (item.image) {
+        await File.destroy({
+          where: { ownerType: 'item', ownerId: item.id, category: 'item_images' }
+        });
+        
+        // Remove old local file if exists (backward compatibility)
         const oldImagePath = path.join(__dirname, '../uploads', item.image);
         if (fs.existsSync(oldImagePath)) {
           fs.unlinkSync(oldImagePath);
         }
       }
       
-      const imageFile = req.files.image[0];
-      item.image = `/uploads/items/images/${imageFile.filename}`;
+      // Upload new image to S3
+      await uploadToS3(
+        req.files.image[0].buffer,
+        req.files.image[0].originalname,
+        'item_images',
+        item.id
+      );
+      // Note: image URL is now stored in File table, accessed via item.imageFile association
     }
 
-    // Обработка загрузки 3D-модели
-    if (req.files && req.files.model3d) {
-      // Удаление старой модели
+    // Обработка загрузки 3D-модели (S3)
+    if (req.files && req.files.model3d && req.files.model3d[0]) {
+      // Delete old model from File table
       if (item.model3d) {
+        await File.destroy({
+          where: { ownerType: 'item', ownerId: item.id, category: 'item_models' }
+        });
+        
+        // Remove old local file if exists (backward compatibility)
         const oldModelPath = path.join(__dirname, '../uploads', item.model3d);
         if (fs.existsSync(oldModelPath)) {
           fs.unlinkSync(oldModelPath);
         }
       }
       
-      const modelFile = req.files.model3d[0];
-      item.model3d = `/uploads/items/models/${modelFile.filename}`;
+      // Upload new model to S3
+      await uploadToS3(
+        req.files.model3d[0].buffer,
+        req.files.model3d[0].originalname,
+        'item_models',
+        item.id
+      );
+      // Note: model URL is now stored in File table, accessed via item.modelFile association
     }
 
     // Обновление остальных полей
@@ -215,7 +344,23 @@ exports.deleteItem = async (req, res) => {
       return res.status(404).json({ message: 'Предмет не найден' });
     }
 
-    // Удаление файлов изображения и 3D-модели
+    // Удаление файлов из S3 и File table
+    const files = await File.findAll({
+      where: { ownerType: 'item', ownerId: item.id }
+    });
+
+    for (const file of files) {
+      if (file.s3Key) {
+        try {
+          await S3StorageService.delete(file.s3Key);
+        } catch (error) {
+          console.error(`Failed to delete S3 file: ${file.s3Key}`, error);
+        }
+      }
+      await file.destroy();
+    }
+
+    // Удаление старых локальных файлов (backward compatibility)
     if (item.image) {
       const imagePath = path.join(__dirname, '../uploads', item.image);
       if (fs.existsSync(imagePath)) {
@@ -393,7 +538,9 @@ exports.getUserItems = async (req, res) => {
           {
             model: Brand,
             attributes: ['id', 'name', 'logo']
-          }
+          },
+          { model: File, as: 'modelFile', required: false },
+          { model: File, as: 'imageFile', required: false }
         ]
       }
     ];
@@ -410,14 +557,21 @@ exports.getUserItems = async (req, res) => {
       order: [['acquiredAt', 'DESC']]
     });
 
-    // Преобразование результатов для более удобного использования на клиенте
-    const formattedItems = userItems.map(userItem => ({
-      id: userItem.id,
-      itemId: userItem.itemId,
-      isEquipped: userItem.isEquipped,
-      quantity: userItem.quantity,
-      acquiredAt: userItem.acquiredAt,
-      item: userItem.Item
+    // Преобразование результатов для более удобного использования на клиенте с pre-signed URLs
+    const formattedItems = await Promise.all(userItems.map(async (userItem) => {
+      let itemData = userItem.Item;
+      if (userItem.Item) {
+        itemData = await formatItemWithUrls(userItem.Item);
+      }
+      
+      return {
+        id: userItem.id,
+        itemId: userItem.itemId,
+        isEquipped: userItem.isEquipped,
+        quantity: userItem.quantity,
+        acquiredAt: userItem.acquiredAt,
+        item: itemData
+      };
     }));
 
     res.status(200).json(formattedItems);

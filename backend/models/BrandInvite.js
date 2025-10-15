@@ -20,11 +20,15 @@ const BrandInvite = sequelize.define('BrandInvite', {
     allowNull: false,
   },
   status: {
-    type: DataTypes.ENUM('pending', 'accepted', 'rejected'),
+    type: DataTypes.ENUM('pending', 'accepted', 'rejected', 'cancelled', 'expired'),
     defaultValue: 'pending',
   },
   message: {
     type: DataTypes.TEXT,
+  },
+  expiresAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
   },
   createdAt: {
     type: DataTypes.DATE,

@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
-// Создание директорий для загрузки, если они не существуют
+// Создание директорий для загрузки, если они не существуют (для обратной совместимости)
 const createUploadDirectories = () => {
   const directories = [
     'uploads',
@@ -26,35 +26,8 @@ const createUploadDirectories = () => {
 // Создание директорий при запуске
 createUploadDirectories();
 
-// Конфигурация хранилища
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    let uploadDir = 'uploads';
-    
-    // Определение директории в зависимости от типа файла
-    if (file.fieldname === 'avatar') {
-      uploadDir = 'uploads/avatars';
-    } else if (file.fieldname === 'logo') {
-      uploadDir = 'uploads/logos';
-    } else if (file.fieldname === 'image') {
-      if (req.baseUrl.includes('news')) {
-        uploadDir = 'uploads/news';
-      } else {
-        uploadDir = 'uploads/items/images';
-      }
-    } else if (file.fieldname === 'model3d') {
-      uploadDir = 'uploads/items/models';
-    }
-    
-    cb(null, path.join(__dirname, '..', uploadDir));
-  },
-  filename: (req, file, cb) => {
-    // Генерация уникального имени файла
-    const uniqueSuffix = crypto.randomBytes(16).toString('hex');
-    const fileExtension = path.extname(file.originalname);
-    cb(null, `${Date.now()}-${uniqueSuffix}${fileExtension}`);
-  }
-});
+// UPDATED: Use memory storage for S3 uploads (no temp files)
+const storage = multer.memoryStorage();
 
 // Фильтр файлов
 const fileFilter = (req, file, cb) => {
@@ -86,7 +59,7 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10 МБ
+    fileSize: 50 * 1024 * 1024 // 50 МБ (updated for S3 migration)
   }
 });
 

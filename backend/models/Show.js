@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
+const S3StorageService = require('../services/storage/S3StorageService');
 
 const Show = sequelize.define('Show', {
   id: {
@@ -48,9 +49,25 @@ const Show = sequelize.define('Show', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  backgroundImageFileId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+    references: {
+      model: 'files',
+      key: 'id'
+    }
+  },
   brandIcon: {
     type: DataTypes.STRING,
     allowNull: true,
+  },
+  brandIconFileId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+    references: {
+      model: 'files',
+      key: 'id'
+    }
   },
   isActive: {
     type: DataTypes.BOOLEAN,
@@ -68,5 +85,66 @@ const Show = sequelize.define('Show', {
   timestamps: true,
   underscored: false,
 });
+
+/**
+ * Instance methods for S3 pre-signed URLs
+ */
+
+// Background Image
+Show.prototype.getBackgroundImageS3Key = function() {
+  return this.backgroundImageFileId ? this.backgroundImageFile?.s3Key : null;
+};
+
+Show.prototype.getBackgroundImagePresignedUrl = async function(expiresIn = 3600) {
+  const s3Key = this.getBackgroundImageS3Key();
+  if (!s3Key) {
+    // Fallback to legacy backgroundImage if no S3 key
+    return this.backgroundImage;
+  }
+  try {
+    return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
+  } catch (error) {
+    console.error('Error generating background image pre-signed URL:', error);
+    return this.backgroundImage; // Fallback to legacy URL
+  }
+};
+
+// Brand Icon
+Show.prototype.getBrandIconS3Key = function() {
+  return this.brandIconFileId ? this.brandIconFile?.s3Key : null;
+};
+
+Show.prototype.getBrandIconPresignedUrl = async function(expiresIn = 3600) {
+  const s3Key = this.getBrandIconS3Key();
+  if (!s3Key) {
+    // Fallback to legacy brandIcon if no S3 key
+    return this.brandIcon;
+  }
+  try {
+    return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
+  } catch (error) {
+    console.error('Error generating brand icon pre-signed URL:', error);
+    return this.brandIcon; // Fallback to legacy URL
+  }
+};
+
+/**
+ * Static method for associations
+ */
+Show.associate = function(models) {
+  // Background Image file association
+  Show.belongsTo(models.File, {
+    foreignKey: 'backgroundImageFileId',
+    as: 'backgroundImageFile',
+    constraints: false
+  });
+  
+  // Brand Icon file association
+  Show.belongsTo(models.File, {
+    foreignKey: 'brandIconFileId',
+    as: 'brandIconFile',
+    constraints: false
+  });
+};
 
 module.exports = Show;

@@ -69,7 +69,10 @@ export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoading
       setMessage(LOADING_MESSAGES.MODELS);
       
       // Упрощаем список моделей для предварительной загрузки
-      const modelsList = ['/3D/Scene.glb']; // Только базовая модель
+      // Get Scene.glb URL from S3
+      // @ts-ignore - getSceneUrl is a new method
+      const sceneUrl = await preloadService.getSceneUrl();
+      const modelsList = [sceneUrl]; // Базовая модель из S3 или fallback
       
       // Запускаем предварительную загрузку через сервис
       await preloadService.preloadModels(

@@ -1,10 +1,11 @@
-const { User, Referral } = require('../models');
+const { User, Referral, File } = require('../models');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { getJwtSecret } = require('../utils/jwtHelper');
+const S3StorageService = require('../services/storage/S3StorageService');
 
 // Вспомогательные функции
-const createUserResponse = (user) => {
+const createUserResponse = async (user) => {
   const userData = {
     id: user.id,
     telegramId: user.telegramId,
@@ -20,10 +21,21 @@ const createUserResponse = (user) => {
   };
   
   // Добавляем опциональные поля
-  if (user.avatar) userData.avatar = user.avatar;
   if (user.donate_coins !== undefined) userData.donate_coins = user.donate_coins;
   if (user.experience !== undefined) userData.experience = user.experience;
   if (user.language) userData.language = user.language;
+  
+  // Generate pre-signed URL for avatar (if exists in S3)
+  try {
+    const avatarPresignedUrl = await user.getAvatarPresignedUrl();
+    if (avatarPresignedUrl) {
+      userData.avatar = avatarPresignedUrl;
+    }
+  } catch (error) {
+    console.error('Error generating avatar pre-signed URL:', error);
+    // Fallback to legacy avatar if available
+    if (user.avatar) userData.avatar = user.avatar;
+  }
   
   return userData;
 };
@@ -81,7 +93,14 @@ const handleReferral = async (user, referralCode) => {
 exports.updateProfile = async (req, res) => {
   try {
     const { username } = req.body;
-    const user = await User.findByPk(req.user.id);
+    const user = await User.findByPk(req.user.id, {
+      include: [
+        {
+          association: 'avatarFile',
+          required: false
+        }
+      ]
+    });
     
     if (username && username !== user.username) {
       const existingUser = await User.findOne({
@@ -96,14 +115,52 @@ exports.updateProfile = async (req, res) => {
     }
     
     if (req.file) {
-      user.avatar = `/avatars/${req.file.filename}`;
+      // Delete old avatar from File table
+      if (user.avatar) {
+        await File.destroy({
+          where: { ownerType: 'user', ownerId: user.id, category: 'avatars' }
+        });
+      }
+
+      // Upload to S3
+      const mimeType = require('mime-types').lookup(req.file.originalname) || 'image/png';
+      const { s3Key, size } = await S3StorageService.upload(req.file.buffer, {
+        category: 'avatars',
+        fileName: req.file.originalname,
+        mimeType,
+      });
+
+      // Create File record
+      await File.create({
+        category: 'avatars',
+        originalName: req.file.originalname,
+        storedName: s3Key.split('/').pop(),
+        mimeType,
+        size,
+        s3Key,
+        s3Url: null, // No public URL for private buckets
+        migratedAt: new Date(),
+        s3Verified: true,
+        ownerType: 'user',
+        ownerId: user.id,
+      });
+
+      // Reload user with avatarFile association
+      await user.reload({
+        include: [
+          {
+            association: 'avatarFile',
+            required: false
+          }
+        ]
+      });
     }
     
     await user.save();
     
     res.json({
       message: 'Профиль обновлен',
-      user: createUserResponse(user)
+      user: await createUserResponse(user)
     });
   } catch (error) {
     console.error('Ошибка обновления профиля:', error);
@@ -115,7 +172,13 @@ exports.updateProfile = async (req, res) => {
 exports.getProfile = async (req, res) => {
   try {
     const user = await User.findByPk(req.user.id, {
-      attributes: { exclude: ['password'] }
+      attributes: { exclude: ['password'] },
+      include: [
+        {
+          association: 'avatarFile',
+          required: false
+        }
+      ]
     });
     
     if (!user) {
@@ -134,7 +197,7 @@ exports.getProfile = async (req, res) => {
       console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован.`);
     }
 
-    res.json(createUserResponse(user));
+    res.json(await createUserResponse(user));
   } catch (error) {
     console.error('Ошибка получения профиля:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
@@ -145,7 +208,13 @@ exports.getProfile = async (req, res) => {
 exports.getUserProfile = async (req, res) => {
   try {
     const user = await User.findByPk(req.params.userId, {
-      attributes: ['id', 'username', 'avatar', 'createdAt']
+      attributes: ['id', 'username', 'avatar', 'createdAt'],
+      include: [
+        {
+          association: 'avatarFile',
+          required: false
+        }
+      ]
     });
     
     if (!user) {
@@ -228,7 +297,15 @@ exports.telegramLogin = async (req, res) => {
       return res.status(400).json({ message: 'Telegram ID обязателен' });
     }
     
-    let user = await User.findOne({ where: { telegramId: telegramId.toString() } });
+    let user = await User.findOne({ 
+      where: { telegramId: telegramId.toString() },
+      include: [
+        {
+          association: 'avatarFile',
+          required: false
+        }
+      ]
+    });
     
     if (!user) {
       // Создание нового пользователя
@@ -246,7 +323,15 @@ exports.telegramLogin = async (req, res) => {
         console.log('Новый пользователь создан:', user.id);
       } catch (createError) {
         if (createError.name === 'SequelizeUniqueConstraintError') {
-          user = await User.findOne({ where: { telegramId: telegramId.toString() } });
+          user = await User.findOne({ 
+            where: { telegramId: telegramId.toString() },
+            include: [
+              {
+                association: 'avatarFile',
+                required: false
+              }
+            ]
+          });
           if (!user) {
             return res.status(500).json({ message: 'Ошибка создания пользователя' });
           }
@@ -286,7 +371,7 @@ exports.telegramLogin = async (req, res) => {
       console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при входе.`);
     }
 
-    res.json({ token, user: createUserResponse(user) });
+    res.json({ token, user: await createUserResponse(user) });
   } catch (error) {
     console.error('Ошибка авторизации Telegram:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
@@ -304,7 +389,13 @@ exports.checkTelegramUser = async (req, res) => {
     
     const user = await User.findOne({
       where: { telegramId: telegramId.toString() },
-      attributes: ['id', 'telegramId', 'username', 'avatar', 'role', 'coins', 'level', 'donate_coins', 'experience', 'language', 'isBanned', 'banReason', 'bannedAt', 'banExpiresAt']
+      attributes: ['id', 'telegramId', 'username', 'avatar', 'role', 'coins', 'level', 'donate_coins', 'experience', 'language', 'isBanned', 'banReason', 'bannedAt', 'banExpiresAt'],
+      include: [
+        {
+          association: 'avatarFile',
+          required: false
+        }
+      ]
     });
     
     // Проверяем, истек ли срок бана при проверке пользователя
@@ -319,7 +410,7 @@ exports.checkTelegramUser = async (req, res) => {
       console.log(`Пользователь ${user.username} (ID: ${user.id}) автоматически разблокирован при проверке.`);
     }
 
-    res.json(user ? { exists: true, user: createUserResponse(user) } : { exists: false });
+    res.json(user ? { exists: true, user: await createUserResponse(user) } : { exists: false });
   } catch (error) {
     console.error('Ошибка проверки пользователя:', error);
     res.status(500).json({ message: 'Ошибка сервера' });

@@ -1,5 +1,28 @@
-const { UserItem, Item, User, ItemHistory } = require('../models');
+const { UserItem, Item, User, ItemHistory, File } = require('../models');
 const sequelize = require('../config/db');
+
+/**
+ * Helper: Format Item with pre-signed URLs
+ */
+async function formatItemWithUrls(item) {
+  const itemData = item.toJSON ? item.toJSON() : item;
+  
+  // Generate pre-signed URLs for model and image
+  try {
+    if (item.getModelPresignedUrl) {
+      itemData.modelUrl = await item.getModelPresignedUrl();
+    }
+    if (item.getImagePresignedUrl) {
+      const imageUrl = await item.getImagePresignedUrl();
+      itemData.images = imageUrl ? [imageUrl] : [];
+      itemData.image = imageUrl; // For backward compatibility
+    }
+  } catch (error) {
+    console.error('Error generating pre-signed URLs for item:', item.id, error.message);
+  }
+  
+  return itemData;
+}
 
 // Получение инвентаря пользователя по токену
 exports.getUserInventory = async (req, res) => {
@@ -13,10 +36,28 @@ exports.getUserInventory = async (req, res) => {
      if (rarity) itemWhere.rarity = rarity;
      const userItems = await UserItem.findAll({
        where,
-       include: [{ model: Item, where: Object.keys(itemWhere).length > 0 ? itemWhere : undefined, required: true }],
+       include: [{ 
+         model: Item, 
+         where: Object.keys(itemWhere).length > 0 ? itemWhere : undefined, 
+         required: true,
+         include: [
+           { model: File, as: 'modelFile', required: false },
+           { model: File, as: 'imageFile', required: false }
+         ]
+       }],
        order: [['isEquipped', 'DESC'], [Item, 'rarity', 'DESC'], [Item, 'name', 'ASC']]
      });
-     res.status(200).json(userItems);
+     
+     // Format items with pre-signed URLs
+     const formattedUserItems = await Promise.all(userItems.map(async (userItem) => {
+       const userItemData = userItem.toJSON();
+       if (userItem.Item) {
+         userItemData.Item = await formatItemWithUrls(userItem.Item);
+       }
+       return userItemData;
+     }));
+     
+     res.status(200).json(formattedUserItems);
    } catch (error) {
      console.error('Ошибка при получении инвентаря:', error);
      res.status(500).json({ message: 'Ошибка сервера при получении инвентаря' });
@@ -41,7 +82,11 @@ exports.getUserInventoryByUser = async (req, res) => {
         {
           model: Item,
           where: Object.keys(itemWhere).length > 0 ? itemWhere : undefined,
-          required: true
+          required: true,
+          include: [
+            { model: File, as: 'modelFile', required: false },
+            { model: File, as: 'imageFile', required: false }
+          ]
         }
       ],
       order: [
@@ -50,41 +95,17 @@ exports.getUserInventoryByUser = async (req, res) => {
         [Item, 'name', 'ASC']
       ]
     });
-    res.status(200).json(userItems);
-  } catch (error) {
-    console.error('Ошибка при получении инвентаря другого пользователя:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении инвентаря пользователя' });
-  }
-};
-
-// Получение инвентаря указанного пользователя по userId
-exports.getUserInventoryByUser = async (req, res) => {
-  try {
-    const userId = parseInt(req.params.userId, 10);
-    const { type, rarity, equipped } = req.query;
-    const where = { userId };
-    if (equipped !== undefined) {
-      where.isEquipped = equipped === 'true';
-    }
-    const itemWhere = {};
-    if (type) itemWhere.type = type;
-    if (rarity) itemWhere.rarity = rarity;
-    const userItems = await UserItem.findAll({
-      where,
-      include: [
-        {
-          model: Item,
-          where: Object.keys(itemWhere).length > 0 ? itemWhere : undefined,
-          required: true
-        }
-      ],
-      order: [
-        ['isEquipped', 'DESC'],
-        [Item, 'rarity', 'DESC'],
-        [Item, 'name', 'ASC']
-      ]
-    });
-    res.status(200).json(userItems);
+    
+    // Format items with pre-signed URLs
+    const formattedUserItems = await Promise.all(userItems.map(async (userItem) => {
+      const userItemData = userItem.toJSON();
+      if (userItem.Item) {
+        userItemData.Item = await formatItemWithUrls(userItem.Item);
+      }
+      return userItemData;
+    }));
+    
+    res.status(200).json(formattedUserItems);
   } catch (error) {
     console.error('Ошибка при получении инвентаря другого пользователя:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении инвентаря пользователя' });
@@ -258,33 +279,45 @@ exports.getUserEquippedItems = async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
     
-    // Получение экипированных предметов по слотам
+    // Получение экипированных предметов по слотам с файлами из S3
     const equippedItems = await UserItem.findAll({
       where: {
         userId,
         isEquipped: true
       },
-      include: [Item]
+      include: [{
+        model: Item,
+        include: [
+          { model: File, as: 'modelFile' },
+          { model: File, as: 'imageFile' }
+        ]
+      }]
     });
     
     // Группировка по слотам
     const itemsBySlot = {};
-    equippedItems.forEach(userItem => {
-      const slot = userItem.Item.slot;
+    
+    for (const userItem of equippedItems) {
+      const item = userItem.Item;
+      
+      // Форматируем item с pre-signed URLs
+      const formattedItem = await formatItemWithUrls(item);
+      
+      const slot = item.slot;
       if (!itemsBySlot[slot]) {
         itemsBySlot[slot] = [];
       }
       itemsBySlot[slot].push({
         id: userItem.id,
-        itemId: userItem.Item.id,
-        name: userItem.Item.name,
-        image: userItem.Item.image,
-        model3d: userItem.Item.model3d,
-        rarity: userItem.Item.rarity,
-        type: userItem.Item.type,
-        slot: userItem.Item.slot
+        itemId: item.id,
+        name: item.name,
+        image: formattedItem.images ? formattedItem.images[0] : null,
+        model3d: formattedItem.modelUrl,  // Pre-signed URL из S3
+        rarity: item.rarity,
+        type: item.type,
+        slot: item.slot
       });
-    });
+    }
     
     res.status(200).json({
       userId,

@@ -56,3 +56,7 @@ frontend/dist
 .env.production
 .env.local
 .env.*.local
+
+# S3 credentials (feature specs)
+specs/**/.env*
+specs/**/*credentials*

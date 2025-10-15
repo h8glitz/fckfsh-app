@@ -11,9 +11,8 @@ export const itemModel = {
   getImageUrl(item: Item): string {
     if (item.images && item.images.length > 0) {
       const image = item.images[0];
-      return image.startsWith('http') 
-        ? image 
-        : `/uploads/items/images/${image}`;
+      // Backend now returns pre-signed URLs directly
+      return image;
     }
     return '/default-item.png';
   },
@@ -21,9 +20,8 @@ export const itemModel = {
   // Получить URL 3D модели
   getModelUrl(item: Item): string | null {
     if (!item.modelUrl) return null;
-    return item.modelUrl.startsWith('http')
-      ? item.modelUrl
-      : `/uploads/items/models/${item.modelUrl}`;
+    // Backend now returns pre-signed URLs directly
+    return item.modelUrl;
   },
 
   // Форматировать цену

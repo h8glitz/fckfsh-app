@@ -295,9 +295,16 @@ export const BrandPage: React.FC = () => {
         <div className="w-20 h-20 rounded-full border-2 border-black bg-white flex items-center justify-center text-2xl font-semibold text-gray-500 overflow-hidden">
           {brandData.logo ? (
             <img 
-              src={brandData.logo.startsWith('/uploads/') || brandData.logo.startsWith('uploads/') 
-                ? `${import.meta.env.VITE_API_URL.replace('/api', '')}/${brandData.logo.replace(/^\/+/, '')}` 
-                : brandData.logo} 
+              src={
+                // S3 URL (starts with https://)
+                brandData.logo.startsWith('https://') || brandData.logo.startsWith('http://') 
+                  ? brandData.logo
+                  // Local file (legacy support)
+                  : brandData.logo.startsWith('/uploads/') || brandData.logo.startsWith('uploads/')
+                    ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || ''}/${brandData.logo.replace(/^\/+/, '')}`
+                    // Other (direct path)
+                    : brandData.logo
+              } 
               alt="Логотип бренда" 
               className="w-full h-full object-cover"
             />
@@ -386,9 +393,16 @@ export const BrandPage: React.FC = () => {
                     <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-hidden">
                       {user?.avatar ? (
                         <img 
-                          src={user.avatar.startsWith('/avatars/') || user.avatar.startsWith('/uploads/') || user.avatar.startsWith('avatars/') || user.avatar.startsWith('uploads/')
-                            ? `${import.meta.env.VITE_API_URL.replace('/api', '')}/${user.avatar.replace(/^\/+/, '')}` 
-                            : user.avatar} 
+                          src={
+                            // S3 URL (starts with https://)
+                            user.avatar.startsWith('https://') || user.avatar.startsWith('http://') 
+                              ? user.avatar
+                              // Local file (legacy support)
+                              : user.avatar.startsWith('/avatars/') || user.avatar.startsWith('/uploads/') || user.avatar.startsWith('avatars/') || user.avatar.startsWith('uploads/')
+                                ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || ''}/${user.avatar.replace(/^\/+/, '')}`
+                                // Other (direct path)
+                                : user.avatar
+                          } 
                           alt={user.username} 
                           className="w-full h-full object-cover" 
                         />
