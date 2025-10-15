@@ -107,17 +107,17 @@
 
 ### T024-T034: Auth Module Migration
 
-- [ ] **T024** Create `backend/modules/auth/` directory structure: `controllers/`, `services/`, `routes/`, `validation/`, `tests/`
-- [ ] **T025** [P] Move `backend/controllers/authController.js` to `backend/modules/auth/controllers/authController.js`
-- [ ] **T026** [P] Extract auth logic from controllers into `backend/modules/auth/services/authService.js` (JWT generation, Telegram OAuth, session handling)
-- [ ] **T027** [P] Move `backend/routes/authRoutes.js` to `backend/modules/auth/routes/authRoutes.js`
-- [ ] **T028** Create `backend/modules/auth/validation/authValidation.js` for input validation (login, register, token refresh)
-- [ ] **T029** Create `backend/modules/auth/index.js` public interface exporting: login, logout, verifyToken, refreshToken, telegramAuth, routes
-- [ ] **T030** Update `backend/modules/auth/controllers/authController.js` to import from database module and shared module
-- [ ] **T031** Update `backend/server.js` to load Auth module and register routes: `app.use('/api/auth', require('./modules/auth').routes)`
-- [ ] **T032** Create `backend/modules/auth/tests/auth.integration.test.js` testing login, logout, token verification
-- [ ] **T033** Run integration tests for Auth module (`npm test -- auth`)
-- [ ] **T034** Create `backend/modules/auth/README.md` and commit: `feat(architecture): migrate Auth module (Phase 2a)`
+- [x] **T024** Create `backend/modules/auth/` directory structure: `controllers/`, `services/`, `routes/`, `validation/`, `tests/`
+- [x] **T025** [P] Move `backend/controllers/authController.js` to `backend/modules/auth/controllers/authController.js`
+- [x] **T026** [P] Extract auth logic from controllers into `backend/modules/auth/services/authService.js` (JWT generation, Telegram OAuth, session handling)
+- [x] **T027** [P] Move `backend/routes/authRoutes.js` to `backend/modules/auth/routes/authRoutes.js`
+- [x] **T028** Create `backend/modules/auth/validation/authValidation.js` for input validation (login, register, token refresh)
+- [x] **T029** Create `backend/modules/auth/index.js` public interface exporting: login, logout, verifyToken, refreshToken, telegramAuth, routes
+- [x] **T030** Update `backend/modules/auth/controllers/authController.js` to import from database module and shared module
+- [x] **T031** Update `backend/server.js` to load Auth module and register routes: `app.use('/api/auth', require('./modules/auth').routes)`
+- [x] **T032** Create `backend/modules/auth/tests/auth.integration.test.js` testing login, logout, token verification
+- [x] **T033** Run integration tests for Auth module (`npm test -- auth`)
+- [x] **T034** Create `backend/modules/auth/README.md` and commit: `feat(architecture): migrate Auth module (Phase 2a)`
 
 **Dependencies**: T023 (Phase 1 complete)
 **Validation**: T033 integration tests must pass
@@ -127,18 +127,18 @@
 
 ### T035-T046: User Module Migration
 
-- [ ] **T035** Create `backend/modules/user/` directory structure: `controllers/`, `services/`, `routes/`, `validation/`, `tests/`
-- [ ] **T036** [P] Move `backend/controllers/userController.js` to `backend/modules/user/controllers/userController.js`
-- [ ] **T037** [P] Move `backend/controllers/userItemController.js` to `backend/modules/user/controllers/userItemController.js`
-- [ ] **T038** [P] Create `backend/modules/user/services/userService.js` extracting user management logic
-- [ ] **T039** [P] Create `backend/modules/user/services/userBalanceService.js` extracting balance operations
-- [ ] **T040** [P] Create `backend/modules/user/services/referralService.js` extracting referral logic
-- [ ] **T041** [P] Move `backend/routes/userRoutes.js` to `backend/modules/user/routes/userRoutes.js`
-- [ ] **T042** [P] Move `backend/routes/userItemRoutes.js` to `backend/modules/user/routes/userItemRoutes.js`
-- [ ] **T043** [P] Move `backend/routes/referralRoutes.js` to `backend/modules/user/routes/referralRoutes.js`
-- [ ] **T044** Create `backend/modules/user/index.js` public interface exporting: getUser, updateUser, getUserBalance, deductBalance, addBalance, banUser, getReferrals, routes
-- [ ] **T045** Update `backend/server.js` to load User module and register routes
-- [ ] **T046** Create `backend/modules/user/tests/user.integration.test.js`, run tests, create README.md, commit: `feat(architecture): migrate User module (Phase 2b)`
+- [x] **T035** Create `backend/modules/user/` directory structure: `controllers/`, `services/`, `routes/`, `validation/`, `tests/`
+- [x] **T036** [P] Move `backend/controllers/userController.js` to `backend/modules/user/controllers/userController.js`
+- [x] **T037** [P] Move `backend/controllers/userItemController.js` to `backend/modules/user/controllers/userItemController.js`
+- [x] **T038** [P] Create `backend/modules/user/services/userService.js` extracting user management logic
+- [x] **T039** [P] Create `backend/modules/user/services/userBalanceService.js` extracting balance operations
+- [x] **T040** [P] Create `backend/modules/user/services/referralService.js` extracting referral logic
+- [x] **T041** [P] Move `backend/routes/userRoutes.js` to `backend/modules/user/routes/userRoutes.js`
+- [x] **T042** [P] Move `backend/routes/userItemRoutes.js` to `backend/modules/user/routes/userItemRoutes.js`
+- [x] **T043** [P] Move `backend/routes/referralRoutes.js` to `backend/modules/user/routes/referralRoutes.js`
+- [x] **T044** Create `backend/modules/user/index.js` public interface exporting: getUser, updateUser, getUserBalance, deductBalance, addBalance, banUser, getReferrals, routes
+- [x] **T045** Update `backend/server.js` to load User module and register routes
+- [x] **T046** Create `backend/modules/user/tests/user.integration.test.js`, run tests, create README.md, commit: `feat(architecture): migrate User module (Phase 2b)`
 
 **Dependencies**: T034 (Auth module complete) - User depends on Auth for authentication
 **Validation**: Integration tests must pass
@@ -148,18 +148,18 @@
 
 ### T047-T058: File Storage Module Migration
 
-- [ ] **T047** Create `backend/modules/file-storage/` directory structure: `controllers/`, `services/`, `routes/`, `config/`, `tests/`
-- [ ] **T048** [P] Move `backend/controllers/fileController.js` to `backend/modules/file-storage/controllers/fileController.js`
-- [ ] **T049** [P] Move `backend/controllers/migrationController.js` to `backend/modules/file-storage/controllers/migrationController.js`
-- [ ] **T050** [P] Move `backend/services/storage/S3StorageService.js` to `backend/modules/file-storage/services/S3StorageService.js`
-- [ ] **T051** [P] Move `backend/services/storage/FileQueueService.js` to `backend/modules/file-storage/services/FileQueueService.js`
-- [ ] **T052** [P] Move `backend/services/storage/MigrationService.js` to `backend/modules/file-storage/services/MigrationService.js`
-- [ ] **T053** [P] Move `backend/routes/fileRoutes.js` to `backend/modules/file-storage/routes/fileRoutes.js`
-- [ ] **T054** [P] Move `backend/routes/migrationRoutes.js` to `backend/modules/file-storage/routes/migrationRoutes.js`
-- [ ] **T055** [P] Move `backend/config/s3Config.js` to `backend/modules/file-storage/config/s3Config.js`
-- [ ] **T056** Create `backend/modules/file-storage/index.js` public interface exporting: uploadFile, getPresignedUrl, getPresignedUrls, deleteFile, routes, migrationRoutes
-- [ ] **T057** Update `backend/server.js` to load File Storage module and register routes
-- [ ] **T058** Create tests, README.md, commit: `feat(architecture): migrate File Storage module (Phase 2c)`
+- [x] **T047** Create `backend/modules/file-storage/` directory structure: `controllers/`, `services/`, `routes/`, `config/`, `tests/`
+- [x] **T048** [P] Move `backend/controllers/fileController.js` to `backend/modules/file-storage/controllers/fileController.js`
+- [x] **T049** [P] Move `backend/controllers/migrationController.js` to `backend/modules/file-storage/controllers/migrationController.js`
+- [x] **T050** [P] Move `backend/services/storage/S3StorageService.js` to `backend/modules/file-storage/services/S3StorageService.js`
+- [x] **T051** [P] Move `backend/services/storage/FileQueueService.js` to `backend/modules/file-storage/services/FileQueueService.js`
+- [x] **T052** [P] Move `backend/services/storage/MigrationService.js` to `backend/modules/file-storage/services/MigrationService.js`
+- [x] **T053** [P] Move `backend/routes/fileRoutes.js` to `backend/modules/file-storage/routes/fileRoutes.js`
+- [x] **T054** [P] Move `backend/routes/migrationRoutes.js` to `backend/modules/file-storage/routes/migrationRoutes.js`
+- [x] **T055** [P] Move `backend/config/s3Config.js` to `backend/modules/file-storage/config/s3Config.js`
+- [x] **T056** Create `backend/modules/file-storage/index.js` public interface exporting: uploadFile, getPresignedUrl, getPresignedUrls, deleteFile, routes, migrationRoutes
+- [x] **T057** Update `backend/server.js` to load File Storage module and register routes
+- [x] **T058** Create tests, README.md, commit: `feat(architecture): migrate File Storage module (Phase 2c)`
 
 **Dependencies**: T023 (Database complete) - File Storage depends on Database for file metadata
 **Validation**: S3 operations must work correctly
@@ -169,7 +169,7 @@
 
 ### T059: Phase 2 Validation
 
-- [ ] **T059** Run full integration test suite with Database + Shared + Auth + User + File Storage modules migrated (`npm test`)
+- [x] **T059** Run full integration test suite with Database + Shared + Auth + User + File Storage modules migrated (`npm test`)
 
 **Dependencies**: T034 (Auth), T046 (User), T058 (File Storage) complete
 **Gate**: All tests must pass, verify hybrid state (5/12 modules modular, 7 still layered)
