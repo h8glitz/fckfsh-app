@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const tradeController = require('../controllers/tradeController');
-const authMiddleware = require('../middlewares/authMiddleware');
+const { authMiddleware } = require('../modules/shared');
 
 // Получение всех торговых предложений пользователя (требует аутентификацию)
 router.get('/', authMiddleware, tradeController.getUserTrades);

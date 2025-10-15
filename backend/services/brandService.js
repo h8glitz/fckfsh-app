@@ -10,7 +10,7 @@ const {
   INVITE_STATUS,
   INVITE_EXPIRATION_TIME,
   ERROR_MESSAGES 
-} = require('../constants/brandConstants');
+} = require('../modules/shared').constants.brandConstants;
 const {
   validateBrandAccess,
   calculateBrandLevel,

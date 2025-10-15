@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const userItemController = require('../controllers/userItemController');
-const authMiddleware = require('../middlewares/authMiddleware');
+const { authMiddleware } = require('../modules/shared');
 
  // Получение инвентаря текущего пользователя (требует аутентификацию)
  router.get('/inventory', authMiddleware, userItemController.getUserInventory);

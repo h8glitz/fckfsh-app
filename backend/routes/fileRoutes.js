@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const fileController = require('../controllers/fileController');
-const authMiddleware = require('../middlewares/authMiddleware');
+const { authMiddleware } = require('../modules/shared');
 const multer = require('multer');
 
 // Configure multer for memory storage (S3 upload)

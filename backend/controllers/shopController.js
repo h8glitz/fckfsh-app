@@ -1,6 +1,7 @@
 const { Shop, Item, User, Transaction, File, sequelize } = require('../modules/database');
 const { Op } = require('sequelize');
-const { createInvoiceLink } = require('../utils/telegramBot');
+const { telegramBot } = require('../modules/shared');
+const { createInvoiceLink } = telegramBot;
 
 /**
  * Helper: Format Item with pre-signed URLs

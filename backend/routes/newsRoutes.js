@@ -2,10 +2,7 @@ const express = require('express');
 const router = express.Router();
 const newsController = require('../controllers/newsController');
 const commentController = require('../controllers/commentController');
-const authMiddleware = require('../middlewares/authMiddleware');
-const optionalAuthMiddleware = require('../middlewares/optionalAuthMiddleware');
-const uploadMiddleware = require('../middlewares/uploadMiddleware');
-const deduplicateMiddleware = require('../middlewares/deduplicateMiddleware');
+const { authMiddleware, optionalAuthMiddleware, uploadMiddleware, deduplicateMiddleware } = require('../modules/shared');
 
 // Получение всех одобренных новостей
 router.get('/', optionalAuthMiddleware, newsController.getAllNews);

@@ -1,7 +1,8 @@
 const { User, Referral, File } = require('../modules/database');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
-const { getJwtSecret } = require('../utils/jwtHelper');
+const { jwtHelper } = require('../modules/shared');
+const { getJwtSecret } = jwtHelper;
 const S3StorageService = require('../services/storage/S3StorageService');
 
 // Вспомогательные функции

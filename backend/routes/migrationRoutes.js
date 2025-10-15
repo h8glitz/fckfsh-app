@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const migrationController = require('../controllers/migrationController');
-const authMiddleware = require('../middlewares/authMiddleware');
-const { requireAdmin } = require('../middlewares/roleMiddleware');
+const { authMiddleware, roleMiddleware } = require('../modules/shared');
+const { requireAdmin } = roleMiddleware;
 
 // All migration routes require admin authentication
 router.use(authMiddleware);

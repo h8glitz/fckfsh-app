@@ -1,8 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
-const authMiddleware = require('../middlewares/authMiddleware');
-const uploadMiddleware = require('../middlewares/uploadMiddleware');
+const { authMiddleware, uploadMiddleware } = require('../modules/shared');
 
 // Маршрут для авторизации через Telegram
 router.post('/telegram-login', authController.telegramLogin);

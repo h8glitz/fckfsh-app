@@ -2,8 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { getShopItems, getShopStatus, forceUpdateShop, createStarsInvoice, handleStarsWebhook, getStarsPackages } = require('../controllers/shopController');
 const { buyItem } = require('../controllers/itemController');
-const authMiddleware = require('../middlewares/authMiddleware');
-const { requireAdmin } = require('../middlewares/roleMiddleware');
+const { authMiddleware, roleMiddleware } = require('../modules/shared');
+const { requireAdmin } = roleMiddleware;
 
 // Существующие маршруты
 router.get('/items', getShopItems);

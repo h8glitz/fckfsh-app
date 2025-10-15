@@ -1,8 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const authMiddleware = require('../middlewares/authMiddleware');
-const uploadMiddleware = require('../middlewares/uploadMiddleware');
-const { requireAdmin, requireModerator, requireEditor } = require('../middlewares/roleMiddleware');
+const { authMiddleware, uploadMiddleware, roleMiddleware } = require('../modules/shared');
+const { requireAdmin, requireModerator, requireEditor } = roleMiddleware;
 const itemController = require('../controllers/itemController');
 const newsController = require('../controllers/newsController');
 const adminShowController = require('../controllers/adminShowController');

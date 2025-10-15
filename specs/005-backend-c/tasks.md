@@ -48,10 +48,10 @@
 ## Phase 0: Setup & Preparation
 
 ### Setup Tasks
-- [ ] **T001** Create backup of current codebase and database before migration begins
-- [ ] **T002** Create `backend/modules/` directory structure at repository root
-- [ ] **T003** Create `backend/docs/MODULAR_MONOLITH_GUIDE.md` documenting module structure and conventions
-- [ ] **T004** [P] Create module structure template script in `backend/scripts/create-module.js`
+- [x] **T001** Create backup of current codebase and database before migration begins
+- [x] **T002** Create `backend/modules/` directory structure at repository root
+- [x] **T003** Create `backend/docs/MODULAR_MONOLITH_GUIDE.md` documenting module structure and conventions
+- [x] **T004** [P] Create module structure template script in `backend/scripts/create-module.js`
 
 **Dependencies**: None (foundation tasks)
 
@@ -61,17 +61,17 @@
 
 ### T005-T015: Database Module Migration (CRITICAL PATH)
 
-- [ ] **T005** Create `backend/modules/database/` directory structure with subdirectories: `models/`, `migrations/`, `config/`
-- [ ] **T006** [P] Move all files from `backend/models/` to `backend/modules/database/models/` (User.js, Brand.js, Item.js, etc. - 20+ models)
-- [ ] **T007** [P] Move all files from `backend/migrations/` to `backend/modules/database/migrations/`
-- [ ] **T008** [P] Move `backend/config/db.js` and `backend/config/config.json` to `backend/modules/database/config/`
-- [ ] **T009** Update `backend/modules/database/models/index.js` to use new config path `../config/config.json`
-- [ ] **T010** Create `backend/modules/database/index.js` public interface exporting all models and sequelize instance (see data-model.md for export structure)
-- [ ] **T011** Create `backend/modules/database/README.md` documenting Database module structure and usage
-- [ ] **T012** Update `backend/server.js` to import database from `./modules/database` instead of `./models`
-- [ ] **T013** Run integration tests to verify Database module works correctly (`npm test`)
-- [ ] **T014** Update all controllers in `backend/controllers/` to import models from `../modules/database` instead of `../models`
-- [ ] **T015** Commit Database module migration with message: `feat(architecture): migrate Database module (Phase 1)`
+- [x] **T005** Create `backend/modules/database/` directory structure with subdirectories: `models/`, `migrations/`, `config/`
+- [x] **T006** [P] Move all files from `backend/models/` to `backend/modules/database/models/` (User.js, Brand.js, Item.js, etc. - 20+ models)
+- [x] **T007** [P] Move all files from `backend/migrations/` to `backend/modules/database/migrations/`
+- [x] **T008** [P] Move `backend/config/db.js` and `backend/config/config.json` to `backend/modules/database/config/`
+- [x] **T009** Update `backend/modules/database/models/index.js` to use new config path `../config/config.json`
+- [x] **T010** Create `backend/modules/database/index.js` public interface exporting all models and sequelize instance (see data-model.md for export structure)
+- [x] **T011** Create `backend/modules/database/README.md` documenting Database module structure and usage
+- [x] **T012** Update `backend/server.js` to import database from `./modules/database` instead of `./models`
+- [x] **T013** Run integration tests to verify Database module works correctly (`npm test`)
+- [x] **T014** Update all controllers in `backend/controllers/` to import models from `../modules/database` instead of `../models`
+- [x] **T015** Commit Database module migration with message: `feat(architecture): migrate Database module (Phase 1)`
 
 **Dependencies**: T001-T004 (setup) must complete first
 **Validation**: Integration tests must pass after T013
@@ -81,13 +81,13 @@
 
 ### T016-T022: Shared Module Migration
 
-- [ ] **T016** Create `backend/modules/shared/` directory structure with subdirectories: `middlewares/`, `utils/`, `constants/`
-- [ ] **T017** [P] Move all files from `backend/middlewares/` to `backend/modules/shared/middlewares/`
-- [ ] **T018** [P] Move all files from `backend/utils/` to `backend/modules/shared/utils/`
-- [ ] **T019** [P] Move all files from `backend/constants/` to `backend/modules/shared/constants/`
-- [ ] **T020** Create `backend/modules/shared/index.js` public interface exporting middleware, utils, constants (see data-model.md)
-- [ ] **T021** Create `backend/modules/shared/README.md` documenting Shared module structure
-- [ ] **T022** Update all imports across controllers/services to use `../modules/shared` instead of `../middlewares`, `../utils`, `../constants`
+- [x] **T016** Create `backend/modules/shared/` directory structure with subdirectories: `middlewares/`, `utils/`, `constants/`
+- [x] **T017** [P] Move all files from `backend/middlewares/` to `backend/modules/shared/middlewares/`
+- [x] **T018** [P] Move all files from `backend/utils/` to `backend/modules/shared/utils/`
+- [x] **T019** [P] Move all files from `backend/constants/` to `backend/modules/shared/constants/`
+- [x] **T020** Create `backend/modules/shared/index.js` public interface exporting middleware, utils, constants (see data-model.md)
+- [x] **T021** Create `backend/modules/shared/README.md` documenting Shared module structure
+- [x] **T022** Update all imports across controllers/services to use `../modules/shared` instead of `../middlewares`, `../utils`, `../constants`
 
 **Dependencies**: Can run in parallel with T005-T015 (different files)
 **Validation**: Verify imports work correctly

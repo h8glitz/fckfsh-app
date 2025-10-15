@@ -1,10 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const brandController = require('../controllers/brand');
-const authMiddleware = require('../middlewares/authMiddleware');
-const uploadMiddleware = require('../middlewares/uploadMiddleware');
-const deduplicateMiddleware = require('../middlewares/deduplicateMiddleware');
-const errorHandler = require('../utils/errors/errorHandler');
+const shared = require('../modules/shared');
+const { authMiddleware, uploadMiddleware, deduplicateMiddleware } = shared;
+const errorHandler = shared.utils.errorHandler;
 
 // Получение всех брендов
 router.get('/', brandController.getAllBrands);

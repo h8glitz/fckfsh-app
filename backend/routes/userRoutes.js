@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-const authMiddleware = require('../middlewares/authMiddleware');
+const { authMiddleware } = require('../modules/shared');
 
 // Поиск пользователей по имени, требует аутентификацию
 router.get('/', authMiddleware, userController.searchUsers);

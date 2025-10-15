@@ -1,0 +1,224 @@
+const { Telegraf } = require('telegraf');
+const axios = require('axios');
+
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const webAppUrl = process.env.TELEGRAM_WEB_APP_URL;
+
+let bot;
+
+function startBot() {
+  if (!token) {
+    console.error('TELEGRAM_BOT_TOKEN не найден в .env. Бот не будет запущен.');
+    return;
+  }
+  if (!webAppUrl) {
+    console.error('TELEGRAM_WEB_APP_URL не найден в .env. Бот не будет запущен.');
+    return;
+  }
+
+  bot = new Telegraf(token);
+
+  bot.start((ctx) => {
+    const chatId = ctx.chat.id;
+    const refCode = ctx.payload; // Получаем реферальный код из payload
+
+    const welcomeMessage = "Добро пожаловать в FCKFSH! Откройте Mini App, чтобы начать.";
+
+    const options = {
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: 'Запустить Mini App', web_app: { url: refCode ? `${webAppUrl}?startapp=ref_${refCode}` : webAppUrl } }]
+        ]
+      }
+    };
+
+    ctx.reply(welcomeMessage, options);
+  });
+
+  // Обработчик успешных платежей
+  bot.on('successful_payment', async (ctx) => {
+    try {
+      const payment = ctx.message.successful_payment;
+      const userTelegramId = ctx.from.id;
+      
+      console.log('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
+      console.log('Payload платежа:', payment.invoice_payload);
+      console.log('ID транзакции:', payment.telegram_payment_charge_id);
+      console.log('Валюта:', payment.currency);
+      console.log('Сумма:', payment.total_amount);
+      
+      // Проверяем формат payload для Stars платежей
+      const payloadParts = payment.invoice_payload.split('_');
+      
+      if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
+        const userId = parseInt(payloadParts[2]);
+        const packageType = payloadParts[3];
+        console.log('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
+        
+        try {
+          // Отправляем webhook на наш сервер для обработки
+          const webhookData = {
+            message: {
+              successful_payment: payment,
+              from: { id: userTelegramId }
+            }
+          };
+          
+          const apiUrl = process.env.API_URL || 'http://localhost:5000';
+          const response = await axios.post(`${apiUrl}/api/shop/stars/webhook`, webhookData);
+          
+          if (response.data.success) {
+            // Определяем количество сапфиров по типу пакета
+            const packages = {
+              s1: 20,
+              s2: 50,
+              s3: 100,
+              s4: 150,
+              s5: 200,
+              s6: 500,
+              s7: 700,
+              s8: 1000,
+              s9: 3000
+            };
+            
+            const sapphires = packages[packageType] || 0;
+            ctx.reply(`🎉 Спасибо за покупку! Вам начислено ${sapphires} сапфиров через Telegram Stars!`);
+          } else {
+            ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
+          }
+        } catch (apiError) {
+          console.error('Ошибка при вызове API webhook:', apiError.message);
+          ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
+        }
+      } else if (payloadParts.length >= 4 && payloadParts[0] === 'donate_coins' && payloadParts[1] === 'purchase') {
+        // Обработка старых платежей (для совместимости)
+        const userId = parseInt(payloadParts[2]);
+        console.log('Извлечен ID пользователя из payload (старый формат):', userId);
+        ctx.reply(`Спасибо за покупку! Вы успешно приобрели донат-монеты.`);
+      } else {
+        console.error('Некорректный формат payload:', payment.invoice_payload);
+      }
+    } catch (error) {
+      console.error('Ошибка при обработке успешного платежа:', error);
+    }
+  });
+
+  // Обработка предварительной проверки платежа
+  bot.on('pre_checkout_query', (ctx) => {
+    console.log('Получен pre_checkout_query:', ctx.preCheckoutQuery);
+    ctx.answerPreCheckoutQuery(true);
+  });
+
+  bot.catch((err, ctx) => {
+    console.error(`Ошибка для ${ctx.updateType}:`, err);
+  });
+
+  bot.launch();
+  console.log('Telegram бот успешно запущен.');
+
+  // Graceful stop
+  process.once('SIGINT', () => bot.stop('SIGINT'));
+  process.once('SIGTERM', () => bot.stop('SIGTERM'));
+  
+  // Для отладки: проверка, что бот настроен на прием платежей
+  // Запрос к BotFather для получения информации о платежах
+  (async () => {
+    try {
+      const response = await axios.get(`https://api.telegram.org/bot${token}/getMe`);
+      console.log('Информация о боте:', response.data.result);
+      console.log('Бот проверен и готов к работе. Убедитесь, что настройки платежей включены в BotFather.');
+    } catch (error) {
+      console.error('Не удалось получить информацию о боте:', error.message);
+    }
+  })();
+}
+
+/**
+ * Создает инвойс-ссылку для мини-приложения
+ * @param {string} title - Название покупки
+ * @param {string} description - Описание покупки
+ * @param {string} payload - Уникальный идентификатор платежа
+ * @param {Array<{label: string, amount: number}>} prices - Массив цен
+ * @returns {Promise<string>} - URL инвойса
+ */
+async function createInvoiceLink(title, description, payload, prices) {
+  if (!token) {
+    throw new Error('TELEGRAM_BOT_TOKEN не настроен');
+  }
+  
+  try {
+    console.log('Создаем инвойс-ссылку с параметрами:', {
+      title, description, payload, prices
+    });
+    
+    // Используем прямой запрос к Bot API для создания инвойс-ссылки
+    const response = await axios.post(`https://api.telegram.org/bot${token}/createInvoiceLink`, {
+      title,
+      description,
+      payload,
+      provider_token: "", // Для Stars используем пустую строку
+      currency: "XTR",    // XTR - валюта для Telegram Stars
+      prices: prices
+    });
+    
+    if (response.data && response.data.ok && response.data.result) {
+      console.log('Создана инвойс-ссылка:', response.data.result);
+      return response.data.result; // Возвращаем инвойс-URL
+    } else {
+      console.error('Ошибка в ответе API:', response.data);
+      throw new Error(`Ошибка создания инвойс-ссылки: ${JSON.stringify(response.data)}`);
+    }
+  } catch (error) {
+    console.error('Ошибка при вызове createInvoiceLink:', 
+      error.response?.data || error.message,
+      'Статус:', error.response?.status);
+    throw error;
+  }
+}
+
+/**
+ * Создает ссылку на инвойс для покупки сапфиров с указанием chatId (устаревший метод)
+ * @param {number} chatId - ID чата пользователя в Telegram
+ * @param {string} title - Название покупки
+ * @param {string} description - Описание покупки
+ * @param {string} payload - Уникальный идентификатор платежа
+ * @param {Array<{label: string, amount: number}>} prices - Массив цен
+ * @returns {Promise<{invoiceUrl: string, messageId: number}>} - Результат создания инвойса
+ * @deprecated Используйте createInvoiceLink для Mini Apps
+ */
+async function createInvoice(chatId, title, description, payload, prices) {
+  if (!bot) {
+    throw new Error('Telegram бот не инициализирован');
+  }
+  
+  try {
+    const response = await bot.telegram.sendInvoice(chatId, title, description, payload, '', 'XTR', prices, {
+      is_flexible: false,
+      need_name: false,
+      need_phone_number: false,
+      need_email: false,
+      need_shipping_address: false,
+      send_phone_number_to_provider: false,
+      send_email_to_provider: false,
+      disable_notification: true,
+    });
+    
+    // Извлекаем URL инвойса из ответа
+    const invoiceUrl = response.payment_url;
+    
+    return {
+      invoiceUrl,
+      messageId: response.message_id
+    };
+  } catch (error) {
+    console.error('Ошибка создания инвойса:', error);
+    throw error;
+  }
+}
+
+module.exports = { 
+  startBot,
+  createInvoice,
+  createInvoiceLink,
+  getBot: () => bot
+};

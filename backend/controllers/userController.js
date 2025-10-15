@@ -2,7 +2,8 @@
 const { User } = require('../modules/database');
 const { Op } = require('sequelize');
 const { calculateReferralEarnings } = require('./referralController');
-const { isUserSubscribedToChannel } = require('../utils/telegramHelper');
+const { telegramHelper } = require('../modules/shared');
+const { isUserSubscribedToChannel } = telegramHelper;
 
 // Поиск пользователей по username
 exports.searchUsers = async (req, res) => {
