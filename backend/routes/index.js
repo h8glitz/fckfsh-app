@@ -12,7 +12,9 @@ const brandRoutes = brandModule.routes;
 const shopModule = require('../modules/shop');
 const shopRoutes = shopModule.routes;
 const userItemRoutes = require('./userItemRoutes');
-const newsRoutes = require('./newsRoutes');
+// News module
+const newsModule = require('../modules/news');
+const newsRoutes = newsModule.routes;
 // Item module
 const itemModule = require('../modules/item');
 const gameRoutes = itemModule.routes;
