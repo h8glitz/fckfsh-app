@@ -180,18 +180,18 @@
 
 ### T060-T071: Brand Module Migration
 
-- [ ] **T060** Create `backend/modules/brand/` directory structure: `controllers/`, `services/`, `routes/`, `validation/`, `tests/`
-- [ ] **T061** [P] Move `backend/controllers/brand/brandController.js` to `backend/modules/brand/controllers/brandController.js`
-- [ ] **T062** [P] Move `backend/controllers/brand/brandMemberController.js` to `backend/modules/brand/controllers/brandMemberController.js`
-- [ ] **T063** [P] Move `backend/controllers/brand/brandInviteController.js` to `backend/modules/brand/controllers/brandInviteController.js`
-- [ ] **T064** [P] Move `backend/controllers/brand/brandStatsController.js` to `backend/modules/brand/controllers/brandStatsController.js`
-- [ ] **T065** [P] Move `backend/services/brand/brandService.js` to `backend/modules/brand/services/brandService.js`
-- [ ] **T066** [P] Move `backend/services/brand/brandMemberService.js` to `backend/modules/brand/services/brandMemberService.js`
-- [ ] **T067** [P] Move `backend/services/brand/brandInviteService.js` to `backend/modules/brand/services/brandInviteService.js`
-- [ ] **T068** [P] Move `backend/services/brand/brandStatsService.js` to `backend/modules/brand/services/brandStatsService.js`
-- [ ] **T069** [P] Move `backend/routes/brandRoutes.js` to `backend/modules/brand/routes/brandRoutes.js`
-- [ ] **T070** Create `backend/modules/brand/index.js` public interface and update imports to use database, user, file-storage, auth modules
-- [ ] **T071** Update `backend/server.js`, create tests, README.md, commit: `feat(architecture): migrate Brand module (Phase 3a)`
+- [x] **T060** Create `backend/modules/brand/` directory structure: `controllers/`, `services/`, `routes/`, `validation/`, `tests/`
+- [x] **T061** [P] Move `backend/controllers/brand/brandController.js` to `backend/modules/brand/controllers/brandController.js`
+- [x] **T062** [P] Move `backend/controllers/brand/brandMemberController.js` to `backend/modules/brand/controllers/brandMemberController.js`
+- [x] **T063** [P] Move `backend/controllers/brand/brandInviteController.js` to `backend/modules/brand/controllers/brandInviteController.js`
+- [x] **T064** [P] Move `backend/controllers/brand/brandStatsController.js` to `backend/modules/brand/controllers/brandStatsController.js`
+- [x] **T065** [P] Move `backend/services/brand/brandService.js` to `backend/modules/brand/services/brandService.js`
+- [x] **T066** [P] Move `backend/services/brand/brandMemberService.js` to `backend/modules/brand/services/brandMemberService.js`
+- [x] **T067** [P] Move `backend/services/brand/brandInviteService.js` to `backend/modules/brand/services/brandInviteService.js`
+- [x] **T068** [P] Move `backend/services/brand/brandStatsService.js` to `backend/modules/brand/services/brandStatsService.js`
+- [x] **T069** [P] Move `backend/routes/brandRoutes.js` to `backend/modules/brand/routes/brandRoutes.js`
+- [x] **T070** Create `backend/modules/brand/index.js` public interface and update imports to use database, user, file-storage, auth modules
+- [x] **T071** Update `backend/server.js`, create tests, README.md, commit: `feat(architecture): migrate Brand module (Phase 3a)`
 
 **Dependencies**: T059 (Phase 2 complete) - Brand depends on Database, User, File Storage, Auth
 **Validation**: Brand CRUD operations must work
