@@ -5,7 +5,9 @@ const router = express.Router();
 // Modular monolith routes
 const authModule = require('../modules/auth');
 const authRoutes = authModule.routes;
-const brandRoutes = require('./brandRoutes');
+// Modular monolith routes (continued)
+const brandModule = require('../modules/brand');
+const brandRoutes = brandModule.routes;
 const shopRoutes = require('./shopRoutes');
 const userItemRoutes = require('./userItemRoutes');
 const newsRoutes = require('./newsRoutes');
