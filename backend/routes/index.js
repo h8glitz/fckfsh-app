@@ -11,7 +11,9 @@ const brandRoutes = brandModule.routes;
 const shopRoutes = require('./shopRoutes');
 const userItemRoutes = require('./userItemRoutes');
 const newsRoutes = require('./newsRoutes');
-const gameRoutes = require('./gameRoutes');
+// Item module
+const itemModule = require('../modules/item');
+const gameRoutes = itemModule.routes;
 
 // Modular monolith routes (continued)
 const userModule = require('../modules/user');
