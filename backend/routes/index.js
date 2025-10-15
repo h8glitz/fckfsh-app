@@ -8,7 +8,9 @@ const authRoutes = authModule.routes;
 // Modular monolith routes (continued)
 const brandModule = require('../modules/brand');
 const brandRoutes = brandModule.routes;
-const shopRoutes = require('./shopRoutes');
+// Shop module
+const shopModule = require('../modules/shop');
+const shopRoutes = shopModule.routes;
 const userItemRoutes = require('./userItemRoutes');
 const newsRoutes = require('./newsRoutes');
 // Item module
