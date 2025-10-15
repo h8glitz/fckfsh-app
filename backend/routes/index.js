@@ -11,12 +11,16 @@ const userItemRoutes = require('./userItemRoutes');
 const newsRoutes = require('./newsRoutes');
 const gameRoutes = require('./gameRoutes');
 
+// Modular monolith routes (continued)
+const userModule = require('../modules/user');
+const userRoutes = userModule.routes.users;
+const userItemRoutes_modular = userModule.routes.userItems;
+const referralRoutes_modular = userModule.routes.referral;
+
 const tradeRoutes = require('./tradeRoutes');
-const userRoutes = require('./userRoutes');
 const adminRoutes = require('./adminRoutes');
 const adminUserRoutes = require('./adminUserRoutes');
 const showRoutes = require('./showRoutes');
-const referralRoutes = require('./referralRoutes');
 
 // S3 Storage routes (new)
 const fileRoutes = require('./fileRoutes');
@@ -25,21 +29,19 @@ const migrationRoutes = require('./migrationRoutes');
 
 // Подключаем маршруты
 router.use('/auth', authRoutes);
+router.use('/users', userRoutes);  // User module
+router.use('/user-items', userItemRoutes_modular);  // User module
+router.use('/referral', referralRoutes_modular);  // User module
+router.use('/items', userItemRoutes_modular);  // Support for model loading
+
 router.use('/brands', brandRoutes);
 router.use('/shop', shopRoutes);
-router.use('/user-items', userItemRoutes);
 router.use('/news', newsRoutes);
 router.use('/games', gameRoutes);
-
 router.use('/trades', tradeRoutes);
-router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/users', adminUserRoutes);
 router.use('/shows', showRoutes);
-router.use('/referral', referralRoutes);
-
-// Добавляем маршрут items для поддержки загрузки моделей
-router.use('/items', userItemRoutes);
 
 // S3 Storage routes (new)
 router.use('/files', fileRoutes);
