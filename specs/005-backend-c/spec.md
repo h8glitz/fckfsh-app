@@ -42,6 +42,9 @@
 
 - Q: For zero-downtime deployment during the transition, what deployment approach will be used? → A: Incremental Module Migration - Deploy one module at a time over multiple releases, hybrid state temporarily allowed
 - Q: What is the acceptable memory overhead for the new modular structure compared to the current layered architecture? → A: ≤25% increase - Higher overhead acceptable, prioritize maintainability over memory efficiency
+- Q: How should database migrations be handled when they affect multiple modules during the incremental transition? → A: Create "Database" module that owns all schema, other modules depend on it
+- Q: After migrating the Database module first, what order should the remaining business modules be migrated in? → A: Dependency Order - Migrate modules with fewest dependencies first (Auth, User, then modules that depend on them)
+- Q: During the incremental migration when layered and modular code coexist, how should testing be approached? → A: Unified Integration Tests - Single integration test suite that works with both architectures, update as modules migrate
 
 ---
 
@@ -75,6 +78,12 @@ As an **end user**, the system MUST continue to work exactly as before during an
 
 8. **Given** a migrated module has a critical bug, **When** a rollback is needed, **Then** only that specific module reverts to layered structure while other modules remain modular
 
+9. **Given** the incremental migration begins, **When** the first module is migrated, **Then** it MUST be the Database module as all other business modules depend on it for data access
+
+10. **Given** modules have dependencies on each other, **When** determining migration order, **Then** modules with fewer dependencies are migrated before modules that depend on them (Database → Auth/User/File Storage → Brand/Item/Shop/News/Show/Exchange → Admin)
+
+11. **Given** the system is in hybrid state with both layered and modular code, **When** integration tests are executed, **Then** a single unified test suite validates functionality across both architectural styles without requiring separate test runs
+
 ### Edge Cases
 
 - What happens when a feature spans multiple modules (e.g., shop requires items and brands)?
@@ -87,7 +96,10 @@ As an **end user**, the system MUST continue to work exactly as before during an
   - **Answer**: Since migration is incremental (one module at a time), only the affected module needs to be rolled back to its layered structure while other modules remain migrated
 
 - How are database migrations handled if they affect multiple modules?
-  - **Answer**: [NEEDS CLARIFICATION: migration strategy for cross-module schema changes]
+  - **Answer**: A dedicated "Database" module owns all schema definitions and migrations; all other modules depend on it and access data only through its interfaces
+
+- How should testing work during the hybrid state when some modules are modular and others are layered?
+  - **Answer**: A unified integration test suite works with both architectures, updating incrementally as modules migrate to ensure continuous validation without maintaining duplicate tests
 
 ## Requirements *(mandatory)*
 
@@ -100,43 +112,51 @@ As an **end user**, the system MUST continue to work exactly as before during an
 - **FR-004**: System MUST continue processing all existing authentication and authorization rules
 
 **Module Organization:**
-- **FR-005**: System MUST organize code into self-contained business modules (auth, brand, user, item, shop, news, show, exchange, file-storage, admin)
+- **FR-005**: System MUST organize code into self-contained business modules (auth, brand, user, item, shop, news, show, exchange, file-storage, admin, database)
 - **FR-006**: Each module MUST contain all code related to its business domain (routes, controllers, services, models, validation)
 - **FR-007**: Modules MUST expose clear public interfaces for inter-module communication
 - **FR-008**: Modules MUST declare explicit dependencies on other modules
+- **FR-009**: System MUST provide a foundational "Database" module that owns all schema definitions, migrations, and data access patterns
 
 **Module Boundaries:**
-- **FR-009**: System MUST prevent direct access to module internals from other modules (only through public interfaces)
-- **FR-010**: System MUST enforce that each module can be understood and tested independently
-- **FR-011**: Shared code (utilities, middleware, configuration) MUST reside in a dedicated "common" module
+- **FR-010**: System MUST prevent direct access to module internals from other modules (only through public interfaces)
+- **FR-011**: System MUST enforce that each module can be understood and tested independently
+- **FR-012**: Shared code (utilities, middleware, configuration) MUST reside in a dedicated "common" module
 
 **Data Integrity:**
-- **FR-012**: System MUST ensure no data loss during architectural transition
-- **FR-013**: System MUST maintain all foreign key relationships and database constraints
-- **FR-014**: System MUST preserve all existing file storage references (S3 keys, metadata)
+- **FR-013**: System MUST ensure no data loss during architectural transition
+- **FR-014**: System MUST maintain all foreign key relationships and database constraints
+- **FR-015**: System MUST preserve all existing file storage references (S3 keys, metadata)
+- **FR-016**: Database module MUST be migrated first as all other business modules depend on it for data access
 
 **Testing & Validation:**
-- **FR-015**: System MUST provide automated tests that verify each module functions independently
-- **FR-016**: System MUST provide integration tests that verify modules work together correctly
-- **FR-017**: System MUST provide migration validation tests to ensure transition completeness
+- **FR-017**: System MUST provide automated tests that verify each module functions independently
+- **FR-018**: System MUST provide integration tests that verify modules work together correctly
+- **FR-019**: System MUST provide migration validation tests to ensure transition completeness
+- **FR-020**: System MUST maintain a unified integration test suite that works with both layered and modular architectures during hybrid state
+- **FR-021**: System MUST update integration tests incrementally as each module is migrated, ensuring tests remain valid for the current architecture state
 
 **Performance:**
-- **FR-018**: System MUST maintain current response time performance (no degradation > 10%)
-- **FR-019**: System MUST maintain current database query performance
-- **FR-020**: System MUST keep memory usage increase ≤25% compared to current layered architecture (maintainability prioritized over strict memory efficiency)
+- **FR-022**: System MUST maintain current response time performance (no degradation > 10%)
+- **FR-023**: System MUST maintain current database query performance
+- **FR-024**: System MUST keep memory usage increase ≤25% compared to current layered architecture (maintainability prioritized over strict memory efficiency)
 
 **Developer Experience:**
-- **FR-021**: System MUST provide clear documentation of module structure and boundaries
-- **FR-022**: System MUST provide guidelines for adding new modules
-- **FR-023**: System MUST provide examples of inter-module communication patterns
+- **FR-025**: System MUST provide clear documentation of module structure and boundaries
+- **FR-026**: System MUST provide guidelines for adding new modules
+- **FR-027**: System MUST provide examples of inter-module communication patterns
 
 **Deployment:**
-- **FR-024**: System MUST support incremental module migration, deploying one module at a time over multiple releases with hybrid state temporarily allowed
-- **FR-025**: System MUST provide per-module rollback capability, allowing individual modules to revert to layered structure without affecting other migrated modules
+- **FR-028**: System MUST support incremental module migration, deploying one module at a time over multiple releases with hybrid state temporarily allowed
+- **FR-029**: System MUST provide per-module rollback capability, allowing individual modules to revert to layered structure without affecting other migrated modules
+- **FR-030**: System MUST follow dependency order for module migration: Database module first, then modules with fewest dependencies (Auth, User, File Storage), then dependent modules (Brand, Item, Shop, News, Show, Exchange, Admin)
 
 ### Key Entities
 
-**Modules (Business Domains):**
+**Foundation Module:**
+- **Database Module**: Owns all database schema definitions, Sequelize models, migrations, database connection configuration, and data access patterns. Migrated first as all other modules depend on it.
+
+**Business Modules:**
 - **Auth Module**: Handles user authentication, JWT tokens, Telegram OAuth, password management, session handling
 - **User Module**: User profiles, avatars, balances, referrals, ban management, user preferences
 - **Brand Module**: Brand creation, membership, invites, logos, brand statistics, member management
@@ -154,10 +174,13 @@ As an **end user**, the system MUST continue to work exactly as before during an
 - **Shared Configuration**: Database connection, S3 configuration, environment variables, constants
 - **Shared Types**: Common data structures, error types, response formats
 
-**Module Dependencies (Examples):**
-- Shop Module depends on: Item Module (product catalog), User Module (balances), Auth Module (authorization)
-- Brand Module depends on: User Module (membership), File Storage Module (logos), Auth Module (authorization)
-- News Module depends on: File Storage Module (images), User Module (authors), Auth Module (authorization)
+**Module Dependencies:**
+- **All Business Modules** depend on: Database Module (data access)
+- **Shop Module** depends on: Database Module, Item Module (product catalog), User Module (balances), Auth Module (authorization)
+- **Brand Module** depends on: Database Module, User Module (membership), File Storage Module (logos), Auth Module (authorization)
+- **News Module** depends on: Database Module, File Storage Module (images), User Module (authors), Auth Module (authorization)
+- **Auth Module** depends on: Database Module (user credentials lookup)
+- **File Storage Module** depends on: Database Module (file metadata tracking)
 
 ---
 
@@ -171,11 +194,11 @@ As an **end user**, the system MUST continue to work exactly as before during an
 - [x] All mandatory sections completed
 
 ### Requirement Completeness
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 markers present - rollback strategy, memory overhead)
+- [x] No [NEEDS CLARIFICATION] markers remain (all 3 clarifications resolved via /clarify session)
 - [x] Requirements are testable and unambiguous  
-- [x] Success criteria are measurable (100% backward compatibility, zero downtime, no performance degradation)
+- [x] Success criteria are measurable (100% backward compatibility, zero downtime, ≤10% performance degradation, ≤25% memory increase)
 - [x] Scope is clearly bounded (backend only, no frontend changes, no new features)
-- [x] Dependencies and assumptions identified (existing layered architecture, Node.js/Express, Sequelize ORM)
+- [x] Dependencies and assumptions identified (Database module first, incremental migration, existing layered architecture)
 
 ---
 
@@ -184,11 +207,13 @@ As an **end user**, the system MUST continue to work exactly as before during an
 
 - [x] User description parsed
 - [x] Key concepts extracted
-- [x] Ambiguities marked (2 clarifications needed)
-- [x] User scenarios defined
-- [x] Requirements generated (25 functional requirements)
-- [x] Entities identified (10 business modules + 1 shared module)
-- [ ] Review checklist passed (pending clarifications)
+- [x] Ambiguities clarified (5 questions answered - all critical uncertainties resolved)
+- [x] User scenarios defined (11 acceptance scenarios)
+- [x] Requirements generated (30 functional requirements)
+- [x] Entities identified (1 foundation module + 10 business modules + 1 shared module)
+- [x] Migration order strategy defined (4 phases, dependency-based)
+- [x] Testing strategy defined (unified integration test suite for hybrid state)
+- [x] Review checklist passed (all clarifications resolved)
 
 ---
 
@@ -253,14 +278,49 @@ As an **end user**, the system MUST continue to work exactly as before during an
 
 ---
 
+## Migration Order Strategy
+
+### Dependency-Based Sequence
+
+The migration follows a strict dependency order to ensure each module can be migrated and tested independently without breaking functionality:
+
+**Phase 1: Foundation (Highest Priority)**
+1. **Database Module** - Must be migrated first; all other modules depend on it for data access
+
+**Phase 2: Core Services (No Business Dependencies)**
+2. **Auth Module** - Depends only on Database; provides authentication for other modules
+3. **User Module** - Depends only on Database and Auth; referenced by most other modules
+4. **File Storage Module** - Depends only on Database; provides file operations for other modules
+
+**Phase 3: Business Features (Dependent on Core)**
+5. **Item Module** - Depends on Database, File Storage (3D models, images)
+6. **Brand Module** - Depends on Database, User, File Storage, Auth
+7. **Shop Module** - Depends on Database, User, Item, Auth
+8. **News Module** - Depends on Database, User, File Storage, Auth
+9. **Show Module** - Depends on Database, User, Brand, File Storage, Auth
+10. **Exchange Module** - Depends on Database, User, Item, Auth (WebSocket trading)
+
+**Phase 4: Administrative (Depends on All)**
+11. **Admin Module** - Depends on Database and all business modules for management operations
+
+### Migration Rules
+- Each module can only be migrated after all its dependencies are migrated
+- Modules within the same phase can be migrated in parallel or any order
+- Each module must pass full integration tests before next module begins migration
+- Rollback of a module does not affect previously migrated modules
+
+---
+
 ## Assumptions & Dependencies
 
 ### Assumptions
 1. Current layered architecture is fully functional and stable
 2. All existing tests pass and provide adequate coverage
 3. Team agrees modular monolith is the target architecture
-4. Transition can happen incrementally (module by module)
+4. Transition can happen incrementally (module by module) following dependency order
 5. PostgreSQL database schema supports module separation
+6. Database module can be extracted first without breaking existing functionality
+7. Module dependencies are unidirectional (no circular dependencies)
 
 ### Dependencies
 - Constitution Principle II (Service Layer Pattern) - will evolve to Module Pattern
