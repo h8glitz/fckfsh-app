@@ -2,7 +2,9 @@ const express = require('express');
 const router = express.Router();
 
 // Импортируем маршруты
-const authRoutes = require('./authRoutes');
+// Modular monolith routes
+const authModule = require('../modules/auth');
+const authRoutes = authModule.routes;
 const brandRoutes = require('./brandRoutes');
 const shopRoutes = require('./shopRoutes');
 const userItemRoutes = require('./userItemRoutes');
