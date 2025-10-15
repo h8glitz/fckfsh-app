@@ -22,9 +22,10 @@ const adminRoutes = require('./adminRoutes');
 const adminUserRoutes = require('./adminUserRoutes');
 const showRoutes = require('./showRoutes');
 
-// S3 Storage routes (new)
-const fileRoutes = require('./fileRoutes');
-const migrationRoutes = require('./migrationRoutes');
+// Modular monolith routes (continued)
+const fileStorageModule = require('../modules/file-storage');
+const fileRoutes = fileStorageModule.routes;
+const migrationRoutes = fileStorageModule.migrationRoutes;
 
 
 // Подключаем маршруты
