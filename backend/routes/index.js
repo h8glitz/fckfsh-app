@@ -25,7 +25,9 @@ const userRoutes = userModule.routes.users;
 const userItemRoutes_modular = userModule.routes.userItems;
 const referralRoutes_modular = userModule.routes.referral;
 
-const tradeRoutes = require('./tradeRoutes');
+// Exchange module
+const exchangeModule = require('../modules/exchange');
+const tradeRoutes = exchangeModule.routes;
 const adminRoutes = require('./adminRoutes');
 const adminUserRoutes = require('./adminUserRoutes');
 // Show module
