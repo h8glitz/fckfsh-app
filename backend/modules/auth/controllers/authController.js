@@ -6,7 +6,7 @@
  */
 
 const authService = require('../services/authService');
-const S3StorageService = require('../../../services/storage/S3StorageService');
+const S3StorageService = require('../../file-storage/services/S3StorageService');
 const { User, File } = require('../../database');
 
 /**
