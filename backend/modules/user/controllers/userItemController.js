@@ -121,7 +121,13 @@ exports.toggleEquipItem = async (req, res) => {
     // Проверка существования предмета у пользователя
     const userItem = await UserItem.findOne({
       where: { id: userItemId, userId },
-      include: [Item]
+      include: [{
+        model: Item,
+        include: [
+          { model: File, as: 'modelFile', required: false },
+          { model: File, as: 'imageFile', required: false }
+        ]
+      }]
     });
     
     if (!userItem) {
@@ -212,9 +218,15 @@ exports.toggleEquipItem = async (req, res) => {
       });
     }
     
+    // Форматируем Item с pre-signed S3 URLs
+    const userItemData = userItem.toJSON();
+    if (userItem.Item) {
+      userItemData.Item = await formatItemWithUrls(userItem.Item);
+    }
+    
     res.status(200).json({
       message: equip ? 'Предмет успешно экипирован' : 'Предмет снят',
-      userItem
+      userItem: userItemData
     });
   } catch (error) {
     console.error('Ошибка при изменении статуса экипировки предмета:', error);
