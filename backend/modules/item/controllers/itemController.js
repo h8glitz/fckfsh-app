@@ -15,10 +15,12 @@ async function formatItemWithUrls(item) {
   try {
     if (item.getModelPresignedUrl) {
       itemData.modelUrl = await item.getModelPresignedUrl();
+      itemData.model3d = itemData.modelUrl; // Backward compatibility
     }
     if (item.getImagePresignedUrl) {
       const imageUrl = await item.getImagePresignedUrl();
       itemData.images = imageUrl ? [imageUrl] : [];
+      itemData.image = imageUrl; // Backward compatibility
     }
   } catch (error) {
     console.error('Error generating pre-signed URLs for item:', item.id, error.message);
