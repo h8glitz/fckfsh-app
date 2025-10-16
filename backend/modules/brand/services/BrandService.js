@@ -242,7 +242,7 @@ class BrandService {
       // Delete all related data
       await Promise.all([
         BrandMember.destroy({ where: { brandId }, transaction: t }),
-        require('../../models').BrandInvite.destroy({ where: { brandId }, transaction: t })
+        BrandInvite.destroy({ where: { brandId }, transaction: t })
       ]);
 
       await brand.destroy({ transaction: t });
