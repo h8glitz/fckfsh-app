@@ -89,6 +89,8 @@ class BrandService {
     }
 
     const t = await sequelize.transaction();
+    let brand;
+    
     try {
       // Cancel all pending invites/requests for this user
       await BrandInvite.update(
@@ -103,7 +105,7 @@ class BrandService {
       );
 
       // Create brand first to get ID
-      const brand = await Brand.create({
+      brand = await Brand.create({
         name,
         description,
         logo: '/logos/default.png', // Temporary, will update if file provided
@@ -122,36 +124,36 @@ class BrandService {
       }, { transaction: t });
 
       await t.commit();
-      
+    } catch (error) {
+      await t.rollback();
+      throw error;
+    }
+
+    // Post-transaction operations (file upload, reload)
+    // These happen after commit, so brand exists even if they fail
+    try {
       // Upload logo to S3 after brand created (to have brandId)
       if (file) {
         const s3Key = await handleFileUpload({ file }, brand.logo, brand.id);
         await brand.update({ logo: s3Key });
-        // Reload brand with logoFile association
-        await brand.reload({
-          include: [
-            {
-              association: 'logoFile',
-              required: false
-            }
-          ]
-        });
-      } else {
-        // Reload with logoFile association even if no file uploaded
-        await brand.reload({
-          include: [
-            {
-              association: 'logoFile',
-              required: false
-            }
-          ]
-        });
       }
+      
+      // Reload brand with logoFile association
+      await brand.reload({
+        include: [
+          {
+            association: 'logoFile',
+            required: false
+          }
+        ]
+      });
       
       return await createBrandResponse(brand);
     } catch (error) {
-      await t.rollback();
-      throw error;
+      // Log the error but still return the brand
+      console.error('Error in post-creation operations:', error);
+      // Return basic brand data without associations if reload fails
+      return await createBrandResponse(brand);
     }
   }
 
