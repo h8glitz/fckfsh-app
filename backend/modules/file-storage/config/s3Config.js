@@ -18,7 +18,7 @@ const s3Client = new S3Client({
   forcePathStyle: true, // Required for some S3-compatible services
 });
 
-const bucketName = process.env.S3_BUCKET || 'fckfsh';
+const bucketName = process.env.S3_BUCKET_NAME || process.env.S3_BUCKET || 'fckfsh';
 
 module.exports = {
   s3Client,
