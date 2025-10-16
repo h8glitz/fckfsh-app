@@ -5,11 +5,14 @@ const morgan = require('morgan');
 const path = require('path');
 const routes = require('./routes');
 const { sequelize } = require('./modules/database');
-const { ensureJwtSecret } = require('./utils/jwtHelper');
-const { startBot } = require('./utils/telegramBot');
-const { startClient } = require('./utils/telegramNewsBot');
+const { jwtHelper, telegramBot, telegramNewsBot } = require('./modules/shared').utils;
+const { ensureJwtSecret } = jwtHelper;
+const { startBot } = telegramBot;
+const { startClient } = telegramNewsBot;
 const cron = require('node-cron');
-const { updateShop } = require('./controllers/shopController');
+const shopModule = require('./modules/shop');
+const shopController = require('./modules/shop/controllers/shopController');
+const { updateShop } = shopController;
 
 // Инициализация JWT Secret
 ensureJwtSecret();
