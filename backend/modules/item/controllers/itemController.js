@@ -14,13 +14,21 @@ async function formatItemWithUrls(item) {
   // Generate pre-signed URLs for model and image
   try {
     if (item.getModelPresignedUrl) {
-      itemData.modelUrl = await item.getModelPresignedUrl();
-      itemData.model3d = itemData.modelUrl; // Backward compatibility
+      const modelUrl = await item.getModelPresignedUrl();
+      if (modelUrl) {
+        itemData.modelUrl = modelUrl;
+        itemData.model3d = modelUrl; // Backward compatibility - OVERRIDE old DB path
+      }
     }
     if (item.getImagePresignedUrl) {
       const imageUrl = await item.getImagePresignedUrl();
-      itemData.images = imageUrl ? [imageUrl] : [];
-      itemData.image = imageUrl; // Backward compatibility
+      if (imageUrl) {
+        itemData.images = [imageUrl];
+        itemData.image = imageUrl; // Backward compatibility - OVERRIDE old DB path
+      } else {
+        itemData.images = [];
+        itemData.image = null;
+      }
     }
   } catch (error) {
     console.error('Error generating pre-signed URLs for item:', item.id, error.message);

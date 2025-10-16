@@ -148,8 +148,9 @@ Item.prototype.getModelPresignedUrl = async function(expiresIn = 3600) {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   }
   
-  // Fallback to legacy model
-  return this.model3d;
+  // No S3 file available - return null instead of legacy path
+  // Legacy paths (/uploads/...) are no longer served
+  return null;
 };
 
 // Get pre-signed image URL (async)
@@ -161,8 +162,9 @@ Item.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   }
   
-  // Fallback to legacy image
-  return this.image;
+  // No S3 file available - return null instead of legacy path
+  // Legacy paths (/uploads/...) are no longer served
+  return null;
 };
 
 module.exports = Item; 
