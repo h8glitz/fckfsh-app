@@ -99,7 +99,7 @@ const startServer = async () => {
     
     // Инициализация WebSocket для обменов (опционально)
     try {
-      const { initializeTradeSocket } = require('./sockets/tradeSocket');
+      const { initializeTradeSocket } = require('./modules/exchange/sockets/tradeSocket');
       initializeTradeSocket(httpServer);
       console.log(`WebSocket сервер инициализирован`);
     } catch (error) {
