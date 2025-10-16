@@ -162,7 +162,12 @@ class SceneManager {
   /**
    * Загрузка модели аватара
    */
-  async loadAvatar(modelPath = '/3D/Scene.glb') {
+  async loadAvatar(modelPath = null) {
+    // Get Scene.glb URL from S3 if not provided
+    if (!modelPath) {
+      const { preloadService } = await import('./api');
+      modelPath = await preloadService.getSceneUrl();
+    }
     if (this.isAvatarLoaded) {
       console.log('Аватар уже загружен');
       return { meshes: this.avatarMeshes, skeleton: this.avatarSkeleton };

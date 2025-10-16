@@ -11,6 +11,7 @@ export * from './userService';
 export * from './admin';
 export * from './news';
 export * from './preload';
+export * from './file';
 
 // Legacy compatibility - will be removed after full migration
 export { authApi as authService } from './auth';

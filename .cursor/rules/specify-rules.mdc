@@ -3,6 +3,13 @@
 Auto-generated from all feature plans. Last updated: 2025-10-01
 
 ## Active Technologies
+- Node.js (backend), React + TypeScript (frontend) (002-s3-storage-migration)
+- Node.js (LTS), React 18.2 (003-public-private-storage-access)
+- PostgreSQL ^8.11 (метаданные), S3-compatible storage Cloud.ru (файлы) (003-public-private-storage-access)
+- Node.js (LTS) backend, React 18.2 frontend with TypeScript 5.x + AWS S3 SDK (@aws-sdk/client-s3, @aws-sdk/s3-request-presigner), Express.js 4.19, Sequelize 6.35, React Router 7.6, Zustand 5.0 (004-pre-signed-url)
+- AWS S3 object storage with public/private bucket organization, PostgreSQL 8.11 for metadata (004-pre-signed-url)
+- Node.js (LTS, currently using Node.js compatible with Express ^4.19) (005-backend-c)
+- PostgreSQL ^8.11 (via Sequelize ORM), S3-compatible cloud storage (Cloud.ru) for files (005-backend-c)
 
 
 ## Project Structure
@@ -19,6 +26,9 @@ tests/
 General: Follow standard conventions
 
 ## Recent Changes
+- 005-backend-c: Added Node.js (LTS, currently using Node.js compatible with Express ^4.19)
+- 004-pre-signed-url: Added Node.js (LTS) backend, React 18.2 frontend with TypeScript 5.x + AWS S3 SDK (@aws-sdk/client-s3, @aws-sdk/s3-request-presigner), Express.js 4.19, Sequelize 6.35, React Router 7.6, Zustand 5.0
+- 003-public-private-storage-access: Added Node.js (LTS), React 18.2
 
 
 <!-- MANUAL ADDITIONS START -->

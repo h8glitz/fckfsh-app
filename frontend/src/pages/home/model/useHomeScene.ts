@@ -196,13 +196,30 @@ export const useHomeScene = (canvasRef: React.RefObject<HTMLCanvasElement | null
     const hemisphericLight = new BABYLON.HemisphericLight('light', new BABYLON.Vector3(0, 1, 0), scene);
     sceneRefs.current.hemisphericLight = hemisphericLight;
     
-    // Загрузка модели аватара
-    BABYLON.SceneLoader.ImportMesh(
-      "",
-      "/3D/",
-      "Scene.glb",
-      scene,
-      (meshes, particleSystems, skeletons) => {
+    // Async function для загрузки Scene.glb
+    (async () => {
+      try {
+        // Получаем Scene.glb URL из S3
+        const { preloadService } = await import('@/services/api');
+        const sceneUrl = await preloadService.getSceneUrl();
+        
+        console.log('[Scene.glb] Got URL from preloadService:', sceneUrl);
+        
+        // Проверяем что URL не пустой
+        if (!sceneUrl || sceneUrl === '' || sceneUrl === 'undefined') {
+          console.error('[Scene.glb] ERROR: sceneUrl is empty or invalid!', sceneUrl);
+          return;
+        }
+        
+        console.log('[Scene.glb] Starting to load from URL:', sceneUrl);
+        
+        // Загрузка модели аватара - используем полный URL напрямую
+        BABYLON.SceneLoader.ImportMesh(
+          "",
+          "",  // basePath пустой - используем полный URL в fileName
+          sceneUrl,  // Полный URL (может быть pre-signed URL из S3 или локальный путь)
+          scene,
+        (meshes, particleSystems, skeletons) => {
         setAvatarState({
           meshes,
           skeleton: skeletons && skeletons.length > 0 ? skeletons[0] : null
@@ -243,9 +260,13 @@ export const useHomeScene = (canvasRef: React.RefObject<HTMLCanvasElement | null
       },
       null,
       (scene, message) => {
-        console.error("Error loading model:", message);
+        console.error("[Scene.glb] BABYLON.SceneLoader error:", message);
       }
     );
+      } catch (error) {
+        console.error('[Scene.glb] Failed to load:', error);
+      }
+    })(); // End of async IIFE
 
     setTimeout(() => applyDefaultCameraPosition(), 500);
 

@@ -15,9 +15,14 @@ interface BrandCardProps {
 
 export const BrandCard: React.FC<BrandCardProps> = ({ brand, onClick, disabled = false }) => {
   const logoUrl = brand.logo
-    ? (brand.logo.startsWith('/uploads/') || brand.logo.startsWith('uploads/'))
-      ? `${import.meta.env.VITE_API_URL.replace('/api', '')}/${brand.logo.replace(/^\/+/, '')}`
-      : brand.logo
+    ? // S3 URL (starts with https://)
+      (brand.logo.startsWith('https://') || brand.logo.startsWith('http://'))
+      ? brand.logo
+      // Local file (legacy support)
+      : (brand.logo.startsWith('/uploads/') || brand.logo.startsWith('uploads/'))
+        ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || ''}/${brand.logo.replace(/^\/+/, '')}`
+        // Other (direct path)
+        : brand.logo
     : null;
 
   return (

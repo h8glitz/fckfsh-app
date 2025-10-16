@@ -52,15 +52,15 @@ export class AuthApi {
     if (params?.offset !== undefined) queryParams.append('offset', params.offset.toString());
     
     const query = queryParams.toString();
-    return httpClient.get(`/referrals/friends${query ? `?${query}` : ''}`);
+    return httpClient.get(`/referral/friends${query ? `?${query}` : ''}`);
   }
 
   async getReferralStats(): Promise<any> {
-    return httpClient.get('/referrals/stats');
+    return httpClient.get('/referral/stats');
   }
 
   async generateFriendReferralLink(): Promise<{ referralLink: string; code: string }> {
-    const response = await httpClient.get('/referrals/code');
+    const response = await httpClient.get('/referral/code');
     // Backend возвращает { referralCode }, формируем URL самостоятельно
     const botUsername = 'fckfshbot'; // TODO: вынести в конфиг
     const referralLink = `https://t.me/${botUsername}?start=ref_${response.referralCode}`;

@@ -94,22 +94,22 @@ export const BrandSelectedPage: React.FC = () => {
         }
         
         // Объединяем уровни с данными участников
-        const membersWithLevels = (brandData.BrandMembers || []).map((member: BrandMember) => {
+        const members = brandData.members || brandData.BrandMembers || [];
+        const membersWithLevels = members.map((member: BrandMember) => {
           const lvlInfo = memberLevels.find((l: any) => l.userId === member.userId);
-          const level = lvlInfo?.level ?? member.User?.level ?? 1;
+          const level = lvlInfo?.level ?? member.User?.level ?? member.user?.level ?? 1;
           return {
             ...member,
-            User: {
-              ...member.User,
-              level
-            }
+            User: member.User || member.user,
+            user: member.User || member.user
           };
         });
         
         setBrand({
           ...brandData,
           stats: brandStats,
-          BrandMembers: membersWithLevels
+          members: membersWithLevels,
+          BrandMembers: membersWithLevels // для обратной совместимости
         });
       } catch (err) {
         console.error('Error loading brand:', err);
@@ -263,30 +263,30 @@ export const BrandSelectedPage: React.FC = () => {
       <div className="flex justify-center items-center">
         <div className="flex w-[340px]">
           <div className="space-y-3 w-full">
-            {brand.BrandMembers && brand.BrandMembers.length > 0 ? (
-              brand.BrandMembers.map((member, idx) => (
+            {(brand.members || brand.BrandMembers) && (brand.members || brand.BrandMembers).length > 0 ? (
+              (brand.members || brand.BrandMembers).map((member, idx) => (
                 <div key={idx} className="flex justify-between items-center bg-white p-1.5 rounded-full">
                   <div className="flex items-center">
                     <div className="relative w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-visible">
                       <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                        {member.User?.avatar ? (
+                        {(member.User?.avatar || member.user?.avatar) ? (
                           <img
-                            src={member.User.avatar.startsWith('/avatars/')
-                              ? `${import.meta.env.VITE_API_URL}${member.User.avatar}`
-                              : member.User.avatar}
-                            alt={member.User.username}
+                            src={(member.User?.avatar || member.user?.avatar).startsWith('/avatars/')
+                              ? `${import.meta.env.VITE_API_URL}${member.User?.avatar || member.user?.avatar}`
+                              : (member.User?.avatar || member.user?.avatar)}
+                            alt={member.User?.username || member.user?.username}
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-lg">{member.User?.username.charAt(0).toUpperCase() || '?'}</span>
+                          <span className="text-lg">{(member.User?.username || member.user?.username || 'U').charAt(0).toUpperCase()}</span>
                         )}
                       </div>
                       <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">
-                        {member?.User?.level ?? '1'}
+                        {member?.User?.level ?? member?.user?.level ?? '1'}
                       </div>
                     </div>
                     <div className="ml-1">
-                      <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">{member.User?.username || 'Пользователь'}</h3>
+                      <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">{member.User?.username || member.user?.username || 'Пользователь'}</h3>
                       <p className="font-gill-bold text-base -mt-2 ml-1.4 text-gray-500">{member.role}</p>
                     </div>
                   </div>
