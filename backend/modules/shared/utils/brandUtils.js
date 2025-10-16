@@ -6,7 +6,7 @@ const {
   BRAND_LEVEL_CONSTANTS, 
   FILE_PATHS 
 } = require('../constants/brandConstants');
-const S3StorageService = require('../../../services/storage/S3StorageService');
+const S3StorageService = require('../../file-storage/services/S3StorageService');
 
 /**
  * Создание ответа для бренда в стандартном формате
