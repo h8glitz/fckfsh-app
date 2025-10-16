@@ -1,6 +1,43 @@
 # FCK FSH - Backend API
 
-Backend server for the FCK FSH fashion platform with S3 object storage integration.
+Backend server for the FCK FSH fashion platform with S3 object storage integration and modular monolith architecture.
+
+## 🏗️ Architecture
+
+The backend is built using a **Modular Monolith** architecture with clear module boundaries and explicit dependencies.
+
+### Module Structure
+
+```
+backend/modules/
+├── database/         # Foundation: Database models + Sequelize
+├── shared/           # Foundation: Middleware + Utilities
+├── auth/             # Core: Authentication (JWT, Telegram OAuth)
+├── user/             # Core: User management, balance, referrals
+├── file-storage/     # Core: S3 operations, file queue, migration
+├── brand/            # Business: Brand CRUD, members, invitations
+├── item/             # Business: Item catalog, inventory, games
+├── shop/             # Business: Shop operations, Telegram Stars payment
+├── news/             # Business: News CRUD, comments, likes/views
+├── show/             # Business: Fashion shows, participation, voting
+├── exchange/         # Business: Item trading with WebSocket
+└── admin/            # Administrative: User & content management
+```
+
+### Dependency Layers
+
+- **Layer 0 (Foundation)**: `database`, `shared`
+- **Layer 1 (Core Services)**: `auth`, `user`, `file-storage`
+- **Layer 2 (Business Features)**: `brand`, `item`, `shop`, `news`, `show`, `exchange`
+- **Layer 3 (Administrative)**: `admin`
+
+**Rule**: Modules can only depend on lower layers. No circular dependencies.
+
+**Documentation**:
+- `docs/MODULE_DEPENDENCY_GRAPH.md` - Visual dependency tree
+- `docs/INTER_MODULE_COMMUNICATION.md` - Communication patterns
+- `docs/MODULAR_MONOLITH_MIGRATION_COMPLETE.md` - Migration report
+- Each module has its own `README.md` with API documentation
 
 ## 🚀 Quick Start
 
