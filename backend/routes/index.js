@@ -28,8 +28,10 @@ const referralRoutes_modular = userModule.routes.referral;
 // Exchange module
 const exchangeModule = require('../modules/exchange');
 const tradeRoutes = exchangeModule.routes;
-const adminRoutes = require('./adminRoutes');
-const adminUserRoutes = require('./adminUserRoutes');
+// Admin module
+const adminModule = require('../modules/admin');
+const adminRoutes = adminModule.routes;
+const adminUserRoutes = adminModule.userRoutes;
 // Show module
 const showModule = require('../modules/show');
 const showRoutes = showModule.routes;
