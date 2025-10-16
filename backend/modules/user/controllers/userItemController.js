@@ -227,33 +227,45 @@ exports.getCurrentUserEquippedItems = async (req, res) => {
   try {
     const userId = req.user.id;
     
-    // Получение экипированных предметов по слотам
+    // Получение экипированных предметов по слотам с файлами из S3
     const equippedItems = await UserItem.findAll({
       where: {
         userId,
         isEquipped: true
       },
-      include: [Item]
+      include: [{
+        model: Item,
+        include: [
+          { model: File, as: 'modelFile', required: false },
+          { model: File, as: 'imageFile', required: false }
+        ]
+      }]
     });
     
     // Группировка по слотам
     const itemsBySlot = {};
-    equippedItems.forEach(userItem => {
-      const slot = userItem.Item.slot;
+    
+    for (const userItem of equippedItems) {
+      const item = userItem.Item;
+      
+      // Форматируем item с pre-signed URLs
+      const formattedItem = await formatItemWithUrls(item);
+      
+      const slot = item.slot;
       if (!itemsBySlot[slot]) {
         itemsBySlot[slot] = [];
       }
       itemsBySlot[slot].push({
         id: userItem.id,
-        itemId: userItem.Item.id,
-        name: userItem.Item.name,
-        image: userItem.Item.image,
-        model3d: userItem.Item.model3d,
-        rarity: userItem.Item.rarity,
-        type: userItem.Item.type,
-        slot: userItem.Item.slot
+        itemId: item.id,
+        name: item.name,
+        image: formattedItem.images ? formattedItem.images[0] : null,
+        model3d: formattedItem.modelUrl,  // Pre-signed URL из S3
+        rarity: item.rarity,
+        type: item.type,
+        slot: item.slot
       });
-    });
+    }
     
     res.status(200).json({
       userId,
@@ -521,85 +533,92 @@ exports.getAvailableModels = async (req, res) => {
       const userId = req.user.id;
       
       try {
-        // Получаем все предметы пользователя
+        // Получаем все предметы пользователя с файловыми ассоциациями
         const userItems = await UserItem.findAll({
           where: { userId },
           include: [{ 
             model: Item,
-            attributes: ['id', 'name', 'modelUrl', 'imageUrl', 'type', 'rarity'] 
+            attributes: ['id', 'name', 'model3d', 'image', 'type', 'rarity'],
+            include: [
+              { model: File, as: 'modelFile', required: false },
+              { model: File, as: 'imageFile', required: false }
+            ]
           }],
           limit: 50 // Ограничиваем количество предметов для оптимизации
         });
         
-        // Фильтруем только те, у которых есть 3D-модели, и корректируем пути
-        const itemsWithModels = userItems
-          .filter(ui => ui.Item && ui.Item.modelUrl)
-          .map(ui => {
-            // Корректируем путь к модели - добавляем /api/ в начало, если путь начинается с /uploads
-            let modelPath = ui.Item.modelUrl;
-            if (modelPath && modelPath.startsWith('/uploads')) {
-              modelPath = `/api${modelPath}`;
-            }
+        // Генерируем pre-signed URLs для всех предметов
+        const itemsWithUrls = await Promise.all(
+          userItems.map(async (ui) => {
+            if (!ui.Item) return null;
             
+            const formattedItem = await formatItemWithUrls(ui.Item);
             return {
-              path: modelPath,
+              item: formattedItem,
+              isEquipped: ui.isEquipped,
               name: ui.Item.name,
-              type: 'model',
-              itemType: ui.Item.type,
-              rarity: ui.Item.rarity,
-              // Приоритет: экипированные предметы имеют более высокий приоритет
-              priority: ui.isEquipped ? 50 : 20
+              type: ui.Item.type,
+              rarity: ui.Item.rarity
             };
-          });
+          })
+        );
+        
+        // Фильтруем только те, у которых есть 3D-модели
+        const itemsWithModels = itemsWithUrls
+          .filter(item => item && item.item && item.item.modelUrl)
+          .map(item => ({
+            path: item.item.modelUrl,  // Pre-signed S3 URL
+            name: item.name,
+            type: 'model',
+            itemType: item.type,
+            rarity: item.rarity,
+            // Приоритет: экипированные предметы имеют более высокий приоритет
+            priority: item.isEquipped ? 50 : 20
+          }));
         
         // Добавляем также изображения предметов для предзагрузки
-        const itemImages = userItems
-          .filter(ui => ui.Item && ui.Item.imageUrl)
-          .map(ui => {
-            // Корректируем путь к изображению
-            let imagePath = ui.Item.imageUrl;
-            if (imagePath && imagePath.startsWith('/uploads')) {
-              imagePath = `/api${imagePath}`;
-            }
-            
-            return {
-              path: imagePath,
-              name: ui.Item.name,
-              type: 'image',
-              itemType: ui.Item.type,
-              rarity: ui.Item.rarity,
-              priority: ui.isEquipped ? 45 : 15 // Чуть ниже приоритет, чем у моделей
-            };
-          });
+        const itemImages = itemsWithUrls
+          .filter(item => item && item.item && item.item.images && item.item.images.length > 0)
+          .map(item => ({
+            path: item.item.images[0],  // Pre-signed S3 URL
+            name: item.name,
+            type: 'image',
+            itemType: item.type,
+            rarity: item.rarity,
+            priority: item.isEquipped ? 45 : 15 // Чуть ниже приоритет, чем у моделей
+          }));
         
         // Получаем также предметы, которые могут быть доступны в магазине
         // или иметь высокую популярность для предварительной загрузки
         const popularItems = await Item.findAll({
           where: {
-            modelUrl: {
+            model3d: {
               [sequelize.Op.ne]: null
             },
             isActive: true
           },
           order: [['popularity', 'DESC']],
           limit: 5,
-          attributes: ['id', 'name', 'modelUrl', 'imageUrl', 'type', 'rarity', 'popularity']
+          attributes: ['id', 'name', 'model3d', 'image', 'type', 'rarity', 'popularity'],
+          include: [
+            { model: File, as: 'modelFile', required: false },
+            { model: File, as: 'imageFile', required: false }
+          ]
         }).catch(() => []);
         
-        const popularItemsModels = popularItems
+        // Генерируем pre-signed URLs для популярных предметов
+        const popularItemsWithUrls = await Promise.all(
+          popularItems.map(item => formatItemWithUrls(item))
+        );
+        
+        const popularItemsModels = popularItemsWithUrls
           .map(item => {
             const result = [];
             
             // Добавляем модель, если она есть
             if (item.modelUrl) {
-              // Корректируем путь к модели
-              let modelPath = item.modelUrl;
-              if (modelPath && modelPath.startsWith('/uploads')) {
-                modelPath = `/api${modelPath}`;
-              }
-              
               result.push({
-                path: modelPath,
+                path: item.modelUrl,  // Pre-signed S3 URL
                 name: item.name,
                 type: 'model',
                 itemType: item.type,
@@ -609,14 +628,9 @@ exports.getAvailableModels = async (req, res) => {
             }
             
             // Добавляем изображение, если оно есть
-            if (item.imageUrl) {
-              let imagePath = item.imageUrl;
-              if (imagePath && imagePath.startsWith('/uploads')) {
-                imagePath = `/api${imagePath}`;
-              }
-              
+            if (item.images && item.images.length > 0) {
               result.push({
-                path: imagePath,
+                path: item.images[0],  // Pre-signed S3 URL
                 name: item.name,
                 type: 'image',
                 itemType: item.type,
