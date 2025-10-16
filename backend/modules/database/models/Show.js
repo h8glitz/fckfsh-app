@@ -1,6 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
-const S3StorageService = require('../../../services/storage/S3StorageService');
+const S3StorageService = require('../../file-storage/services/S3StorageService');
 
 const Show = sequelize.define('Show', {
   id: {
