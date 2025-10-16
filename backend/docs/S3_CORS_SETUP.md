@@ -1,218 +1,112 @@
-# 🔧 Настройка CORS для S3 Bucket (Cloud.ru)
+# S3 CORS Configuration Guide
 
-## ❌ **Текущая проблема:**
-
+## Problem
+Frontend getting CORS error when loading files from S3:
 ```
-Access to fetch at 'https://s3.cloud.ru/project-files/...' 
-from origin 'https://asdajfjasdasldal.ru' 
-has been blocked by CORS policy: 
-No 'Access-Control-Allow-Origin' header is present on the requested resource.
+Access to fetch at 'https://s3.cloud.ru/...' from origin 'https://asdajfjasdasldal.ru' 
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present
 ```
 
-**Причина:** S3 бакет не настроен на разрешение CORS запросов из браузера.
+## Solution: Configure CORS on S3 Bucket
 
----
+### Method 1: Cloud.ru Web Console (Recommended)
 
-## ✅ **Решение: Настроить CORS на S3 бакете**
-
-### **Шаг 1: Откройте Cloud.ru Console**
-
-1. Перейдите на https://console.cloud.ru
-2. Войдите в аккаунт
-3. Откройте **Object Storage** (S3)
-4. Выберите бакет **`project-files`**
-
----
-
-### **Шаг 2: Настройте CORS**
-
-1. В меню бакета найдите **"CORS"** или **"Настройки CORS"**
-2. Нажмите **"Добавить правило CORS"** или **"Edit CORS configuration"**
-3. Вставьте следующую конфигурацию:
-
-```json
-[
-  {
-    "AllowedOrigins": [
-      "https://asdajfjasdasldal.ru",
-      "http://localhost:3000",
-      "http://localhost:5173"
-    ],
-    "AllowedMethods": [
-      "GET",
-      "HEAD"
-    ],
-    "AllowedHeaders": [
-      "*"
-    ],
-    "ExposeHeaders": [
-      "ETag",
-      "Content-Length",
-      "Content-Type",
-      "x-amz-request-id",
-      "x-amz-id-2"
-    ],
-    "MaxAgeSeconds": 3600
-  }
-]
-```
-
-**Или в XML формате:**
+1. Login to [Cloud.ru Console](https://console.cloud.ru)
+2. Navigate to **Object Storage** → **Buckets**
+3. Select your bucket (`project-files`)
+4. Go to **Settings** → **CORS Configuration**
+5. Add the CORS rule:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <CORSConfiguration>
-  <CORSRule>
-    <AllowedOrigin>https://asdajfjasdasldal.ru</AllowedOrigin>
-    <AllowedOrigin>http://localhost:3000</AllowedOrigin>
-    <AllowedOrigin>http://localhost:5173</AllowedOrigin>
-    <AllowedMethod>GET</AllowedMethod>
-    <AllowedMethod>HEAD</AllowedMethod>
-    <AllowedHeader>*</AllowedHeader>
-    <ExposeHeader>ETag</ExposeHeader>
-    <ExposeHeader>Content-Length</ExposeHeader>
-    <ExposeHeader>Content-Type</ExposeHeader>
-    <MaxAgeSeconds>3600</MaxAgeSeconds>
-  </CORSRule>
+    <CORSRule>
+        <AllowedOrigin>https://asdajfjasdasldal.ru</AllowedOrigin>
+        <AllowedOrigin>https://www.asdajfjasdasldal.ru</AllowedOrigin>
+        <AllowedOrigin>http://localhost:5173</AllowedOrigin>
+        <AllowedMethod>GET</AllowedMethod>
+        <AllowedMethod>HEAD</AllowedMethod>
+        <AllowedHeader>*</AllowedHeader>
+        <MaxAgeSeconds>3600</MaxAgeSeconds>
+        <ExposeHeader>ETag</ExposeHeader>
+        <ExposeHeader>x-amz-request-id</ExposeHeader>
+    </CORSRule>
 </CORSConfiguration>
 ```
 
-4. Сохраните конфигурацию
+6. Save changes
 
----
+### Method 2: AWS CLI (if supported by Cloud.ru)
 
-## 🔍 **Объяснение параметров:**
-
-- **AllowedOrigins**: Список доменов, которым разрешен доступ
-  - `https://asdajfjasdasldal.ru` - ваш продакшн домен
-  - `http://localhost:*` - для локальной разработки
-
-- **AllowedMethods**: Разрешенные HTTP методы
-  - `GET` - для скачивания файлов
-  - `HEAD` - для проверки существования файлов
-
-- **AllowedHeaders**: Разрешенные заголовки запросов
-  - `*` - разрешить все заголовки
-
-- **ExposeHeaders**: Заголовки, которые браузер может прочитать
-  - `ETag`, `Content-Length`, etc.
-
-- **MaxAgeSeconds**: Время кэширования CORS preflight запросов
-  - `3600` = 1 час
-
----
-
-## 🧪 **Проверка CORS после настройки:**
-
-### **Шаг 1: Проверьте через curl**
+If Cloud.ru supports AWS S3 CLI commands:
 
 ```bash
-curl -I -H "Origin: https://asdajfjasdasldal.ru" \
-     -H "Access-Control-Request-Method: GET" \
-     "https://s3.cloud.ru/project-files/scenes/scene-1760531873656-2ec51a42.glb?X-Amz-..."
-```
+# Configure AWS CLI with Cloud.ru credentials
+aws configure set aws_access_key_id "6d985bc5-939e-4fc6-99e9-0c2a92c6a0f4:5d0198645fe68718bf6bf47d77a6d910"
+aws configure set aws_secret_access_key "a07dba0bdaacbc72801452d58917af4a"
+aws configure set region "ru-central-1"
 
-**Ожидаемый результат:**
-```
-HTTP/1.1 200 OK
-Access-Control-Allow-Origin: https://asdajfjasdasldal.ru
-Access-Control-Allow-Methods: GET, HEAD
-...
-```
-
-### **Шаг 2: Проверьте в браузере**
-
-1. Откройте главную страницу приложения
-2. Откройте **DevTools → Console**
-3. Должны увидеть:
-   ```
-   [Scene.glb] Starting to load from URL: https://s3.cloud.ru/...
-   BJS - Babylon.js v6.49.0 - WebGL2
-   ```
-4. 3D сцена должна загрузиться
-
----
-
-## 📋 **Альтернативный метод: AWS CLI**
-
-Если у вас установлен AWS CLI:
-
-```bash
-# Создайте файл cors.json
-cat > cors.json << 'EOF'
-{
-  "CORSRules": [
-    {
-      "AllowedOrigins": ["https://asdajfjasdasldal.ru", "http://localhost:3000", "http://localhost:5173"],
-      "AllowedMethods": ["GET", "HEAD"],
-      "AllowedHeaders": ["*"],
-      "ExposeHeaders": ["ETag", "Content-Length", "Content-Type"],
-      "MaxAgeSeconds": 3600
-    }
-  ]
-}
-EOF
-
-# Примените CORS
+# Apply CORS configuration
 aws s3api put-bucket-cors \
   --bucket project-files \
-  --cors-configuration file://cors.json \
+  --cors-configuration file://config/s3-cors-policy.json \
   --endpoint-url https://s3.cloud.ru
 ```
 
----
+### Method 3: Node.js Script
 
-## 🔐 **Безопасность:**
+Run this script from backend directory:
 
-### ✅ **Рекомендуемая конфигурация (текущая):**
-- Только разрешенные домены (`https://asdajfjasdasldal.ru`)
-- Только методы `GET` и `HEAD` (чтение)
-- Никакие `PUT`, `POST`, `DELETE` не разрешены
-
-### ❌ **НЕ используйте:**
-```json
-{
-  "AllowedOrigins": ["*"],  // ❌ Разрешает все домены
-  "AllowedMethods": ["*"]   // ❌ Разрешает все методы (включая DELETE!)
-}
+```bash
+cd backend
+node scripts/setup-s3-cors.js
 ```
 
----
+## Verify CORS Configuration
 
-## 🚀 **После настройки CORS:**
+After applying CORS, verify it's working:
 
-1. ✅ Обновите страницу в браузере (Ctrl+F5)
-2. ✅ Scene.glb должен загрузиться из S3
-3. ✅ Магазин должен показывать картинки из S3
-4. ✅ Инвентарь должен показывать картинки из S3
+```bash
+curl -X OPTIONS https://s3.cloud.ru/project-files/ \
+  -H "Origin: https://asdajfjasdasldal.ru" \
+  -H "Access-Control-Request-Method: GET" \
+  -v
+```
 
----
+Should return:
+```
+Access-Control-Allow-Origin: https://asdajfjasdasldal.ru
+Access-Control-Allow-Methods: GET, HEAD
+```
 
-## 🐛 **Если проблемы остаются:**
+## Important Notes
 
-### **Ошибка: 403 Forbidden**
-- Проверьте права доступа к бакету
-- Убедитесь что `S3_ACCESS_KEY_ID` и `S3_SECRET_ACCESS_KEY` правильные
-- Проверьте что файл существует в бакете
+1. **Multiple Buckets**: If you're using both `fckfsh` and `project-files` buckets, apply CORS to BOTH
+2. **WWW vs Non-WWW**: Both are included in the config
+3. **Development**: `localhost:5173` is included for local testing
+4. **Cache**: Browsers cache CORS responses for `MaxAgeSeconds` (3600s = 1 hour)
 
-### **Ошибка: 503 Service Unavailable**
-- Cloud.ru S3 временно недоступен
-- Подождите несколько минут и попробуйте снова
+## Troubleshooting
 
-### **CORS всё ещё блокирует:**
-- Очистите кэш браузера (Ctrl+Shift+Delete)
-- Проверьте что CORS применился: `aws s3api get-bucket-cors --bucket project-files --endpoint-url https://s3.cloud.ru`
-- Подождите 1-2 минуты (CORS может применяться не мгновенно)
+### Still getting CORS errors?
 
----
+1. **Clear browser cache**: CORS responses are cached
+2. **Check bucket name**: Ensure CORS is applied to the correct bucket
+3. **Verify credentials**: Ensure your S3 credentials have permission to set CORS
+4. **Check Cloud.ru docs**: Different S3 providers may have different CORS config formats
 
-## 📞 **Поддержка Cloud.ru:**
+### Alternative: Use Backend Proxy
 
-Если у вас возникли проблемы с настройкой CORS:
-- Документация: https://cloud.ru/docs/storage/
-- Поддержка: support@cloud.ru
+If CORS cannot be configured on S3, add a proxy endpoint in backend:
 
----
+```javascript
+// backend/routes/proxy.js
+router.get('/proxy/s3/*', async (req, res) => {
+  const s3Key = req.params[0];
+  const url = await S3StorageService.getPresignedUrl(s3Key);
+  const response = await axios.get(url, { responseType: 'stream' });
+  response.data.pipe(res);
+});
+```
 
-**Следующий шаг:** Настройте CORS на бакете `project-files` в консоли Cloud.ru! 🎯
-
+This bypasses CORS but adds server load.

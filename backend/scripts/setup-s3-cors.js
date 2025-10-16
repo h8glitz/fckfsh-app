@@ -1,126 +1,89 @@
 /**
- * Автоматическая настройка CORS для S3 бакета
+ * Setup S3 CORS Configuration
  * 
- * Использование:
+ * This script configures CORS policy on the S3 bucket to allow
+ * frontend requests from the application domain.
+ * 
+ * Usage:
  *   node scripts/setup-s3-cors.js
  */
 
-const { S3Client, PutBucketCorsCommand, GetBucketCorsCommand } = require('@aws-sdk/client-s3');
 require('dotenv').config();
+const { S3Client, PutBucketCorsCommand, GetBucketCorsCommand } = require('@aws-sdk/client-s3');
 
 const s3Client = new S3Client({
-  endpoint: process.env.S3_ENDPOINT || 'https://s3.cloud.ru',
-  region: process.env.S3_REGION || 'ru-central-1',
+  endpoint: process.env.S3_ENDPOINT,
+  region: process.env.S3_REGION || 'ru-central1',
   credentials: {
     accessKeyId: process.env.S3_ACCESS_KEY_ID,
-    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
   },
-  forcePathStyle: true
+  forcePathStyle: true,
 });
 
-const bucketName = process.env.S3_BUCKET_NAME || 'project-files';
-
-// Получите ваш продакшн домен из переменных окружения или укажите напрямую
-const PRODUCTION_DOMAIN = process.env.FRONTEND_URL || 'https://asdajfjasdasldal.ru';
+const bucketName = process.env.S3_BUCKET_NAME || process.env.S3_BUCKET || 'fckfsh';
 
 const corsConfiguration = {
   CORSRules: [
     {
       AllowedOrigins: [
-        'https://asdajfjasdasldal.ru',  // Продакшн домен
-        PRODUCTION_DOMAIN,              // Дополнительный домен из .env
-        'http://localhost:3000',
-        'http://localhost:5173',
-        'http://localhost:5000'
-      ].filter((v, i, a) => a.indexOf(v) === i),  // Убираем дубликаты
+        'https://asdajfjasdasldal.ru',
+        'https://www.asdajfjasdasldal.ru',
+        'http://localhost:5173'
+      ],
       AllowedMethods: ['GET', 'HEAD'],
       AllowedHeaders: ['*'],
-      ExposeHeaders: [
-        'ETag',
-        'Content-Length',
-        'Content-Type',
-        'x-amz-request-id',
-        'x-amz-id-2',
-        'x-amz-version-id'
-      ],
+      ExposeHeaders: ['ETag', 'x-amz-request-id'],
       MaxAgeSeconds: 3600
     }
   ]
 };
 
 async function setupCORS() {
-  try {
-    console.log('🔧 Настройка CORS для S3 бакета:', bucketName);
-    console.log('📍 Endpoint:', process.env.S3_ENDPOINT);
-    console.log('🌐 Разрешенные домены:', corsConfiguration.CORSRules[0].AllowedOrigins.join(', '));
-    
-    // Проверяем текущие настройки CORS
-    try {
-      const getCurrentCorsCommand = new GetBucketCorsCommand({ Bucket: bucketName });
-      const currentCors = await s3Client.send(getCurrentCorsCommand);
-      console.log('\n📋 Текущие настройки CORS:');
-      console.log(JSON.stringify(currentCors.CORSRules, null, 2));
-    } catch (error) {
-      if (error.name === 'NoSuchCORSConfiguration') {
-        console.log('\n⚠️  CORS не настроен для бакета');
-      } else {
-        console.log('\n⚠️  Не удалось получить текущие настройки CORS:', error.message);
-      }
-    }
+  console.log('🔧 Setting up S3 CORS configuration...');
+  console.log(`📦 Bucket: ${bucketName}`);
+  console.log(`🌐 Endpoint: ${process.env.S3_ENDPOINT}`);
+  console.log('');
 
-    // Устанавливаем новые настройки CORS
-    const putCorsCommand = new PutBucketCorsCommand({
+  try {
+    // Apply CORS configuration
+    const putCommand = new PutBucketCorsCommand({
       Bucket: bucketName,
       CORSConfiguration: corsConfiguration
     });
 
-    await s3Client.send(putCorsCommand);
-    
-    console.log('\n✅ CORS успешно настроен!');
-    console.log('\n📄 Примененная конфигурация:');
-    console.log(JSON.stringify(corsConfiguration, null, 2));
-    
-    // Проверяем что CORS применился
-    console.log('\n🔍 Проверяем примененные настройки...');
-    const getUpdatedCorsCommand = new GetBucketCorsCommand({ Bucket: bucketName });
-    const updatedCors = await s3Client.send(getUpdatedCorsCommand);
-    
-    console.log('\n✅ CORS применен успешно!');
-    console.log(JSON.stringify(updatedCors.CORSRules, null, 2));
-    
-    console.log('\n🎉 Готово! Теперь файлы из S3 будут доступны из браузера.');
-    console.log('\n📝 Следующие шаги:');
-    console.log('   1. Обновите страницу приложения (Ctrl+F5)');
-    console.log('   2. Проверьте что Scene.glb загружается');
-    console.log('   3. Проверьте что картинки в магазине отображаются');
-    
+    await s3Client.send(putCommand);
+    console.log('✅ CORS configuration applied successfully!');
+    console.log('');
+
+    // Verify CORS configuration
+    console.log('🔍 Verifying CORS configuration...');
+    const getCommand = new GetBucketCorsCommand({
+      Bucket: bucketName
+    });
+
+    const response = await s3Client.send(getCommand);
+    console.log('📋 Current CORS rules:');
+    console.log(JSON.stringify(response.CORSRules, null, 2));
+    console.log('');
+    console.log('✅ Setup complete!');
+    console.log('');
+    console.log('📝 Allowed origins:');
+    response.CORSRules[0].AllowedOrigins.forEach(origin => {
+      console.log(`   - ${origin}`);
+    });
+
   } catch (error) {
-    console.error('\n❌ Ошибка при настройке CORS:', error.message);
-    
-    if (error.name === 'AccessDenied') {
-      console.error('\n💡 У вас недостаточно прав для настройки CORS.');
-      console.error('   Обратитесь к администратору S3 или настройте CORS вручную:');
-      console.error('   1. Откройте консоль Cloud.ru');
-      console.error('   2. Перейдите в Object Storage → project-files');
-      console.error('   3. Найдите раздел "CORS"');
-      console.error('   4. Добавьте конфигурацию из файла backend/docs/S3_CORS_SETUP.md');
-    } else if (error.name === 'NoSuchBucket') {
-      console.error('\n💡 Бакет не найден:', bucketName);
-      console.error('   Проверьте переменную окружения S3_BUCKET_NAME в .env файле');
-    } else {
-      console.error('\n💡 Полная информация об ошибке:');
-      console.error(error);
-    }
-    
+    console.error('❌ Error setting up CORS:');
+    console.error(error.message);
+    console.error('');
+    console.error('💡 Troubleshooting:');
+    console.error('   1. Check that your S3 credentials have PutBucketCors permission');
+    console.error('   2. Verify the bucket name is correct');
+    console.error('   3. Check that the endpoint is accessible');
+    console.error('   4. Some S3 providers may not support CORS API - use web console instead');
     process.exit(1);
   }
 }
 
-// Запускаем
-setupCORS().then(() => {
-  process.exit(0);
-}).catch((error) => {
-  console.error('Неожиданная ошибка:', error);
-  process.exit(1);
-});
-
+setupCORS();
