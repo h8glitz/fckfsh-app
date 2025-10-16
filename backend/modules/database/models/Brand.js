@@ -97,7 +97,7 @@ Brand.prototype.getLogoS3Key = function() {
 
 // Get pre-signed logo URL (async)
 Brand.prototype.getLogoPresignedUrl = async function(expiresIn = 3600) {
-  const S3StorageService = require('../services/storage/S3StorageService');
+      const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getLogoS3Key();
   
   if (s3Key) {

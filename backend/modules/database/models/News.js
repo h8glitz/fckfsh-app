@@ -83,7 +83,7 @@ News.prototype.getImageS3Key = function() {
 
 // Get pre-signed image URL (async)
 News.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
-  const S3StorageService = require('../services/storage/S3StorageService');
+      const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getImageS3Key();
   
   if (s3Key) {
