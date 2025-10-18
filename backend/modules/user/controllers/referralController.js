@@ -1,6 +1,7 @@
 const { User, Referral, Transaction } = require('../../database');
 const { Op } = require('sequelize');
 const crypto = require('crypto');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'user' });
 
 // Генерация уникального реферального кода
 const generateReferralCode = async () => {
@@ -36,7 +37,7 @@ exports.getReferralCode = async (req, res) => {
     
     res.json({ referralCode: user.referralCode });
   } catch (error) {
-    console.error('Ошибка получения реферального кода:', error);
+    logger.error('Ошибка получения реферального кода:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
@@ -81,7 +82,7 @@ exports.getReferralStats = async (req, res) => {
       }))
     });
   } catch (error) {
-    console.error('Ошибка получения статистики рефералов:', error);
+    logger.error('Ошибка получения статистики рефералов:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
@@ -164,7 +165,7 @@ exports.processReferralCode = async (req, res) => {
       bonus: newUserBonus
     });
   } catch (error) {
-    console.error('Ошибка обработки реферального кода:', error);
+    logger.error('Ошибка обработки реферального кода:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
   }
 };
@@ -227,7 +228,7 @@ exports.calculateReferralEarnings = async (userId, amount) => {
       console.log(`Реферальный доход: ${referralEarning} монет для пользователя ${referralRecord.referrerId}`);
     }
   } catch (error) {
-    console.error('Ошибка начисления реферального дохода:', error);
+    logger.error('Ошибка начисления реферального дохода:', error);
   }
 };
 
@@ -301,7 +302,7 @@ exports.getFriends = async (req, res) => {
       hasReferrals: friends.length > 0
     });
   } catch (error) {
-    console.error('Ошибка получения списка друзей:', error);
+    logger.error('Ошибка получения списка друзей:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
   }
 };

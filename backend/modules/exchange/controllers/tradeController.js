@@ -1,4 +1,5 @@
 const { Trade, TradeItem, User, UserItem, Item, ItemHistory, sequelize } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'exchange' });
 const { Op } = require('sequelize');
 const { notifyNewTrade, notifyTradeStatusUpdate } = require('../sockets/tradeSocket');
 
@@ -31,7 +32,7 @@ exports.getUserTrades = async (req, res) => {
     });
     res.json(trades);
   } catch (error) {
-    console.error('Ошибка при получении трейдов:', error);
+    logger.error('Ошибка при получении трейдов:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении трейдов' });
   }
 };
@@ -51,7 +52,7 @@ exports.getTradeById = async (req, res) => {
     }
     res.json(trade);
   } catch (error) {
-    console.error('Ошибка при получении трейда по ID:', error);
+    logger.error('Ошибка при получении трейда по ID:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении трейда' });
   }
 };
@@ -248,11 +249,11 @@ exports.createTrade = async (req, res) => {
         
         return res.status(201).json(existingTrade);
       } catch (fetchError) {
-        console.error('Ошибка при получении существующего трейда:', fetchError);
+        logger.error('Ошибка при получении существующего трейда:', fetchError);
       }
     }
     
-    console.error('Ошибка при создании трейда:', error);
+    logger.error('Ошибка при создании трейда:', error);
     res.status(500).json({ 
       message: 'Ошибка сервера при создании трейда', 
       error: error.message 
@@ -350,7 +351,7 @@ exports.acceptTrade = async (req, res) => {
     res.json({ message: 'Трейд принят' });
   } catch (error) {
     await t.rollback();
-    console.error('Ошибка при принятии трейда:', error);
+    logger.error('Ошибка при принятии трейда:', error);
     res.status(500).json({ message: 'Ошибка сервера при принятии трейда' });
   }
 };
@@ -384,7 +385,7 @@ exports.rejectTrade = async (req, res) => {
     
     res.json({ message: 'Трейд отклонен' });
   } catch (error) {
-    console.error('Ошибка при отклонении трейда:', error);
+    logger.error('Ошибка при отклонении трейда:', error);
     res.status(500).json({ message: 'Ошибка сервера при отклонении трейда' });
   }
 };
@@ -412,7 +413,7 @@ exports.cancelTrade = async (req, res) => {
     
     res.json({ message: 'Трейд отменен' });
   } catch (error) {
-    console.error('Ошибка при отмене трейда:', error);
+    logger.error('Ошибка при отмене трейда:', error);
     res.status(500).json({ message: 'Ошибка сервера при отмене трейда' });
   }
 };

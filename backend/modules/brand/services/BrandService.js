@@ -5,6 +5,7 @@
 
 const { Brand, BrandMember, BrandInvite, User, sequelize } = require('../../database');
 const { BrandErrors, brandUtils } = require('../../shared').utils;
+const logger = require('../../../config/winston').createModuleLogger({ module: 'brand' });
 const { 
   BrandNotFoundError, 
   BrandAlreadyExistsError,
@@ -151,7 +152,7 @@ class BrandService {
       return await createBrandResponse(brand);
     } catch (error) {
       // Log the error but still return the brand
-      console.error('Error in post-creation operations:', error);
+      logger.error('Error in post-creation operations:', error);
       // Return basic brand data without associations if reload fails
       return await createBrandResponse(brand);
     }

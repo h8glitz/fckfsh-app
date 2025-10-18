@@ -1,4 +1,5 @@
 const fs = require('fs');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'file-storage' });
 const path = require('path');
 const crypto = require('crypto');
 const s3StorageService = require('./S3StorageService');
@@ -42,14 +43,14 @@ class MigrationService {
       }
 
       if (checkpoint) {
-        console.log(`[Migration] Resuming from checkpoint: ${checkpoint.batchId}`);
+        logger.info(`[Migration] Resuming from checkpoint: ${checkpoint.batchId}`);
         return await this.resumeMigration(checkpoint);
       } else {
-        console.log('[Migration] Starting new migration');
+        logger.info('[Migration] Starting new migration');
         return await this.startNewMigration();
       }
     } catch (error) {
-      console.error('[Migration] Start failed:', error);
+      logger.error('[Migration] Start failed:', error);
       throw error;
     }
   }
@@ -75,7 +76,7 @@ class MigrationService {
       lastFileIndex: -1
     });
 
-    console.log(`[Migration] Created batch ${batchId} with ${localFiles.length} files`);
+    logger.info(`[Migration] Created batch ${batchId} with ${localFiles.length} files`);
 
     // Start migration
     await this.migrateFiles(localFiles, checkpoint);
@@ -107,7 +108,7 @@ class MigrationService {
       migratedFiles: checkpoint.migratedFiles
     };
 
-    console.log(`[Migration] Resuming from file index ${resumeFrom.fileIndex}`);
+    logger.info(`[Migration] Resuming from file index ${resumeFrom.fileIndex}`);
 
     // Resume migration from last index
     await this.migrateFiles(localFiles, checkpoint, resumeFrom.fileIndex + 1);
@@ -297,7 +298,7 @@ class MigrationService {
         });
 
         if (existingFile && existingFile.isMigrated()) {
-          console.log(`[Migration] Skipping already migrated file: ${file.name}`);
+          logger.info(`[Migration] Skipping already migrated file: ${file.name}`);
           checkpoint.skippedFiles += 1;
           await this.saveCheckpointIfNeeded(checkpoint, i, file.name);
           continue;
@@ -343,14 +344,14 @@ class MigrationService {
           });
         }
 
-        console.log(`[Migration] Migrated: ${file.name} → ${result.s3Key}`);
+        logger.info(`[Migration] Migrated: ${file.name} → ${result.s3Key}`);
         checkpoint.migratedFiles += 1;
 
         // Save checkpoint if needed
         await this.saveCheckpointIfNeeded(checkpoint, i, file.name);
 
       } catch (error) {
-        console.error(`[Migration] Failed to migrate ${file.name}:`, error.message);
+        logger.error(`[Migration] Failed to migrate ${file.name}:`, error.message);
         checkpoint.failedFiles += 1;
         checkpoint.lastError = error.message;
         checkpoint.errorCount += 1;
@@ -360,7 +361,7 @@ class MigrationService {
 
     // Mark as complete
     await checkpoint.markComplete();
-    console.log(`[Migration] Batch ${checkpoint.batchId} completed`);
+    logger.info(`[Migration] Batch ${checkpoint.batchId} completed`);
   }
 
   /**
@@ -376,7 +377,7 @@ class MigrationService {
     if (shouldSaveByCount || shouldSaveByTime) {
       await checkpoint.updateProgress(fileIndex, fileName);
       this.lastCheckpointTime = Date.now();
-      console.log(`[Migration] Checkpoint saved at file ${fileIndex + 1}/${checkpoint.totalFiles}`);
+      logger.info(`[Migration] Checkpoint saved at file ${fileIndex + 1}/${checkpoint.totalFiles}`);
     }
   }
 
@@ -431,4 +432,5 @@ class MigrationService {
 }
 
 module.exports = new MigrationService();
+
 

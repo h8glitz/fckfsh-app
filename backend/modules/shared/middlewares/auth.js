@@ -1,39 +1,40 @@
 const jwt = require('jsonwebtoken');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 const { User } = require('../../database');
 const { getJwtSecret } = require('../utils/jwtHelper');
 
 // Middleware для аутентификации пользователя
 const authenticateToken = async (req, res, next) => {
-  console.log('--- Auth Middleware ---');
+  logger.info('--- Auth Middleware ---');
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    console.log('Auth failed: No token or incorrect format.');
+    logger.info('Auth failed: No token or incorrect format.');
     return res.status(401).json({ message: 'Требуется авторизация: токен отсутствует или имеет неверный формат' });
   }
 
   const token = authHeader.split(' ')[1];
-  console.log('Token received:', token.substring(0, 15) + '...');
+  logger.info('Token received:', token.substring(0, 15) + '...');
 
   try {
     const decoded = jwt.verify(token, getJwtSecret());
-    console.log('Token decoded successfully. User ID:', decoded.id);
+    logger.info('Token decoded successfully. User ID:', decoded.id);
 
     const user = await User.findByPk(decoded.id, {
       attributes: { exclude: ['password'] }
     });
 
     if (!user) {
-      console.log(`Auth failed: User with ID ${decoded.id} not found in database.`);
+      logger.info(`Auth failed: User with ID ${decoded.id} not found in database.`);
       return res.status(401).json({ message: 'Пользователь не найден' });
     }
 
-    console.log('User found and attached to request:', user.username);
+    logger.info('User found and attached to request:', user.username);
     req.user = user; // Прикрепляем всего пользователя к запросу
     next();
 
   } catch (error) {
-    console.error('Auth failed with error:', error.name, error.message);
+    logger.error('Auth failed with error:', error.name, error.message);
     
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ message: 'Токен истек' });
@@ -60,3 +61,4 @@ module.exports = {
   authenticateToken,
   requireAdmin
 }; 
+

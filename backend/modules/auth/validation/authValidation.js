@@ -1,81 +1,94 @@
-/**
- * Auth Validation
- * 
- * Input validation middleware for auth endpoints.
- */
+const { body, param } = require('express-validator');
+
+// ============================================================
+// P0 SECURITY: Auth Validation Schemas (T008)
+// ============================================================
 
 /**
- * Validate Telegram login request
+ * Validation for Telegram login
  */
-function validateTelegramLogin(req, res, next) {
-  const telegramData = req.body.telegramId && typeof req.body.telegramId === 'object' 
-    ? req.body.telegramId 
-    : req.body;
+const validateTelegramLogin = [
+  body('telegramId')
+    .custom((value, { req }) => {
+      // Handle nested telegramId object
+      const telegramData = value && typeof value === 'object' ? value : req.body;
+      const id = telegramData.telegramId || value;
+      
+      if (!id) {
+        throw new Error('Telegram ID is required');
+      }
+      
+      // Telegram IDs are positive integers
+      if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+        throw new Error('Telegram ID must be a positive integer');
+      }
+      
+      return true;
+    }),
   
-  const { telegramId } = telegramData;
+  body('firstName')
+    .optional()
+    .trim()
+    .isLength({ max: 100 }).withMessage('First name must not exceed 100 characters'),
   
-  if (!telegramId) {
-    return res.status(400).json({ 
-      message: 'Telegram ID is required',
-      field: 'telegramId'
-    });
-  }
+  body('lastName')
+    .optional()
+    .trim()
+    .isLength({ max: 100 }).withMessage('Last name must not exceed 100 characters'),
   
-  next();
-}
+  body('username')
+    .optional()
+    .trim()
+    .matches(/^[a-zA-Z0-9_]+$/).withMessage('Username can only contain letters, numbers, and underscores')
+    .isLength({ min: 3, max: 30 }).withMessage('Username must be between 3 and 30 characters'),
+];
 
 /**
- * Validate profile update request
+ * Validation for profile update
  */
-function validateProfileUpdate(req, res, next) {
-  const { username } = req.body;
+const validateProfileUpdate = [
+  body('username')
+    .optional()
+    .trim()
+    .matches(/^[a-zA-Z0-9_]+$/).withMessage('Username can only contain letters, numbers, and underscores')
+    .isLength({ min: 3, max: 30 }).withMessage('Username must be between 3 and 30 characters'),
   
-  if (username !== undefined) {
-    if (typeof username !== 'string') {
-      return res.status(400).json({ 
-        message: 'Username must be a string',
-        field: 'username'
-      });
-    }
-    
-    if (username.length < 3 || username.length > 30) {
-      return res.status(400).json({ 
-        message: 'Username must be between 3 and 30 characters',
-        field: 'username'
-      });
-    }
-    
-    // Basic username format validation
-    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-      return res.status(400).json({ 
-        message: 'Username can only contain letters, numbers, and underscores',
-        field: 'username'
-      });
-    }
-  }
+  body('firstName')
+    .optional()
+    .trim()
+    .isLength({ max: 100 }).withMessage('First name must not exceed 100 characters'),
   
-  next();
-}
+  body('lastName')
+    .optional()
+    .trim()
+    .isLength({ max: 100 }).withMessage('Last name must not exceed 100 characters'),
+  
+  body('bio')
+    .optional()
+    .trim()
+    .isLength({ max: 500 }).withMessage('Bio must not exceed 500 characters'),
+];
 
 /**
- * Validate check user exists request
+ * Validation for check user exists
  */
-function validateCheckUser(req, res, next) {
-  const { telegramId } = req.body;
-  
-  if (!telegramId) {
-    return res.status(400).json({ 
-      message: 'Telegram ID is required',
-      field: 'telegramId'
-    });
-  }
-  
-  next();
-}
+const validateCheckUser = [
+  body('telegramId')
+    .notEmpty().withMessage('Telegram ID is required')
+    .isInt({ min: 1 }).withMessage('Telegram ID must be a positive integer'),
+];
+
+/**
+ * Validation for user ID parameter
+ */
+const validateUserId = [
+  param('userId')
+    .isInt({ min: 1 }).withMessage('User ID must be a positive integer'),
+];
 
 module.exports = {
   validateTelegramLogin,
   validateProfileUpdate,
   validateCheckUser,
+  validateUserId,
 };
-

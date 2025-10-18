@@ -2,6 +2,7 @@ const { Shop, Item, User, Transaction, File, sequelize } = require('../../databa
 const { Op } = require('sequelize');
 const { telegramBot } = require('../../shared');
 const { createInvoiceLink } = telegramBot;
+const logger = require('../../../config/winston').createModuleLogger({ module: 'shop' });
 
 /**
  * Helper: Format Item with pre-signed URLs
@@ -20,7 +21,7 @@ async function formatItemWithUrls(item) {
       itemData.image = imageUrl; // For backward compatibility
     }
   } catch (error) {
-    console.error('Error generating pre-signed URLs for item:', item.id, error.message);
+    logger.error('Error generating pre-signed URLs for item:', item.id, error.message);
   }
   
   return itemData;
@@ -76,9 +77,9 @@ const updateShop = async () => {
       await Shop.bulkCreate(shopItems);
     }
     
-    console.log(`Магазин обновлен! Добавлено ${shopItems.length} предметов`);
+    logger.info(`Магазин обновлен! Добавлено ${shopItems.length} предметов`);
   } catch (error) {
-    console.error('Ошибка при обновлении магазина:', error);
+    logger.error('Ошибка при обновлении магазина:', error);
   }
 };
 
@@ -120,7 +121,7 @@ const getShopItems = async (req, res) => {
         
         res.json(formattedItems);
      } catch (error) {
-         console.error('Ошибка при получении товаров магазина:', error);
+         logger.error('Ошибка при получении товаров магазина:', error);
          res.status(500).json({ message: 'Внутренняя ошибка сервера' });
      }
  };
@@ -139,7 +140,7 @@ const getShopStatus = async (req, res) => {
             nextUpdate: nextUpdate.toISOString(),
         });
     } catch (error) {
-        console.error('Ошибка при получении статуса магазина:', error);
+        logger.error('Ошибка при получении статуса магазина:', error);
         res.status(500).json({ message: 'Внутренняя ошибка сервера' });
     }
 };
@@ -149,7 +150,7 @@ const forceUpdateShop = async (req, res) => {
         await updateShop();
         res.status(200).json({ message: 'Магазин успешно обновлен.' });
     } catch (error) {
-        console.error('Ошибка при принудительном обновлении магазина:', error);
+        logger.error('Ошибка при принудительном обновлении магазина:', error);
         res.status(500).json({ message: 'Внутренняя ошибка сервера' });
     }
 };
@@ -204,7 +205,7 @@ const createStarsInvoice = async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Ошибка при создании Stars инвойса:', error);
+        logger.error('Ошибка при создании Stars инвойса:', error);
         res.status(500).json({ message: 'Ошибка при создании платежа' });
     }
 };
@@ -219,7 +220,7 @@ const handleStarsWebhook = async (req, res) => {
             const payment = update.message.successful_payment;
             const userTelegramId = update.message.from.id;
             
-            console.log('Получен Stars платеж:', payment);
+            logger.info('Получен Stars платеж:', payment);
             
             // Парсим payload
             const payloadParts = payment.invoice_payload.split('_');
@@ -243,7 +244,7 @@ const handleStarsWebhook = async (req, res) => {
                 
                 const sapphiresToAdd = packages[packageType];
                 if (!sapphiresToAdd) {
-                    console.error('Неизвестный тип пакета:', packageType);
+                    logger.error('Неизвестный тип пакета:', packageType);
                     return res.status(400).json({ message: 'Неизвестный тип пакета' });
                 }
                 
@@ -266,19 +267,19 @@ const handleStarsWebhook = async (req, res) => {
                     
                     if (existingTransaction) {
                         await t.rollback();
-                        console.log('Платеж уже был обработан:', payment.telegram_payment_charge_id);
+                        logger.info('Платеж уже был обработан:', payment.telegram_payment_charge_id);
                         return res.json({ success: true, message: 'Платеж уже обработан' });
                     }
                     
                     // Логируем состояние пользователя до начисления
-                    console.log(`Пользователь ${userId} до начисления: donate_coins = ${user.donate_coins}`);
+                    logger.info(`Пользователь ${userId} до начисления: donate_coins = ${user.donate_coins}`);
                     
                     // Начисляем сапфиры
                     await user.increment('donate_coins', { by: sapphiresToAdd, transaction: t });
                     
                     // Перезагружаем пользователя для проверки
                     await user.reload({ transaction: t });
-                    console.log(`Пользователь ${userId} после начисления: donate_coins = ${user.donate_coins}`);
+                    logger.info(`Пользователь ${userId} после начисления: donate_coins = ${user.donate_coins}`);
                     
                     // Создаем запись о транзакции
                     await Transaction.create({
@@ -292,7 +293,7 @@ const handleStarsWebhook = async (req, res) => {
                     
                     await t.commit();
                     
-                    console.log(`Успешно начислено ${sapphiresToAdd} сапфиров пользователю ${userId}. Итого: ${user.donate_coins}`);
+                    logger.info(`Успешно начислено ${sapphiresToAdd} сапфиров пользователю ${userId}. Итого: ${user.donate_coins}`);
                     
                 } catch (error) {
                     await t.rollback();
@@ -304,7 +305,7 @@ const handleStarsWebhook = async (req, res) => {
         res.json({ success: true });
         
     } catch (error) {
-        console.error('Ошибка при обработке Stars webhook:', error);
+        logger.error('Ошибка при обработке Stars webhook:', error);
         res.status(500).json({ message: 'Ошибка обработки платежа' });
     }
 };
@@ -390,7 +391,7 @@ const getStarsPackages = async (req, res) => {
         res.json({ packages });
         
     } catch (error) {
-        console.error('Ошибка при получении пакетов Stars:', error);
+        logger.error('Ошибка при получении пакетов Stars:', error);
         res.status(500).json({ message: 'Внутренняя ошибка сервера' });
     }
 };

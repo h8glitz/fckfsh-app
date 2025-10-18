@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const { calculateReferralEarnings } = require('./referralController');
 const { telegramHelper } = require('../../shared');
 const { isUserSubscribedToChannel } = telegramHelper;
+const logger = require('../../../config/winston').createModuleLogger({ module: 'user' });
 
 // Поиск пользователей по username
 exports.searchUsers = async (req, res) => {
@@ -23,7 +24,7 @@ exports.searchUsers = async (req, res) => {
     });
     res.json(users);
   } catch (error) {
-    console.error('Ошибка при поиске пользователей:', error);
+    logger.error('Error searching users', { error: error.message, search: req.query.search });
     res.status(500).json({ message: 'Ошибка сервера при поиске пользователей' });
   }
 };
@@ -99,7 +100,7 @@ exports.claimReward = async (req, res) => {
     });
     
   } catch (error) {
-    console.error('Ошибка при получении награды:', error);
+    logger.error('Error claiming reward', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Ошибка сервера при получении награды' });
   }
 };
@@ -151,7 +152,7 @@ exports.checkRewardStatus = async (req, res) => {
     }
     
   } catch (error) {
-    console.error('Ошибка при проверке статуса награды:', error);
+    logger.error('Error checking reward status', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Ошибка сервера при проверке статуса награды' });
   }
 };
@@ -175,7 +176,7 @@ exports.updateWelcomeModalStatus = async (req, res) => {
       message: 'Статус модального окна обновлен'
     });
   } catch (error) {
-    console.error('Ошибка при обновлении статуса модального окна:', error);
+    logger.error('Error updating welcome modal status', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Ошибка сервера при обновлении статуса' });
   }
 };
@@ -194,7 +195,7 @@ exports.getWelcomeModalStatus = async (req, res) => {
       hasSeenWelcomeModal: user.hasSeenWelcomeModal
     });
   } catch (error) {
-    console.error('Ошибка при получении статуса модального окна:', error);
+    logger.error('Error getting welcome modal status', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Ошибка сервера при получении статуса' });
   }
 };
@@ -224,7 +225,7 @@ exports.updateTradeStatus = async (req, res) => {
       message: 'Статус трейдов обновлен'
     });
   } catch (error) {
-    console.error('Ошибка при обновлении статуса трейдов:', error);
+    logger.error('Error updating trades status', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Ошибка сервера при обновлении статуса трейдов' });
   }
 };
@@ -243,7 +244,7 @@ exports.getTradeStatus = async (req, res) => {
       canReceiveTrades: user.canReceiveTrades
     });
   } catch (error) {
-    console.error('Ошибка при получении статуса трейдов:', error);
+    logger.error('Error getting trades status', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Ошибка сервера при получении статуса трейдов' });
   }
 };

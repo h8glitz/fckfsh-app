@@ -1,4 +1,5 @@
 const { User } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'admin' });
 const { Op, Sequelize } = require('sequelize');
 
 // Получить всех пользователей
@@ -47,7 +48,7 @@ const getAllUsers = async (req, res) => {
       currentPage: parseInt(page)
     });
   } catch (error) {
-    console.error('Ошибка при получении пользователей:', error);
+    logger.error('Ошибка при получении пользователей:', error);
     res.status(500).json({ error: 'Ошибка при получении пользователей' });
   }
 };
@@ -94,7 +95,7 @@ const banUser = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Ошибка при бане пользователя:', error);
+    logger.error('Ошибка при бане пользователя:', error);
     res.status(500).json({ error: 'Ошибка при бане пользователя' });
   }
 };
@@ -130,7 +131,7 @@ const unbanUser = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Ошибка при разбане пользователя:', error);
+    logger.error('Ошибка при разбане пользователя:', error);
     res.status(500).json({ error: 'Ошибка при разбане пользователя' });
   }
 };
@@ -158,7 +159,7 @@ const deleteUser = async (req, res) => {
 
     res.json({ message: 'Аккаунт пользователя успешно удален' });
   } catch (error) {
-    console.error('Ошибка при удалении пользователя:', error);
+    logger.error('Ошибка при удалении пользователя:', error);
     res.status(500).json({ error: 'Ошибка при удалении пользователя' });
   }
 };
@@ -193,7 +194,7 @@ const changeUserRole = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Ошибка при изменении роли пользователя:', error);
+    logger.error('Ошибка при изменении роли пользователя:', error);
     res.status(500).json({ error: 'Ошибка при изменении роли пользователя' });
   }
 };
@@ -219,7 +220,7 @@ const getUserStats = async (req, res) => {
       activeUsers
     });
   } catch (error) {
-    console.error('Ошибка при получении статистики пользователей:', error);
+    logger.error('Ошибка при получении статистики пользователей:', error);
     res.status(500).json({ error: 'Ошибка при получении статистики пользователей' });
   }
 };

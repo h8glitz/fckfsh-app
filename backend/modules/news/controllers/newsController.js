@@ -1,4 +1,5 @@
 const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView, File } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'news' });
 const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
@@ -99,7 +100,7 @@ exports.getAllNews = async (req, res) => {
       offset: parseInt(offset)
     });
   } catch (error) {
-    console.error('Ошибка при получении новостей:', error);
+    logger.error('Ошибка при получении новостей:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении новостей' });
   }
 };
@@ -169,11 +170,11 @@ exports.getNewsById = async (req, res) => {
       }
     }
     
-    console.log(`[getNewsById] News ${id} - userId: ${userId}, liked: ${newsData.liked}, likes: ${newsData.likes}`);
+    logger.info(`[getNewsById] News ${id} - userId: ${userId}, liked: ${newsData.liked}, likes: ${newsData.likes}`);
     
     res.status(200).json(newsData);
   } catch (error) {
-    console.error('Ошибка при получении новости:', error);
+    logger.error('Ошибка при получении новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении новости' });
   }
 };
@@ -221,7 +222,7 @@ exports.createNews = async (req, res) => {
       news: newsItem
     });
   } catch (error) {
-    console.error('Ошибка при создании новости:', error);
+    logger.error('Ошибка при создании новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при создании новости' });
   }
 };
@@ -298,7 +299,7 @@ exports.moderateNews = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Ошибка при модерации новости:', error);
+    logger.error('Ошибка при модерации новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при модерации новости', error: error.message });
   }
 };
@@ -343,7 +344,7 @@ exports.getNewsForModeration = async (req, res) => {
       offset: parseInt(offset)
     });
   } catch (error) {
-    console.error('Ошибка при получении новостей на модерации:', error);
+    logger.error('Ошибка при получении новостей на модерации:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении новостей на модерации', error: error.message });
   }
 };
@@ -380,7 +381,7 @@ exports.updateNews = async (req, res) => {
       news
     });
   } catch (error) {
-    console.error('Ошибка при обновлении новости:', error);
+    logger.error('Ошибка при обновлении новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении новости' });
   }
 };
@@ -410,7 +411,7 @@ exports.deleteNews = async (req, res) => {
       message: 'Новость успешно удалена'
     });
   } catch (error) {
-    console.error('Ошибка при удалении новости:', error);
+    logger.error('Ошибка при удалении новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при удалении новости' });
   }
 };
@@ -471,7 +472,7 @@ exports.incrementViews = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Ошибка при обновлении просмотров новости:', error);
+    logger.error('Ошибка при обновлении просмотров новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении просмотров новости' });
   }
 };
@@ -539,11 +540,11 @@ exports.toggleLikeNews = async (req, res) => {
       throw error;
     }
   } catch (error) {
-    console.error('Ошибка при обновлении лайков новости:', error);
+    logger.error('Ошибка при обновлении лайков новости:', error);
     
     // Обработка ошибки дубликата (race condition)
     if (error.name === 'SequelizeUniqueConstraintError' && error.parent?.code === '23505') {
-      console.log('[toggleLikeNews] Duplicate like detected (race condition), returning 429');
+      logger.info('[toggleLikeNews] Duplicate like detected (race condition), returning 429');
       return res.status(429).json({ message: 'Duplicate request' });
     }
     
@@ -573,7 +574,7 @@ exports.checkUserLike = async (req, res) => {
       likes: news.likes
     });
   } catch (error) {
-    console.error('Ошибка при проверке лайка новости:', error);
+    logger.error('Ошибка при проверке лайка новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при проверке лайка новости' });
   }
 };
@@ -609,7 +610,7 @@ exports.getAllNewsNoApprove = async (req, res) => {
       currentPage: parseInt(page)
     });
   } catch (error) {
-    console.error('Ошибка при получении неподтвержденных новостей:', error);
+    logger.error('Ошибка при получении неподтвержденных новостей:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении неподтвержденных новостей' });
   }
 };
@@ -638,7 +639,7 @@ exports.getNewsNoApproveById = async (req, res) => {
 
     res.status(200).json(newsNoApprove);
   } catch (error) {
-    console.error('Ошибка при получении неподтвержденной новости:', error);
+    logger.error('Ошибка при получении неподтвержденной новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении неподтвержденной новости' });
   }
 };
@@ -673,7 +674,7 @@ exports.submitNewsForApproval = async (req, res) => {
       newsNoApprove
     });
   } catch (error) {
-    console.error('Ошибка при отправке новости на модерацию:', error);
+    logger.error('Ошибка при отправке новости на модерацию:', error);
     res.status(500).json({ message: 'Ошибка сервера при отправке новости на модерацию' });
   }
 };
@@ -721,7 +722,7 @@ exports.approveNews = async (req, res) => {
       throw error;
     }
   } catch (error) {
-    console.error('Ошибка при одобрении новости:', error);
+    logger.error('Ошибка при одобрении новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при одобрении новости' });
   }
 };
@@ -754,7 +755,7 @@ exports.rejectNews = async (req, res) => {
       moderationNote
     });
   } catch (error) {
-    console.error('Ошибка при отклонении новости:', error);
+    logger.error('Ошибка при отклонении новости:', error);
     res.status(500).json({ message: 'Ошибка сервера при отклонении новости' });
   }
 };
@@ -811,7 +812,7 @@ exports.updateNewsNoApprove = async (req, res) => {
       news: newsItem
     });
   } catch (error) {
-    console.error('Ошибка при обновлении новости на модерации:', error);
+    logger.error('Ошибка при обновлении новости на модерации:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении новости на модерации', error: error.message });
   }
 };

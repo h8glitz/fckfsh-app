@@ -66,4 +66,19 @@ router.get('/', (req, res) => {
   res.json({ message: 'Добро пожаловать в API!' });
 });
 
+// ============================================================
+// P1 ERROR TRACKING: Sentry Test Endpoint (T050)
+// Test endpoint to verify Sentry error capture
+// Usage: GET /api/test-sentry-error
+// ============================================================
+router.get('/test-sentry-error', (req, res, next) => {
+  const error = new Error('Test error for Sentry validation - this is intentional');
+  error.testContext = {
+    endpoint: '/api/test-sentry-error',
+    timestamp: new Date().toISOString(),
+    userAgent: req.headers['user-agent']
+  };
+  next(error);
+});
+
 module.exports = router;

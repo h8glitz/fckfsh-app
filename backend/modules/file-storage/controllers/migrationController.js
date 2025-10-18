@@ -1,4 +1,5 @@
 const { MigrationCheckpoint, File } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'file-storage' });
 const MigrationService = require('../services/MigrationService');
 const { Op } = require('sequelize');
 
@@ -30,7 +31,7 @@ exports.startMigration = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error starting migration:', error);
+    logger.error('Error starting migration:', error);
 
     // Check if migration already in progress
     if (error.message.includes('already in progress')) {
@@ -78,7 +79,7 @@ exports.pauseMigration = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error pausing migration:', error);
+    logger.error('Error pausing migration:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -152,7 +153,7 @@ exports.getMigrationStatus = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error getting migration status:', error);
+    logger.error('Error getting migration status:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -221,7 +222,7 @@ exports.getMigrationLogs = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error getting migration logs:', error);
+    logger.error('Error getting migration logs:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -282,7 +283,7 @@ exports.retryFailedMigration = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error retrying failed migration:', error);
+    logger.error('Error retrying failed migration:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -292,4 +293,5 @@ exports.retryFailedMigration = async (req, res) => {
     });
   }
 };
+
 

@@ -1,36 +1,119 @@
 require('dotenv').config();
+
+// ============================================================
+// DEBUG: Global error handlers to catch crashes
+// ============================================================
+process.on('uncaughtException', (error) => {
+  console.error('❌❌❌ UNCAUGHT EXCEPTION ❌❌❌');
+  console.error('Error:', error.message);
+  console.error('Stack:', error.stack);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌❌❌ UNHANDLED REJECTION ❌❌❌');
+  console.error('Reason:', reason);
+  console.error('Promise:', promise);
+});
+
+// ============================================================
+// P1 ERROR TRACKING: Initialize Sentry FIRST (T045)
+// IMPORTANT: instrument.js MUST be imported before any other imports
+// Following official Sentry Node.js documentation
+// ============================================================
+const Sentry = require('./instrument.js');
+
+console.log('[Server] Loading modules...');
+
 const express = require('express');
+console.log('[Server] ✓ Express loaded');
 const cors = require('cors');
+console.log('[Server] ✓ CORS loaded');
 const morgan = require('morgan');
 const path = require('path');
+const helmet = require('helmet');
+console.log('[Server] ✓ Helmet loaded');
+const rateLimit = require('express-rate-limit');
+console.log('[Server] ✓ Rate limit loaded');
 const routes = require('./routes');
+console.log('[Server] ✓ Routes loaded');
 const { sequelize } = require('./modules/database');
-const { jwtHelper, telegramBot, telegramNewsBot } = require('./modules/shared').utils;
+console.log('[Server] ✓ Database loaded');
+const { jwtHelper, telegramBot } = require('./modules/shared').utils;
+console.log('[Server] ✓ Shared utils loaded');
 const { ensureJwtSecret } = jwtHelper;
 const { startBot } = telegramBot;
-const { startClient } = telegramNewsBot;
 const cron = require('node-cron');
+console.log('[Server] ✓ Cron loaded');
 const shopModule = require('./modules/shop');
 const shopController = require('./modules/shop/controllers/shopController');
 const { updateShop } = shopController;
+console.log('[Server] ✓ Shop loaded');
+const logger = require('./config/winston');
+console.log('[Server] ✓ Winston loaded');
 
 // Инициализация JWT Secret
+console.log('[Server] Initializing JWT secret...');
 ensureJwtSecret();
+console.log('[Server] ✓ JWT secret initialized');
 
+console.log('[Server] Creating Express app...');
 const app = express();
 const PORT = process.env.PORT || 5000;
+console.log('[Server] ✓ Express app created on port', PORT);
 
 // Настройка доверия к прокси для правильного получения IP адресов
+console.log('[Server] Setting trust proxy...');
 app.set('trust proxy', true);
+console.log('[Server] ✓ Trust proxy set');
+
+// ============================================================
+// P0 SECURITY: Helmet.js - Security Headers (T007)
+// ============================================================
+console.log('[Server] Configuring Helmet middleware...');
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"], // Telegram Web App requires inline scripts
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:", "https://s3.cloud.ru"], // S3 pre-signed URLs
+      connectSrc: ["'self'", "https://api.telegram.org"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: [],
+    },
+  },
+  crossOriginEmbedderPolicy: false, // Telegram Web App iframe compatibility
+}));
+console.log('[Server] ✓ Helmet middleware configured');
+
+// ============================================================
+// P0 SECURITY: Rate Limiting (T004)
+// ============================================================
+console.log('[Server] Configuring rate limiting...');
+// Global API rate limiter - 100 requests per 15 minutes
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  standardHeaders: true, // Return rate limit info in RateLimit-* headers
+  legacyHeaders: false, // Disable X-RateLimit-* headers
+  message: 'Too many requests from this IP, please try again later.',
+  skip: (req) => {
+    // Bypass rate limiting for health check
+    return req.path === '/health';
+  }
+});
+console.log('[Server] ✓ Rate limiter configured');
 
 // Настройка CORS - разрешаем все origins для отладки
+console.log('[Server] Configuring CORS...');
 const corsOptions = {
   origin: (origin, callback) => {
     // Разрешаем запросы без origin (Postman, curl, etc)
     if (!origin) return callback(null, true);
     
     // Разрешаем все для отладки
-    console.log('[CORS] Request from origin:', origin);
+    logger.debug('[CORS] Request from origin', { origin });
     callback(null, true);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -40,16 +123,19 @@ const corsOptions = {
 };
 
 // Middleware
+console.log('[Server] Applying CORS middleware...');
 app.use(cors(corsOptions));
+console.log('[Server] ✓ CORS middleware applied');
 
 // ДИАГНОСТИКА: Логируем ВСЕ входящие запросы ДО парсинга body
+console.log('[Server] Adding request logging middleware...');
 app.use((req, res, next) => {
   const requestId = `req-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
   req.requestId = requestId;
   
   if (req.method === 'POST' && req.path === '/api/brands') {
-    console.log('\n🔍 [INCOMING REQUEST]', {
-      id: requestId,
+    logger.http('Brand creation request', {
+      requestId,
       method: req.method,
       path: req.path,
       idempotencyKey: req.headers['idempotency-key'],
@@ -63,35 +149,91 @@ app.use((req, res, next) => {
   }
   next();
 });
+console.log('[Server] ✓ Request logging middleware added');
 
+console.log('[Server] Adding body parsers...');
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+console.log('[Server] ✓ Body parsers added');
+
+console.log('[Server] Adding morgan...');
 app.use(morgan('dev'));
+console.log('[Server] ✓ Morgan added');
+
+// ============================================================
+// P1 ERROR TRACKING: Sentry Request Handler (T045)
+// In Sentry v8, request/tracing handlers are automatically integrated via Express integration
+// No need for manual middleware setup
+// ============================================================
+console.log('[Server] ✓ Sentry request tracing (automatic via Express integration)');
 
 // Статические файлы
+console.log('[Server] Adding static file handlers...');
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/public', express.static(path.join(__dirname, 'public')));
+console.log('[Server] ✓ Static file handlers added');
+
+// Health check endpoint (bypass rate limiting)
+console.log('[Server] Adding health check endpoint...');
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+console.log('[Server] ✓ Health check endpoint added');
 
 // Маршрут для страницы входа в режиме разработки
+console.log('[Server] Adding dev-login route...');
 app.get('/dev-login', (req, res) => {
   res.sendFile(path.join(__dirname, 'public/login-dev.html'));
 });
+console.log('[Server] ✓ Dev-login route added');
 
-// Маршруты API
-app.use('/api', routes);
+// Маршруты API - Apply global rate limiting
+console.log('[Server] Adding API routes with rate limiting...');
+app.use('/api', apiLimiter, routes);
+console.log('[Server] ✓ API routes added');
+
+// ============================================================
+// P1 ERROR TRACKING: Sentry Error Handler (T045)
+// Must be placed AFTER routes, BEFORE custom error handlers
+// In Sentry v8, use setupExpressErrorHandler instead of Handlers.errorHandler()
+// ============================================================
+console.log('[Server] Adding Sentry error handler...');
+if (process.env.SENTRY_DSN) {
+  try {
+    Sentry.setupExpressErrorHandler(app);
+    console.log('[Server] ✓ Sentry error handler added');
+  } catch (error) {
+    console.error('[Server] ❌ Error setting up Sentry error handler:', error.message);
+    // Don't crash - continue without Sentry error handler
+  }
+} else {
+  console.log('[Server] ⚠️  Sentry error handler skipped (DSN not configured)');
+}
 
 // Обработка ошибок
+console.log('[Server] Adding custom error handler...');
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  logger.error('Server error', { 
+    error: err.message, 
+    stack: err.stack,
+    path: req.path,
+    method: req.method
+  });
   res.status(500).json({ message: 'Внутренняя ошибка сервера' });
 });
+console.log('[Server] ✓ Custom error handler added');
 
 // Запуск сервера
+console.log('[Server] ✅ All middleware configured successfully!');
+console.log('[Server] Defining startServer function...');
 const startServer = async () => {
+  console.log('[Server] startServer() called - beginning async startup...');
   try {
+    console.log('[Server] Authenticating database connection...');
     // Синхронизация с базой данных
     await sequelize.authenticate();
-    console.log('Подключение к базе данных установлено');
+    logger.info('Database connection established');
+    console.log('[Server] ✓ Database authenticated');
     
     // Создаем HTTP сервер для Socket.IO
     const http = require('http');
@@ -101,59 +243,46 @@ const startServer = async () => {
     try {
       const { initializeTradeSocket } = require('./modules/exchange/sockets/tradeSocket');
       initializeTradeSocket(httpServer);
-      console.log(`WebSocket сервер инициализирован`);
+      logger.info('WebSocket server initialized');
     } catch (error) {
-      console.warn('WebSocket не инициализирован (файл tradeSocket.js не найден). Сервер работает без real-time обновлений.');
+      logger.warn('WebSocket not initialized - server running without real-time updates', { error: error.message });
     }
     
     // Запуск сервера
     httpServer.listen(PORT, () => {
-      console.log(`\n${'='.repeat(60)}`);
-      console.log(`🚀 Сервер запущен на порту ${PORT}`);
-      console.log(`📋 PID процесса: ${process.pid}`);
-      console.log(`⏰ Время запуска: ${new Date().toISOString()}`);
-      console.log(`Страница для разработчиков: http://localhost:${PORT}/dev-login`);
-      console.log(`${'='.repeat(60)}\n`);
+      logger.info('='.repeat(60));
+      logger.info('Server started', { 
+        port: PORT,
+        pid: process.pid,
+        startTime: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+        devUrl: `http://localhost:${PORT}/dev-login`
+      });
+      logger.info('='.repeat(60));
       
       // Запуск телеграм-бота для взаимодействия с пользователями
       // Убедитесь, что TELEGRAM_BOT_TOKEN и TELEGRAM_WEB_APP_URL заданы в вашем .env файле
       startBot();
 
-      // Запуск телеграм-клиента для парсинга новостей
-      if (process.env.TELEGRAM_API_ID && process.env.TELEGRAM_API_HASH) {
-        console.log(`Запускается парсер новостей...`);
-        try {
-          startClient().then(result => {
-            if (result && result.session) {
-              console.log('Telegram клиент для парсинга новостей успешно запущен.');
-              if (!process.env.TELEGRAM_SESSION_STRING) {
-                console.log('Рекомендуется сохранить строку сессии в .env файл:');
-                console.log(`TELEGRAM_SESSION_STRING=${result.session}`);
-              }
-            } else {
-              console.log('Telegram клиент для парсинга новостей не удалось запустить.');
-            }
-          }).catch(error => {
-            console.error('Ошибка при запуске Telegram клиента для парсинга:', error);
-          });
-        } catch (botError) {
-          console.error('Критическая ошибка при инициализации парсера новостей:', botError);
-        }
-      } else {
-        console.log('TELEGRAM_API_ID или TELEGRAM_API_HASH не указаны. Парсер новостей не запущен.');
-      }
+      // Telegram news parser удален - будет отдельный сервис
 
       // Запуск задачи обновления магазина каждые 3 дня
       cron.schedule('0 0 */3 * *', () => {
-        console.log('Запуск планового обновления магазина...');
+        logger.info('Starting scheduled shop update...');
         updateShop();
       });
 
     });
   } catch (error) {
-    console.error('Ошибка при запуске сервера:', error);
+    console.error('[Server] ❌ Fatal error in startServer():', error.message);
+    console.error('[Server] Stack trace:', error.stack);
+    logger.error('Fatal error starting server', { error: error.message, stack: error.stack });
     process.exit(1);
   }
 };
 
-startServer();
+console.log('[Server] Calling startServer()...');
+startServer().catch(err => {
+  console.error('[Server] ❌ Unhandled error in startServer():', err);
+  process.exit(1);
+});

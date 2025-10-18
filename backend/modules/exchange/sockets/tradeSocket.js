@@ -28,7 +28,7 @@ const initializeTradeSocket = (httpServer) => {
         if (allowedOrigins.some(allowed => origin.includes(allowed) || allowed.includes(origin))) {
           callback(null, true);
         } else {
-          console.log('[WebSocket] Blocked origin:', origin);
+          logger.info('[WebSocket] Blocked origin:', origin);
           callback(null, false);
         }
       },
@@ -50,10 +50,10 @@ const initializeTradeSocket = (httpServer) => {
     const token = socket.handshake.auth.token;
     
     // Логирование для отладки (можно убрать в production)
-    // console.log('[WebSocket] Connection from:', socket.handshake.address);
+    // logger.info('[WebSocket] Connection from:', socket.handshake.address);
     
     if (!token) {
-      console.error('[WebSocket] No token provided');
+      logger.error('[WebSocket] No token provided');
       return next(new Error('Authentication error: No token provided'));
     }
 
@@ -61,10 +61,10 @@ const initializeTradeSocket = (httpServer) => {
       const decoded = jwt.verify(token, JWT_SECRET);
       socket.userId = decoded.id;
       socket.username = decoded.username;
-      console.log(`[WebSocket] ✅ ${socket.username} connected (ID: ${socket.userId})`);
+      logger.info(`[WebSocket] ✅ ${socket.username} connected (ID: ${socket.userId})`);
       next();
     } catch (error) {
-      console.error('[WebSocket] ❌ Auth failed:', error.message);
+      logger.error('[WebSocket] ❌ Auth failed:', error.message);
       return next(new Error('Authentication error: Invalid token'));
     }
   });
@@ -84,30 +84,30 @@ const initializeTradeSocket = (httpServer) => {
 
     // Обработка отключения
     socket.on('disconnect', () => {
-      // console.log(`[WebSocket] ${socket.username} disconnected`);
+      // logger.info(`[WebSocket] ${socket.username} disconnected`);
     });
 
     // Обработка ошибок
     socket.on('error', (error) => {
-      console.error(`[WebSocket] Error for user ${userId}:`, error);
+      logger.error(`[WebSocket] Error for user ${userId}:`, error);
     });
   });
 
-  console.log('[WebSocket] Trade socket server initialized');
+  logger.info('[WebSocket] Trade socket server initialized');
   return io;
 };
 
 // Отправка уведомления о новом обмене
 const notifyNewTrade = (trade) => {
   if (!io) {
-    console.warn('[WebSocket] Socket.IO not initialized');
+    logger.warn('[WebSocket] Socket.IO not initialized');
     return;
   }
 
   // Преобразуем Sequelize объект в простой JSON
   const tradeData = trade.toJSON ? trade.toJSON() : trade;
 
-  console.log(`[WebSocket] Notifying new trade #${tradeData.id}:`, {
+  logger.info(`[WebSocket] Notifying new trade #${tradeData.id}:`, {
     initiator: tradeData.initiatorId,
     receiver: tradeData.receiverId
   });
@@ -128,14 +128,14 @@ const notifyNewTrade = (trade) => {
 // Отправка уведомления об обновлении статуса обмена
 const notifyTradeStatusUpdate = (trade) => {
   if (!io) {
-    console.warn('[WebSocket] Socket.IO not initialized');
+    logger.warn('[WebSocket] Socket.IO not initialized');
     return;
   }
 
   // Преобразуем Sequelize объект в простой JSON
   const tradeData = trade.toJSON ? trade.toJSON() : trade;
 
-  console.log(`[WebSocket] Notifying trade status update #${tradeData.id}:`, {
+  logger.info(`[WebSocket] Notifying trade status update #${tradeData.id}:`, {
     status: tradeData.status,
     initiator: tradeData.initiatorId,
     receiver: tradeData.receiverId
@@ -158,4 +158,5 @@ module.exports = {
   notifyNewTrade,
   notifyTradeStatusUpdate
 };
+
 

@@ -1,5 +1,6 @@
 const { Show, ShowParticipation, ShowStage, User, Transaction } = require('../../database');
 const { Op } = require('sequelize');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'show' });
 
 // Получить все доступные показы для пользователя
 const getShows = async (req, res) => {
@@ -84,7 +85,7 @@ const getShows = async (req, res) => {
 
     res.json(showsWithStatus);
   } catch (error) {
-    console.error('Ошибка при получении показов:', error);
+    logger.error('Ошибка при получении показов:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -178,7 +179,7 @@ const startShow = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Ошибка при начале участия в показе:', error);
+    logger.error('Ошибка при начале участия в показе:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -243,7 +244,7 @@ const getParticipation = async (req, res) => {
       currentStageInfo
     });
   } catch (error) {
-    console.error('Ошибка при получении участия:', error);
+    logger.error('Ошибка при получении участия:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -342,7 +343,7 @@ const completeStage = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Ошибка при завершении этапа:', error);
+    logger.error('Ошибка при завершении этапа:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -372,7 +373,7 @@ const abandonShow = async (req, res) => {
 
     res.json({ message: 'Участие в показе прекращено' });
   } catch (error) {
-    console.error('Ошибка при покидании показа:', error);
+    logger.error('Ошибка при покидании показа:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };

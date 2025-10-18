@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 const { User } = require('../../database');
 const { getJwtSecret } = require('../utils/jwtHelper');
 
@@ -22,9 +23,10 @@ module.exports = async (req, res, next) => {
     } catch (error) {
       // Игнорируем ошибки (недействительный/истекший токен)
       // Просто не прикрепляем пользователя к запросу
-      console.log('Optional auth: Invalid token, proceeding as guest.');
+      logger.info('Optional auth: Invalid token, proceeding as guest.');
     }
   }
 
   next(); // Всегда переходим к следующему middleware/обработчику
 }; 
+

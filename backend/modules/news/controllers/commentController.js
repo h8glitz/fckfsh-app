@@ -1,4 +1,5 @@
 const { Comment, User, News, sequelize } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'news' });
 const { Op } = require('sequelize');
 
 // Получение всех комментариев к новости
@@ -46,21 +47,21 @@ exports.getCommentsByNewsId = async (req, res) => {
     // Подсчитываем общее количество комментариев
     const totalCount = allComments.length;
     
-    console.log(`[commentController] Returning ${commentsWithReplies.length} top-level comments with ${totalCount} total comments`);
+    logger.info(`[commentController] Returning ${commentsWithReplies.length} top-level comments with ${totalCount} total comments`);
     
     res.status(200).json({
       comments: commentsWithReplies,
       totalCount
     });
   } catch (error) {
-    console.error('Ошибка при получении комментариев:', error);
+    logger.error('Ошибка при получении комментариев:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении комментариев' });
   }
 };
 
 // Добавление комментария
 exports.addComment = async (req, res) => {
-  console.log('[commentController] addComment called with:', {
+  logger.info('[commentController] addComment called with:', {
     userId: req.user?.id,
     newsId: req.params.newsId,
     content: req.body.content,
@@ -73,14 +74,14 @@ exports.addComment = async (req, res) => {
     const { newsId } = req.params;
     const { content, parentId } = req.body;
     
-    console.log('[commentController] Checking if news exists...');
+    logger.info('[commentController] Checking if news exists...');
     // Проверка существования новости
     const news = await News.findByPk(newsId);
     if (!news) {
-      console.log('[commentController] News not found');
+      logger.info('[commentController] News not found');
       return res.status(404).json({ message: 'Новость не найдена' });
     }
-    console.log('[commentController] News found');
+    logger.info('[commentController] News found');
     
     // Проверка существования родительского комментария, если есть
     if (parentId) {
@@ -95,7 +96,7 @@ exports.addComment = async (req, res) => {
       }
     }
     
-    console.log('[commentController] Creating comment...');
+    logger.info('[commentController] Creating comment...');
     
     // Создание комментария
     // Дубликаты предотвращаются deduplicateMiddleware
@@ -106,7 +107,7 @@ exports.addComment = async (req, res) => {
       parentId: parentId || null
     });
     
-    console.log('[commentController] Comment created with ID:', comment.id);
+    logger.info('[commentController] Comment created with ID:', comment.id);
     
     // Получение созданного комментария с информацией о пользователе
     const newComment = await Comment.findByPk(comment.id, {
@@ -122,10 +123,10 @@ exports.addComment = async (req, res) => {
     const commentJson = newComment.toJSON();
     commentJson.replies = []; // Для новых комментариев replies пустой
     
-    console.log('[commentController] Returning new comment:', commentJson);
+    logger.info('[commentController] Returning new comment:', commentJson);
     res.status(201).json(commentJson);
   } catch (error) {
-    console.error('Ошибка при создании комментария:', error);
+    logger.error('Ошибка при создании комментария:', error);
     res.status(500).json({ message: 'Ошибка сервера при создании комментария' });
   }
 };
@@ -154,7 +155,7 @@ exports.updateComment = async (req, res) => {
     
     res.status(200).json({ message: 'Комментарий успешно обновлен', comment });
   } catch (error) {
-    console.error('Ошибка при обновлении комментария:', error);
+    logger.error('Ошибка при обновлении комментария:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении комментария' });
   }
 };
@@ -192,7 +193,7 @@ exports.deleteComment = async (req, res) => {
     
     res.status(200).json({ message: 'Комментарий успешно удален' });
   } catch (error) {
-    console.error('Ошибка при удалении комментария:', error);
+    logger.error('Ошибка при удалении комментария:', error);
     res.status(500).json({ message: 'Ошибка сервера при удалении комментария' });
   }
 }; 

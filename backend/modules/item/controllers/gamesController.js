@@ -1,4 +1,5 @@
 const { User, Transaction } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'item' });
 
 // Метод для получения статуса кулдаунов для всех мини-игр
 exports.getGameCooldowns = async (req, res) => {
@@ -51,7 +52,7 @@ exports.getGameCooldowns = async (req, res) => {
     
     res.status(200).json(cooldowns);
   } catch (error) {
-    console.error('Ошибка при получении кулдаунов игр:', error);
+    logger.error('Ошибка при получении кулдаунов игр:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении кулдаунов игр' });
   }
 };
@@ -65,12 +66,12 @@ exports.startMiniGame = async (req, res) => {
     // Преобразуем gameId в число для корректного сравнения
     const gameIdNum = parseInt(gameId, 10);
     
-    console.log(`Попытка запуска мини-игры ID=${gameId} (${gameIdNum}) пользователем ID=${userId}`);
+    logger.info(`Попытка запуска мини-игры ID=${gameId} (${gameIdNum}) пользователем ID=${userId}`);
     
     // Получаем данные пользователя
     const user = await User.findByPk(userId);
     if (!user) {
-      console.log(`Пользователь с ID=${userId} не найден`);
+      logger.info(`Пользователь с ID=${userId} не найден`);
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
     
@@ -90,11 +91,11 @@ exports.startMiniGame = async (req, res) => {
       lastPlayedField = 'lastGemFeverGame';
       cooldownHours = 6;
     } else {
-      console.log(`Неизвестный ID игры: ${gameId} (${gameIdNum})`);
+      logger.info(`Неизвестный ID игры: ${gameId} (${gameIdNum})`);
       return res.status(400).json({ message: 'Неизвестный ID игры' });
     }
     
-    console.log(`Игра: ID=${gameId}, поле=${lastPlayedField}, кулдаун=${cooldownHours} часов`);
+    logger.info(`Игра: ID=${gameId}, поле=${lastPlayedField}, кулдаун=${cooldownHours} часов`);
     
     // Проверка кулдауна
     const lastPlayed = user[lastPlayedField];
@@ -103,13 +104,13 @@ exports.startMiniGame = async (req, res) => {
       const cooldownMillis = cooldownHours * 60 * 60 * 1000;
       const nextAvailableTime = new Date(new Date(lastPlayed).getTime() + cooldownMillis);
       
-      console.log(`Последний запуск: ${lastPlayed}`);
-      console.log(`Доступно с: ${nextAvailableTime}`);
-      console.log(`Текущее время: ${now}`);
+      logger.info(`Последний запуск: ${lastPlayed}`);
+      logger.info(`Доступно с: ${nextAvailableTime}`);
+      logger.info(`Текущее время: ${now}`);
       
       if (now < nextAvailableTime) {
         const remainingMillis = nextAvailableTime - now;
-        console.log(`Игра на кулдауне. Осталось ${Math.floor(remainingMillis / (60 * 1000))} минут`);
+        logger.info(`Игра на кулдауне. Осталось ${Math.floor(remainingMillis / (60 * 1000))} минут`);
         return res.status(403).json({
           message: 'Игра на кулдауне',
           remainingTimeInMs: remainingMillis,
@@ -118,14 +119,14 @@ exports.startMiniGame = async (req, res) => {
     }
     
     // НЕ обновляем время начала игры здесь - это будет сделано в finishMiniGame
-    console.log(`Игра разрешена к запуску. Кулдаун будет установлен после завершения игры.`);
+    logger.info(`Игра разрешена к запуску. Кулдаун будет установлен после завершения игры.`);
     
     res.status(200).json({
       message: 'Игра успешно начата',
       gameId,
     });
   } catch (error) {
-    console.error('Ошибка при запуске мини-игры:', error);
+    logger.error('Ошибка при запуске мини-игры:', error);
     res.status(500).json({ message: 'Ошибка сервера при запуске мини-игры' });
   }
 };
@@ -138,7 +139,7 @@ exports.finishMiniGame = async (req, res) => {
     const gameIdNum = parseInt(gameId, 10);
     const rawScore = score || 0;
 
-    console.log(`Завершение игры gameId=${gameId} (${gameIdNum}), score=${rawScore} для пользователя ID=${userId}`);
+    logger.info(`Завершение игры gameId=${gameId} (${gameIdNum}), score=${rawScore} для пользователя ID=${userId}`);
 
     const user = await User.findByPk(userId);
     if (!user) {
@@ -177,7 +178,7 @@ exports.finishMiniGame = async (req, res) => {
 
       await Transaction.create({ userId, type: 'game_reward', amount: reward, description });
 
-      console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
+      logger.info(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
       return res.status(200).json({
         message: `Игра GemFever завершена`,
         earnedCoins: reward,
@@ -189,7 +190,7 @@ exports.finishMiniGame = async (req, res) => {
     }
 
     // --- Общий блок для Typer и Match ---
-    console.log(`Расчет награды для ${gameType}: score=${rawScore}, reward=${reward}`);
+    logger.info(`Расчет награды для ${gameType}: score=${rawScore}, reward=${reward}`);
 
     user.coins += reward;
     user[lastPlayedField] = new Date();
@@ -197,7 +198,7 @@ exports.finishMiniGame = async (req, res) => {
 
     await Transaction.create({ userId, type: 'game_reward', amount: reward, description });
 
-    console.log(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
+    logger.info(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
 
     res.status(200).json({
       message: 'Игра успешно завершена',
@@ -206,7 +207,7 @@ exports.finishMiniGame = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Ошибка при завершении мини-игры:', error);
+    logger.error('Ошибка при завершении мини-игры:', error);
     res.status(500).json({ message: 'Ошибка сервера при завершении мини-игры' });
   }
 };

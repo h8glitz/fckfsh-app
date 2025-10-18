@@ -27,6 +27,8 @@ pids
 *.pid
 *.seed
 *.pid.lock
+backend/logs/
+backend/test_schema.sql
 
 # Build outputs
 /dist

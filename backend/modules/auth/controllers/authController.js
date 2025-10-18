@@ -8,6 +8,7 @@
 const authService = require('../services/authService');
 const S3StorageService = require('../../file-storage/services/S3StorageService');
 const { User, File } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'auth' });
 
 /**
  * Update user profile
@@ -61,7 +62,7 @@ exports.updateProfile = async (req, res) => {
         
         await user.update({ avatarFileId: fileRecord.id });
       } catch (uploadError) {
-        console.error('Avatar upload error:', uploadError);
+        logger.error('Avatar upload failed', { error: uploadError.message, userId: req.user.id });
         return res.status(500).json({ message: 'Avatar upload failed' });
       }
     }
@@ -84,7 +85,7 @@ exports.updateProfile = async (req, res) => {
     const userData = await authService.createUserResponse(user);
     res.json(userData);
   } catch (error) {
-    console.error('Profile update error:', error);
+    logger.error('Profile update failed', { error: error.message, userId: req.user?.id });
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -98,7 +99,7 @@ exports.getProfile = async (req, res) => {
     const userData = await authService.getUserProfile(req.user.id);
     res.json(userData);
   } catch (error) {
-    console.error('Get profile error:', error);
+    logger.error('Get profile failed', { error: error.message, userId: req.user?.id });
     if (error.message === 'User not found') {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -128,7 +129,7 @@ exports.getUserProfile = async (req, res) => {
     
     res.json(user);
   } catch (error) {
-    console.error('Get user profile error:', error);
+    logger.error('Get user profile failed', { error: error.message, targetUserId: req.params.id });
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -142,7 +143,7 @@ exports.getFriends = async (req, res) => {
     const friendsData = await authService.getUserFriends(req.user.id);
     res.json(friendsData);
   } catch (error) {
-    console.error('Get friends error:', error);
+    logger.error('Get friends failed', { error: error.message, userId: req.user.id });
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -162,7 +163,7 @@ exports.telegramLogin = async (req, res) => {
     
     res.json({ user, token });
   } catch (error) {
-    console.error('Telegram login error:', error);
+    logger.error('Telegram login failed', { error: error.message, telegramId: req.body.telegramId });
     
     if (error.message === 'Telegram ID is required') {
       return res.status(400).json({ message: error.message });
@@ -195,7 +196,7 @@ exports.checkUserExists = async (req, res) => {
     
     res.json({ exists: !!user });
   } catch (error) {
-    console.error('Check user exists error:', error);
+    logger.error('Check user exists failed', { error: error.message, telegramId: req.body.telegramId });
     res.status(500).json({ message: 'Server error' });
   }
 };
