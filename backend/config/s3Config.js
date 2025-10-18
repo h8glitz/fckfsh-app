@@ -21,12 +21,12 @@ const s3Config = {
   region: process.env.S3_REGION || 'ru-central-1',
   credentials: {
     accessKeyId: process.env.S3_ACCESS_KEY_ID,
-    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
   },
   // Force path-style URLs (required for some S3-compatible services)
   forcePathStyle: true,
   // Additional configuration for cloud.ru S3
-  signatureVersion: 'v4'
+  signatureVersion: 'v4',
 };
 
 // Initialize S3 client
@@ -36,6 +36,6 @@ const s3Client = new S3Client(s3Config);
 module.exports = {
   s3Client,
   bucketName: process.env.S3_BUCKET_NAME || 'project-files',
-  tenantId: process.env.S3_TENANT_ID || '6d985bc5-939e-4fc6-99e9-0c2a92c6a0f4'
+  tenantId: process.env.S3_TENANT_ID || '6d985bc5-939e-4fc6-99e9-0c2a92c6a0f4',
 };
 

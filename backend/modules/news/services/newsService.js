@@ -19,21 +19,21 @@ class NewsService {
         {
           model: User,
           as: 'author',
-          attributes: ['id', 'username', 'telegramId']
+          attributes: ['id', 'username', 'telegramId'],
         },
         {
           model: Brand,
           as: 'brand',
-          required: false
+          required: false,
         },
         {
           association: 'imageFile',
-          required: false
-        }
+          required: false,
+        },
       ],
       order: [['createdAt', 'DESC']],
       limit,
-      offset
+      offset,
     });
   }
 
@@ -46,18 +46,18 @@ class NewsService {
         {
           model: User,
           as: 'author',
-          attributes: ['id', 'username', 'telegramId']
+          attributes: ['id', 'username', 'telegramId'],
         },
         {
           model: Brand,
           as: 'brand',
-          required: false
+          required: false,
         },
         {
           association: 'imageFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
   }
 
@@ -66,7 +66,7 @@ class NewsService {
    */
   static async likeNews(newsId, userId) {
     const [like, created] = await NewsLike.findOrCreate({
-      where: { newsId, userId }
+      where: { newsId, userId },
     });
     
     if (created) {
@@ -82,7 +82,7 @@ class NewsService {
    */
   static async unlikeNews(newsId, userId) {
     const deleted = await NewsLike.destroy({
-      where: { newsId, userId }
+      where: { newsId, userId },
     });
     
     if (deleted > 0) {
@@ -98,7 +98,7 @@ class NewsService {
    */
   static async recordView(newsId, userId) {
     const [view, created] = await NewsView.findOrCreate({
-      where: { newsId, userId }
+      where: { newsId, userId },
     });
     
     if (created) {
@@ -115,7 +115,7 @@ class NewsService {
   static async approveNews(newsId) {
     return await News.update(
       { approved: true },
-      { where: { id: newsId } }
+      { where: { id: newsId } },
     );
   }
 
@@ -124,7 +124,7 @@ class NewsService {
    */
   static async deleteNews(newsId) {
     return await News.destroy({
-      where: { id: newsId }
+      where: { id: newsId },
     });
   }
 }

@@ -4,7 +4,7 @@ const {
   PutObjectCommand, 
   GetObjectCommand, 
   DeleteObjectCommand, 
-  HeadObjectCommand 
+  HeadObjectCommand, 
 } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const crypto = require('crypto');
@@ -43,8 +43,8 @@ class S3StorageService {
         Metadata: {
           originalName: fileName,
           category: category,
-          uploadedAt: new Date().toISOString()
-        }
+          uploadedAt: new Date().toISOString(),
+        },
       });
 
       const result = await this.client.send(command);
@@ -52,7 +52,7 @@ class S3StorageService {
       return {
         s3Key,
         size: buffer.length,
-        etag: result.ETag
+        etag: result.ETag,
       };
     } catch (error) {
       throw new Error(`S3 upload failed: ${error.message}`);
@@ -68,7 +68,7 @@ class S3StorageService {
     try {
       const command = new GetObjectCommand({
         Bucket: this.bucket,
-        Key: s3Key
+        Key: s3Key,
       });
 
       const result = await this.client.send(command);
@@ -96,7 +96,7 @@ class S3StorageService {
     try {
       const command = new DeleteObjectCommand({
         Bucket: this.bucket,
-        Key: s3Key
+        Key: s3Key,
       });
 
       await this.client.send(command);
@@ -115,7 +115,7 @@ class S3StorageService {
     try {
       const command = new HeadObjectCommand({
         Bucket: this.bucket,
-        Key: s3Key
+        Key: s3Key,
       });
 
       await this.client.send(command);
@@ -137,7 +137,7 @@ class S3StorageService {
     try {
       const command = new HeadObjectCommand({
         Bucket: this.bucket,
-        Key: s3Key
+        Key: s3Key,
       });
 
       const result = await this.client.send(command);
@@ -146,7 +146,7 @@ class S3StorageService {
         size: result.ContentLength,
         contentType: result.ContentType,
         etag: result.ETag,
-        lastModified: result.LastModified
+        lastModified: result.LastModified,
       };
     } catch (error) {
       throw new Error(`S3 metadata fetch failed: ${error.message}`);
@@ -219,7 +219,7 @@ class S3StorageService {
     try {
       const command = new GetObjectCommand({
         Bucket: this.bucket,
-        Key: s3Key
+        Key: s3Key,
       });
 
       const presignedUrl = await getSignedUrl(this.client, command, { expiresIn });

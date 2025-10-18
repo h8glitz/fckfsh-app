@@ -3,10 +3,10 @@ const router = express.Router();
 const userItemController = require('../controllers/userItemController');
 const { authMiddleware } = require('../../shared');
 
- // Получение инвентаря текущего пользователя (требует аутентификацию)
- router.get('/inventory', authMiddleware, userItemController.getUserInventory);
- // Получение инвентаря указанного пользователя (требует аутентификацию)
- router.get('/inventory/:userId', authMiddleware, userItemController.getUserInventoryByUser);
+// Получение инвентаря текущего пользователя (требует аутентификацию)
+router.get('/inventory', authMiddleware, userItemController.getUserInventory);
+// Получение инвентаря указанного пользователя (требует аутентификацию)
+router.get('/inventory/:userId', authMiddleware, userItemController.getUserInventoryByUser);
 
 // Экипировка/снятие предмета (требует аутентификацию)
 router.post('/toggle-equip/:userItemId', authMiddleware, userItemController.toggleEquipItem);

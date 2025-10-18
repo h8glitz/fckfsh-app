@@ -28,7 +28,7 @@ async function migrateSceneGlb() {
     const { s3Key, size, etag } = await S3StorageService.upload(fileBuffer, {
       category: 'scenes',
       fileName: 'Scene.glb',
-      mimeType: 'model/gltf-binary'
+      mimeType: 'model/gltf-binary',
     });
 
     console.log('✅ Успешно загружено!');

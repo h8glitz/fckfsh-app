@@ -7,5 +7,5 @@ module.exports = {
 
   down: async (queryInterface, Sequelize) => {
     await queryInterface.renameTable('Shop', 'shops');
-  }
+  },
 };

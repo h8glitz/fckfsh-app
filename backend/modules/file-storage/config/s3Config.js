@@ -63,20 +63,20 @@ module.exports = {
     avatars: 'avatars',
     items: {
       images: 'items/images',
-      models: 'items/models'
+      models: 'items/models',
     },
     brands: {
       logos: 'brands/logos',
-      images: 'brands/images'
+      images: 'brands/images',
     },
     shows: {
       backgrounds: 'shows/backgrounds',
-      icons: 'shows/icons'
+      icons: 'shows/icons',
     },
     news: {
       images: 'news/images',
-      thumbnails: 'news/thumbnails'
-    }
-  }
+      thumbnails: 'news/thumbnails',
+    },
+  },
 };
 

@@ -161,7 +161,7 @@ const models = {
   User, Brand, News, Item, File, MigrationCheckpoint, FileQueue,
   BrandMember, BrandInvite, NewsNoApprove, UserItem, Exchange, Transaction,
   ItemHistory, Trade, TradeItem, Comment, NewsLike, Show, ShowParticipation,
-  ShowStage, NewsView, Referral, Shop
+  ShowStage, NewsView, Referral, Shop,
 };
 
 // Initialize S3 file associations
@@ -203,5 +203,5 @@ module.exports = {
   MigrationCheckpoint,
   FileQueue,
   
-  sequelize
+  sequelize,
 };

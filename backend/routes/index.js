@@ -76,7 +76,7 @@ router.get('/test-sentry-error', (req, res, next) => {
   error.testContext = {
     endpoint: '/api/test-sentry-error',
     timestamp: new Date().toISOString(),
-    userAgent: req.headers['user-agent']
+    userAgent: req.headers['user-agent'],
   };
   next(error);
 });

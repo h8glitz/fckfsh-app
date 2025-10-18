@@ -33,7 +33,7 @@ const BrandInvite = sequelize.define('BrandInvite', {
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 });
 
 module.exports = BrandInvite; 

@@ -20,11 +20,11 @@ async function searchUsers(search) {
   const users = await User.findAll({
     where: {
       username: {
-        [Op.like]: `%${search}%`
-      }
+        [Op.like]: `%${search}%`,
+      },
     },
     attributes: ['id', 'username', 'avatar', 'coins', 'level'],
-    limit: 10
+    limit: 10,
   });
   
   return users;
@@ -37,7 +37,7 @@ async function searchUsers(search) {
  */
 async function getUser(userId) {
   const user = await User.findByPk(userId, {
-    attributes: ['id', 'username', 'avatar', 'coins', 'level', 'telegramId', 'role']
+    attributes: ['id', 'username', 'avatar', 'coins', 'level', 'telegramId', 'role'],
   });
   
   if (!user) {
@@ -92,7 +92,7 @@ async function banUser(userId, reason, expiresAt = null) {
     isBanned: true,
     banReason: reason,
     bannedAt: new Date(),
-    banExpiresAt: expiresAt
+    banExpiresAt: expiresAt,
   });
   
   return user;
@@ -114,7 +114,7 @@ async function unbanUser(userId) {
     isBanned: false,
     banReason: null,
     bannedAt: null,
-    banExpiresAt: null
+    banExpiresAt: null,
   });
   
   return user;
@@ -164,7 +164,7 @@ async function changeUserRole(userId, role) {
  */
 async function getUserStats(userId) {
   const user = await User.findByPk(userId, {
-    attributes: ['id', 'username', 'coins', 'level', 'experience', 'createdAt']
+    attributes: ['id', 'username', 'coins', 'level', 'experience', 'createdAt'],
   });
   
   if (!user) {
@@ -177,7 +177,7 @@ async function getUserStats(userId) {
     totalCoins: user.coins || 0,
     level: user.level || 1,
     experience: user.experience || 0,
-    accountAge: Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24))
+    accountAge: Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)),
   };
 }
 

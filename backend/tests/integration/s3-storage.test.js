@@ -13,7 +13,7 @@ const crypto = require('crypto');
 
 describe('S3 Storage Integration Test', () => {
   const testCategory = 'test-files';
-  let testS3Keys = [];
+  const testS3Keys = [];
 
   beforeAll(async () => {
     // Verify S3 connection
@@ -21,7 +21,7 @@ describe('S3 Storage Integration Test', () => {
       // Try a simple HEAD request to verify credentials
       await s3Client.send(new HeadObjectCommand({
         Bucket: bucketName,
-        Key: 'test-connection' // Will 404 but validates credentials
+        Key: 'test-connection', // Will 404 but validates credentials
       }));
     } catch (error) {
       if (error.name !== 'NotFound') {
@@ -36,7 +36,7 @@ describe('S3 Storage Integration Test', () => {
       try {
         await s3Client.send(new DeleteObjectCommand({
           Bucket: bucketName,
-          Key: key
+          Key: key,
         }));
       } catch (error) {
         console.warn(`Failed to cleanup ${key}:`, error.message);
@@ -54,7 +54,7 @@ describe('S3 Storage Integration Test', () => {
         Bucket: bucketName,
         Key: testKey,
         Body: testBuffer,
-        ContentType: 'text/plain'
+        ContentType: 'text/plain',
       });
 
       const uploadResult = await s3Client.send(uploadCommand);
@@ -65,7 +65,7 @@ describe('S3 Storage Integration Test', () => {
       // Verify file exists
       const headCommand = new HeadObjectCommand({
         Bucket: bucketName,
-        Key: testKey
+        Key: testKey,
       });
 
       const headResult = await s3Client.send(headCommand);
@@ -81,7 +81,7 @@ describe('S3 Storage Integration Test', () => {
         Bucket: bucketName,
         Key: testKey,
         Body: testImageBuffer,
-        ContentType: 'image/jpeg'
+        ContentType: 'image/jpeg',
       });
 
       const result = await s3Client.send(uploadCommand);
@@ -97,7 +97,7 @@ describe('S3 Storage Integration Test', () => {
         Bucket: bucketName,
         Key: testKey,
         Body: testModelBuffer,
-        ContentType: 'model/gltf-binary'
+        ContentType: 'model/gltf-binary',
       });
 
       const result = await s3Client.send(uploadCommand);
@@ -117,13 +117,13 @@ describe('S3 Storage Integration Test', () => {
         Bucket: bucketName,
         Key: testKey,
         Body: testBuffer,
-        ContentType: 'text/plain'
+        ContentType: 'text/plain',
       }));
 
       // Download
       const downloadCommand = new GetObjectCommand({
         Bucket: bucketName,
-        Key: testKey
+        Key: testKey,
       });
 
       const downloadResult = await s3Client.send(downloadCommand);
@@ -148,20 +148,20 @@ describe('S3 Storage Integration Test', () => {
         Bucket: bucketName,
         Key: testKey,
         Body: Buffer.from('Delete me'),
-        ContentType: 'text/plain'
+        ContentType: 'text/plain',
       }));
 
       // Verify exists
       const headBefore = await s3Client.send(new HeadObjectCommand({
         Bucket: bucketName,
-        Key: testKey
+        Key: testKey,
       }));
       expect(headBefore.$metadata.httpStatusCode).toBe(200);
 
       // Delete
       const deleteCommand = new DeleteObjectCommand({
         Bucket: bucketName,
-        Key: testKey
+        Key: testKey,
       });
 
       const deleteResult = await s3Client.send(deleteCommand);
@@ -171,7 +171,7 @@ describe('S3 Storage Integration Test', () => {
       try {
         await s3Client.send(new HeadObjectCommand({
           Bucket: bucketName,
-          Key: testKey
+          Key: testKey,
         }));
         fail('File should not exist after deletion');
       } catch (error) {
@@ -226,7 +226,7 @@ describe('S3 Storage Integration Test', () => {
         await s3Client.send(new PutObjectCommand({
           Bucket: invalidBucket,
           Key: 'test.txt',
-          Body: Buffer.from('test')
+          Body: Buffer.from('test'),
         }));
         fail('Should throw error for non-existent bucket');
       } catch (error) {
@@ -245,7 +245,7 @@ describe('S3 Storage Integration Test', () => {
         Bucket: bucketName,
         Key: testKey,
         Body: Buffer.from('test'),
-        ContentType: 'text/plain'
+        ContentType: 'text/plain',
       }));
 
       expect(result.$metadata.httpStatusCode).toBe(200);
@@ -264,7 +264,7 @@ describe('S3 Storage Integration Test', () => {
       await s3Client.send(new PutObjectCommand({
         Bucket: bucketName,
         Key: testKey,
-        Body: testBuffer
+        Body: testBuffer,
       }));
 
       const duration = Date.now() - startTime;
@@ -282,7 +282,7 @@ describe('S3 Storage Integration Test', () => {
         const upload = s3Client.send(new PutObjectCommand({
           Bucket: bucketName,
           Key: testKey,
-          Body: Buffer.from(`Concurrent upload ${i}`)
+          Body: Buffer.from(`Concurrent upload ${i}`),
         }));
 
         uploads.push(upload);

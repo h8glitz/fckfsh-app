@@ -46,7 +46,7 @@ const Transaction = sequelize.define('Transaction', {
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 });
 
 module.exports = Transaction;

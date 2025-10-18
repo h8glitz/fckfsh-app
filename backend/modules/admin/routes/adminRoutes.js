@@ -17,9 +17,9 @@ router.post(
   requireModerator,
   uploadMiddleware.fields([
     { name: 'image', maxCount: 1 },
-    { name: 'model3d', maxCount: 1 }
+    { name: 'model3d', maxCount: 1 },
   ]),
-  itemController.createItem
+  itemController.createItem,
 );
 
 router.put(
@@ -28,9 +28,9 @@ router.put(
   requireModerator,
   uploadMiddleware.fields([
     { name: 'image', maxCount: 1 },
-    { name: 'model3d', maxCount: 1 }
+    { name: 'model3d', maxCount: 1 },
   ]),
-  itemController.updateItem
+  itemController.updateItem,
 );
 
 router.delete('/items/:id', authMiddleware, requireModerator, itemController.deleteItem);
@@ -48,7 +48,7 @@ router.put(
   authMiddleware,
   requireEditor,
   uploadMiddleware.single('image'),
-  newsController.updateNews
+  newsController.updateNews,
 );
 
 router.delete('/news/:id', authMiddleware, requireEditor, newsController.deleteNews);

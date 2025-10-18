@@ -25,8 +25,8 @@ const path = require('path');
   const items = await Item.findAll({
     include: [
       { model: File, as: 'modelFile', required: false },
-      { model: File, as: 'imageFile', required: false }
-    ]
+      { model: File, as: 'imageFile', required: false },
+    ],
   });
 
   console.log('🎨 Items Storage:');

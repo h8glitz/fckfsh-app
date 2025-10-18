@@ -51,13 +51,13 @@ const roleMiddleware = {
       
       if (!rolesArray.includes(req.user.role)) {
         return res.status(403).json({ 
-          message: `Доступ запрещён: требуется одна из ролей: ${rolesArray.join(', ')}` 
+          message: `Доступ запрещён: требуется одна из ролей: ${rolesArray.join(', ')}`, 
         });
       }
       
       next();
     };
-  }
+  },
 };
 
 module.exports = roleMiddleware;

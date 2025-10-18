@@ -10,7 +10,7 @@ async function listAllS3Files(prefix) {
     const command = new ListObjectsV2Command({
       Bucket: bucketName,
       Prefix: prefix,
-      ContinuationToken: continuationToken
+      ContinuationToken: continuationToken,
     });
 
     const response = await s3Client.send(command);
@@ -82,7 +82,7 @@ async function fixS3Keys() {
         
         await dbFile.update({
           s3Key: correctS3Key,
-          storedName: correctS3Key.split('/').pop()
+          storedName: correctS3Key.split('/').pop(),
         });
         
         updatedCount++;
@@ -104,7 +104,7 @@ async function fixS3Keys() {
         
         await dbFile.update({
           s3Key: correctS3Key,
-          storedName: correctS3Key.split('/').pop()
+          storedName: correctS3Key.split('/').pop(),
         });
         
         updatedCount++;

@@ -13,8 +13,8 @@ const Item = sequelize.define('Item', {
     unique: true,
     validate: {
       len: [1, 255],
-      notEmpty: true
-    }
+      notEmpty: true,
+    },
   },
   description: {
     type: DataTypes.TEXT,
@@ -73,7 +73,7 @@ const Item = sequelize.define('Item', {
   releaseDate: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 });
 
 // S3 File associations (added for S3 storage migration)
@@ -85,8 +85,8 @@ Item.associate = (models) => {
     as: 'modelFile',
     scope: {
       ownerType: 'item',
-      category: 'item_models'
-    }
+      category: 'item_models',
+    },
   });
 
   // Virtual field for S3-stored preview image
@@ -96,8 +96,8 @@ Item.associate = (models) => {
     as: 'imageFile',
     scope: {
       ownerType: 'item',
-      category: 'item_images'
-    }
+      category: 'item_images',
+    },
   });
 };
 
@@ -141,7 +141,7 @@ Item.prototype.getImageS3Key = function() {
 
 // Get pre-signed model URL (async)
 Item.prototype.getModelPresignedUrl = async function(expiresIn = 3600) {
-      const S3StorageService = require('../../file-storage/services/S3StorageService');
+  const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getModelS3Key();
   
   if (s3Key) {
@@ -155,7 +155,7 @@ Item.prototype.getModelPresignedUrl = async function(expiresIn = 3600) {
 
 // Get pre-signed image URL (async)
 Item.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
-      const S3StorageService = require('../../file-storage/services/S3StorageService');
+  const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getImageS3Key();
   
   if (s3Key) {

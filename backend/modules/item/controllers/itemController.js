@@ -43,7 +43,7 @@ async function formatItemWithUrls(item) {
  */
 async function uploadToS3(fileBuffer, originalName, category, itemId) {
   const mimeType = originalName.endsWith('.glb') ? 'model/gltf-binary' : 
-                   require('mime-types').lookup(originalName) || 'application/octet-stream';
+    require('mime-types').lookup(originalName) || 'application/octet-stream';
   
   // Upload to S3
   const { s3Key, size } = await S3StorageService.upload(fileBuffer, {
@@ -97,8 +97,8 @@ exports.getAllItems = async (req, res) => {
       order: [['createdAt', 'DESC']],
       include: [
         { model: File, as: 'modelFile', required: false },
-        { model: File, as: 'imageFile', required: false }
-      ]
+        { model: File, as: 'imageFile', required: false },
+      ],
     });
 
     // Format items with pre-signed URLs
@@ -108,7 +108,7 @@ exports.getAllItems = async (req, res) => {
       items: formattedItems,
       totalItems: count,
       totalPages: Math.ceil(count / limit),
-      currentPage: parseInt(page)
+      currentPage: parseInt(page),
     });
   } catch (error) {
     logger.error('Ошибка при получении предметов:', error);
@@ -123,8 +123,8 @@ exports.getItemById = async (req, res) => {
     const item = await Item.findByPk(id, {
       include: [
         { model: File, as: 'modelFile', required: false },
-        { model: File, as: 'imageFile', required: false }
-      ]
+        { model: File, as: 'imageFile', required: false },
+      ],
     });
 
     if (!item) {
@@ -154,7 +154,7 @@ exports.createItem = async (req, res) => {
       isAvailableInShop,
       isLimited,
       totalAvailable,
-      stats
+      stats,
     } = req.body;
 
     // Валидация названия
@@ -181,8 +181,8 @@ exports.createItem = async (req, res) => {
         isLimited: Boolean(isLimited),
         totalAvailable: isLimited ? parseInt(totalAvailable, 10) || null : null,
         remainingStock: isLimited ? parseInt(totalAvailable, 10) || null : null,
-        stats: typeof stats === 'string' ? JSON.parse(stats) : (stats || {})
-      }
+        stats: typeof stats === 'string' ? JSON.parse(stats) : (stats || {}),
+      },
     });
     if (!created) {
       return res.status(400).json({ message: 'Предмет с таким названием уже существует' });
@@ -195,7 +195,7 @@ exports.createItem = async (req, res) => {
           req.files.image[0].buffer,
           req.files.image[0].originalname,
           'item_images',
-          item.id
+          item.id,
         );
         // Note: image URL is now stored in File table, accessed via item.imageFile association
       }
@@ -205,7 +205,7 @@ exports.createItem = async (req, res) => {
           req.files.model3d[0].buffer,
           req.files.model3d[0].originalname,
           'item_models',
-          item.id
+          item.id,
         );
         // Note: model URL is now stored in File table, accessed via item.modelFile association
       }
@@ -216,18 +216,18 @@ exports.createItem = async (req, res) => {
       include: [
         {
           association: 'imageFile',
-          required: false
+          required: false,
         },
         {
           association: 'modelFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
 
     res.status(201).json({
       message: 'Предмет успешно создан',
-      item
+      item,
     });
   } catch (error) {
     logger.error('Ошибка при создании предмета:', error);
@@ -250,7 +250,7 @@ exports.updateItem = async (req, res) => {
       isLimited,
       totalAvailable,
       remainingStock,
-      stats
+      stats,
     } = req.body;
 
     // Проверка существования предмета
@@ -264,7 +264,7 @@ exports.updateItem = async (req, res) => {
       // Delete old image from File table (S3 file will remain for 7 days as per migration policy)
       if (item.image) {
         await File.destroy({
-          where: { ownerType: 'item', ownerId: item.id, category: 'item_images' }
+          where: { ownerType: 'item', ownerId: item.id, category: 'item_images' },
         });
         
         // Remove old local file if exists (backward compatibility)
@@ -279,7 +279,7 @@ exports.updateItem = async (req, res) => {
         req.files.image[0].buffer,
         req.files.image[0].originalname,
         'item_images',
-        item.id
+        item.id,
       );
       // Note: image URL is now stored in File table, accessed via item.imageFile association
     }
@@ -289,7 +289,7 @@ exports.updateItem = async (req, res) => {
       // Delete old model from File table
       if (item.model3d) {
         await File.destroy({
-          where: { ownerType: 'item', ownerId: item.id, category: 'item_models' }
+          where: { ownerType: 'item', ownerId: item.id, category: 'item_models' },
         });
         
         // Remove old local file if exists (backward compatibility)
@@ -304,7 +304,7 @@ exports.updateItem = async (req, res) => {
         req.files.model3d[0].buffer,
         req.files.model3d[0].originalname,
         'item_models',
-        item.id
+        item.id,
       );
       // Note: model URL is now stored in File table, accessed via item.modelFile association
     }
@@ -335,7 +335,7 @@ exports.updateItem = async (req, res) => {
 
     res.status(200).json({
       message: 'Предмет успешно обновлен',
-      item
+      item,
     });
   } catch (error) {
     logger.error('Ошибка при обновлении предмета:', error);
@@ -356,7 +356,7 @@ exports.deleteItem = async (req, res) => {
 
     // Удаление файлов из S3 и File table
     const files = await File.findAll({
-      where: { ownerType: 'item', ownerId: item.id }
+      where: { ownerType: 'item', ownerId: item.id },
     });
 
     for (const file of files) {
@@ -405,7 +405,7 @@ exports.buyItem = async (req, res) => {
     const { Shop } = require('../modules/database');
     const shopItem = await Shop.findOne({
       where: { itemId },
-      include: [{ model: Item, as: 'item' }]
+      include: [{ model: Item, as: 'item' }],
     });
     
     if (!shopItem) {
@@ -469,9 +469,9 @@ exports.buyItem = async (req, res) => {
       let userItem = await UserItem.findOne({
         where: {
           userId,
-          itemId
+          itemId,
         },
-        transaction: t
+        transaction: t,
       });
 
       // Если предмет уже есть, увеличиваем количество
@@ -483,7 +483,7 @@ exports.buyItem = async (req, res) => {
         userItem = await UserItem.create({
           userId,
           itemId,
-          quantity
+          quantity,
         }, { transaction: t });
       }
 
@@ -493,7 +493,7 @@ exports.buyItem = async (req, res) => {
         type: 'purchase',
         amount: totalCost,
         itemId,
-        description: `Покупка предмета "${item.name}" (${quantity} шт.) за ${totalCost} ${currencyName}`
+        description: `Покупка предмета "${item.name}" (${quantity} шт.) за ${totalCost} ${currencyName}`,
       }, { transaction: t });
 
       // Логирование действия
@@ -503,7 +503,7 @@ exports.buyItem = async (req, res) => {
         action: 'buy',
         quantity,
         details: `Покупка в магазине за ${totalCost} ${currencyName}`,
-        transactionId: transaction.id
+        transactionId: transaction.id,
       }, { transaction: t });
 
       // Подтверждение транзакции
@@ -516,7 +516,7 @@ exports.buyItem = async (req, res) => {
         message: 'Предмет успешно куплен',
         userItem,
         transaction,
-        newBalance: user[currencyField]
+        newBalance: user[currencyField],
       });
     } catch (error) {
       // Откат транзакции в случае ошибки
@@ -547,12 +547,12 @@ exports.getUserItems = async (req, res) => {
         include: [
           {
             model: Brand,
-            attributes: ['id', 'name', 'logo']
+            attributes: ['id', 'name', 'logo'],
           },
           { model: File, as: 'modelFile', required: false },
-          { model: File, as: 'imageFile', required: false }
-        ]
-      }
+          { model: File, as: 'imageFile', required: false },
+        ],
+      },
     ];
 
     if (type || slot) {
@@ -564,7 +564,7 @@ exports.getUserItems = async (req, res) => {
     const userItems = await UserItem.findAll({
       where,
       include,
-      order: [['acquiredAt', 'DESC']]
+      order: [['acquiredAt', 'DESC']],
     });
 
     // Преобразование результатов для более удобного использования на клиенте с pre-signed URLs
@@ -580,7 +580,7 @@ exports.getUserItems = async (req, res) => {
         isEquipped: userItem.isEquipped,
         quantity: userItem.quantity,
         acquiredAt: userItem.acquiredAt,
-        item: itemData
+        item: itemData,
       };
     }));
 
@@ -602,9 +602,9 @@ exports.toggleEquipItem = async (req, res) => {
     const userItem = await UserItem.findOne({
       where: {
         id: userItemId,
-        userId
+        userId,
       },
-      include: [Item]
+      include: [Item],
     });
 
     if (!userItem) {
@@ -617,16 +617,16 @@ exports.toggleEquipItem = async (req, res) => {
       const equippedItems = await UserItem.findAll({
         where: {
           userId,
-          isEquipped: true
+          isEquipped: true,
         },
         include: [
           {
             model: Item,
             where: {
-              slot: userItem.Item.slot
-            }
-          }
-        ]
+              slot: userItem.Item.slot,
+            },
+          },
+        ],
       });
 
       // Если уже есть надетый предмет в этом слоте, снимаем его
@@ -639,7 +639,7 @@ exports.toggleEquipItem = async (req, res) => {
           itemId: item.itemId,
           userId,
           action: 'unequip',
-          details: `Автоматически снят при экипировке другого предмета в слот ${userItem.Item.slot}`
+          details: `Автоматически снят при экипировке другого предмета в слот ${userItem.Item.slot}`,
         });
       }
     }
@@ -653,12 +653,12 @@ exports.toggleEquipItem = async (req, res) => {
       itemId: userItem.itemId,
       userId,
       action: equip ? 'equip' : 'unequip',
-      details: equip ? `Предмет экипирован в слот ${userItem.Item.slot}` : 'Предмет снят'
+      details: equip ? `Предмет экипирован в слот ${userItem.Item.slot}` : 'Предмет снят',
     });
 
     res.status(200).json({
       message: equip ? 'Предмет успешно экипирован' : 'Предмет успешно снят',
-      userItem
+      userItem,
     });
   } catch (error) {
     logger.error('Ошибка при экипировке/снятии предмета:', error);
@@ -673,7 +673,7 @@ exports.getEquippedItems = async (req, res) => {
 
     // Проверка существования пользователя
     const user = await User.findByPk(userId, {
-      attributes: ['id', 'username', 'avatar']
+      attributes: ['id', 'username', 'avatar'],
     });
 
     if (!user) {
@@ -684,7 +684,7 @@ exports.getEquippedItems = async (req, res) => {
     const equippedItems = await UserItem.findAll({
       where: {
         userId,
-        isEquipped: true
+        isEquipped: true,
       },
       include: [
         {
@@ -692,11 +692,11 @@ exports.getEquippedItems = async (req, res) => {
           include: [
             {
               model: Brand,
-              attributes: ['id', 'name', 'logo']
-            }
-          ]
-        }
-      ]
+              attributes: ['id', 'name', 'logo'],
+            },
+          ],
+        },
+      ],
     });
 
     // Группировка предметов по слотам для удобства использования на клиенте
@@ -709,13 +709,13 @@ exports.getEquippedItems = async (req, res) => {
       itemsBySlot[slot].push({
         id: userItem.id,
         itemId: userItem.itemId,
-        item: userItem.Item
+        item: userItem.Item,
       });
     });
 
     res.status(200).json({
       user,
-      equippedItems: itemsBySlot
+      equippedItems: itemsBySlot,
     });
   } catch (error) {
     logger.error('Ошибка при получении экипированных предметов:', error);
@@ -737,18 +737,18 @@ exports.getItemHistory = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ['id', 'username', 'avatar']
+          attributes: ['id', 'username', 'avatar'],
         },
         {
           model: Item,
-          attributes: ['id', 'name', 'image', 'type', 'rarity']
+          attributes: ['id', 'name', 'image', 'type', 'rarity'],
         },
         {
           model: Transaction,
-          attributes: ['id', 'type', 'amount', 'description']
-        }
+          attributes: ['id', 'type', 'amount', 'description'],
+        },
       ],
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     res.status(200).json(history);
@@ -768,7 +768,7 @@ exports.giveItemToUser = async (req, res) => {
     // Находим пользователя по нику
     const user = await User.findOne({ 
       where: { username },
-      transaction: t
+      transaction: t,
     });
     
     if (!user) {
@@ -787,9 +787,9 @@ exports.giveItemToUser = async (req, res) => {
     let userItem = await UserItem.findOne({
       where: {
         userId: user.id,
-        itemId
+        itemId,
       },
-      transaction: t
+      transaction: t,
     });
     
     // Если предмет уже есть, увеличиваем количество
@@ -802,7 +802,7 @@ exports.giveItemToUser = async (req, res) => {
         userId: user.id,
         itemId,
         quantity: parseInt(quantity, 10),
-        isEquipped: false
+        isEquipped: false,
       }, { transaction: t });
     }
     
@@ -812,14 +812,14 @@ exports.giveItemToUser = async (req, res) => {
       userId: user.id,
       action: 'acquire',
       quantity: parseInt(quantity, 10),
-      details: `Предмет выдан администратором (${req.user.username})`
+      details: `Предмет выдан администратором (${req.user.username})`,
     }, { transaction: t });
     
     await t.commit();
     
     res.status(200).json({
       message: `Предмет успешно выдан пользователю ${username}`,
-      userItem
+      userItem,
     });
   } catch (error) {
     await t.rollback();

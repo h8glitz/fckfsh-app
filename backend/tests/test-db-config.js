@@ -40,7 +40,7 @@ function getTestDb() {
         dialect: testDbConfig.dialect,
         logging: testDbConfig.logging,
         pool: testDbConfig.pool,
-      }
+      },
     );
   }
   return testSequelize;
@@ -128,7 +128,7 @@ async function runTestMigrations() {
     // Run migrations using sequelize-cli
     const { stdout, stderr } = await execPromise(
       'npx sequelize-cli db:migrate --env test',
-      { cwd: path.join(__dirname, '..') }
+      { cwd: path.join(__dirname, '..') },
     );
 
     if (stderr) {

@@ -46,7 +46,7 @@ module.exports = {
   routes: {
     users: userRoutes,
     userItems: userItemRoutes,
-    referral: referralRoutes
-  }
+    referral: referralRoutes,
+  },
 };
 

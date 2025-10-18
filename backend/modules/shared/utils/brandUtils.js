@@ -5,7 +5,7 @@ const { BrandMember, File } = require('../../database');
 const { 
   ADMIN_ROLES, 
   BRAND_LEVEL_CONSTANTS, 
-  FILE_PATHS 
+  FILE_PATHS, 
 } = require('../constants/brandConstants');
 const S3StorageService = require('../../file-storage/services/S3StorageService');
 
@@ -24,7 +24,7 @@ const createBrandResponse = async (brand, role = null) => {
 
   // Вычисляем реальное количество участников из базы данных
   const membersCount = await BrandMember.count({
-    where: { brandId: brand.id }
+    where: { brandId: brand.id },
   });
   
   // Generate pre-signed URL for logo if available
@@ -60,7 +60,7 @@ const createBrandResponse = async (brand, role = null) => {
     experience: brand.experience,
     membersCount,
     maxMembers: brand.maxMembers || 10,
-    ...(role && { role })
+    ...(role && { role }),
   };
   
   // Include members if they were loaded (Sequelize uses plural 'BrandMembers')
@@ -74,8 +74,8 @@ const createBrandResponse = async (brand, role = null) => {
         id: member.User.id,
         username: member.User.username,
         avatar: member.User.avatar,
-        level: member.User.level
-      } : null
+        level: member.User.level,
+      } : null,
     }));
   }
   
@@ -94,8 +94,8 @@ const validateBrandAccess = async (userId, brandId, requiredRoles = ADMIN_ROLES)
     where: { 
       userId, 
       brandId, 
-      role: requiredRoles 
-    }
+      role: requiredRoles, 
+    },
   });
 };
 
@@ -112,7 +112,7 @@ const handleFileUpload = async (req, currentLogo, brandId = null) => {
   // Delete old logo from File table
   if (brandId && currentLogo) {
     await File.destroy({
-      where: { ownerType: 'brand', ownerId: brandId, category: 'logos' }
+      where: { ownerType: 'brand', ownerId: brandId, category: 'logos' },
     });
     
     // Remove old local file if exists (backward compatibility)
@@ -162,7 +162,7 @@ const deleteLogo = async (logoPath, brandId = null) => {
   // Delete from S3 and File table
   if (brandId) {
     const files = await File.findAll({
-      where: { ownerType: 'brand', ownerId: brandId, category: 'logos' }
+      where: { ownerType: 'brand', ownerId: brandId, category: 'logos' },
     });
 
     for (const file of files) {
@@ -205,7 +205,7 @@ const calculateBrandLevel = (reputation, profitability, innovation, currentExper
   
   return { 
     newLevel, 
-    experience: newLevel > previousLevel ? 0 : currentExperience + amount 
+    experience: newLevel > previousLevel ? 0 : currentExperience + amount, 
   };
 };
 
@@ -256,7 +256,7 @@ const createMemberResponse = (member) => ({
   userId: member.userId,
   brandId: member.brandId,
   role: member.role,
-  joinedAt: member.joinedAt
+  joinedAt: member.joinedAt,
 });
 
 /**
@@ -271,7 +271,7 @@ const createInviteResponse = (invite) => ({
   createdAt: invite.createdAt,
   expiresAt: invite.expiresAt,
   user: invite.invitedUser,
-  inviter: invite.inviter
+  inviter: invite.inviter,
 });
 
 module.exports = {
@@ -284,6 +284,6 @@ module.exports = {
   isInviteExpired,
   createBrandUpdateData,
   createMemberResponse,
-  createInviteResponse
+  createInviteResponse,
 };
 

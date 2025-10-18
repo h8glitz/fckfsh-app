@@ -57,10 +57,10 @@ const NewsNoApprove = sequelize.define('NewsNoApprove', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
     allowNull: false,
-  }
+  },
 }, {
   timestamps: true, // Включаем автоматические timestamps
-  updatedAt: true  // Включаем поле updatedAt
+  updatedAt: true,  // Включаем поле updatedAt
 });
 
 module.exports = NewsNoApprove; 

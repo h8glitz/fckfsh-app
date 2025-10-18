@@ -12,7 +12,7 @@ const createUploadDirectories = () => {
     'uploads/items',
     'uploads/items/images',
     'uploads/items/models',
-    'uploads/news'
+    'uploads/news',
   ];
   
   directories.forEach(dir => {
@@ -59,8 +59,8 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 50 * 1024 * 1024 // 50 МБ (updated for S3 migration)
-  }
+    fileSize: 50 * 1024 * 1024, // 50 МБ (updated for S3 migration)
+  },
 });
 
 module.exports = upload; 

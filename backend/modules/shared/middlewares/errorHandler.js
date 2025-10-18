@@ -87,7 +87,7 @@ const validateRequiredFields = (requiredFields) => {
     
     if (missingFields.length > 0) {
       return res.status(400).json({
-        message: `Обязательные поля отсутствуют: ${missingFields.join(', ')}`
+        message: `Обязательные поля отсутствуют: ${missingFields.join(', ')}`,
       });
     }
     
@@ -107,7 +107,7 @@ const validateFieldValues = (fieldName, allowedValues) => {
     
     if (value && !allowedValues.includes(value)) {
       return res.status(400).json({
-        message: `Недопустимое значение для поля ${fieldName}. Разрешенные значения: ${allowedValues.join(', ')}`
+        message: `Недопустимое значение для поля ${fieldName}. Разрешенные значения: ${allowedValues.join(', ')}`,
       });
     }
     
@@ -130,19 +130,19 @@ const validateNumericField = (fieldName, options = {}) => {
       
       if (isNaN(numValue)) {
         return res.status(400).json({
-          message: `Поле ${fieldName} должно быть числом`
+          message: `Поле ${fieldName} должно быть числом`,
         });
       }
       
       if (options.min !== undefined && numValue < options.min) {
         return res.status(400).json({
-          message: `Поле ${fieldName} должно быть не менее ${options.min}`
+          message: `Поле ${fieldName} должно быть не менее ${options.min}`,
         });
       }
       
       if (options.max !== undefined && numValue > options.max) {
         return res.status(400).json({
-          message: `Поле ${fieldName} должно быть не более ${options.max}`
+          message: `Поле ${fieldName} должно быть не более ${options.max}`,
         });
       }
       
@@ -158,6 +158,6 @@ module.exports = {
   asyncHandler,
   validateRequiredFields,
   validateFieldValues,
-  validateNumericField
+  validateNumericField,
 };
 

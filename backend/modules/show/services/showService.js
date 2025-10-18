@@ -19,14 +19,14 @@ class ShowService {
         {
           model: Brand,
           as: 'brand',
-          required: false
+          required: false,
         },
         {
           association: 'scenarioFile',
-          required: false
-        }
+          required: false,
+        },
       ],
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
   }
 
@@ -39,19 +39,19 @@ class ShowService {
         {
           model: Brand,
           as: 'brand',
-          required: false
+          required: false,
         },
         {
           association: 'scenarioFile',
-          required: false
+          required: false,
         },
         {
           model: ShowStage,
           as: 'stages',
           separate: true,
-          order: [['stageOrder', 'ASC']]
-        }
-      ]
+          order: [['stageOrder', 'ASC']],
+        },
+      ],
     });
   }
 
@@ -72,8 +72,8 @@ class ShowService {
       where: { showId, userId },
       defaults: {
         status: 'participating',
-        joinedAt: new Date()
-      }
+        joinedAt: new Date(),
+      },
     });
 
     return { participation, created };
@@ -89,11 +89,11 @@ class ShowService {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'username', 'telegramId']
-        }
+          attributes: ['id', 'username', 'telegramId'],
+        },
       ],
       order: [['score', 'DESC']],
-      limit
+      limit,
     });
   }
 }

@@ -22,7 +22,7 @@ const TradeItem = sequelize.define('TradeItem', {
   quantity: {
     type: DataTypes.INTEGER,
     defaultValue: 1,
-  }
+  },
 });
 
 module.exports = TradeItem; 

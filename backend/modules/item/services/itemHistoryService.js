@@ -16,7 +16,7 @@ class ItemHistoryService {
       itemId,
       action: 'acquired',
       source,
-      details
+      details,
     });
   }
 
@@ -32,8 +32,8 @@ class ItemHistoryService {
       source: 'trade',
       details: {
         ...details,
-        toUserId
-      }
+        toUserId,
+      },
     });
   }
 
@@ -43,7 +43,7 @@ class ItemHistoryService {
   static async getItemHistory(itemId) {
     return await ItemHistory.findAll({
       where: { itemId },
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
   }
 
@@ -53,7 +53,7 @@ class ItemHistoryService {
   static async getUserHistory(userId) {
     return await ItemHistory.findAll({
       where: { userId },
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
   }
 }

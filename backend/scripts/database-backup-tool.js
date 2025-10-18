@@ -9,7 +9,7 @@ const dbConfig = {
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || '9044',
   host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT || 5432
+  port: process.env.DB_PORT || 5432,
 };
 
 // Создаем директорию для бэкапов, если она не существует
@@ -36,7 +36,7 @@ const pg_dump = spawn('pg_dump', [
   '-Fc',  // Используем кастомный формат (сжатый)
   '-v',   // Подробный режим
   `-f${fileName}`, // Имя файла
-  dbConfig.database
+  dbConfig.database,
 ], { env });
 
 pg_dump.stdout.on('data', (data) => {

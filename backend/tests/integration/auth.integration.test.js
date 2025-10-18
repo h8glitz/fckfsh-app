@@ -50,7 +50,7 @@ describe('Auth Module Integration Tests', () => {
       telegramId: 999888777,
       firstName: 'Test',
       lastName: 'User',
-      username: 'testuser_integration'
+      username: 'testuser_integration',
     };
 
     it('should successfully login with valid Telegram data', async () => {
@@ -81,9 +81,9 @@ describe('Auth Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'telegramId',
-            message: expect.stringContaining('required')
-          })
-        ])
+            message: expect.stringContaining('required'),
+          }),
+        ]),
       );
     });
 
@@ -190,7 +190,7 @@ describe('Auth Module Integration Tests', () => {
 
       const updateData = {
         username: 'updated_testuser',
-        bio: 'Updated bio for integration test'
+        bio: 'Updated bio for integration test',
       };
 
       const response = await request(app)
@@ -235,9 +235,9 @@ describe('Auth Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'username',
-            message: expect.stringContaining('letters, numbers, and underscores')
-          })
-        ])
+            message: expect.stringContaining('letters, numbers, and underscores'),
+          }),
+        ]),
       );
     });
   });

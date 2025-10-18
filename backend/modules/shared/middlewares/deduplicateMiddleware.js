@@ -83,7 +83,7 @@ module.exports = function deduplicateMiddleware(req, res, next) {
           res.status(result.statusCode).json(result.body);
         })
         .catch(err => {
-          logger.error(`[deduplicateMiddleware] ❌ Error waiting for first request:`, err);
+          logger.error('[deduplicateMiddleware] ❌ Error waiting for first request:', err);
           res.status(500).json({ message: 'Internal server error' });
         });
       
@@ -104,7 +104,7 @@ module.exports = function deduplicateMiddleware(req, res, next) {
     timestamp: now,
     promise: promise,
     resolve: resolvePromise,
-    reject: rejectPromise
+    reject: rejectPromise,
   });
   
   // После завершения сохраняем результат и резолвим Promise
@@ -115,7 +115,7 @@ module.exports = function deduplicateMiddleware(req, res, next) {
       const result = {
         timestamp: Date.now(),
         statusCode: res.statusCode,
-        body: body
+        body: body,
       };
       
       // Резолвим Promise для ожидающих запросов (ПЕРЕД обновлением кеша)

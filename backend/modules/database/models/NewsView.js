@@ -22,16 +22,16 @@ const NewsView = sequelize.define('NewsView', {
   viewedAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 }, {
   timestamps: true,
   indexes: [
     // Индекс для быстрого поиска по комбинации newsId, userId и ipAddress
     {
       unique: false,
-      fields: ['newsId', 'userId', 'ipAddress']
-    }
-  ]
+      fields: ['newsId', 'userId', 'ipAddress'],
+    },
+  ],
 });
 
 module.exports = NewsView; 

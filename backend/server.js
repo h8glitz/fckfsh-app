@@ -77,8 +77,8 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", "'unsafe-inline'"], // Telegram Web App requires inline scripts
       styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", "data:", "https://s3.cloud.ru"], // S3 pre-signed URLs
-      connectSrc: ["'self'", "https://api.telegram.org"],
+      imgSrc: ["'self'", 'data:', 'https://s3.cloud.ru'], // S3 pre-signed URLs
+      connectSrc: ["'self'", 'https://api.telegram.org'],
       objectSrc: ["'none'"],
       upgradeInsecureRequests: [],
     },
@@ -101,7 +101,7 @@ const apiLimiter = rateLimit({
   skip: (req) => {
     // Bypass rate limiting for health check
     return req.path === '/health';
-  }
+  },
 });
 console.log('[Server] ✓ Rate limiter configured');
 
@@ -119,7 +119,7 @@ const corsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Idempotency-Key'],
   credentials: true,
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
 };
 
 // Middleware
@@ -144,7 +144,7 @@ app.use((req, res, next) => {
       userAgent: req.headers['user-agent'],
       cfRay: req.headers['cf-ray'],
       cfConnectingIp: req.headers['cf-connecting-ip'],
-      time: new Date().toISOString()
+      time: new Date().toISOString(),
     });
   }
   next();
@@ -217,7 +217,7 @@ app.use((err, req, res, next) => {
     error: err.message, 
     stack: err.stack,
     path: req.path,
-    method: req.method
+    method: req.method,
   });
   res.status(500).json({ message: 'Внутренняя ошибка сервера' });
 });
@@ -256,7 +256,7 @@ const startServer = async () => {
         pid: process.pid,
         startTime: new Date().toISOString(),
         environment: process.env.NODE_ENV || 'development',
-        devUrl: `http://localhost:${PORT}/dev-login`
+        devUrl: `http://localhost:${PORT}/dev-login`,
       });
       logger.info('='.repeat(60));
       

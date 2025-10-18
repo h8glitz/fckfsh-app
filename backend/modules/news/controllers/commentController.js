@@ -19,10 +19,10 @@ exports.getCommentsByNewsId = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ['id', 'username', 'avatar']
-        }
+          attributes: ['id', 'username', 'avatar'],
+        },
       ],
-      order: [['createdAt', 'ASC']]
+      order: [['createdAt', 'ASC']],
     });
     
     // Преобразуем в JSON
@@ -34,7 +34,7 @@ exports.getCommentsByNewsId = async (req, res) => {
         .filter(comment => comment.parentId === parentId)
         .map(comment => ({
           ...comment,
-          replies: buildCommentTree(comment.id)
+          replies: buildCommentTree(comment.id),
         }));
     };
     
@@ -51,7 +51,7 @@ exports.getCommentsByNewsId = async (req, res) => {
     
     res.status(200).json({
       comments: commentsWithReplies,
-      totalCount
+      totalCount,
     });
   } catch (error) {
     logger.error('Ошибка при получении комментариев:', error);
@@ -66,7 +66,7 @@ exports.addComment = async (req, res) => {
     newsId: req.params.newsId,
     content: req.body.content,
     parentId: req.body.parentId,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
   
   try {
@@ -104,7 +104,7 @@ exports.addComment = async (req, res) => {
       newsId,
       userId,
       content: content.trim(),
-      parentId: parentId || null
+      parentId: parentId || null,
     });
     
     logger.info('[commentController] Comment created with ID:', comment.id);
@@ -114,9 +114,9 @@ exports.addComment = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ['id', 'username', 'avatar']
-        }
-      ]
+          attributes: ['id', 'username', 'avatar'],
+        },
+      ],
     });
     
     // Преобразуем в JSON и добавляем пустой массив replies
@@ -184,7 +184,7 @@ exports.deleteComment = async (req, res) => {
       // Удаление всех ответов на комментарий
       await Comment.destroy({
         where: { parentId: id },
-        transaction: t
+        transaction: t,
       });
       
       // Удаление самого комментария

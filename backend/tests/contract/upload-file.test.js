@@ -172,7 +172,7 @@ describe('POST /api/files/upload - Contract Test', () => {
         { ext: 'jpg', mime: 'image/jpeg' },
         { ext: 'png', mime: 'image/png' },
         { ext: 'webp', mime: 'image/webp' },
-        { ext: 'glb', mime: 'model/gltf-binary' }
+        { ext: 'glb', mime: 'model/gltf-binary' },
       ];
 
       for (const { ext, mime } of mimeTypes) {
@@ -181,7 +181,7 @@ describe('POST /api/files/upload - Contract Test', () => {
           .set('Authorization', `Bearer ${authToken}`)
           .field('category', 'avatars')
           .attach('file', Buffer.from('test'), `test.${ext}`)
-          .set('Content-Type', `multipart/form-data; boundary=----`);
+          .set('Content-Type', 'multipart/form-data; boundary=----');
 
         // Should either succeed or fail gracefully
         expect([200, 201, 400, 401]).toContain(response.status);

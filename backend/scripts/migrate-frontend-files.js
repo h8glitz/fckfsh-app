@@ -35,8 +35,8 @@ async function migrateFrontendFiles() {
         category: 'avatars', // Scene for avatar customization
         name: 'Scene.glb',
         ownerType: 'user', // System file, using user type with ID 0
-        ownerId: 0
-      }
+        ownerId: 0,
+      },
     ];
 
     let migrated = 0;
@@ -54,8 +54,8 @@ async function migrateFrontendFiles() {
         const existing = await File.findOne({
           where: { 
             category: fileInfo.category,
-            originalName: fileInfo.name 
-          }
+            originalName: fileInfo.name, 
+          },
         });
 
         if (existing && existing.s3Url) {
@@ -104,7 +104,7 @@ async function migrateFrontendFiles() {
           });
         }
 
-        console.log(colors.success(`  ✓ Database record updated`));
+        console.log(colors.success('  ✓ Database record updated'));
         migrated++;
 
       } catch (error) {

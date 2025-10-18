@@ -14,7 +14,7 @@ module.exports = async (req, res, next) => {
     try {
       const decoded = jwt.verify(token, getJwtSecret());
       const user = await User.findByPk(decoded.id, {
-        attributes: { exclude: ['password'] }
+        attributes: { exclude: ['password'] },
       });
 
       if (user) {

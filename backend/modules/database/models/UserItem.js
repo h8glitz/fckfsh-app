@@ -26,7 +26,7 @@ const UserItem = sequelize.define('UserItem', {
   quantity: {
     type: DataTypes.INTEGER,
     defaultValue: 1,
-  }
+  },
 });
 
 module.exports = UserItem; 

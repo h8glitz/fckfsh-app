@@ -54,9 +54,9 @@ exports.getAllNews = async (req, res) => {
             WHERE
               "comments"."newsId" = "News"."id"
           )`),
-          'commentsCount'
-        ]
-      ]
+          'commentsCount',
+        ],
+      ],
     };
 
     // Если пользователь авторизован, добавляем информацию о лайках
@@ -69,7 +69,7 @@ exports.getAllNews = async (req, res) => {
             "likes"."newsId" = "News"."id" AND
             "likes"."userId" = ${userId}
         ) > 0`),
-        'liked'
+        'liked',
       ]);
     }
     
@@ -81,23 +81,23 @@ exports.getAllNews = async (req, res) => {
         {
           model: User,
           as: 'creator',
-          attributes: ['id', 'username', 'avatar']
+          attributes: ['id', 'username', 'avatar'],
         },
         {
           model: Brand,
-          attributes: ['id', 'name', 'logo']
-        }
+          attributes: ['id', 'name', 'logo'],
+        },
       ],
       limit: parseInt(limit),
       offset: parseInt(offset),
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
     
     res.status(200).json({
       news: news.rows,
       totalCount: news.count,
       limit: parseInt(limit),
-      offset: parseInt(offset)
+      offset: parseInt(offset),
     });
   } catch (error) {
     logger.error('Ошибка при получении новостей:', error);
@@ -121,9 +121,9 @@ exports.getNewsById = async (req, res) => {
             WHERE
               "comments"."newsId" = "News"."id"
           )`),
-          'commentsCount'
-        ]
-      ]
+          'commentsCount',
+        ],
+      ],
     };
     
     // Если пользователь авторизован, добавляем проверку лайка
@@ -136,7 +136,7 @@ exports.getNewsById = async (req, res) => {
             "likes"."newsId" = "News"."id" AND
             "likes"."userId" = ${userId}
         )`),
-        'liked'
+        'liked',
       ]);
     }
     
@@ -146,13 +146,13 @@ exports.getNewsById = async (req, res) => {
         {
           model: User,
           as: 'creator',
-          attributes: ['id', 'username', 'avatar']
+          attributes: ['id', 'username', 'avatar'],
         },
         {
           model: Brand,
-          attributes: ['id', 'name', 'logo']
-        }
-      ]
+          attributes: ['id', 'name', 'logo'],
+        },
+      ],
     });
     
     if (!news) {
@@ -184,7 +184,7 @@ exports.createNews = async (req, res) => {
   try {
     const userId = req.user.id;
     const { title, content, brandId } = req.body;
-    let imagePath = null;
+    const imagePath = null;
     
     // Проверка прав на создание новостей от имени бренда
     if (brandId) {
@@ -192,8 +192,8 @@ exports.createNews = async (req, res) => {
         where: {
           userId,
           brandId,
-          role: ['руководитель', 'креативный директор', 'менеджер', 'admin']
-        }
+          role: ['руководитель', 'креативный директор', 'менеджер', 'admin'],
+        },
       });
       
       if (!isBrandMember) {
@@ -208,7 +208,7 @@ exports.createNews = async (req, res) => {
       image: null,
       createdBy: userId,
       brandId: brandId || null,
-      status: 'pending'
+      status: 'pending',
     });
 
     // Upload image to S3 if provided
@@ -219,7 +219,7 @@ exports.createNews = async (req, res) => {
     
     res.status(201).json({
       message: 'Новость отправлена на модерацию',
-      news: newsItem
+      news: newsItem,
     });
   } catch (error) {
     logger.error('Ошибка при создании новости:', error);
@@ -247,9 +247,9 @@ exports.moderateNews = async (req, res) => {
           model: User,
           as: 'creator',
           attributes: ['id', 'username', 'avatar'],
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     
     if (!newsItem) {
@@ -266,21 +266,21 @@ exports.moderateNews = async (req, res) => {
         createdBy: newsItem.createdBy || null, // Для новостей из Telegram, может быть null
         brandId: newsItem.brandId || null,
         source: newsItem.source || null,
-        sourceUrl: newsItem.sourceUrl || null
+        sourceUrl: newsItem.sourceUrl || null,
       });
       
       // Обновление статуса новости на модерации
       await newsItem.update({
         status: 'approved',
         moderatedBy: userId,
-        moderatedAt: new Date()
+        moderatedAt: new Date(),
       });
       
       // TODO: Уведомление создателя об одобрении (если есть)
       
       res.status(200).json({
         message: 'Новость успешно одобрена и опубликована',
-        news: approvedNews
+        news: approvedNews,
       });
     } else {
       // Отклонение новости
@@ -288,14 +288,14 @@ exports.moderateNews = async (req, res) => {
         status: 'rejected',
         rejectionReason: rejectionReason || 'Нарушение правил контента',
         moderatedBy: userId,
-        moderatedAt: new Date()
+        moderatedAt: new Date(),
       });
       
       // TODO: Уведомление создателя об отклонении (если есть)
       
       res.status(200).json({
         message: 'Новость отклонена',
-        news: newsItem
+        news: newsItem,
       });
     }
   } catch (error) {
@@ -324,24 +324,24 @@ exports.getNewsForModeration = async (req, res) => {
           model: User,
           as: 'creator',
           attributes: ['id', 'username', 'avatar'],
-          required: false // Делаем связь необязательной
+          required: false, // Делаем связь необязательной
         },
         {
           model: Brand,
           attributes: ['id', 'name', 'logo'],
-          required: false // Делаем связь необязательной
-        }
+          required: false, // Делаем связь необязательной
+        },
       ],
       limit: parseInt(limit),
       offset: parseInt(offset),
-      order: [['createdAt', 'ASC']]
+      order: [['createdAt', 'ASC']],
     });
     
     res.status(200).json({
       news: news.rows,
       totalCount: news.count,
       limit: parseInt(limit),
-      offset: parseInt(offset)
+      offset: parseInt(offset),
     });
   } catch (error) {
     logger.error('Ошибка при получении новостей на модерации:', error);
@@ -378,7 +378,7 @@ exports.updateNews = async (req, res) => {
     
     res.status(200).json({
       message: 'Новость успешно обновлена',
-      news
+      news,
     });
   } catch (error) {
     logger.error('Ошибка при обновлении новости:', error);
@@ -408,7 +408,7 @@ exports.deleteNews = async (req, res) => {
     await news.destroy();
     
     res.status(200).json({
-      message: 'Новость успешно удалена'
+      message: 'Новость успешно удалена',
     });
   } catch (error) {
     logger.error('Ошибка при удалении новости:', error);
@@ -439,9 +439,9 @@ exports.incrementViews = async (req, res) => {
         ...(userId ? { userId } : {}), // Если пользователь авторизован, добавляем userId
         ipAddress,
         viewedAt: {
-          [Op.gt]: oneHourAgo // Просмотры после даты "час назад"
-        }
-      }
+          [Op.gt]: oneHourAgo, // Просмотры после даты "час назад"
+        },
+      },
     });
     
     // Если не было просмотра за последний час, засчитываем новый
@@ -451,7 +451,7 @@ exports.incrementViews = async (req, res) => {
         newsId: id,
         userId,
         ipAddress,
-        viewedAt: new Date()
+        viewedAt: new Date(),
       });
       
       // Увеличиваем счетчик просмотров
@@ -461,14 +461,14 @@ exports.incrementViews = async (req, res) => {
       res.status(200).json({
         message: 'Счетчик просмотров увеличен',
         views: news.views,
-        isNewView: true
+        isNewView: true,
       });
     } else {
       // Если просмотр уже был, возвращаем текущее количество просмотров без увеличения
       res.status(200).json({
         message: 'Просмотр уже засчитан в последний час',
         views: news.views,
-        isNewView: false
+        isNewView: false,
       });
     }
   } catch (error) {
@@ -491,7 +491,7 @@ exports.toggleLikeNews = async (req, res) => {
     
     // Проверка наличия лайка от пользователя
     const existingLike = await NewsLike.findOne({
-      where: { newsId: id, userId }
+      where: { newsId: id, userId },
     });
     
     // Начинаем транзакцию для согласованного обновления данных
@@ -513,13 +513,13 @@ exports.toggleLikeNews = async (req, res) => {
         res.status(200).json({
           message: 'Лайк удален',
           likes: news.likes,
-          liked: false
+          liked: false,
         });
       } else {
         // Если лайка нет - добавляем
         await NewsLike.create({
           newsId: id,
-          userId
+          userId,
         }, { transaction: t });
         
         // Увеличиваем счетчик лайков в новости
@@ -531,7 +531,7 @@ exports.toggleLikeNews = async (req, res) => {
         res.status(200).json({
           message: 'Лайк добавлен',
           likes: news.likes,
-          liked: true
+          liked: true,
         });
       }
     } catch (error) {
@@ -566,12 +566,12 @@ exports.checkUserLike = async (req, res) => {
     
     // Проверка наличия лайка от пользователя
     const existingLike = await NewsLike.findOne({
-      where: { newsId: id, userId }
+      where: { newsId: id, userId },
     });
     
     res.status(200).json({
       liked: !!existingLike,
-      likes: news.likes
+      likes: news.likes,
     });
   } catch (error) {
     logger.error('Ошибка при проверке лайка новости:', error);
@@ -591,23 +591,23 @@ exports.getAllNewsNoApprove = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ['id', 'username', 'avatar']
+          attributes: ['id', 'username', 'avatar'],
         },
         {
           model: Brand,
-          attributes: ['id', 'name', 'logo']
-        }
+          attributes: ['id', 'name', 'logo'],
+        },
       ],
       order: [['createdAt', 'DESC']],
       limit: parseInt(limit),
-      offset: parseInt(offset)
+      offset: parseInt(offset),
     });
 
     res.status(200).json({
       items: newsNoApprove.rows,
       total: newsNoApprove.count,
       totalPages: Math.ceil(newsNoApprove.count / limit),
-      currentPage: parseInt(page)
+      currentPage: parseInt(page),
     });
   } catch (error) {
     logger.error('Ошибка при получении неподтвержденных новостей:', error);
@@ -624,13 +624,13 @@ exports.getNewsNoApproveById = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ['id', 'username', 'avatar']
+          attributes: ['id', 'username', 'avatar'],
         },
         {
           model: Brand,
-          attributes: ['id', 'name', 'logo']
-        }
-      ]
+          attributes: ['id', 'name', 'logo'],
+        },
+      ],
     });
 
     if (!newsNoApprove) {
@@ -660,7 +660,7 @@ exports.submitNewsForApproval = async (req, res) => {
       category,
       brandId: brandId || null,
       importanceLevel: importanceLevel || 0,
-      createdBy
+      createdBy,
     });
 
     // Upload image to S3 if provided
@@ -671,7 +671,7 @@ exports.submitNewsForApproval = async (req, res) => {
 
     res.status(201).json({
       message: 'Новость успешно отправлена на модерацию',
-      newsNoApprove
+      newsNoApprove,
     });
   } catch (error) {
     logger.error('Ошибка при отправке новости на модерацию:', error);
@@ -703,7 +703,7 @@ exports.approveNews = async (req, res) => {
         category: category || newsNoApprove.category,
         brandId: newsNoApprove.brandId,
         createdBy: req.user.id, // модератор, который одобрил
-        publicationDate: new Date()
+        publicationDate: new Date(),
       }, { transaction: t });
 
       // Удаление неподтвержденной новости
@@ -714,7 +714,7 @@ exports.approveNews = async (req, res) => {
 
       res.status(200).json({
         message: 'Новость успешно одобрена и опубликована',
-        news
+        news,
       });
     } catch (error) {
       // Откат транзакции в случае ошибки
@@ -752,7 +752,7 @@ exports.rejectNews = async (req, res) => {
 
     res.status(200).json({
       message: 'Новость отклонена',
-      moderationNote
+      moderationNote,
     });
   } catch (error) {
     logger.error('Ошибка при отклонении новости:', error);
@@ -790,7 +790,7 @@ exports.updateNewsNoApprove = async (req, res) => {
       // Delete old image from File table
       if (newsItem.image) {
         await File.destroy({
-          where: { ownerType: 'news', ownerId: newsItem.id, category: 'news' }
+          where: { ownerType: 'news', ownerId: newsItem.id, category: 'news' },
         });
 
         // Remove old local file if exists (backward compatibility)
@@ -809,7 +809,7 @@ exports.updateNewsNoApprove = async (req, res) => {
     
     res.status(200).json({
       message: 'Новость на модерации успешно обновлена',
-      news: newsItem
+      news: newsItem,
     });
   } catch (error) {
     logger.error('Ошибка при обновлении новости на модерации:', error);

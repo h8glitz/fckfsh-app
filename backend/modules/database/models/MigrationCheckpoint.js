@@ -9,33 +9,33 @@ const MigrationCheckpoint = sequelize.define('MigrationCheckpoint', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
-    autoIncrement: true
+    autoIncrement: true,
   },
   batchId: {
     type: DataTypes.STRING(100),
     allowNull: false,
     unique: true,
-    comment: 'Unique identifier for migration batch'
+    comment: 'Unique identifier for migration batch',
   },
   lastFileIndex: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
     allowNull: false,
     validate: {
-      min: 0
+      min: 0,
     },
-    comment: 'Index of last successfully migrated file'
+    comment: 'Index of last successfully migrated file',
   },
   lastFileName: {
     type: DataTypes.STRING(255),
     allowNull: true,
-    comment: 'Filename for human reference'
+    comment: 'Filename for human reference',
   },
   timestamp: {
     type: DataTypes.DATE,
     allowNull: false,
     defaultValue: DataTypes.NOW,
-    comment: 'When checkpoint was saved'
+    comment: 'When checkpoint was saved',
   },
   status: {
     type: DataTypes.ENUM('in_progress', 'completed', 'failed', 'paused'),
@@ -44,9 +44,9 @@ const MigrationCheckpoint = sequelize.define('MigrationCheckpoint', {
     validate: {
       isIn: {
         args: [['in_progress', 'completed', 'failed', 'paused']],
-        msg: 'Status must be one of: in_progress, completed, failed, paused'
-      }
-    }
+        msg: 'Status must be one of: in_progress, completed, failed, paused',
+      },
+    },
   },
   
   // Statistics
@@ -55,8 +55,8 @@ const MigrationCheckpoint = sequelize.define('MigrationCheckpoint', {
     defaultValue: 0,
     allowNull: false,
     validate: {
-      min: 0
-    }
+      min: 0,
+    },
   },
   migratedFiles: {
     type: DataTypes.INTEGER,
@@ -68,40 +68,40 @@ const MigrationCheckpoint = sequelize.define('MigrationCheckpoint', {
         if (value > this.totalFiles) {
           throw new Error('migratedFiles cannot exceed totalFiles');
         }
-      }
-    }
+      },
+    },
   },
   failedFiles: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
     allowNull: false,
     validate: {
-      min: 0
-    }
+      min: 0,
+    },
   },
   skippedFiles: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
     allowNull: false,
     validate: {
-      min: 0
-    }
+      min: 0,
+    },
   },
   
   // Error tracking
   lastError: {
     type: DataTypes.TEXT,
     allowNull: true,
-    comment: 'Last error message encountered'
+    comment: 'Last error message encountered',
   },
   errorCount: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
     allowNull: false,
     validate: {
-      min: 0
-    }
-  }
+      min: 0,
+    },
+  },
 }, {
   tableName: 'migration_checkpoints',
   timestamps: true,
@@ -111,13 +111,13 @@ const MigrationCheckpoint = sequelize.define('MigrationCheckpoint', {
     {
       name: 'idx_batch_id',
       unique: true,
-      fields: ['batchId']
+      fields: ['batchId'],
     },
     {
       name: 'idx_status',
-      fields: ['status']
-    }
-  ]
+      fields: ['status'],
+    },
+  ],
 });
 
 // Instance methods
@@ -172,16 +172,16 @@ MigrationCheckpoint.findByBatchId = async function(batchId) {
 MigrationCheckpoint.findLatest = async function() {
   return await this.findOne({
     order: [['timestamp', 'DESC']],
-    limit: 1
+    limit: 1,
   });
 };
 
 MigrationCheckpoint.findInProgress = async function() {
   return await this.findAll({
     where: {
-      status: 'in_progress'
+      status: 'in_progress',
     },
-    order: [['timestamp', 'DESC']]
+    order: [['timestamp', 'DESC']],
   });
 };
 

@@ -3,7 +3,7 @@
  * Based on quickstart.md Scenario 5
  */
 
-const FileQueueService = require('../../services/storage/FileQueueService');
+const FileQueueService = require('../../modules/file-storage/services/FileQueueService');
 
 describe('Queue Resilience Integration Test', () => {
   let queueService;

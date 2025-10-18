@@ -20,16 +20,16 @@ class AdminShowService {
           model: ShowParticipation,
           as: 'participants',
           attributes: [],
-          required: false
-        }
+          required: false,
+        },
       ],
       attributes: {
         include: [
-          [Show.sequelize.fn('COUNT', Show.sequelize.col('participants.id')), 'participantCount']
-        ]
+          [Show.sequelize.fn('COUNT', Show.sequelize.col('participants.id')), 'participantCount'],
+        ],
       },
       group: ['Show.id'],
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     return shows;
@@ -92,9 +92,9 @@ class AdminShowService {
           model: ShowParticipation,
           as: 'participants',
           include: [{ model: User, as: 'user' }],
-          order: [['score', 'DESC']]
-        }
-      ]
+          order: [['score', 'DESC']],
+        },
+      ],
     });
 
     if (!show) {
@@ -106,7 +106,7 @@ class AdminShowService {
     // Return top participants
     return {
       show,
-      winners: show.participants.slice(0, 3)
+      winners: show.participants.slice(0, 3),
     };
   }
 
@@ -120,21 +120,21 @@ class AdminShowService {
     }
 
     const participantCount = await ShowParticipation.count({
-      where: { showId }
+      where: { showId },
     });
 
     const avgScore = await ShowParticipation.findOne({
       where: { showId },
       attributes: [
-        [Show.sequelize.fn('AVG', Show.sequelize.col('score')), 'avgScore']
-      ]
+        [Show.sequelize.fn('AVG', Show.sequelize.col('score')), 'avgScore'],
+      ],
     });
 
     return {
       showId,
       participantCount,
       avgScore: avgScore ? parseFloat(avgScore.dataValues.avgScore) : 0,
-      status: show.status
+      status: show.status,
     };
   }
 }

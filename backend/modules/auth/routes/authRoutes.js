@@ -8,7 +8,7 @@ const {
   validateTelegramLogin, 
   validateProfileUpdate, 
   validateCheckUser,
-  validateUserId 
+  validateUserId, 
 } = require('../validation/authValidation');
 
 // ============================================================
@@ -33,14 +33,14 @@ router.post('/telegram-login',
   authLimiter, 
   validateTelegramLogin, 
   handleValidationErrors, 
-  authController.telegramLogin
+  authController.telegramLogin,
 );
 
 router.post('/check-user', 
   authLimiter, 
   validateCheckUser, 
   handleValidationErrors, 
-  authController.checkUserExists
+  authController.checkUserExists,
 );
 
 router.post('/logout', authController.logout);
@@ -53,14 +53,14 @@ router.put('/profile',
   uploadMiddleware.single('avatar'), 
   validateProfileUpdate, 
   handleValidationErrors, 
-  authController.updateProfile
+  authController.updateProfile,
 );
 
 router.get('/user/:userId', 
   authMiddleware, 
   validateUserId, 
   handleValidationErrors, 
-  authController.getUserProfile
+  authController.getUserProfile,
 );
 
 router.get('/friends', authMiddleware, authController.getFriends);

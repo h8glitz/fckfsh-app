@@ -26,7 +26,7 @@ const Comment = sequelize.define('Comment', {
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 });
 
 module.exports = Comment; 

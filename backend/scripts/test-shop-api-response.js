@@ -29,10 +29,10 @@ async function testShopAPI() {
       as: 'item',
       include: [
         { model: File, as: 'modelFile', required: false },
-        { model: File, as: 'imageFile', required: false }
-      ]
+        { model: File, as: 'imageFile', required: false },
+      ],
     }],
-    limit: 2
+    limit: 2,
   });
   
   const formattedItems = await Promise.all(items.map(async (shopItem) => {
@@ -47,7 +47,7 @@ async function testShopAPI() {
       itemId: shopItem.itemId,
       priceType: shopItem.priceType,
       price: shopItem.price,
-      item: itemData
+      item: itemData,
     };
   }));
   

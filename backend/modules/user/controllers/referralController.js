@@ -53,14 +53,14 @@ exports.getReferralStats = async (req, res) => {
       include: [{
         model: User,
         as: 'referredUser',
-        attributes: ['id', 'username', 'avatar', 'coins', 'createdAt']
+        attributes: ['id', 'username', 'avatar', 'coins', 'createdAt'],
       }],
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
     
     // Получаем пользователя с общей статистикой
     const user = await User.findByPk(userId, {
-      attributes: ['totalReferralEarnings', 'lastReferralPayoutDate']
+      attributes: ['totalReferralEarnings', 'lastReferralPayoutDate'],
     });
     
     // Подсчитываем статистику
@@ -78,8 +78,8 @@ exports.getReferralStats = async (req, res) => {
         user: r.referredUser,
         status: r.status,
         earnings: r.totalEarnings,
-        joinedAt: r.createdAt
-      }))
+        joinedAt: r.createdAt,
+      })),
     });
   } catch (error) {
     logger.error('Ошибка получения статистики рефералов:', error);
@@ -110,7 +110,7 @@ exports.processReferralCode = async (req, res) => {
     
     // Проверяем, не использовал ли пользователь уже реферальный код
     const existingReferral = await Referral.findOne({
-      where: { referredUserId: userId }
+      where: { referredUserId: userId },
     });
     
     if (existingReferral) {
@@ -121,27 +121,27 @@ exports.processReferralCode = async (req, res) => {
     await Referral.create({
       referrerId: referrer.id,
       referredUserId: userId,
-      status: 'active'
+      status: 'active',
     });
     
     // Обновляем поле referredBy у пользователя
     await User.update(
       { referredBy: referrer.id },
-      { where: { id: userId } }
+      { where: { id: userId } },
     );
     
     // Даем бонус новому пользователю (например, 50 монет)
     const newUserBonus = 50;
     await User.increment('coins', {
       by: newUserBonus,
-      where: { id: userId }
+      where: { id: userId },
     });
     
     // Даем бонус рефереру (например, 100 монет)
     const referrerBonus = 100;
     await User.increment('coins', {
       by: referrerBonus,
-      where: { id: referrer.id }
+      where: { id: referrer.id },
     });
     
     // Создаем транзакции для отслеживания
@@ -149,20 +149,20 @@ exports.processReferralCode = async (req, res) => {
       userId: userId,
       type: 'reward',
       amount: newUserBonus,
-      description: 'Бонус за использование реферального кода'
+      description: 'Бонус за использование реферального кода',
     });
     
     await Transaction.create({
       userId: referrer.id,
       type: 'reward',
       amount: referrerBonus,
-      description: `Бонус за приглашение пользователя ${req.user.username || userId}`
+      description: `Бонус за приглашение пользователя ${req.user.username || userId}`,
     });
     
     res.json({
       success: true,
       message: `Реферальный код применен! Вы получили ${newUserBonus} монет`,
-      bonus: newUserBonus
+      bonus: newUserBonus,
     });
   } catch (error) {
     logger.error('Ошибка обработки реферального кода:', error);
@@ -177,12 +177,12 @@ exports.calculateReferralEarnings = async (userId, amount) => {
     const referralRecord = await Referral.findOne({
       where: { 
         referredUserId: userId,
-        status: 'active'
+        status: 'active',
       },
       include: [{
         model: User,
-        as: 'referrer'
-      }]
+        as: 'referrer',
+      }],
     });
     
     if (!referralRecord) {
@@ -196,24 +196,24 @@ exports.calculateReferralEarnings = async (userId, amount) => {
       // Начисляем монеты рефереру
       await User.increment('coins', {
         by: referralEarning,
-        where: { id: referralRecord.referrerId }
+        where: { id: referralRecord.referrerId },
       });
       
       // Обновляем статистику реферала
       await Referral.increment('totalEarnings', {
         by: referralEarning,
-        where: { id: referralRecord.id }
+        where: { id: referralRecord.id },
       });
       
       // Обновляем общую статистику пользователя
       await User.increment('totalReferralEarnings', {
         by: referralEarning,
-        where: { id: referralRecord.referrerId }
+        where: { id: referralRecord.referrerId },
       });
       
       await User.update(
         { lastReferralPayoutDate: new Date() },
-        { where: { id: referralRecord.referrerId } }
+        { where: { id: referralRecord.referrerId } },
       );
       
       // Создаем транзакцию
@@ -222,7 +222,7 @@ exports.calculateReferralEarnings = async (userId, amount) => {
         type: 'reward',
         amount: referralEarning,
         description: `Реферальный доход (1% от ${amount} монет)`,
-        targetUserId: userId
+        targetUserId: userId,
       });
       
       console.log(`Реферальный доход: ${referralEarning} монет для пользователя ${referralRecord.referrerId}`);
@@ -248,8 +248,8 @@ exports.getFriends = async (req, res) => {
       attributes: ['id', 'username', 'avatar', 'coins', 'level'],
       where: search ? {
         username: {
-          [Op.iLike]: `%${search}%`
-        }
+          [Op.iLike]: `%${search}%`,
+        },
       } : undefined,
     }];
 
@@ -274,8 +274,8 @@ exports.getFriends = async (req, res) => {
       include: [{
         model: User,
         as: 'referrer',
-        attributes: ['id', 'username', 'avatar', 'coins', 'level']
-      }]
+        attributes: ['id', 'username', 'avatar', 'coins', 'level'],
+      }],
     });
 
     const friends = myReferrals.map(r => ({
@@ -286,7 +286,7 @@ exports.getFriends = async (req, res) => {
       level: r.referredUser.level,
       isReferral: true,
       joinedAt: r.createdAt,
-      potentialBonus: r.totalEarnings || 0
+      potentialBonus: r.totalEarnings || 0,
     }));
 
     res.json({
@@ -297,9 +297,9 @@ exports.getFriends = async (req, res) => {
         username: myReferrer.referrer.username,
         avatar: myReferrer.referrer.avatar,
         coins: myReferrer.referrer.coins,
-        level: myReferrer.referrer.level
+        level: myReferrer.referrer.level,
       } : null,
-      hasReferrals: friends.length > 0
+      hasReferrals: friends.length > 0,
     });
   } catch (error) {
     logger.error('Ошибка получения списка друзей:', error);

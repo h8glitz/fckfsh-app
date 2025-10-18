@@ -19,8 +19,8 @@ exports.uploadFile = async (req, res) => {
         success: false,
         error: {
           code: 'MISSING_FILE',
-          message: 'No file provided'
-        }
+          message: 'No file provided',
+        },
       });
     }
 
@@ -31,8 +31,8 @@ exports.uploadFile = async (req, res) => {
         success: false,
         error: {
           code: 'MISSING_CATEGORY',
-          message: 'Category is required'
-        }
+          message: 'Category is required',
+        },
       });
     }
 
@@ -42,8 +42,8 @@ exports.uploadFile = async (req, res) => {
         success: false,
         error: {
           code: 'INVALID_CATEGORY',
-          message: `Category must be one of: ${allowedCategories.join(', ')}`
-        }
+          message: `Category must be one of: ${allowedCategories.join(', ')}`,
+        },
       });
     }
 
@@ -54,8 +54,8 @@ exports.uploadFile = async (req, res) => {
         success: false,
         error: {
           code: 'INVALID_FILE_TYPE',
-          message: 'File type not supported. Allowed: JPG, PNG, WEBP, GLB'
-        }
+          message: 'File type not supported. Allowed: JPG, PNG, WEBP, GLB',
+        },
       });
     }
 
@@ -66,8 +66,8 @@ exports.uploadFile = async (req, res) => {
         success: false,
         error: {
           code: 'FILE_TOO_LARGE',
-          message: 'File size exceeds 50MB limit'
-        }
+          message: 'File size exceeds 50MB limit',
+        },
       });
     }
 
@@ -75,7 +75,7 @@ exports.uploadFile = async (req, res) => {
     const metadata = {
       category,
       originalName: req.file.originalname,
-      mimeType: req.file.mimetype
+      mimeType: req.file.mimetype,
     };
 
     try {
@@ -95,7 +95,7 @@ exports.uploadFile = async (req, res) => {
         s3Verified: true,
         ownerType: ownerType || null,
         ownerId: ownerId ? parseInt(ownerId) : null,
-        uploadedBy: req.user.id
+        uploadedBy: req.user.id,
       });
 
       // Generate pre-signed URL for immediate use
@@ -111,8 +111,8 @@ exports.uploadFile = async (req, res) => {
           size: fileRecord.size,
           mimeType: fileRecord.mimeType,
           uploadedAt: fileRecord.createdAt,
-          urlExpiresIn: DEFAULT_PRESIGNED_URL_EXPIRATION
-        }
+          urlExpiresIn: DEFAULT_PRESIGNED_URL_EXPIRATION,
+        },
       });
 
     } catch (s3Error) {
@@ -128,13 +128,13 @@ exports.uploadFile = async (req, res) => {
         s3Verified: false,
         ownerType: ownerType || null,
         ownerId: ownerId ? parseInt(ownerId) : null,
-        uploadedBy: req.user.id
+        uploadedBy: req.user.id,
       });
 
       // Enqueue file for retry
       await FileQueueService.enqueue('upload', {
         fileBuffer: req.file.buffer.toString('base64'),
-        metadata
+        metadata,
       }, fileRecord);
 
       // Return success with queued flag
@@ -143,8 +143,8 @@ exports.uploadFile = async (req, res) => {
         error: {
           code: 'S3_UPLOAD_FAILED',
           message: 'File queued for retry (S3 temporarily unavailable)',
-          queued: true
-        }
+          queued: true,
+        },
       });
     }
 
@@ -154,8 +154,8 @@ exports.uploadFile = async (req, res) => {
       success: false,
       error: {
         code: 'DATABASE_ERROR',
-        message: 'Failed to save file metadata'
-      }
+        message: 'Failed to save file metadata',
+      },
     });
   }
 };
@@ -175,8 +175,8 @@ exports.getFileById = async (req, res) => {
         success: false,
         error: {
           code: 'FILE_NOT_FOUND',
-          message: 'File not found'
-        }
+          message: 'File not found',
+        },
       });
     }
 
@@ -204,8 +204,8 @@ exports.getFileById = async (req, res) => {
         uploadedAt: file.createdAt,
         ownerType: file.ownerType,
         ownerId: file.ownerId,
-        urlExpiresIn: file.s3Key ? DEFAULT_PRESIGNED_URL_EXPIRATION : null
-      }
+        urlExpiresIn: file.s3Key ? DEFAULT_PRESIGNED_URL_EXPIRATION : null,
+      },
     });
 
   } catch (error) {
@@ -214,8 +214,8 @@ exports.getFileById = async (req, res) => {
       success: false,
       error: {
         code: 'DATABASE_ERROR',
-        message: 'Failed to retrieve file'
-      }
+        message: 'Failed to retrieve file',
+      },
     });
   }
 };
@@ -241,7 +241,7 @@ exports.listFiles = async (req, res) => {
       where,
       limit: parseInt(limit),
       offset,
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     // Generate pre-signed URLs for all files in batch
@@ -265,14 +265,14 @@ exports.listFiles = async (req, res) => {
         uploadedAt: file.createdAt,
         ownerType: file.ownerType,
         ownerId: file.ownerId,
-        urlExpiresIn: file.s3Key ? DEFAULT_PRESIGNED_URL_EXPIRATION : null
+        urlExpiresIn: file.s3Key ? DEFAULT_PRESIGNED_URL_EXPIRATION : null,
       })),
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
         total,
-        totalPages: Math.ceil(total / parseInt(limit))
-      }
+        totalPages: Math.ceil(total / parseInt(limit)),
+      },
     });
 
   } catch (error) {
@@ -281,8 +281,8 @@ exports.listFiles = async (req, res) => {
       success: false,
       error: {
         code: 'DATABASE_ERROR',
-        message: 'Failed to list files'
-      }
+        message: 'Failed to list files',
+      },
     });
   }
 };
@@ -300,8 +300,8 @@ exports.getSystemFile = async (req, res) => {
       where: {
         originalName: filename,
         ownerType: 'user',
-        ownerId: 0
-      }
+        ownerId: 0,
+      },
     });
 
     if (!file || !file.s3Key) {
@@ -309,8 +309,8 @@ exports.getSystemFile = async (req, res) => {
         success: false,
         error: {
           code: 'FILE_NOT_FOUND',
-          message: `System file '${filename}' not found in S3`
-        }
+          message: `System file '${filename}' not found in S3`,
+        },
       });
     }
 
@@ -324,8 +324,8 @@ exports.getSystemFile = async (req, res) => {
         filename: file.originalName,
         size: file.size,
         mimeType: file.mimeType,
-        urlExpiresIn: DEFAULT_PRESIGNED_URL_EXPIRATION
-      }
+        urlExpiresIn: DEFAULT_PRESIGNED_URL_EXPIRATION,
+      },
     });
   } catch (error) {
     logger.error('Error getting system file:', error);
@@ -333,8 +333,8 @@ exports.getSystemFile = async (req, res) => {
       success: false,
       error: {
         code: 'SERVER_ERROR',
-        message: 'Failed to get system file'
-      }
+        message: 'Failed to get system file',
+      },
     });
   }
 };
@@ -353,8 +353,8 @@ exports.getPresignedUrl = async (req, res) => {
         success: false,
         error: {
           code: 'MISSING_S3_KEY',
-          message: 's3Key is required'
-        }
+          message: 's3Key is required',
+        },
       });
     }
 
@@ -366,8 +366,8 @@ exports.getPresignedUrl = async (req, res) => {
         success: false,
         error: {
           code: 'FILE_NOT_FOUND',
-          message: 'File not found'
-        }
+          message: 'File not found',
+        },
       });
     }
 
@@ -379,8 +379,8 @@ exports.getPresignedUrl = async (req, res) => {
       data: {
         url: presignedUrl,
         s3Key,
-        expiresIn
-      }
+        expiresIn,
+      },
     });
   } catch (error) {
     logger.error('Error generating pre-signed URL:', error);
@@ -388,8 +388,8 @@ exports.getPresignedUrl = async (req, res) => {
       success: false,
       error: {
         code: 'SERVER_ERROR',
-        message: 'Failed to generate pre-signed URL'
-      }
+        message: 'Failed to generate pre-signed URL',
+      },
     });
   }
 };
@@ -408,14 +408,14 @@ exports.getPresignedUrls = async (req, res) => {
         success: false,
         error: {
           code: 'MISSING_S3_KEYS',
-          message: 's3Keys array is required'
-        }
+          message: 's3Keys array is required',
+        },
       });
     }
 
     // Verify files exist in database (optional security check)
     const files = await File.findAll({ 
-      where: { s3Key: { [Op.in]: s3Keys } } 
+      where: { s3Key: { [Op.in]: s3Keys } }, 
     });
     
     const foundKeys = files.map(f => f.s3Key);
@@ -434,8 +434,8 @@ exports.getPresignedUrls = async (req, res) => {
         urls: urlsMap,
         expiresIn,
         foundCount: foundKeys.length,
-        requestedCount: s3Keys.length
-      }
+        requestedCount: s3Keys.length,
+      },
     });
   } catch (error) {
     logger.error('Error generating pre-signed URLs:', error);
@@ -443,8 +443,8 @@ exports.getPresignedUrls = async (req, res) => {
       success: false,
       error: {
         code: 'SERVER_ERROR',
-        message: 'Failed to generate pre-signed URLs'
-      }
+        message: 'Failed to generate pre-signed URLs',
+      },
     });
   }
 };

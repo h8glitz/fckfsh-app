@@ -3,7 +3,7 @@
  * Based on quickstart.md Scenario 6
  */
 
-const File = require('../../models/File');
+const File = require('../../modules/database/models/File');
 const fs = require('fs');
 const path = require('path');
 

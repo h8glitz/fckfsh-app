@@ -45,7 +45,7 @@ const News = sequelize.define('News', {
   likes: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
-  }
+  },
 });
 
 // S3 File associations (added for S3 storage migration)
@@ -57,8 +57,8 @@ News.associate = (models) => {
     as: 'imageFile',
     scope: {
       ownerType: 'news',
-      category: 'news'
-    }
+      category: 'news',
+    },
   });
 };
 
@@ -83,7 +83,7 @@ News.prototype.getImageS3Key = function() {
 
 // Get pre-signed image URL (async)
 News.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
-      const S3StorageService = require('../../file-storage/services/S3StorageService');
+  const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getImageS3Key();
   
   if (s3Key) {

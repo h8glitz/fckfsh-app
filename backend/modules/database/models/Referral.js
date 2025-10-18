@@ -12,16 +12,16 @@ const Referral = sequelize.define('Referral', {
     allowNull: false,
     references: {
       model: 'Users',
-      key: 'id'
-    }
+      key: 'id',
+    },
   },
   referredUserId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
       model: 'Users',
-      key: 'id'
-    }
+      key: 'id',
+    },
   },
   status: {
     type: DataTypes.ENUM('active', 'inactive'),
@@ -41,9 +41,9 @@ const Referral = sequelize.define('Referral', {
   indexes: [
     {
       unique: true,
-      fields: ['referrerId', 'referredUserId']
-    }
-  ]
+      fields: ['referrerId', 'referredUserId'],
+    },
+  ],
 });
 
 module.exports = Referral;

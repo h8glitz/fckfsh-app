@@ -10,7 +10,7 @@ const File = sequelize.define('File', {
   id: {
     type: DataTypes.UUID,
     defaultValue: DataTypes.UUIDV4,
-    primaryKey: true
+    primaryKey: true,
   },
   category: {
     type: DataTypes.ENUM('avatars', 'logos', 'news', 'item_models', 'item_images', 'scenes', 'show_backgrounds', 'show_brand_icons', 'show_ui_icons'),
@@ -18,21 +18,21 @@ const File = sequelize.define('File', {
     validate: {
       isIn: {
         args: [['avatars', 'logos', 'news', 'item_models', 'item_images', 'scenes', 'show_backgrounds', 'show_brand_icons', 'show_ui_icons']],
-        msg: 'Category must be one of: avatars, logos, news, item_models, item_images, scenes, show_backgrounds, show_brand_icons, show_ui_icons'
-      }
-    }
+        msg: 'Category must be one of: avatars, logos, news, item_models, item_images, scenes, show_backgrounds, show_brand_icons, show_ui_icons',
+      },
+    },
   },
   originalName: {
     type: DataTypes.STRING(255),
-    allowNull: false
+    allowNull: false,
   },
   storedName: {
     type: DataTypes.STRING(255),
     allowNull: false,
     unique: true,
     validate: {
-      notEmpty: true
-    }
+      notEmpty: true,
+    },
   },
   mimeType: {
     type: DataTypes.STRING(100),
@@ -43,8 +43,8 @@ const File = sequelize.define('File', {
         if (!validTypes.includes(value)) {
           throw new Error(`MIME type must be one of: ${validTypes.join(', ')}`);
         }
-      }
-    }
+      },
+    },
   },
   size: {
     type: DataTypes.INTEGER,
@@ -52,42 +52,42 @@ const File = sequelize.define('File', {
     validate: {
       min: {
         args: 1,
-        msg: 'File size must be greater than 0'
+        msg: 'File size must be greater than 0',
       },
       max: {
         args: 52428800, // 50MB
-        msg: 'File size must not exceed 50MB (52428800 bytes)'
-      }
-    }
+        msg: 'File size must not exceed 50MB (52428800 bytes)',
+      },
+    },
   },
   
   // Storage locations
   localPath: {
     type: DataTypes.STRING(500),
     allowNull: true,
-    comment: 'Relative path in backend/uploads/ (deprecated after migration)'
+    comment: 'Relative path in backend/uploads/ (deprecated after migration)',
   },
   s3Key: {
     type: DataTypes.STRING(500),
     allowNull: true,
-    comment: 'S3 object key (e.g., avatars/file.jpg)'
+    comment: 'S3 object key (e.g., avatars/file.jpg)',
   },
   s3Url: {
     type: DataTypes.STRING(1000),
     allowNull: true,
     validate: {
       isUrl: {
-        msg: 'S3 URL must be a valid URL'
-      }
+        msg: 'S3 URL must be a valid URL',
+      },
     },
-    comment: 'Full S3 URL for direct access'
+    comment: 'Full S3 URL for direct access',
   },
   
   // Migration tracking
   migratedAt: {
     type: DataTypes.DATE,
     allowNull: true,
-    comment: 'When file was migrated to S3'
+    comment: 'When file was migrated to S3',
   },
   s3Verified: {
     type: DataTypes.BOOLEAN,
@@ -98,9 +98,9 @@ const File = sequelize.define('File', {
         if (value === true && !this.migratedAt) {
           throw new Error('s3Verified can only be true if migratedAt is set');
         }
-      }
+      },
     },
-    comment: 'Checksum verified in S3'
+    comment: 'Checksum verified in S3',
   },
   localDeleted: {
     type: DataTypes.BOOLEAN,
@@ -111,26 +111,26 @@ const File = sequelize.define('File', {
         if (value === true && !this.s3Verified) {
           throw new Error('localDeleted can only be true if s3Verified is true');
         }
-      }
+      },
     },
-    comment: 'Local copy deleted after verification'
+    comment: 'Local copy deleted after verification',
   },
   deletedAt: {
     type: DataTypes.DATE,
     allowNull: true,
-    comment: 'When local copy was deleted'
+    comment: 'When local copy was deleted',
   },
   
   // Polymorphic ownership
   ownerType: {
     type: DataTypes.ENUM('user', 'brand', 'news', 'item', 'show'),
     allowNull: false,
-    comment: 'Type of entity owning this file'
+    comment: 'Type of entity owning this file',
   },
   ownerId: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    comment: 'ID of the owning entity'
+    comment: 'ID of the owning entity',
   },
   
   // Audit
@@ -139,20 +139,20 @@ const File = sequelize.define('File', {
     allowNull: true,
     references: {
       model: 'users',
-      key: 'id'
+      key: 'id',
     },
-    comment: 'User ID who uploaded the file'
+    comment: 'User ID who uploaded the file',
   },
   uploadedAt: {
     type: DataTypes.DATE,
     allowNull: false,
-    defaultValue: DataTypes.NOW
+    defaultValue: DataTypes.NOW,
   },
   updatedAt: {
     type: DataTypes.DATE,
     allowNull: false,
-    defaultValue: DataTypes.NOW
-  }
+    defaultValue: DataTypes.NOW,
+  },
 }, {
   tableName: 'files',
   timestamps: true,
@@ -161,22 +161,22 @@ const File = sequelize.define('File', {
   indexes: [
     {
       name: 'idx_category',
-      fields: ['category']
+      fields: ['category'],
     },
     {
       name: 'idx_owner',
-      fields: ['ownerType', 'ownerId']
+      fields: ['ownerType', 'ownerId'],
     },
     {
       name: 'idx_migration',
-      fields: ['migratedAt', 'localDeleted']
+      fields: ['migratedAt', 'localDeleted'],
     },
     {
       name: 'idx_stored_name',
       unique: true,
-      fields: ['storedName']
-    }
-  ]
+      fields: ['storedName'],
+    },
+  ],
 });
 
 // Instance methods
@@ -210,9 +210,9 @@ File.findPendingMigration = async function() {
   return await this.findAll({
     where: {
       migratedAt: null,
-      s3Key: null
+      s3Key: null,
     },
-    order: [['uploadedAt', 'ASC']]
+    order: [['uploadedAt', 'ASC']],
   });
 };
 
@@ -224,8 +224,8 @@ File.findPendingCleanup = async function() {
     where: {
       migratedAt: { [sequelize.Sequelize.Op.lt]: sevenDaysAgo },
       s3Verified: true,
-      localDeleted: false
-    }
+      localDeleted: false,
+    },
   });
 };
 

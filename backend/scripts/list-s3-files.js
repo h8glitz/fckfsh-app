@@ -12,7 +12,7 @@ async function listAllFiles(prefix) {
     const command = new ListObjectsV2Command({
       Bucket: bucketName,
       Prefix: prefix,
-      ContinuationToken: continuationToken
+      ContinuationToken: continuationToken,
     });
 
     const response = await s3Client.send(command);

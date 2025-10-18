@@ -20,20 +20,20 @@ exports.getGameCooldowns = async (req, res) => {
         lastPlayed: user.lastTyperGame,
         cooldownHours: 4,
         canPlay: true,
-        remainingTimeInMs: 0
+        remainingTimeInMs: 0,
       },
       match: {
         lastPlayed: user.lastMatchGame,
         cooldownHours: 2,
         canPlay: true,
-        remainingTimeInMs: 0
+        remainingTimeInMs: 0,
       },
       gemFever: {
         lastPlayed: user.lastGemFeverGame,
         cooldownHours: 6,
         canPlay: true,
-        remainingTimeInMs: 0
-      }
+        remainingTimeInMs: 0,
+      },
     };
     
     // Расчет оставшегося времени для каждой игры
@@ -119,7 +119,7 @@ exports.startMiniGame = async (req, res) => {
     }
     
     // НЕ обновляем время начала игры здесь - это будет сделано в finishMiniGame
-    logger.info(`Игра разрешена к запуску. Кулдаун будет установлен после завершения игры.`);
+    logger.info('Игра разрешена к запуску. Кулдаун будет установлен после завершения игры.');
     
     res.status(200).json({
       message: 'Игра успешно начата',
@@ -180,9 +180,9 @@ exports.finishMiniGame = async (req, res) => {
 
       logger.info(`Игра ${gameType} завершена. Установлен кулдаун в поле ${lastPlayedField}`);
       return res.status(200).json({
-        message: `Игра GemFever завершена`,
+        message: 'Игра GemFever завершена',
         earnedCoins: reward,
-        newBalance: user.coins
+        newBalance: user.coins,
       });
 
     } else {
@@ -203,7 +203,7 @@ exports.finishMiniGame = async (req, res) => {
     res.status(200).json({
       message: 'Игра успешно завершена',
       earnedCoins: reward,
-      newBalance: user.coins
+      newBalance: user.coins,
     });
 
   } catch (error) {

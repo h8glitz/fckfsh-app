@@ -27,11 +27,11 @@ exports.changeMemberRole = async (req, res, next) => {
     const member = await BrandMemberService.changeMemberRole(
       req.params.memberId,
       req.body.role,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json({
       message: 'Роль участника успешно изменена',
-      member
+      member,
     });
   } catch (error) {
     next(error);
@@ -46,11 +46,11 @@ exports.removeMember = async (req, res, next) => {
   try {
     const removedMember = await BrandMemberService.removeMember(
       req.params.memberId,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json({
       message: 'Участник успешно удален из бренда',
-      removedMember
+      removedMember,
     });
   } catch (error) {
     next(error);

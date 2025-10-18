@@ -75,7 +75,7 @@ async function handleReferral(user, referralCode) {
     if (referrer && referrer.id !== user.id) {
       // Check if user already used a referral code
       const existingReferral = await Referral.findOne({
-        where: { referredUserId: user.id }
+        where: { referredUserId: user.id },
       });
       
       if (!existingReferral) {
@@ -85,7 +85,7 @@ async function handleReferral(user, referralCode) {
         await Referral.create({
           referrerId: referrer.id,
           referredUserId: user.id,
-          status: 'active'
+          status: 'active',
         });
         
         // Give bonuses
@@ -94,7 +94,7 @@ async function handleReferral(user, referralCode) {
         
         await Promise.all([
           User.increment('coins', { by: newUserBonus, where: { id: user.id } }),
-          User.increment('coins', { by: referrerBonus, where: { id: referrer.id } })
+          User.increment('coins', { by: referrerBonus, where: { id: referrer.id } }),
         ]);
         
         logger.info('Referral link created', { userId: user.id, referrerId: referrer.id });
@@ -115,7 +115,7 @@ function generateToken(user) {
     id: user.id,
     telegramId: user.telegramId,
     username: user.username,
-    role: user.role || 'user'
+    role: user.role || 'user',
   };
   
   const secret = getJwtSecret();
@@ -156,16 +156,16 @@ async function loginWithTelegram(telegramData) {
     include: [
       {
         association: 'avatarFile',
-        required: false
-      }
-    ]
+        required: false,
+      },
+    ],
   });
   
   if (!user) {
     // Create new user
     const userData = {
       telegramId: telegramId.toString(),
-      username: username || firstName || `user_${telegramId}`
+      username: username || firstName || `user_${telegramId}`,
     };
     
     if (photoUrl) userData.avatar = photoUrl;
@@ -183,9 +183,9 @@ async function loginWithTelegram(telegramData) {
           include: [
             {
               association: 'avatarFile',
-              required: false
-            }
-          ]
+              required: false,
+            },
+          ],
         });
         if (!user) {
           throw new Error('User creation failed');
@@ -236,9 +236,9 @@ async function getUserProfile(userId) {
     include: [
       {
         association: 'avatarFile',
-        required: false
-      }
-    ]
+        required: false,
+      },
+    ],
   });
   
   if (!user) {
@@ -259,9 +259,9 @@ async function updateUserProfile(userId, updateData) {
     include: [
       {
         association: 'avatarFile',
-        required: false
-      }
-    ]
+        required: false,
+      },
+    ],
   });
   
   if (!user) {
@@ -297,8 +297,8 @@ async function getUserFriends(userId) {
     include: [{
       model: User,
       as: 'referredUser',
-      attributes: ['id', 'username', 'avatar', 'coins', 'level']
-    }]
+      attributes: ['id', 'username', 'avatar', 'coins', 'level'],
+    }],
   });
   
   // Get who invited current user
@@ -307,8 +307,8 @@ async function getUserFriends(userId) {
     include: [{
       model: User,
       as: 'referrer',
-      attributes: ['id', 'username', 'avatar', 'coins', 'level']
-    }]
+      attributes: ['id', 'username', 'avatar', 'coins', 'level'],
+    }],
   });
   
   const friends = myReferrals.map(r => ({
@@ -319,7 +319,7 @@ async function getUserFriends(userId) {
     level: r.referredUser.level,
     isReferral: true,
     joinedAt: r.createdAt,
-    potentialBonus: r.totalEarnings || 0
+    potentialBonus: r.totalEarnings || 0,
   }));
   
   return {
@@ -329,9 +329,9 @@ async function getUserFriends(userId) {
       username: myReferrer.referrer.username,
       avatar: myReferrer.referrer.avatar,
       coins: myReferrer.referrer.coins,
-      level: myReferrer.referrer.level
+      level: myReferrer.referrer.level,
     } : null,
-    hasReferrals: friends.length > 0
+    hasReferrals: friends.length > 0,
   };
 }
 

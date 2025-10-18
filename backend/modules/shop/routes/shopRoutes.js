@@ -25,13 +25,13 @@ router.post('/purchase/item',
   authMiddleware, 
   validatePurchaseItem, 
   handleValidationErrors, 
-  buyItem
+  buyItem,
 );
 
 router.post('/admin/refresh-items', 
   authMiddleware, 
   requireAdmin, 
-  forceUpdateShop
+  forceUpdateShop,
 );
 
 // Новые маршруты для Telegram Stars
@@ -41,7 +41,7 @@ router.post('/stars/create-invoice',
   authMiddleware, 
   validateCreateStarsInvoice, 
   handleValidationErrors, 
-  createStarsInvoice
+  createStarsInvoice,
 );
 
 router.get('/stars/payment-status/:paymentId', 
@@ -51,13 +51,13 @@ router.get('/stars/payment-status/:paymentId',
   (req, res) => {
     // Заглушка для проверки статуса платежа
     res.json({ success: true, message: 'Payment status checked' });
-  }
+  },
 );
 
 router.post('/stars/webhook', 
   validateStarsWebhook, 
   handleValidationErrors, 
-  handleStarsWebhook
+  handleStarsWebhook,
 );
 
 module.exports = router;

@@ -33,7 +33,7 @@ const Exchange = sequelize.define('Exchange', {
   },
   expiresAt: {
     type: DataTypes.DATE,
-  }
+  },
 });
 
 module.exports = Exchange; 

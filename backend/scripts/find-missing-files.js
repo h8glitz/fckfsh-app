@@ -11,7 +11,7 @@ async function listAllS3Files(prefix) {
     const command = new ListObjectsV2Command({
       Bucket: bucketName,
       Prefix: prefix,
-      ContinuationToken: continuationToken
+      ContinuationToken: continuationToken,
     });
 
     const response = await s3Client.send(command);
@@ -32,7 +32,7 @@ async function findMissingFiles() {
   // Get all image files from DB
   const dbFiles = await File.findAll({
     where: { category: 'item_images' },
-    attributes: ['id', 's3Key', 'originalName']
+    attributes: ['id', 's3Key', 'originalName'],
   });
   
   console.log(`Found ${dbFiles.length} image files in DB`);

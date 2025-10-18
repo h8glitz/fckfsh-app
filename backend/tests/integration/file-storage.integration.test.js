@@ -44,7 +44,7 @@ describe('File Storage Module Integration Tests', () => {
         telegramId: 333444555,
         firstName: 'File',
         lastName: 'Uploader',
-        username: 'file_uploader_test'
+        username: 'file_uploader_test',
       });
 
     testUser = loginResponse.body.user;
@@ -67,7 +67,7 @@ describe('File Storage Module Integration Tests', () => {
         0x54, 0x78, 0x9C, 0x62, 0x00, 0x01, 0x00, 0x00, // Compressed data
         0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, // More data
         0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, // IEND chunk
-        0x42, 0x60, 0x82 // PNG end
+        0x42, 0x60, 0x82, // PNG end
       ]);
       fs.writeFileSync(validImagePath, pngBuffer);
     }
@@ -107,9 +107,9 @@ describe('File Storage Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'filename',
-            message: expect.stringContaining('invalid characters')
-          })
-        ])
+            message: expect.stringContaining('invalid characters'),
+          }),
+        ]),
       );
     });
 
@@ -172,9 +172,9 @@ describe('File Storage Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'category',
-            message: expect.stringContaining('Invalid file category')
-          })
-        ])
+            message: expect.stringContaining('Invalid file category'),
+          }),
+        ]),
       );
     });
 
@@ -222,7 +222,7 @@ describe('File Storage Module Integration Tests', () => {
   describe('POST /api/files/presigned-url', () => {
     const validPresignedUrlRequest = {
       key: 'test-files/avatar/test-user-123.png',
-      expiresIn: 3600
+      expiresIn: 3600,
     };
 
     it('should return 401 without authentication', async () => {
@@ -246,9 +246,9 @@ describe('File Storage Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'key',
-            message: expect.stringContaining('required')
-          })
-        ])
+            message: expect.stringContaining('required'),
+          }),
+        ]),
       );
     });
 
@@ -264,9 +264,9 @@ describe('File Storage Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'key',
-            message: expect.stringContaining('invalid characters')
-          })
-        ])
+            message: expect.stringContaining('invalid characters'),
+          }),
+        ]),
       );
     });
 
@@ -319,9 +319,9 @@ describe('File Storage Module Integration Tests', () => {
       keys: [
         'test-files/avatar/user1.png',
         'test-files/avatar/user2.png',
-        'test-files/brand/logo.png'
+        'test-files/brand/logo.png',
       ],
-      expiresIn: 3600
+      expiresIn: 3600,
     };
 
     it('should return 401 without authentication', async () => {
@@ -371,7 +371,7 @@ describe('File Storage Module Integration Tests', () => {
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           keys: ['valid-key.png', '../../../etc/passwd'],
-          expiresIn: 3600
+          expiresIn: 3600,
         })
         .expect(400);
 
