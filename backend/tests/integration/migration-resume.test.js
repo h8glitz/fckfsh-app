@@ -6,9 +6,9 @@
  * without re-uploading already migrated files.
  */
 
-const MigrationService = require('../../services/storage/MigrationService');
-const MigrationCheckpoint = require('../../models/MigrationCheckpoint');
-const File = require('../../models/File');
+const MigrationService = require('../../modules/file-storage/services/MigrationService');
+const MigrationCheckpoint = require('../../modules/database/models/MigrationCheckpoint');
+const File = require('../../modules/database/models/File');
 const fs = require('fs');
 const path = require('path');
 
