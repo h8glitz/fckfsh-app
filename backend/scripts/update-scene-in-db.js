@@ -25,8 +25,8 @@ async function updateSceneRecord() {
         migratedAt: new Date(),
         s3Verified: true,
         ownerType: 'user',
-        ownerId: 0
-      }
+        ownerId: 0,
+      },
     });
     
     if (!created) {
@@ -37,7 +37,7 @@ async function updateSceneRecord() {
         s3Key: newS3Key,
         size: stats.size,
         migratedAt: new Date(),
-        s3Verified: true
+        s3Verified: true,
       });
       console.log('Scene.glb record updated in DB');
     } else {

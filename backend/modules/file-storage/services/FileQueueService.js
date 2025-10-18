@@ -30,7 +30,7 @@ class FileQueueService {
       retries: 0,
       enqueuedAt: new Date(),
       lastAttemptAt: null,
-      error: null
+      error: null,
     };
 
     this.queue.push(queueItem);
@@ -45,7 +45,7 @@ class FileQueueService {
     return {
       queueId: queueItem.id,
       queueSize: this.queue.length,
-      message: 'File queued for S3 upload when available'
+      message: 'File queued for S3 upload when available',
     };
   }
 
@@ -146,7 +146,7 @@ class FileQueueService {
       fileName: item.metadata.fileName,
       retries: item.retries,
       error: item.error,
-      enqueuedAt: item.enqueuedAt
+      enqueuedAt: item.enqueuedAt,
     });
 
     // TODO: Save to database DLQ table
@@ -167,8 +167,8 @@ class FileQueueService {
         retries: item.retries,
         enqueuedAt: item.enqueuedAt,
         lastAttemptAt: item.lastAttemptAt,
-        error: item.error
-      }))
+        error: item.error,
+      })),
     };
   }
 

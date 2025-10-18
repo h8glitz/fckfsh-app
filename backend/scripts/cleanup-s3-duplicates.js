@@ -25,7 +25,7 @@ async function listAllFiles(prefix) {
     const command = new ListObjectsV2Command({
       Bucket: bucketName,
       Prefix: prefix,
-      ContinuationToken: continuationToken
+      ContinuationToken: continuationToken,
     });
 
     const response = await s3Client.send(command);
@@ -53,8 +53,8 @@ async function deleteFiles(keys) {
       Bucket: bucketName,
       Delete: {
         Objects: batch.map(key => ({ Key: key })),
-        Quiet: false
-      }
+        Quiet: false,
+      },
     });
 
     await s3Client.send(command);
@@ -78,7 +78,7 @@ function groupFilesByBase(files, pattern) {
         key: file.Key,
         timestamp: timestamp,
         size: file.Size,
-        lastModified: file.LastModified
+        lastModified: file.LastModified,
       });
     }
   });

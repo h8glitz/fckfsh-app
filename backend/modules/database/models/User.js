@@ -66,8 +66,8 @@ const User = sequelize.define('User', {
     allowNull: true,
     references: {
       model: 'Users',
-      key: 'id'
-    }
+      key: 'id',
+    },
   },
   totalReferralEarnings: {
     type: DataTypes.INTEGER,
@@ -127,8 +127,8 @@ User.associate = (models) => {
     as: 'avatarFile',
     scope: {
       ownerType: 'user',
-      category: 'avatars'
-    }
+      category: 'avatars',
+    },
   });
 };
 
@@ -153,7 +153,7 @@ User.prototype.getAvatarS3Key = function() {
 
 // Get pre-signed avatar URL (async)
 User.prototype.getAvatarPresignedUrl = async function(expiresIn = 3600) {
-      const S3StorageService = require('../../file-storage/services/S3StorageService');
+  const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getAvatarS3Key();
   
   if (s3Key) {

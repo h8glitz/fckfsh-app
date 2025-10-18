@@ -22,7 +22,7 @@ module.exports = async (req, res, next) => {
     logger.info('Token decoded successfully. User ID:', decoded.id);
 
     const user = await User.findByPk(decoded.id, {
-      attributes: { exclude: ['password'] }
+      attributes: { exclude: ['password'] },
     });
 
     if (!user) {
@@ -41,7 +41,7 @@ module.exports = async (req, res, next) => {
       setSentryUser({
         id: user.id,
         username: user.username,
-        email: user.email
+        email: user.email,
       });
     }
     

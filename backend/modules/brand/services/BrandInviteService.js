@@ -12,7 +12,7 @@ const {
   InviteAlreadyProcessedError,
   InviteExpiredError,
   MemberAlreadyExistsError,
-  InsufficientPermissionsError
+  InsufficientPermissionsError,
 } = BrandErrors;
 const { validateBrandAccess, createBrandResponse } = brandUtils;
 
@@ -25,9 +25,9 @@ class BrandInviteService {
       include: [
         {
           association: 'logoFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     if (!brand) {
       throw new BrandNotFoundError();
@@ -53,7 +53,7 @@ class BrandInviteService {
 
     // Check if invite already exists
     const existingInvite = await BrandInvite.findOne({ 
-      where: { userId, brandId, status: 'pending' } 
+      where: { userId, brandId, status: 'pending' }, 
     });
     if (existingInvite) {
       throw new InviteAlreadyExistsError('Приглашение уже отправлено пользователю');
@@ -65,7 +65,7 @@ class BrandInviteService {
       inviterId,
       role,
       status: 'pending',
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
     });
 
     return invite;
@@ -81,10 +81,10 @@ class BrandInviteService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
-      }] 
+            required: false,
+          },
+        ],
+      }], 
     });
 
     if (!invite) {
@@ -106,7 +106,7 @@ class BrandInviteService {
 
     // Check if user is already a member of ANY brand
     const existingMembership = await BrandMember.findOne({ 
-      where: { userId } 
+      where: { userId }, 
     });
     if (existingMembership) {
       // Update invite status to cancelled
@@ -121,7 +121,7 @@ class BrandInviteService {
           userId,
           brandId: invite.brandId,
           role: invite.role,
-          joinedAt: new Date()
+          joinedAt: new Date(),
         }, { transaction: t }),
         invite.update({ status: 'accepted' }, { transaction: t }),
         // Cancel all other pending invites for this user
@@ -131,11 +131,11 @@ class BrandInviteService {
             where: { 
               userId, 
               status: 'pending',
-              id: { [require('sequelize').Op.ne]: invite.id } // exclude current invite
+              id: { [require('sequelize').Op.ne]: invite.id }, // exclude current invite
             },
-            transaction: t 
-          }
-        )
+            transaction: t, 
+          },
+        ),
       ]);
 
       await t.commit();
@@ -175,9 +175,9 @@ class BrandInviteService {
       include: [
         {
           association: 'logoFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     if (!brand) {
       throw new BrandNotFoundError();
@@ -191,7 +191,7 @@ class BrandInviteService {
 
     // Check if request already exists
     const existingInvite = await BrandInvite.findOne({ 
-      where: { userId, brandId, status: 'pending' } 
+      where: { userId, brandId, status: 'pending' }, 
     });
     if (existingInvite) {
       throw new InviteAlreadyExistsError('Заявка уже отправлена');
@@ -199,7 +199,7 @@ class BrandInviteService {
 
     // Check if brand has a leader
     const brandOwner = await BrandMember.findOne({ 
-      where: { brandId, role: 'руководитель' } 
+      where: { brandId, role: 'руководитель' }, 
     });
     if (!brandOwner) {
       throw new Error('У бренда нет владельца');
@@ -211,7 +211,7 @@ class BrandInviteService {
       inviterId: userId, // User invites themselves
       status: 'pending',
       message: 'Заявка на вступление в бренд',
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
     });
 
     return invite;
@@ -227,10 +227,10 @@ class BrandInviteService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
-      }]
+            required: false,
+          },
+        ],
+      }],
     });
 
     if (!invite) {
@@ -249,7 +249,7 @@ class BrandInviteService {
 
     // Check if user is already a member of ANY brand
     const existingMembership = await BrandMember.findOne({ 
-      where: { userId: invite.userId } 
+      where: { userId: invite.userId }, 
     });
     if (existingMembership) {
       // Update invite status to cancelled
@@ -263,7 +263,7 @@ class BrandInviteService {
         userId: invite.userId,
         brandId: invite.brandId,
         role: invite.role || 'member',
-        joinedAt: new Date()
+        joinedAt: new Date(),
       }, { transaction: t });
 
       await invite.update({ status: 'accepted' }, { transaction: t });
@@ -275,10 +275,10 @@ class BrandInviteService {
           where: { 
             userId: invite.userId, 
             status: 'pending',
-            id: { [require('sequelize').Op.ne]: invite.id } // exclude current invite
+            id: { [require('sequelize').Op.ne]: invite.id }, // exclude current invite
           },
-          transaction: t 
-        }
+          transaction: t, 
+        },
       );
 
       await t.commit();
@@ -298,10 +298,10 @@ class BrandInviteService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
-      }]
+            required: false,
+          },
+        ],
+      }],
     });
 
     if (!invite) {
@@ -337,15 +337,15 @@ class BrandInviteService {
         {
           model: User,
           as: 'invitedUser',
-          attributes: ['id', 'username', 'avatar', 'level']
+          attributes: ['id', 'username', 'avatar', 'level'],
         },
         {
           model: User,
           as: 'inviter',
-          attributes: ['id', 'username']
-        }
+          attributes: ['id', 'username'],
+        },
       ],
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     return invites.map(invite => ({
@@ -355,7 +355,7 @@ class BrandInviteService {
       createdAt: invite.createdAt,
       expiresAt: invite.expiresAt,
       user: invite.invitedUser,
-      inviter: invite.inviter
+      inviter: invite.inviter,
     }));
   }
 
@@ -364,7 +364,7 @@ class BrandInviteService {
    */
   static async checkRequestStatus(userId, brandId) {
     const request = await BrandInvite.findOne({
-      where: { userId, brandId, status: 'pending' }
+      where: { userId, brandId, status: 'pending' },
     });
 
     return { hasActiveRequest: !!request };

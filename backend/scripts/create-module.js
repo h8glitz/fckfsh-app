@@ -73,7 +73,7 @@ module.exports = {
 `;
 
 fs.writeFileSync(path.join(modulePath, 'index.js'), indexContent);
-console.log(`✓ Created index.js`);
+console.log('✓ Created index.js');
 
 // 2. Controller
 const controllerContent = `/**
@@ -167,7 +167,7 @@ module.exports = {
 
 fs.writeFileSync(
   path.join(modulePath, 'controllers', `${camelCase}Controller.js`),
-  controllerContent
+  controllerContent,
 );
 console.log(`✓ Created controllers/${camelCase}Controller.js`);
 
@@ -240,7 +240,7 @@ module.exports = {
 
 fs.writeFileSync(
   path.join(modulePath, 'services', `${camelCase}Service.js`),
-  serviceContent
+  serviceContent,
 );
 console.log(`✓ Created services/${camelCase}Service.js`);
 
@@ -293,7 +293,7 @@ module.exports = router;
 
 fs.writeFileSync(
   path.join(modulePath, 'routes', `${camelCase}Routes.js`),
-  routesContent
+  routesContent,
 );
 console.log(`✓ Created routes/${camelCase}Routes.js`);
 
@@ -334,7 +334,7 @@ module.exports = {
 
 fs.writeFileSync(
   path.join(modulePath, 'validation', `${camelCase}Validation.js`),
-  validationContent
+  validationContent,
 );
 console.log(`✓ Created validation/${camelCase}Validation.js`);
 
@@ -377,7 +377,7 @@ describe('${pascalCase} API', () => {
 
 fs.writeFileSync(
   path.join(modulePath, 'tests', `${camelCase}.integration.test.js`),
-  testContent
+  testContent,
 );
 console.log(`✓ Created tests/${camelCase}.integration.test.js`);
 
@@ -474,7 +474,7 @@ npm test -- ${moduleName}
 `;
 
 fs.writeFileSync(path.join(modulePath, 'README.md'), readmeContent);
-console.log(`✓ Created README.md`);
+console.log('✓ Created README.md');
 
 // Success message
 console.log('');

@@ -16,9 +16,9 @@ async function fixPublicPrefixInS3Keys() {
     const filesWithPublicPrefix = await File.findAll({
       where: {
         s3Key: {
-          [Op.like]: 'public/%'
-        }
-      }
+          [Op.like]: 'public/%',
+        },
+      },
     });
 
     console.log(`Found ${filesWithPublicPrefix.length} files with 'public/' prefix\n`);

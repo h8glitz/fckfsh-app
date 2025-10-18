@@ -21,9 +21,9 @@ exports.updateProfile = async (req, res) => {
       include: [
         {
           association: 'avatarFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     
     if (!user) {
@@ -37,7 +37,7 @@ exports.updateProfile = async (req, res) => {
         const { s3Key, size } = await S3StorageService.upload(req.file.buffer, {
           folder: 'avatars',
           filename: `${user.id}-${Date.now()}`,
-          mimetype: req.file.mimetype
+          mimetype: req.file.mimetype,
         });
         
         // Delete old avatar from S3
@@ -57,7 +57,7 @@ exports.updateProfile = async (req, res) => {
           mimetype: req.file.mimetype,
           size,
           entityType: 'user_avatar',
-          entityId: user.id
+          entityId: user.id,
         });
         
         await user.update({ avatarFileId: fileRecord.id });
@@ -77,9 +77,9 @@ exports.updateProfile = async (req, res) => {
       include: [
         {
           association: 'avatarFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     
     const userData = await authService.createUserResponse(user);
@@ -118,9 +118,9 @@ exports.getUserProfile = async (req, res) => {
       include: [
         {
           association: 'avatarFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     
     if (!user) {
@@ -191,7 +191,7 @@ exports.checkUserExists = async (req, res) => {
     
     const user = await User.findOne({ 
       where: { telegramId: telegramId.toString() },
-      attributes: ['id', 'username', 'telegramId']
+      attributes: ['id', 'username', 'telegramId'],
     });
     
     res.json({ exists: !!user });

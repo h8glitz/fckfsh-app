@@ -18,7 +18,7 @@ class AdminUserService {
     if (filters.search) {
       where[Op.or] = [
         { username: { [Op.iLike]: `%${filters.search}%` } },
-        { telegramId: { [Op.iLike]: `%${filters.search}%` } }
+        { telegramId: { [Op.iLike]: `%${filters.search}%` } },
       ];
     }
 
@@ -34,14 +34,14 @@ class AdminUserService {
       where,
       limit,
       offset,
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     return {
       users: rows,
       total: count,
       page,
-      totalPages: Math.ceil(count / limit)
+      totalPages: Math.ceil(count / limit),
     };
   }
 
@@ -56,16 +56,16 @@ class AdminUserService {
     const activeUsers = await User.count({
       where: {
         lastLogin: {
-          [Op.gte]: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // Last 30 days
-        }
-      }
+          [Op.gte]: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // Last 30 days
+        },
+      },
     });
 
     return {
       totalUsers,
       bannedUsers,
       adminUsers,
-      activeUsers
+      activeUsers,
     };
   }
 
@@ -80,7 +80,7 @@ class AdminUserService {
 
     await user.update({
       banned: true,
-      banReason: reason
+      banReason: reason,
     });
 
     return user;
@@ -97,7 +97,7 @@ class AdminUserService {
 
     await user.update({
       banned: false,
-      banReason: null
+      banReason: null,
     });
 
     return user;
@@ -150,7 +150,7 @@ class AdminUserService {
       userId,
       newBalance: user.balance + amount,
       adjustment: amount,
-      reason
+      reason,
     };
   }
 }

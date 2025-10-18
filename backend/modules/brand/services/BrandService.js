@@ -10,13 +10,13 @@ const {
   BrandNotFoundError, 
   BrandAlreadyExistsError,
   InsufficientPermissionsError,
-  ValidationError
+  ValidationError,
 } = BrandErrors;
 const { 
   createBrandResponse, 
   handleFileUpload, 
   deleteLogo,
-  calculateBrandLevel 
+  calculateBrandLevel, 
 } = brandUtils;
 
 class BrandService {
@@ -28,9 +28,9 @@ class BrandService {
       include: [
         {
           association: 'logoFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
     return await Promise.all(brands.map(brand => createBrandResponse(brand)));
   }
@@ -45,15 +45,15 @@ class BrandService {
       include: [
         {
           association: 'logoFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     };
     
     if (includeMembers) {
       queryOptions.include.push({ 
         model: BrandMember,
-        include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }] 
+        include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }], 
       });
     }
 
@@ -99,10 +99,10 @@ class BrandService {
         { 
           where: { 
             userId, 
-            status: 'pending' 
+            status: 'pending', 
           },
-          transaction: t 
-        }
+          transaction: t, 
+        },
       );
 
       // Create brand first to get ID
@@ -113,7 +113,7 @@ class BrandService {
         creatorId: userId,
         reputation: 0,
         profitability: 0,
-        innovation: 0
+        innovation: 0,
       }, { transaction: t });
 
       // Add creator as leader
@@ -121,7 +121,7 @@ class BrandService {
         userId,
         brandId: brand.id,
         role: 'руководитель',
-        joinedAt: new Date()
+        joinedAt: new Date(),
       }, { transaction: t });
 
       await t.commit();
@@ -144,9 +144,9 @@ class BrandService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
+            required: false,
+          },
+        ],
       });
       
       return await createBrandResponse(brand);
@@ -174,8 +174,8 @@ class BrandService {
       where: { 
         userId, 
         brandId,
-        role: { [require('sequelize').Op.in]: ['руководитель', 'admin'] }
-      }
+        role: { [require('sequelize').Op.in]: ['руководитель', 'admin'] },
+      },
     });
 
     if (!member) {
@@ -203,9 +203,9 @@ class BrandService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
+            required: false,
+          },
+        ],
       });
     } else {
       // Reload with logoFile association even if no file uploaded
@@ -213,9 +213,9 @@ class BrandService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
+            required: false,
+          },
+        ],
       });
     }
     
@@ -245,7 +245,7 @@ class BrandService {
       // Delete all related data
       await Promise.all([
         BrandMember.destroy({ where: { brandId }, transaction: t }),
-        BrandInvite.destroy({ where: { brandId }, transaction: t })
+        BrandInvite.destroy({ where: { brandId }, transaction: t }),
       ]);
 
       await brand.destroy({ transaction: t });
@@ -268,14 +268,14 @@ class BrandService {
         include: [
           {
             association: 'logoFile',
-            required: false
-          }
-        ]
-      }]
+            required: false,
+          },
+        ],
+      }],
     });
 
     const brands = await Promise.all(
-      brandMembers.map(member => createBrandResponse(member.Brand, member.role))
+      brandMembers.map(member => createBrandResponse(member.Brand, member.role)),
     );
     
     // Filter out null values (in case of errors)
@@ -295,7 +295,7 @@ class BrandService {
 
     // Calculate real members count from database
     const totalMembers = await BrandMember.count({
-      where: { brandId: brand.id }
+      where: { brandId: brand.id },
     });
 
     return {
@@ -304,7 +304,7 @@ class BrandService {
       innovation: brand.innovation,
       level: brand.level,
       experience: brand.experience,
-      totalMembers
+      totalMembers,
     };
   }
 }

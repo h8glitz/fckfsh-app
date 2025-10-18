@@ -21,13 +21,13 @@ exports.startMigration = async (req, res) => {
         status: resume ? 'resumed' : 'started',
         resumeFrom: resume ? {
           fileIndex: checkpoint.lastFileIndex,
-          fileName: checkpoint.lastFileName
+          fileName: checkpoint.lastFileName,
         } : null,
         totalFiles: checkpoint.totalFiles,
         message: resume 
           ? `Migration resumed from file ${checkpoint.lastFileIndex + 1}` 
-          : 'Migration started'
-      }
+          : 'Migration started',
+      },
     });
 
   } catch (error) {
@@ -39,8 +39,8 @@ exports.startMigration = async (req, res) => {
         success: false,
         error: {
           code: 'MIGRATION_IN_PROGRESS',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
 
@@ -48,8 +48,8 @@ exports.startMigration = async (req, res) => {
       success: false,
       error: {
         code: 'MIGRATION_START_FAILED',
-        message: 'Failed to start migration'
-      }
+        message: 'Failed to start migration',
+      },
     });
   }
 };
@@ -72,10 +72,10 @@ exports.pauseMigration = async (req, res) => {
           fileName: checkpoint.lastFileName,
           timestamp: checkpoint.timestamp,
           migratedFiles: checkpoint.migratedFiles,
-          totalFiles: checkpoint.totalFiles
+          totalFiles: checkpoint.totalFiles,
         },
-        message: 'Migration paused successfully'
-      }
+        message: 'Migration paused successfully',
+      },
     });
 
   } catch (error) {
@@ -84,8 +84,8 @@ exports.pauseMigration = async (req, res) => {
       success: false,
       error: {
         code: 'MIGRATION_PAUSE_FAILED',
-        message: error.message
-      }
+        message: error.message,
+      },
     });
   }
 };
@@ -98,7 +98,7 @@ exports.getMigrationStatus = async (req, res) => {
   try {
     // Get the latest checkpoint
     const checkpoint = await MigrationCheckpoint.findOne({
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     if (!checkpoint) {
@@ -110,8 +110,8 @@ exports.getMigrationStatus = async (req, res) => {
           migratedFiles: 0,
           failedFiles: 0,
           skippedFiles: 0,
-          progressPercent: 0
-        }
+          progressPercent: 0,
+        },
       });
     }
 
@@ -142,14 +142,14 @@ exports.getMigrationStatus = async (req, res) => {
         lastCheckpoint: {
           fileIndex: checkpoint.lastFileIndex,
           fileName: checkpoint.lastFileName,
-          timestamp: checkpoint.timestamp
+          timestamp: checkpoint.timestamp,
         },
         startedAt: checkpoint.createdAt,
         completedAt: checkpoint.status === 'completed' ? checkpoint.updatedAt : null,
         estimatedTimeRemaining,
         lastError: checkpoint.lastError,
-        errorCount: checkpoint.errorCount
-      }
+        errorCount: checkpoint.errorCount,
+      },
     });
 
   } catch (error) {
@@ -158,8 +158,8 @@ exports.getMigrationStatus = async (req, res) => {
       success: false,
       error: {
         code: 'DATABASE_ERROR',
-        message: 'Failed to retrieve migration status'
-      }
+        message: 'Failed to retrieve migration status',
+      },
     });
   }
 };
@@ -195,7 +195,7 @@ exports.getMigrationLogs = async (req, res) => {
       where,
       limit: parseInt(limit),
       offset,
-      order: [['migratedAt', 'DESC'], ['createdAt', 'DESC']]
+      order: [['migratedAt', 'DESC'], ['createdAt', 'DESC']],
     });
 
     // Format logs for response
@@ -207,7 +207,7 @@ exports.getMigrationLogs = async (req, res) => {
       status: file.s3Verified ? 'success' : 'failed',
       duration_ms: null, // Would need separate tracking table for actual durations
       fileSize: file.size,
-      error: file.s3Verified ? null : 'Migration incomplete'
+      error: file.s3Verified ? null : 'Migration incomplete',
     }));
 
     return res.json({
@@ -217,8 +217,8 @@ exports.getMigrationLogs = async (req, res) => {
         page: parseInt(page),
         limit: parseInt(limit),
         total,
-        totalPages: Math.ceil(total / parseInt(limit))
-      }
+        totalPages: Math.ceil(total / parseInt(limit)),
+      },
     });
 
   } catch (error) {
@@ -227,8 +227,8 @@ exports.getMigrationLogs = async (req, res) => {
       success: false,
       error: {
         code: 'DATABASE_ERROR',
-        message: 'Failed to retrieve migration logs'
-      }
+        message: 'Failed to retrieve migration logs',
+      },
     });
   }
 };
@@ -245,9 +245,9 @@ exports.retryFailedMigration = async (req, res) => {
         s3Verified: false,
         [Op.or]: [
           { s3Key: null },
-          { s3Key: '' }
-        ]
-      }
+          { s3Key: '' },
+        ],
+      },
     });
 
     if (failedFiles.length === 0) {
@@ -255,8 +255,8 @@ exports.retryFailedMigration = async (req, res) => {
         success: true,
         data: {
           message: 'No failed files to retry',
-          failedCount: 0
-        }
+          failedCount: 0,
+        },
       });
     }
 
@@ -266,7 +266,7 @@ exports.retryFailedMigration = async (req, res) => {
       totalFiles: failedFiles.length,
       migratedFiles: 0,
       failedFiles: 0,
-      skippedFiles: 0
+      skippedFiles: 0,
     });
 
     // Start retry process (simplified - would normally integrate with MigrationService)
@@ -278,8 +278,8 @@ exports.retryFailedMigration = async (req, res) => {
         batchId: retryCheckpoint.batchId,
         status: 'retry_started',
         failedFilesCount: failedFiles.length,
-        message: `Retry started for ${failedFiles.length} failed files`
-      }
+        message: `Retry started for ${failedFiles.length} failed files`,
+      },
     });
 
   } catch (error) {
@@ -288,8 +288,8 @@ exports.retryFailedMigration = async (req, res) => {
       success: false,
       error: {
         code: 'RETRY_FAILED',
-        message: 'Failed to start retry process'
-      }
+        message: 'Failed to start retry process',
+      },
     });
   }
 };

@@ -104,6 +104,6 @@ module.exports = {
   InvalidRoleError,
   CannotRemoveCreatorError,
   CannotChangeCreatorRoleError,
-  ValidationError
+  ValidationError,
 };
 

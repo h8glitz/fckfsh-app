@@ -10,7 +10,7 @@ const dbConfig = {
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || '9044',
   host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT || 5432
+  port: process.env.DB_PORT || 5432,
 };
 
 // Директория с бэкапами
@@ -40,7 +40,7 @@ backupFiles.forEach((file, index) => {
 
 const rl = readline.createInterface({
   input: process.stdin,
-  output: process.stdout
+  output: process.stdout,
 });
 
 rl.question('Введите номер файла для восстановления: ', (answer) => {
@@ -75,7 +75,7 @@ rl.question('Введите номер файла для восстановле�
       '-v',                // Подробный режим
       '-c',                // Очищаем базу перед восстановлением
       '-d', dbConfig.database, // База данных
-      backupFilePath       // Файл бэкапа
+      backupFilePath,       // Файл бэкапа
     ], { env });
 
     pg_restore.stdout.on('data', (data) => {

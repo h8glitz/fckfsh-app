@@ -48,5 +48,5 @@ const getBaseUrl = () => {
 module.exports = {
   getApiUrl,
   getImageUrl,
-  getBaseUrl
+  getBaseUrl,
 };

@@ -19,7 +19,7 @@ const getShows = async (req, res) => {
           model: ShowStage,
           attributes: ['id', 'stageNumber', 'title', 'description', 'timeMinutes'],
           order: [['stageNumber', 'ASC']],
-        }
+        },
       ],
       order: [['requiredLevel', 'ASC']],
     });
@@ -33,8 +33,8 @@ const getShows = async (req, res) => {
         where: {
           userId,
           showId: show.id,
-          status: 'active'
-        }
+          status: 'active',
+        },
       });
 
       // Проверяем последнее завершенное участие для кулдауна
@@ -42,9 +42,9 @@ const getShows = async (req, res) => {
         where: {
           userId,
           showId: show.id,
-          status: { [Op.in]: ['completed', 'failed', 'abandoned'] }
+          status: { [Op.in]: ['completed', 'failed', 'abandoned'] },
         },
-        order: [['updatedAt', 'DESC']]
+        order: [['updatedAt', 'DESC']],
       });
 
       let canParticipate = isUnlocked;
@@ -78,8 +78,8 @@ const getShows = async (req, res) => {
         currentParticipation: activeParticipation ? {
           id: activeParticipation.id,
           currentStage: activeParticipation.currentStage,
-          status: activeParticipation.status
-        } : null
+          status: activeParticipation.status,
+        } : null,
       };
     }));
 
@@ -113,8 +113,8 @@ const startShow = async (req, res) => {
       where: {
         userId,
         showId,
-        status: 'active'
-      }
+        status: 'active',
+      },
     });
 
     if (activeParticipation) {
@@ -126,9 +126,9 @@ const startShow = async (req, res) => {
       where: {
         userId,
         showId,
-        status: { [Op.in]: ['completed', 'failed', 'abandoned'] }
+        status: { [Op.in]: ['completed', 'failed', 'abandoned'] },
       },
-      order: [['updatedAt', 'DESC']]
+      order: [['updatedAt', 'DESC']],
     });
 
     if (lastParticipation) {
@@ -140,7 +140,7 @@ const startShow = async (req, res) => {
         const cooldownRemaining = Math.ceil((cooldownEnd - now) / (1000 * 60));
         return res.status(400).json({ 
           error: 'Кулдаун еще не закончился',
-          cooldownRemaining
+          cooldownRemaining,
         });
       }
     }
@@ -151,9 +151,9 @@ const startShow = async (req, res) => {
         userId,
         showId,
         createdAt: {
-          [Op.gte]: new Date(new Date().setHours(0, 0, 0, 0))
-        }
-      }
+          [Op.gte]: new Date(new Date().setHours(0, 0, 0, 0)),
+        },
+      },
     });
 
     if (todayParticipations >= show.maxAttemptsPerStage) {
@@ -167,7 +167,7 @@ const startShow = async (req, res) => {
       currentStage: 1,
       status: 'active',
       stageStartTime: new Date(),
-      attemptsCount: todayParticipations + 1
+      attemptsCount: todayParticipations + 1,
     });
 
     res.json({
@@ -175,8 +175,8 @@ const startShow = async (req, res) => {
       participation: {
         id: participation.id,
         currentStage: participation.currentStage,
-        status: participation.status
-      }
+        status: participation.status,
+      },
     });
   } catch (error) {
     logger.error('Ошибка при начале участия в показе:', error);
@@ -193,7 +193,7 @@ const getParticipation = async (req, res) => {
     const participation = await ShowParticipation.findOne({
       where: {
         id: participationId,
-        userId
+        userId,
       },
       include: [
         {
@@ -201,11 +201,11 @@ const getParticipation = async (req, res) => {
           include: [
             {
               model: ShowStage,
-              order: [['stageNumber', 'ASC']]
-            }
-          ]
-        }
-      ]
+              order: [['stageNumber', 'ASC']],
+            },
+          ],
+        },
+      ],
     });
 
     if (!participation) {
@@ -221,19 +221,19 @@ const getParticipation = async (req, res) => {
         // Время этапа истекло - завершаем участие
         await participation.update({
           status: 'failed',
-          lastActivityTime: new Date()
+          lastActivityTime: new Date(),
         });
         
         return res.json({
           ...participation.toJSON(),
-          timeExpired: true
+          timeExpired: true,
         });
       }
     }
 
     // Определяем, нужна ли капча для текущего этапа
     const currentStageInfo = participation.Show.ShowStages.find(
-      stage => stage.stageNumber === participation.currentStage
+      stage => stage.stageNumber === participation.currentStage,
     );
 
     const needsCaptcha = Math.random() < 0.3; // 30% шанс капчи
@@ -241,7 +241,7 @@ const getParticipation = async (req, res) => {
     res.json({
       ...participation.toJSON(),
       needsCaptcha,
-      currentStageInfo
+      currentStageInfo,
     });
   } catch (error) {
     logger.error('Ошибка при получении участия:', error);
@@ -260,9 +260,9 @@ const completeStage = async (req, res) => {
       where: {
         id: participationId,
         userId,
-        status: 'active'
+        status: 'active',
       },
-      include: [Show]
+      include: [Show],
     });
 
     if (!participation) {
@@ -280,7 +280,7 @@ const completeStage = async (req, res) => {
       if (now > stageEndTime) {
         await participation.update({
           status: 'failed',
-          lastActivityTime: now
+          lastActivityTime: now,
         });
         
         return res.status(400).json({ error: 'Время этапа истекло' });
@@ -298,7 +298,7 @@ const completeStage = async (req, res) => {
       // Показ завершен - выдаем награду
       await User.increment('coins', {
         by: show.rewardCoins,
-        where: { id: userId }
+        where: { id: userId },
       });
 
       // Создаем транзакцию
@@ -307,20 +307,20 @@ const completeStage = async (req, res) => {
         type: 'show_reward',
         amount: show.rewardCoins,
         description: `Награда за прохождение показа ${show.name}`,
-        relatedId: show.id
+        relatedId: show.id,
       });
 
       await participation.update({
         status: 'completed',
         completedStages,
         rewardClaimed: true,
-        lastActivityTime: now
+        lastActivityTime: now,
       });
 
       res.json({
         message: 'Показ завершен!',
         reward: show.rewardCoins,
-        participation: participation.toJSON()
+        participation: participation.toJSON(),
       });
     } else {
       // Переходим к следующему этапу
@@ -332,14 +332,14 @@ const completeStage = async (req, res) => {
         currentStage: nextStage,
         completedStages,
         stageStartTime: waitEndTime,
-        lastActivityTime: now
+        lastActivityTime: now,
       });
 
       res.json({
         message: 'Этап завершен',
         nextStage,
         waitTimeMinutes: show.waitTimeMinutes,
-        participation: participation.toJSON()
+        participation: participation.toJSON(),
       });
     }
   } catch (error) {
@@ -358,8 +358,8 @@ const abandonShow = async (req, res) => {
       where: {
         id: participationId,
         userId,
-        status: 'active'
-      }
+        status: 'active',
+      },
     });
 
     if (!participation) {
@@ -368,7 +368,7 @@ const abandonShow = async (req, res) => {
 
     await participation.update({
       status: 'abandoned',
-      lastActivityTime: new Date()
+      lastActivityTime: new Date(),
     });
 
     res.json({ message: 'Участие в показе прекращено' });
@@ -383,5 +383,5 @@ module.exports = {
   startShow,
   getParticipation,
   completeStage,
-  abandonShow
+  abandonShow,
 };

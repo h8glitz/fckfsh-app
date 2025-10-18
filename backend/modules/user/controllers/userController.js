@@ -16,11 +16,11 @@ exports.searchUsers = async (req, res) => {
     const users = await User.findAll({
       where: {
         username: {
-          [Op.iLike]: `%${search}%`
-        }
+          [Op.iLike]: `%${search}%`,
+        },
       },
       attributes: ['id', 'username', 'avatar'],
-      limit: 20
+      limit: 20,
     });
     res.json(users);
   } catch (error) {
@@ -43,7 +43,7 @@ exports.claimReward = async (req, res) => {
     if (!user.telegramId) {
       return res.status(400).json({
         success: false,
-        message: 'Для получения награды необходимо привязать Telegram аккаунт.'
+        message: 'Для получения награды необходимо привязать Telegram аккаунт.',
       });
     }
 
@@ -51,7 +51,7 @@ exports.claimReward = async (req, res) => {
     if (!isSubscribed) {
       return res.status(403).json({
         success: false,
-        message: 'Для получения награды необходимо подписаться на наш Telegram канал @fckfsh.'
+        message: 'Для получения награды необходимо подписаться на наш Telegram канал @fckfsh.',
       });
     }
 
@@ -77,8 +77,8 @@ exports.claimReward = async (req, res) => {
           nextReward: {
             hours,
             minutes,
-            timestamp: new Date(lastClaimed.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
-          }
+            timestamp: new Date(lastClaimed.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime(),
+          },
         });
       }
     }
@@ -96,7 +96,7 @@ exports.claimReward = async (req, res) => {
       success: true,
       message: `Вы получили ${REWARD_AMOUNT} глэмов!`,
       newBalance: user.coins,
-      nextRewardTime: new Date(now.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
+      nextRewardTime: new Date(now.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime(),
     });
     
   } catch (error) {
@@ -122,7 +122,7 @@ exports.checkRewardStatus = async (req, res) => {
     if (!user.lastClaimed) {
       return res.json({
         canClaim: true,
-        message: 'Награда доступна!'
+        message: 'Награда доступна!',
       });
     }
     
@@ -132,7 +132,7 @@ exports.checkRewardStatus = async (req, res) => {
     if (hoursSinceLastClaim >= REWARD_COOLDOWN_HOURS) {
       return res.json({
         canClaim: true,
-        message: 'Награда доступна!'
+        message: 'Награда доступна!',
       });
     } else {
       // Рассчитываем оставшееся время
@@ -146,8 +146,8 @@ exports.checkRewardStatus = async (req, res) => {
         nextReward: {
           hours,
           minutes,
-          timestamp: new Date(lastClaimed.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime()
-        }
+          timestamp: new Date(lastClaimed.getTime() + (REWARD_COOLDOWN_HOURS * 60 * 60 * 1000)).getTime(),
+        },
       });
     }
     
@@ -173,7 +173,7 @@ exports.updateWelcomeModalStatus = async (req, res) => {
     
     res.json({
       success: true,
-      message: 'Статус модального окна обновлен'
+      message: 'Статус модального окна обновлен',
     });
   } catch (error) {
     logger.error('Error updating welcome modal status', { error: error.message, userId: req.user.id });
@@ -192,7 +192,7 @@ exports.getWelcomeModalStatus = async (req, res) => {
     }
 
     res.json({
-      hasSeenWelcomeModal: user.hasSeenWelcomeModal
+      hasSeenWelcomeModal: user.hasSeenWelcomeModal,
     });
   } catch (error) {
     logger.error('Error getting welcome modal status', { error: error.message, userId: req.user.id });
@@ -222,7 +222,7 @@ exports.updateTradeStatus = async (req, res) => {
     res.json({
       success: true,
       canReceiveTrades: user.canReceiveTrades,
-      message: 'Статус трейдов обновлен'
+      message: 'Статус трейдов обновлен',
     });
   } catch (error) {
     logger.error('Error updating trades status', { error: error.message, userId: req.user.id });
@@ -241,7 +241,7 @@ exports.getTradeStatus = async (req, res) => {
     }
 
     res.json({
-      canReceiveTrades: user.canReceiveTrades
+      canReceiveTrades: user.canReceiveTrades,
     });
   } catch (error) {
     logger.error('Error getting trades status', { error: error.message, userId: req.user.id });

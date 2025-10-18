@@ -6,7 +6,7 @@ const {
   unbanUser,
   deleteUser,
   changeUserRole,
-  getUserStats
+  getUserStats,
 } = require('../controllers/adminUserController');
 const { authMiddleware, roleMiddleware } = require('../../shared');
 const { requireAdmin } = roleMiddleware;

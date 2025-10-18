@@ -19,15 +19,15 @@ class ShopService {
           include: [
             {
               association: 'modelFile',
-              required: false
+              required: false,
             },
             {
               association: 'imageFile',
-              required: false
-            }
-          ]
-        }
-      ]
+              required: false,
+            },
+          ],
+        },
+      ],
     });
   }
 
@@ -40,12 +40,12 @@ class ShopService {
     
     // Get items for sale with coins
     const coinsItems = await Item.findAll({
-      where: { shopPriceType: 'coins' }
+      where: { shopPriceType: 'coins' },
     });
     
     // Get items for sale with donate_coins
     const donateCoinsItems = await Item.findAll({
-      where: { shopPriceType: 'donate_coins' }
+      where: { shopPriceType: 'donate_coins' },
     });
     
     const shopItems = [];
@@ -60,7 +60,7 @@ class ShopService {
           itemId: item.id,
           priceType: 'coins',
           price: item.shopPrice || 0,
-          stock: 100
+          stock: 100,
         });
       }
     }
@@ -75,7 +75,7 @@ class ShopService {
           itemId: item.id,
           priceType: 'donate_coins',
           price: item.shopPrice || 0,
-          stock: 100
+          stock: 100,
         });
       }
     }

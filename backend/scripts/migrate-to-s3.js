@@ -71,7 +71,7 @@ async function populateFileTable() {
           ownerType: 'user',
           ownerId: user.id,
           uploadedBy: user.id,
-        }
+        },
       });
       totalCreated++;
     }
@@ -107,7 +107,7 @@ async function populateFileTable() {
           ownerType: 'brand',
           ownerId: brand.id,
           uploadedBy: brand.ownerId || null,
-        }
+        },
       });
       brandCount++;
     }
@@ -144,7 +144,7 @@ async function populateFileTable() {
           ownerType: 'news',
           ownerId: newsItem.id,
           uploadedBy: null, // News doesn't track uploader
-        }
+        },
       });
       newsCount++;
     }
@@ -181,7 +181,7 @@ async function populateFileTable() {
               ownerType: 'item',
               ownerId: item.id,
               uploadedBy: null,
-            }
+            },
           });
           itemCount++;
         }
@@ -213,7 +213,7 @@ async function populateFileTable() {
               ownerType: 'item',
               ownerId: item.id,
               uploadedBy: null,
-            }
+            },
           });
           itemCount++;
         }
@@ -241,9 +241,9 @@ async function startS3Migration() {
     const filesToMigrate = await File.findAll({
       where: {
         migratedAt: null,
-        localPath: { [require('sequelize').Op.ne]: null }
+        localPath: { [require('sequelize').Op.ne]: null },
       },
-      order: [['uploadedAt', 'ASC']]
+      order: [['uploadedAt', 'ASC']],
     });
 
     if (filesToMigrate.length === 0) {
@@ -268,7 +268,7 @@ async function startS3Migration() {
 
     let migratedCount = 0;
     let failedCount = 0;
-    let skippedCount = 0;
+    const skippedCount = 0;
 
     // Migrate each file
     for (let i = 0; i < filesToMigrate.length; i++) {

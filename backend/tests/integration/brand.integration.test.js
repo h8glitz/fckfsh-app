@@ -43,7 +43,7 @@ describe('Brand Module Integration Tests', () => {
         telegramId: 111222333,
         firstName: 'Brand',
         lastName: 'Owner',
-        username: 'brand_owner_test'
+        username: 'brand_owner_test',
       });
 
     testUser = loginResponse.body.user;
@@ -56,7 +56,7 @@ describe('Brand Module Integration Tests', () => {
         telegramId: 444555666,
         firstName: 'Brand',
         lastName: 'Member',
-        username: 'brand_member_test'
+        username: 'brand_member_test',
       });
 
     secondUser = secondLoginResponse.body.user;
@@ -86,7 +86,7 @@ describe('Brand Module Integration Tests', () => {
       description: 'Integration test brand for P0 validation',
       website: 'https://test-brand.com',
       isPublic: true,
-      maxMembers: 50
+      maxMembers: 50,
     };
 
     it('should create brand with valid data', async () => {
@@ -125,9 +125,9 @@ describe('Brand Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'name',
-            message: expect.stringContaining('required')
-          })
-        ])
+            message: expect.stringContaining('required'),
+          }),
+        ]),
       );
     });
 
@@ -163,9 +163,9 @@ describe('Brand Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'website',
-            message: expect.stringContaining('URL')
-          })
-        ])
+            message: expect.stringContaining('URL'),
+          }),
+        ]),
       );
     });
 
@@ -175,7 +175,7 @@ describe('Brand Module Integration Tests', () => {
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           name: 'Valid Name',
-          description: 'A'.repeat(501) // Max 500 chars
+          description: 'A'.repeat(501), // Max 500 chars
         })
         .expect(400);
 
@@ -188,7 +188,7 @@ describe('Brand Module Integration Tests', () => {
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           name: 'Valid Name',
-          maxMembers: 0 // Must be >= 1
+          maxMembers: 0, // Must be >= 1
         })
         .expect(400);
 
@@ -237,7 +237,7 @@ describe('Brand Module Integration Tests', () => {
 
       const updateData = {
         name: 'Updated Brand Name',
-        description: 'Updated description'
+        description: 'Updated description',
       };
 
       const response = await request(app)
@@ -293,7 +293,7 @@ describe('Brand Module Integration Tests', () => {
         .send({
           brandId: testBrand.id,
           userId: secondUser.id,
-          role: 'member'
+          role: 'member',
         })
         .expect(201);
 
@@ -306,7 +306,7 @@ describe('Brand Module Integration Tests', () => {
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           brandId: 'invalid',
-          userId: 123
+          userId: 123,
         })
         .expect(400);
 
@@ -325,7 +325,7 @@ describe('Brand Module Integration Tests', () => {
         .send({
           brandId: testBrand.id,
           userId: secondUser.id,
-          role: 'superadmin' // Invalid role
+          role: 'superadmin', // Invalid role
         })
         .expect(400);
 
@@ -361,7 +361,7 @@ describe('Brand Module Integration Tests', () => {
         .set('Authorization', `Bearer ${secondUserToken}`)
         .send({
           brandId: testBrand.id,
-          message: 'I want to join this brand'
+          message: 'I want to join this brand',
         })
         .expect(201);
 
@@ -379,7 +379,7 @@ describe('Brand Module Integration Tests', () => {
         .set('Authorization', `Bearer ${secondUserToken}`)
         .send({
           brandId: testBrand.id,
-          message: 'A'.repeat(301) // Max 300 chars
+          message: 'A'.repeat(301), // Max 300 chars
         })
         .expect(400);
 

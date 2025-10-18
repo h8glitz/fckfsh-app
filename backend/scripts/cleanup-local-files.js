@@ -46,20 +46,20 @@ async function cleanupLocalFiles() {
     cutoffDate.setDate(cutoffDate.getDate() - RETENTION_DAYS);
 
     console.log(colors.info(`📅 Cutoff date: ${cutoffDate.toISOString()}`));
-    console.log(colors.info(`   (Files migrated before this date will be deleted)\n`));
+    console.log(colors.info('   (Files migrated before this date will be deleted)\n'));
 
     // Find files eligible for cleanup
     const filesToCleanup = await File.findAll({
       where: {
         migratedAt: {
-          [Op.lt]: cutoffDate
+          [Op.lt]: cutoffDate,
         },
         s3Verified: true,
         localDeleted: false,
         localPath: {
-          [Op.ne]: null
-        }
-      }
+          [Op.ne]: null,
+        },
+      },
     });
 
     if (filesToCleanup.length === 0) {

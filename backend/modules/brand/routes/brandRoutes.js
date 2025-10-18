@@ -30,28 +30,28 @@ router.put('/member/:memberId/role',
   authMiddleware, 
   validateChangeMemberRole, 
   handleValidationErrors, 
-  brandController.changeMemberRole
+  brandController.changeMemberRole,
 );
 
 router.delete('/member/:memberId', 
   authMiddleware, 
   validateChangeMemberRole, 
   handleValidationErrors, 
-  brandController.removeMember
+  brandController.removeMember,
 );
 
 // Получение бренда по ID
 router.get('/:id', 
   validateBrandId, 
   handleValidationErrors, 
-  brandController.getBrandById
+  brandController.getBrandById,
 );
 
 // Получение участников бренда
 router.get('/:id/members', 
   validateBrandId, 
   handleValidationErrors, 
-  brandController.getBrandMembers
+  brandController.getBrandMembers,
 );
 
 // Создание бренда (требует аутентификацию + защита от Cloudflare дублей)
@@ -61,7 +61,7 @@ router.post('/',
   uploadMiddleware.single('logo'), 
   validateCreateBrand, 
   handleValidationErrors, 
-  brandController.createBrand
+  brandController.createBrand,
 );
 
 // Обновление бренда (требует аутентификацию)
@@ -70,7 +70,7 @@ router.put('/:id',
   uploadMiddleware.single('logo'), 
   validateUpdateBrand, 
   handleValidationErrors, 
-  brandController.updateBrand
+  brandController.updateBrand,
 );
 
 // Удаление бренда (требует аутентификацию)
@@ -78,7 +78,7 @@ router.delete('/:id',
   authMiddleware, 
   validateBrandId, 
   handleValidationErrors, 
-  brandController.deleteBrand
+  brandController.deleteBrand,
 );
 
 // Приглашение пользователя в бренд (требует аутентификацию)
@@ -86,7 +86,7 @@ router.post('/invite',
   authMiddleware, 
   validateInviteUser, 
   handleValidationErrors, 
-  brandController.inviteUser
+  brandController.inviteUser,
 );
 
 // Принятие приглашения в бренд (требует аутентификацию)
@@ -94,7 +94,7 @@ router.post('/invite/:inviteId/accept',
   authMiddleware, 
   validateInviteId, 
   handleValidationErrors, 
-  brandController.acceptInvite
+  brandController.acceptInvite,
 );
 
 // Отклонение приглашения в бренд (требует аутентификацию)
@@ -102,7 +102,7 @@ router.post('/invite/:inviteId/reject',
   authMiddleware, 
   validateInviteId, 
   handleValidationErrors, 
-  brandController.rejectInvite
+  brandController.rejectInvite,
 );
 
 // Одобрение заявки руководителем бренда
@@ -110,7 +110,7 @@ router.post('/invite/:inviteId/approve',
   authMiddleware, 
   validateInviteId, 
   handleValidationErrors, 
-  brandController.approveMemberRequest
+  brandController.approveMemberRequest,
 );
 
 // Отклонение заявки руководителем бренда
@@ -118,14 +118,14 @@ router.post('/invite/:inviteId/reject-request',
   authMiddleware, 
   validateInviteId, 
   handleValidationErrors, 
-  brandController.rejectMemberRequest
+  brandController.rejectMemberRequest,
 );
 
 // Получение статистики бренда
 router.get('/:brandId/stats', 
   validateBrandId, 
   handleValidationErrors, 
-  brandController.getBrandStats
+  brandController.getBrandStats,
 );
 
 // Отправка заявки на вступление в бренд
@@ -134,7 +134,7 @@ router.post('/join-request',
   deduplicateMiddleware, 
   validateJoinRequest, 
   handleValidationErrors, 
-  brandController.joinBrandRequest
+  brandController.joinBrandRequest,
 );
 
 // Получение всех заявок для бренда
@@ -142,7 +142,7 @@ router.get('/:brandId/invites',
   authMiddleware, 
   validateBrandId, 
   handleValidationErrors, 
-  brandController.getBrandInvites
+  brandController.getBrandInvites,
 );
 
 // Проверка статуса заявки на вступление в бренд
@@ -150,7 +150,7 @@ router.get('/request-status/:brandId',
   authMiddleware, 
   validateBrandId, 
   handleValidationErrors, 
-  brandController.checkRequestStatus
+  brandController.checkRequestStatus,
 );
 
 // Error handler middleware (must be last)

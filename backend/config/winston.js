@@ -26,7 +26,7 @@ if (!fs.existsSync(logsDir)) {
 const productionFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
-  winston.format.json()
+  winston.format.json(),
 );
 
 // Define log format for development (colorized, simple)
@@ -46,7 +46,7 @@ const developmentFormat = winston.format.combine(
           if (value === undefined || value === null) return false;
           if (typeof value === 'object' && Object.keys(value).length === 0) return false;
           return true;
-        })
+        }),
       );
       
       if (Object.keys(filteredMeta).length > 0) {
@@ -55,7 +55,7 @@ const developmentFormat = winston.format.combine(
     }
     
     return msg;
-  })
+  }),
 );
 
 // Determine which format to use based on environment
@@ -69,7 +69,7 @@ const logger = winston.createLogger({
   format: logFormat,
   defaultMeta: { 
     service: 'fckfsh-backend',
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
   },
   transports: [
     // Write all logs with level 'error' and below to error.log
@@ -79,7 +79,7 @@ const logger = winston.createLogger({
       maxsize: 5242880, // 5MB
       maxFiles: 5,
       tailable: true,
-      format: productionFormat // Always use JSON for file logs
+      format: productionFormat, // Always use JSON for file logs
     }),
     
     // Write all logs to combined.log
@@ -88,8 +88,8 @@ const logger = winston.createLogger({
       maxsize: 5242880, // 5MB
       maxFiles: 5,
       tailable: true,
-      format: productionFormat // Always use JSON for file logs
-    })
+      format: productionFormat, // Always use JSON for file logs
+    }),
   ],
   
   // Handle exceptions and rejections
@@ -97,23 +97,23 @@ const logger = winston.createLogger({
     new winston.transports.File({ 
       filename: path.join(logsDir, 'exceptions.log'),
       maxsize: 5242880,
-      maxFiles: 5
-    })
+      maxFiles: 5,
+    }),
   ],
   
   rejectionHandlers: [
     new winston.transports.File({ 
       filename: path.join(logsDir, 'rejections.log'),
       maxsize: 5242880,
-      maxFiles: 5
-    })
-  ]
+      maxFiles: 5,
+    }),
+  ],
 });
 
 // Add console transport for non-production environments
 if (process.env.NODE_ENV !== 'production') {
   logger.add(new winston.transports.Console({
-    format: developmentFormat
+    format: developmentFormat,
   }));
 }
 
@@ -149,7 +149,7 @@ logger.logRequest = (req, res, duration) => {
     duration_ms: duration,
     ip: req.ip || req.connection.remoteAddress,
     userAgent: req.get('user-agent'),
-    userId: req.user?.id
+    userId: req.user?.id,
   };
   
   if (res.statusCode >= 500) {
@@ -169,7 +169,7 @@ logger.logRequest = (req, res, duration) => {
 logger.logEvent = (event, data) => {
   logger.info(`Event: ${event}`, {
     event,
-    ...data
+    ...data,
   });
 };
 

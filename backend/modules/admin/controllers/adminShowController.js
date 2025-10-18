@@ -10,7 +10,7 @@ const getAllShows = async (req, res) => {
         {
           model: ShowStage,
           order: [['stageNumber', 'ASC']],
-        }
+        },
       ],
       order: [['createdAt', 'DESC']],
     });
@@ -38,7 +38,7 @@ const createShow = async (req, res) => {
       brandIcon,
       maxAttemptsPerStage,
       cooldownHours,
-      stages
+      stages,
     } = req.body;
 
     const show = await Show.create({
@@ -53,7 +53,7 @@ const createShow = async (req, res) => {
       backgroundImage,
       brandIcon,
       maxAttemptsPerStage,
-      cooldownHours
+      cooldownHours,
     });
 
     // Создаем этапы, если они переданы
@@ -67,13 +67,13 @@ const createShow = async (req, res) => {
           hasCaptcha: stages[i].hasCaptcha || false,
           captchaType: stages[i].captchaType || 'button_color',
           timeMinutes: stages[i].timeMinutes || stageTimeMinutes,
-          waitTimeMinutes: stages[i].waitTimeMinutes || waitTimeMinutes
+          waitTimeMinutes: stages[i].waitTimeMinutes || waitTimeMinutes,
         });
       }
     }
 
     const createdShow = await Show.findByPk(show.id, {
-      include: [ShowStage]
+      include: [ShowStage],
     });
 
     res.status(201).json(createdShow);
@@ -97,7 +97,7 @@ const updateShow = async (req, res) => {
     await show.update(updateData);
 
     const updatedShow = await Show.findByPk(showId, {
-      include: [ShowStage]
+      include: [ShowStage],
     });
 
     res.json(updatedShow);
@@ -121,13 +121,13 @@ const deleteShow = async (req, res) => {
     const activeParticipations = await ShowParticipation.count({
       where: {
         showId,
-        status: 'active'
-      }
+        status: 'active',
+      },
     });
 
     if (activeParticipations > 0) {
       return res.status(400).json({ 
-        error: 'Нельзя удалить показ с активными участиями' 
+        error: 'Нельзя удалить показ с активными участиями', 
       });
     }
 
@@ -149,15 +149,15 @@ const getShowsStats = async (req, res) => {
         [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'completed' THEN 1 END")), 'completedParticipations'],
         [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'active' THEN 1 END")), 'activeParticipations'],
         [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'failed' THEN 1 END")), 'failedParticipations'],
-        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'abandoned' THEN 1 END")), 'abandonedParticipations']
+        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'abandoned' THEN 1 END")), 'abandonedParticipations'],
       ],
       include: [
         {
           model: Show,
-          attributes: ['name', 'brand']
-        }
+          attributes: ['name', 'brand'],
+        },
       ],
-      group: ['showId', 'Show.id', 'Show.name', 'Show.brand']
+      group: ['showId', 'Show.id', 'Show.name', 'Show.brand'],
     });
 
     res.json(stats);
@@ -182,23 +182,23 @@ const getParticipations = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ['id', 'username', 'level']
+          attributes: ['id', 'username', 'level'],
         },
         {
           model: Show,
-          attributes: ['id', 'name', 'brand']
-        }
+          attributes: ['id', 'name', 'brand'],
+        },
       ],
       order: [['createdAt', 'DESC']],
       limit: parseInt(limit),
-      offset: parseInt(offset)
+      offset: parseInt(offset),
     });
 
     res.json({
       participations: participations.rows,
       total: participations.count,
       page: parseInt(page),
-      totalPages: Math.ceil(participations.count / limit)
+      totalPages: Math.ceil(participations.count / limit),
     });
   } catch (error) {
     logger.error('Ошибка при получении участий:', error);
@@ -219,7 +219,7 @@ const forceCompleteParticipation = async (req, res) => {
 
     await participation.update({
       status,
-      lastActivityTime: new Date()
+      lastActivityTime: new Date(),
     });
 
     res.json({ message: 'Участие обновлено', participation });
@@ -236,5 +236,5 @@ module.exports = {
   deleteShow,
   getShowsStats,
   getParticipations,
-  forceCompleteParticipation
+  forceCompleteParticipation,
 };

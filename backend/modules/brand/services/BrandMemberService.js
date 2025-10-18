@@ -10,7 +10,7 @@ const {
   InsufficientPermissionsError,
   InvalidRoleError,
   CannotRemoveCreatorError,
-  CannotChangeCreatorRoleError
+  CannotChangeCreatorRoleError,
 } = BrandErrors;
 const { validateBrandAccess } = brandUtils;
 const { Op } = require('sequelize');
@@ -26,8 +26,8 @@ class BrandMemberService {
       where: { brandId },
       include: [{
         model: User,
-        attributes: ['id', 'username', 'avatar', 'level']
-      }]
+        attributes: ['id', 'username', 'avatar', 'level'],
+      }],
     });
 
     return members.map(member => ({
@@ -40,8 +40,8 @@ class BrandMemberService {
         id: member.User.id,
         username: member.User.username,
         avatar: member.User.avatar,
-        level: member.User.level
-      } : null
+        level: member.User.level,
+      } : null,
     }));
   }
 
@@ -56,7 +56,7 @@ class BrandMemberService {
 
     // Find member
     const member = await BrandMember.findByPk(memberId, {
-      include: [{ model: Brand }]
+      include: [{ model: Brand }],
     });
 
     if (!member) {
@@ -80,7 +80,7 @@ class BrandMemberService {
       id: member.id,
       userId: member.userId,
       brandId: member.brandId,
-      role: member.role
+      role: member.role,
     };
   }
 
@@ -91,8 +91,8 @@ class BrandMemberService {
     const member = await BrandMember.findByPk(memberId, {
       include: [
         { model: Brand, attributes: ['id', 'creatorId'] },
-        { model: User, attributes: ['id', 'username'] }
-      ]
+        { model: User, attributes: ['id', 'username'] },
+      ],
     });
 
     if (!member) {
@@ -114,7 +114,7 @@ class BrandMemberService {
 
     return {
       id: member.userId,
-      username: member.User?.username || 'Пользователь'
+      username: member.User?.username || 'Пользователь',
     };
   }
 

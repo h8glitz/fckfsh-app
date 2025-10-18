@@ -12,7 +12,7 @@ class ShowStageService {
   static async getStagesByShowId(showId) {
     return await ShowStage.findAll({
       where: { showId },
-      order: [['stageOrder', 'ASC']]
+      order: [['stageOrder', 'ASC']],
     });
   }
 
@@ -23,8 +23,8 @@ class ShowStageService {
     return await ShowStage.findOne({
       where: {
         showId,
-        status: 'active'
-      }
+        status: 'active',
+      },
     });
   }
 
@@ -44,8 +44,8 @@ class ShowStageService {
     const nextStage = await ShowStage.findOne({
       where: {
         showId: stage.showId,
-        stageOrder: stage.stageOrder + 1
-      }
+        stageOrder: stage.stageOrder + 1,
+      },
     });
 
     if (nextStage) {

@@ -16,11 +16,11 @@ exports.inviteUser = async (req, res, next) => {
       brandId,
       userId,
       req.user.id,
-      role
+      role,
     );
     res.status(201).json({ 
       message: 'Приглашение успешно отправлено', 
-      invite 
+      invite, 
     });
   } catch (error) {
     next(error);
@@ -35,11 +35,11 @@ exports.acceptInvite = async (req, res, next) => {
   try {
     const brand = await BrandInviteService.acceptInvite(
       req.params.inviteId,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json({ 
       message: 'Приглашение принято', 
-      brand 
+      brand, 
     });
   } catch (error) {
     next(error);
@@ -54,10 +54,10 @@ exports.rejectInvite = async (req, res, next) => {
   try {
     await BrandInviteService.rejectInvite(
       req.params.inviteId,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json({ 
-      message: 'Приглашение отклонено' 
+      message: 'Приглашение отклонено', 
     });
   } catch (error) {
     next(error);
@@ -72,11 +72,11 @@ exports.joinBrandRequest = async (req, res, next) => {
   try {
     const invite = await BrandInviteService.joinBrandRequest(
       req.body.brandId,
-      req.user.id
+      req.user.id,
     );
     res.status(201).json({ 
       message: 'Заявка на вступление успешно отправлена', 
-      invite 
+      invite, 
     });
   } catch (error) {
     next(error);
@@ -91,10 +91,10 @@ exports.approveMemberRequest = async (req, res, next) => {
   try {
     await BrandInviteService.approveMemberRequest(
       req.params.inviteId,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json({ 
-      message: 'Заявка одобрена, пользователь добавлен в бренд' 
+      message: 'Заявка одобрена, пользователь добавлен в бренд', 
     });
   } catch (error) {
     next(error);
@@ -109,10 +109,10 @@ exports.rejectMemberRequest = async (req, res, next) => {
   try {
     await BrandInviteService.rejectMemberRequest(
       req.params.inviteId,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json({ 
-      message: 'Заявка отклонена' 
+      message: 'Заявка отклонена', 
     });
   } catch (error) {
     next(error);
@@ -127,7 +127,7 @@ exports.getBrandInvites = async (req, res, next) => {
   try {
     const invites = await BrandInviteService.getBrandInvites(
       req.params.brandId,
-      req.user.id
+      req.user.id,
     );
     res.status(200).json(invites);
   } catch (error) {
@@ -143,7 +143,7 @@ exports.checkRequestStatus = async (req, res, next) => {
   try {
     const status = await BrandInviteService.checkRequestStatus(
       req.user.id,
-      req.params.brandId
+      req.params.brandId,
     );
     res.status(200).json(status);
   } catch (error) {

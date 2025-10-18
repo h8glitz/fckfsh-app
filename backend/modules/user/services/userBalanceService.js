@@ -13,7 +13,7 @@ const { User, Transaction, sequelize } = require('../../database');
  */
 async function getUserBalance(userId) {
   const user = await User.findByPk(userId, {
-    attributes: ['id', 'coins', 'donate_coins']
+    attributes: ['id', 'coins', 'donate_coins'],
   });
   
   if (!user) {
@@ -24,7 +24,7 @@ async function getUserBalance(userId) {
     userId: user.id,
     coins: user.coins || 0,
     donateCoins: user.donate_coins || 0,
-    totalCoins: (user.coins || 0) + (user.donate_coins || 0)
+    totalCoins: (user.coins || 0) + (user.donate_coins || 0),
   };
 }
 
@@ -48,7 +48,7 @@ async function addBalance(userId, amount, source = 'admin', description = 'Balan
     await User.increment('coins', { 
       by: amount, 
       where: { id: userId },
-      transaction: t
+      transaction: t,
     });
     
     // Create transaction record
@@ -58,7 +58,7 @@ async function addBalance(userId, amount, source = 'admin', description = 'Balan
       amount,
       source,
       description,
-      status: 'completed'
+      status: 'completed',
     }, { transaction: t });
     
     await t.commit();
@@ -101,7 +101,7 @@ async function deductBalance(userId, amount, reason = 'purchase', description = 
     await User.decrement('coins', { 
       by: amount, 
       where: { id: userId },
-      transaction: t
+      transaction: t,
     });
     
     // Create transaction record
@@ -111,7 +111,7 @@ async function deductBalance(userId, amount, reason = 'purchase', description = 
       amount: -amount,
       source: reason,
       description,
-      status: 'completed'
+      status: 'completed',
     }, { transaction: t });
     
     await t.commit();
@@ -159,14 +159,14 @@ async function transferBalance(fromUserId, toUserId, amount, description = 'Tran
     await User.decrement('coins', { 
       by: amount, 
       where: { id: fromUserId },
-      transaction: t
+      transaction: t,
     });
     
     // Add to recipient
     await User.increment('coins', { 
       by: amount, 
       where: { id: toUserId },
-      transaction: t
+      transaction: t,
     });
     
     // Create transaction records
@@ -176,7 +176,7 @@ async function transferBalance(fromUserId, toUserId, amount, description = 'Tran
       amount: -amount,
       source: 'transfer_out',
       description: `Transfer to ${toUser.username}: ${description}`,
-      status: 'completed'
+      status: 'completed',
     }, { transaction: t });
     
     await Transaction.create({
@@ -185,7 +185,7 @@ async function transferBalance(fromUserId, toUserId, amount, description = 'Tran
       amount,
       source: 'transfer_in',
       description: `Transfer from ${fromUser.username}: ${description}`,
-      status: 'completed'
+      status: 'completed',
     }, { transaction: t });
     
     await t.commit();
@@ -193,7 +193,7 @@ async function transferBalance(fromUserId, toUserId, amount, description = 'Tran
     return {
       from: await getUserBalance(fromUserId),
       to: await getUserBalance(toUserId),
-      amount
+      amount,
     };
   } catch (error) {
     await t.rollback();
@@ -219,7 +219,7 @@ async function getTransactionHistory(userId, options = {}) {
     where: whereClause,
     order: [['createdAt', 'DESC']],
     limit,
-    offset
+    offset,
   });
   
   return transactions;

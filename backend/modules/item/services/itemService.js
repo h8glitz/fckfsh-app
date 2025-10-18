@@ -21,13 +21,13 @@ class ItemService {
       include: [
         {
           association: 'modelFile',
-          required: false
+          required: false,
         },
         {
           association: 'imageFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
   }
 
@@ -39,13 +39,13 @@ class ItemService {
       include: [
         {
           association: 'modelFile',
-          required: false
+          required: false,
         },
         {
           association: 'imageFile',
-          required: false
-        }
-      ]
+          required: false,
+        },
+      ],
     });
   }
 
@@ -65,15 +65,15 @@ class ItemService {
           include: [
             {
               association: 'modelFile',
-              required: false
+              required: false,
             },
             {
               association: 'imageFile',
-              required: false
-            }
-          ]
-        }
-      ]
+              required: false,
+            },
+          ],
+        },
+      ],
     });
   }
 }

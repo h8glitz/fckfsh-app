@@ -37,7 +37,7 @@ describe('Shop Module Integration Tests', () => {
         telegramId: 777888999,
         firstName: 'Shop',
         lastName: 'Tester',
-        username: 'shop_tester'
+        username: 'shop_tester',
       });
 
     testUser = loginResponse.body.user;
@@ -94,9 +94,9 @@ describe('Shop Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'itemId',
-            message: expect.stringContaining('required')
-          })
-        ])
+            message: expect.stringContaining('required'),
+          }),
+        ]),
       );
     });
 
@@ -165,7 +165,7 @@ describe('Shop Module Integration Tests', () => {
     const validInvoiceData = {
       packageId: 1,
       starsAmount: 100,
-      priceRUB: 500
+      priceRUB: 500,
     };
 
     it('should return 401 without authentication', async () => {
@@ -253,12 +253,12 @@ describe('Shop Module Integration Tests', () => {
         id: 'query-id-123',
         from: {
           id: 777888999,
-          first_name: 'Test'
+          first_name: 'Test',
         },
         currency: 'XTR',
         total_amount: 100,
-        invoice_payload: 'test-payload'
-      }
+        invoice_payload: 'test-payload',
+      },
     };
 
     it('should accept valid webhook data', async () => {

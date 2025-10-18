@@ -9,7 +9,7 @@
  * Documentation: https://docs.sentry.io/platforms/node/
  */
 
-const Sentry = require("@sentry/node");
+const Sentry = require('@sentry/node');
 
 // Only initialize Sentry if DSN is provided
 const sentryDsn = process.env.SENTRY_DSN;

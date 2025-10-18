@@ -41,11 +41,11 @@ exports.createBrand = async (req, res, next) => {
     const brand = await BrandService.createBrand(
       req.user.id,
       req.body,
-      req.file
+      req.file,
     );
     res.status(201).json({ 
       message: 'Бренд успешно создан', 
-      brand 
+      brand, 
     });
   } catch (error) {
     next(error);
@@ -62,11 +62,11 @@ exports.updateBrand = async (req, res, next) => {
       req.params.id,
       req.user.id,
       req.body,
-      req.file
+      req.file,
     );
     res.status(200).json({ 
       message: 'Бренд успешно обновлен', 
-      brand 
+      brand, 
     });
   } catch (error) {
     next(error);

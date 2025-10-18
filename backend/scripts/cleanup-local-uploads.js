@@ -14,12 +14,12 @@ const FOLDERS_TO_CLEAN = [
   'uploads/logos',
   'uploads/items/images',
   'uploads/items/models',
-  'uploads/news'
+  'uploads/news',
 ];
 
 // Папки, которые НЕ трогаем
 const PROTECTED_FOLDERS = [
-  'uploads/icons'
+  'uploads/icons',
 ];
 
 async function cleanupLocalUploads() {

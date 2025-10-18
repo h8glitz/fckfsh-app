@@ -60,9 +60,9 @@ async function getUserReferrals(userId) {
     include: [{
       model: User,
       as: 'referredUser',
-      attributes: ['id', 'username', 'avatar', 'coins', 'level', 'createdAt']
+      attributes: ['id', 'username', 'avatar', 'coins', 'level', 'createdAt'],
     }],
-    order: [['createdAt', 'DESC']]
+    order: [['createdAt', 'DESC']],
   });
   
   const totalReferrals = referrals.length;
@@ -75,13 +75,13 @@ async function getUserReferrals(userId) {
       user: r.referredUser,
       joinedAt: r.createdAt,
       earnings: r.totalEarnings || 0,
-      status: r.status
+      status: r.status,
     })),
     stats: {
       totalReferrals,
       activeReferrals,
-      totalEarnings
-    }
+      totalEarnings,
+    },
   };
 }
 
@@ -98,8 +98,8 @@ async function calculateReferralEarnings(referrerId, referredUserId, amount, act
     where: {
       referrerId,
       referredUserId,
-      status: 'active'
-    }
+      status: 'active',
+    },
   });
   
   if (!referral) {
@@ -110,7 +110,7 @@ async function calculateReferralEarnings(referrerId, referredUserId, amount, act
   const earningsRates = {
     purchase: 0.05,  // 5% of purchase
     trade: 0.03,     // 3% of trade value
-    default: 0.02    // 2% of other activities
+    default: 0.02,    // 2% of other activities
   };
   
   const rate = earningsRates[activityType] || earningsRates.default;
@@ -130,7 +130,7 @@ async function calculateReferralEarnings(referrerId, referredUserId, amount, act
       amount: earnings,
       source: 'referral_earnings',
       description: `Referral earnings from user ${referredUserId} (${activityType})`,
-      status: 'completed'
+      status: 'completed',
     });
   }
   
@@ -151,7 +151,7 @@ async function getReferralStats(userId) {
   
   // Get referrals made by this user
   const myReferrals = await Referral.count({
-    where: { referrerId: userId }
+    where: { referrerId: userId },
   });
   
   // Get who referred this user
@@ -160,20 +160,20 @@ async function getReferralStats(userId) {
     include: [{
       model: User,
       as: 'referrer',
-      attributes: ['id', 'username', 'avatar']
-    }]
+      attributes: ['id', 'username', 'avatar'],
+    }],
   });
   
   // Calculate total referral earnings
   const totalEarnings = await Referral.sum('totalEarnings', {
-    where: { referrerId: userId }
+    where: { referrerId: userId },
   }) || 0;
   
   return {
     referralCode: user.referralCode || await getOrCreateReferralCode(userId),
     totalReferrals: myReferrals,
     totalEarnings,
-    referredBy: myReferrer ? myReferrer.referrer : null
+    referredBy: myReferrer ? myReferrer.referrer : null,
   };
 }
 
@@ -195,7 +195,7 @@ async function applyReferralCode(userId, referralCode) {
   
   // Check if user already used a referral code
   const existingReferral = await Referral.findOne({
-    where: { referredUserId: userId }
+    where: { referredUserId: userId },
   });
   
   if (existingReferral) {
@@ -222,7 +222,7 @@ async function applyReferralCode(userId, referralCode) {
   await Referral.create({
     referrerId: referrer.id,
     referredUserId: userId,
-    status: 'active'
+    status: 'active',
   });
   
   await user.update({ referredBy: referrer.id });
@@ -233,7 +233,7 @@ async function applyReferralCode(userId, referralCode) {
   
   await Promise.all([
     User.increment('coins', { by: newUserBonus, where: { id: userId } }),
-    User.increment('coins', { by: referrerBonus, where: { id: referrer.id } })
+    User.increment('coins', { by: referrerBonus, where: { id: referrer.id } }),
   ]);
   
   // Create transaction records
@@ -243,7 +243,7 @@ async function applyReferralCode(userId, referralCode) {
     amount: newUserBonus,
     source: 'referral_bonus',
     description: 'Welcome bonus for using referral code',
-    status: 'completed'
+    status: 'completed',
   });
   
   await Transaction.create({
@@ -252,7 +252,7 @@ async function applyReferralCode(userId, referralCode) {
     amount: referrerBonus,
     source: 'referral_bonus',
     description: `Referral bonus for inviting user ${userId}`,
-    status: 'completed'
+    status: 'completed',
   });
   
   return {
@@ -261,8 +261,8 @@ async function applyReferralCode(userId, referralCode) {
     referrerBonus,
     referrer: {
       id: referrer.id,
-      username: referrer.username
-    }
+      username: referrer.username,
+    },
   };
 }
 

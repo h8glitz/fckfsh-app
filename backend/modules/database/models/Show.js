@@ -55,8 +55,8 @@ const Show = sequelize.define('Show', {
     allowNull: true,
     references: {
       model: 'files',
-      key: 'id'
-    }
+      key: 'id',
+    },
   },
   brandIcon: {
     type: DataTypes.STRING,
@@ -67,8 +67,8 @@ const Show = sequelize.define('Show', {
     allowNull: true,
     references: {
       model: 'files',
-      key: 'id'
-    }
+      key: 'id',
+    },
   },
   isActive: {
     type: DataTypes.BOOLEAN,
@@ -137,14 +137,14 @@ Show.associate = function(models) {
   Show.belongsTo(models.File, {
     foreignKey: 'backgroundImageFileId',
     as: 'backgroundImageFile',
-    constraints: false
+    constraints: false,
   });
   
   // Brand Icon file association
   Show.belongsTo(models.File, {
     foreignKey: 'brandIconFileId',
     as: 'brandIconFile',
-    constraints: false
+    constraints: false,
   });
 };
 

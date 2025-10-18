@@ -9,10 +9,10 @@ async function testShopResponse() {
       as: 'item',
       include: [
         { model: File, as: 'modelFile', required: false },
-        { model: File, as: 'imageFile', required: false }
-      ]
+        { model: File, as: 'imageFile', required: false },
+      ],
     }],
-    limit: 3
+    limit: 3,
   });
   
   console.log(`Found ${items.length} items in shop\n`);

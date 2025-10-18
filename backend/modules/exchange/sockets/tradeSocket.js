@@ -14,7 +14,7 @@ const initializeTradeSocket = (httpServer) => {
     'https://localhost:5173',
     'https://asdajfjasdasldal.ru',
     process.env.CORS_ORIGIN,
-    process.env.FRONTEND_URL
+    process.env.FRONTEND_URL,
   ].filter(Boolean);
 
   io = socketIO(httpServer, {
@@ -34,7 +34,7 @@ const initializeTradeSocket = (httpServer) => {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
     transports: ['websocket', 'polling'],
     allowEIO3: true,
@@ -42,7 +42,7 @@ const initializeTradeSocket = (httpServer) => {
     pingInterval: 25000,
     upgradeTimeout: 30000,
     maxHttpBufferSize: 1e6,
-    perMessageDeflate: false
+    perMessageDeflate: false,
   });
 
   // Middleware для аутентификации
@@ -79,7 +79,7 @@ const initializeTradeSocket = (httpServer) => {
     // Отправляем подтверждение подключения
     socket.emit('connected', {
       message: 'Connected to trade updates',
-      userId: userId
+      userId: userId,
     });
 
     // Обработка отключения
@@ -109,19 +109,19 @@ const notifyNewTrade = (trade) => {
 
   logger.info(`[WebSocket] Notifying new trade #${tradeData.id}:`, {
     initiator: tradeData.initiatorId,
-    receiver: tradeData.receiverId
+    receiver: tradeData.receiverId,
   });
 
   // Уведомляем инициатора (отправителя)
   io.to(`user:${tradeData.initiatorId}`).emit('trade:created', {
     trade: tradeData,
-    type: 'sent'
+    type: 'sent',
   });
 
   // Уведомляем получателя
   io.to(`user:${tradeData.receiverId}`).emit('trade:new', {
     trade: tradeData,
-    type: 'received'
+    type: 'received',
   });
 };
 
@@ -138,25 +138,25 @@ const notifyTradeStatusUpdate = (trade) => {
   logger.info(`[WebSocket] Notifying trade status update #${tradeData.id}:`, {
     status: tradeData.status,
     initiator: tradeData.initiatorId,
-    receiver: tradeData.receiverId
+    receiver: tradeData.receiverId,
   });
 
   // Уведомляем обоих участников
   io.to(`user:${tradeData.initiatorId}`).emit('trade:updated', {
     trade: tradeData,
-    status: tradeData.status
+    status: tradeData.status,
   });
 
   io.to(`user:${tradeData.receiverId}`).emit('trade:updated', {
     trade: tradeData,
-    status: tradeData.status
+    status: tradeData.status,
   });
 };
 
 module.exports = {
   initializeTradeSocket,
   notifyNewTrade,
-  notifyTradeStatusUpdate
+  notifyTradeStatusUpdate,
 };
 
 

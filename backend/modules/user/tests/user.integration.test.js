@@ -17,7 +17,7 @@ describe('User Module Integration Tests', () => {
       telegramId: '888999000',
       username: 'usermoduletest',
       coins: 500,
-      level: 3
+      level: 3,
     });
     
     authToken = authService.generateToken(testUser);

@@ -10,35 +10,35 @@ const FileQueue = sequelize.define('FileQueue', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
-    autoIncrement: true
+    autoIncrement: true,
   },
   fileId: {
     type: DataTypes.UUID,
     allowNull: true,
     references: {
       model: 'files',
-      key: 'id'
+      key: 'id',
     },
     onDelete: 'CASCADE',
-    comment: 'Reference to File record (nullable if file not created yet)'
+    comment: 'Reference to File record (nullable if file not created yet)',
   },
   fileBuffer: {
     type: DataTypes.BLOB('long'),
     allowNull: true,
-    comment: 'File data (temporary storage until S3 upload)'
+    comment: 'File data (temporary storage until S3 upload)',
   },
   metadata: {
     type: DataTypes.JSON,
     allowNull: false,
-    comment: 'File metadata (category, ownerType, ownerId, etc.)'
+    comment: 'File metadata (category, ownerType, ownerId, etc.)',
   },
   retries: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
     allowNull: false,
     validate: {
-      min: 0
-    }
+      min: 0,
+    },
   },
   maxRetries: {
     type: DataTypes.INTEGER,
@@ -46,8 +46,8 @@ const FileQueue = sequelize.define('FileQueue', {
     allowNull: false,
     validate: {
       min: 1,
-      max: 10
-    }
+      max: 10,
+    },
   },
   status: {
     type: DataTypes.ENUM('pending', 'processing', 'completed', 'failed'),
@@ -56,18 +56,18 @@ const FileQueue = sequelize.define('FileQueue', {
     validate: {
       isIn: {
         args: [['pending', 'processing', 'completed', 'failed']],
-        msg: 'Status must be one of: pending, processing, completed, failed'
-      }
-    }
+        msg: 'Status must be one of: pending, processing, completed, failed',
+      },
+    },
   },
   enqueuedAt: {
     type: DataTypes.DATE,
     allowNull: false,
-    defaultValue: DataTypes.NOW
+    defaultValue: DataTypes.NOW,
   },
   lastAttemptAt: {
     type: DataTypes.DATE,
-    allowNull: true
+    allowNull: true,
   },
   completedAt: {
     type: DataTypes.DATE,
@@ -77,8 +77,8 @@ const FileQueue = sequelize.define('FileQueue', {
         if (value && this.status !== 'completed') {
           throw new Error('completedAt can only be set if status is completed');
         }
-      }
-    }
+      },
+    },
   },
   error: {
     type: DataTypes.TEXT,
@@ -88,26 +88,26 @@ const FileQueue = sequelize.define('FileQueue', {
         if (value && this.status !== 'failed') {
           throw new Error('error can only be set if status is failed');
         }
-      }
-    }
-  }
+      },
+    },
+  },
 }, {
   tableName: 'file_queues',
   timestamps: false,
   indexes: [
     {
       name: 'idx_status',
-      fields: ['status']
+      fields: ['status'],
     },
     {
       name: 'idx_retry',
-      fields: ['retries', 'status']
+      fields: ['retries', 'status'],
     },
     {
       name: 'idx_enqueued',
-      fields: ['enqueuedAt']
-    }
-  ]
+      fields: ['enqueuedAt'],
+    },
+  ],
 });
 
 // Instance methods
@@ -148,11 +148,11 @@ FileQueue.findPending = async function(limit = 10) {
     where: {
       status: 'pending',
       retries: {
-        [sequelize.Sequelize.Op.lt]: sequelize.literal('maxRetries')
-      }
+        [sequelize.Sequelize.Op.lt]: sequelize.literal('maxRetries'),
+      },
     },
     order: [['enqueuedAt', 'ASC']],
-    limit
+    limit,
   });
 };
 
@@ -161,18 +161,18 @@ FileQueue.findFailed = async function() {
     where: {
       status: 'failed',
       retries: {
-        [sequelize.Sequelize.Op.gte]: sequelize.literal('maxRetries')
-      }
+        [sequelize.Sequelize.Op.gte]: sequelize.literal('maxRetries'),
+      },
     },
-    order: [['lastAttemptAt', 'DESC']]
+    order: [['lastAttemptAt', 'DESC']],
   });
 };
 
 FileQueue.getQueueSize = async function() {
   return await this.count({
     where: {
-      status: ['pending', 'processing']
-    }
+      status: ['pending', 'processing'],
+    },
   });
 };
 

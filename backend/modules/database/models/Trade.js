@@ -32,7 +32,7 @@ const Trade = sequelize.define('Trade', {
   },
   completedAt: {
     type: DataTypes.DATE,
-  }
+  },
 });
 
 module.exports = Trade; 

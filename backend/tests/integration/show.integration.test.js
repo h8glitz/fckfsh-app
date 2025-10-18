@@ -39,7 +39,7 @@ describe('Show Module Integration Tests', () => {
         telegramId: 555666777,
         firstName: 'Show',
         lastName: 'Participant',
-        username: 'show_participant_test'
+        username: 'show_participant_test',
       });
 
     testUser = loginResponse.body.user;
@@ -98,9 +98,9 @@ describe('Show Module Integration Tests', () => {
         expect.arrayContaining([
           expect.objectContaining({
             field: 'showId',
-            message: expect.stringContaining('positive integer')
-          })
-        ])
+            message: expect.stringContaining('positive integer'),
+          }),
+        ]),
       );
     });
 
@@ -178,7 +178,7 @@ describe('Show Module Integration Tests', () => {
     const validCompletionData = {
       stageId: 1,
       timeSpent: 120,
-      score: 85
+      score: 85,
     };
 
     it('should return 401 without authentication', async () => {

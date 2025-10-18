@@ -11,7 +11,7 @@ async function checkUserBrands(userId) {
 
     // Find user
     const user = await User.findByPk(userId, {
-      attributes: ['id', 'username', 'telegramId']
+      attributes: ['id', 'username', 'telegramId'],
     });
 
     if (!user) {
@@ -26,8 +26,8 @@ async function checkUserBrands(userId) {
       where: { userId },
       include: [{
         model: Brand,
-        attributes: ['id', 'name', 'creatorId', 'logo']
-      }]
+        attributes: ['id', 'name', 'creatorId', 'logo'],
+      }],
     });
 
     if (memberships.length === 0) {
@@ -51,7 +51,7 @@ async function checkUserBrands(userId) {
     // Show all brands for reference
     const allBrands = await Brand.findAll({
       attributes: ['id', 'name', 'creatorId'],
-      limit: 10
+      limit: 10,
     });
 
     console.log('📊 Доступные бренды в системе (первые 10):');

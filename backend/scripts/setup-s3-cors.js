@@ -29,14 +29,14 @@ const corsConfiguration = {
       AllowedOrigins: [
         'https://asdajfjasdasldal.ru',
         'https://www.asdajfjasdasldal.ru',
-        'http://localhost:5173'
+        'http://localhost:5173',
       ],
       AllowedMethods: ['GET', 'HEAD'],
       AllowedHeaders: ['*'],
       ExposeHeaders: ['ETag', 'x-amz-request-id'],
-      MaxAgeSeconds: 3600
-    }
-  ]
+      MaxAgeSeconds: 3600,
+    },
+  ],
 };
 
 async function setupCORS() {
@@ -49,7 +49,7 @@ async function setupCORS() {
     // Apply CORS configuration
     const putCommand = new PutBucketCorsCommand({
       Bucket: bucketName,
-      CORSConfiguration: corsConfiguration
+      CORSConfiguration: corsConfiguration,
     });
 
     await s3Client.send(putCommand);
@@ -59,7 +59,7 @@ async function setupCORS() {
     // Verify CORS configuration
     console.log('🔍 Verifying CORS configuration...');
     const getCommand = new GetBucketCorsCommand({
-      Bucket: bucketName
+      Bucket: bucketName,
     });
 
     const response = await s3Client.send(getCommand);

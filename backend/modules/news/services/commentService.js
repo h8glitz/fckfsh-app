@@ -17,12 +17,12 @@ class CommentService {
         {
           model: User,
           as: 'author',
-          attributes: ['id', 'username', 'telegramId']
-        }
+          attributes: ['id', 'username', 'telegramId'],
+        },
       ],
       order: [['createdAt', 'ASC']],
       limit,
-      offset
+      offset,
     });
   }
 
@@ -33,7 +33,7 @@ class CommentService {
     return await Comment.create({
       newsId,
       userId,
-      text
+      text,
     });
   }
 
@@ -44,8 +44,8 @@ class CommentService {
     return await Comment.destroy({
       where: {
         id: commentId,
-        userId // Only author can delete their comment
-      }
+        userId, // Only author can delete their comment
+      },
     });
   }
 
@@ -54,7 +54,7 @@ class CommentService {
    */
   static async deleteCommentAdmin(commentId) {
     return await Comment.destroy({
-      where: { id: commentId }
+      where: { id: commentId },
     });
   }
 }

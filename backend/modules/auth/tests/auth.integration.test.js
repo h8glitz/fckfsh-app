@@ -23,7 +23,7 @@ describe('Auth Module Integration Tests', () => {
           username: 'testuser',
           firstName: 'Test',
           photoUrl: 'https://example.com/avatar.jpg',
-          languageCode: 'en'
+          languageCode: 'en',
         });
       
       expect(response.status).toBe(200);
@@ -39,7 +39,7 @@ describe('Auth Module Integration Tests', () => {
         .post('/api/auth/telegram-login')
         .send({
           telegramId: '123456789',
-          username: 'testuser'
+          username: 'testuser',
         });
       
       // Second login
@@ -47,7 +47,7 @@ describe('Auth Module Integration Tests', () => {
         .post('/api/auth/telegram-login')
         .send({
           telegramId: '123456789',
-          username: 'testuser_updated'
+          username: 'testuser_updated',
         });
       
       expect(response.status).toBe(200);
@@ -59,7 +59,7 @@ describe('Auth Module Integration Tests', () => {
       const referrer = await User.create({
         telegramId: '987654321',
         username: 'referrer',
-        referralCode: 'TESTREF123'
+        referralCode: 'TESTREF123',
       });
       
       // Create new user with referral code
@@ -68,14 +68,14 @@ describe('Auth Module Integration Tests', () => {
         .send({
           telegramId: '123456789',
           username: 'newuser',
-          referralCode: 'TESTREF123'
+          referralCode: 'TESTREF123',
         });
       
       expect(response.status).toBe(200);
       
       // Check referral was created
       const referral = await Referral.findOne({
-        where: { referredUserId: response.body.user.id }
+        where: { referredUserId: response.body.user.id },
       });
       
       expect(referral).toBeTruthy();
@@ -86,7 +86,7 @@ describe('Auth Module Integration Tests', () => {
       const response = await request(app)
         .post('/api/auth/telegram-login')
         .send({
-          username: 'testuser'
+          username: 'testuser',
         });
       
       expect(response.status).toBe(400);
@@ -98,7 +98,7 @@ describe('Auth Module Integration Tests', () => {
     beforeAll(async () => {
       await User.create({
         telegramId: '111222333',
-        username: 'existinguser'
+        username: 'existinguser',
       });
     });
     
@@ -135,7 +135,7 @@ describe('Auth Module Integration Tests', () => {
         telegramId: '555666777',
         username: 'profiletest',
         coins: 1000,
-        level: 5
+        level: 5,
       });
       
       const authService = require('../services/authService');
@@ -203,19 +203,19 @@ describe('Auth Module Integration Tests', () => {
       testUser = await User.create({
         telegramId: '111000111',
         username: 'friendstest',
-        referralCode: 'FRIENDS123'
+        referralCode: 'FRIENDS123',
       });
       
       referredUser = await User.create({
         telegramId: '222000222',
         username: 'referreduser',
-        referredBy: testUser.id
+        referredBy: testUser.id,
       });
       
       await Referral.create({
         referrerId: testUser.id,
         referredUserId: referredUser.id,
-        status: 'active'
+        status: 'active',
       });
       
       const authService = require('../services/authService');

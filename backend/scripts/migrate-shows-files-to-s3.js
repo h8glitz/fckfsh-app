@@ -100,7 +100,7 @@ async function main() {
     
     // Filter only images
     const imageFiles = allFiles.filter(f => 
-      /\.(jpg|jpeg|png|webp|svg)$/i.test(f.name)
+      /\.(jpg|jpeg|png|webp|svg)$/i.test(f.name),
     );
 
     console.log(colors.success(`  ✓ Found ${imageFiles.length} image files\n`));
@@ -118,7 +118,7 @@ async function main() {
     const brandIcons = imageFiles.filter(f => f.relativePath.includes('brand_icons'));
     const otherIcons = imageFiles.filter(f => 
       !f.relativePath.includes('background') && 
-      !f.relativePath.includes('brand_icons')
+      !f.relativePath.includes('brand_icons'),
     );
 
     // Upload backgrounds
@@ -130,8 +130,8 @@ async function main() {
           const existing = await File.findOne({
             where: { 
               originalName: file.name,
-              category: 'show_backgrounds'
-            }
+              category: 'show_backgrounds',
+            },
           });
 
           if (existing) {
@@ -156,8 +156,8 @@ async function main() {
           const existing = await File.findOne({
             where: { 
               originalName: file.name,
-              category: 'show_brand_icons'
-            }
+              category: 'show_brand_icons',
+            },
           });
 
           if (existing) {
@@ -182,8 +182,8 @@ async function main() {
           const existing = await File.findOne({
             where: { 
               originalName: file.name,
-              category: 'show_ui_icons'
-            }
+              category: 'show_ui_icons',
+            },
           });
 
           if (existing) {

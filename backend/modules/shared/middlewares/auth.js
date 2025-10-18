@@ -21,7 +21,7 @@ const authenticateToken = async (req, res, next) => {
     logger.info('Token decoded successfully. User ID:', decoded.id);
 
     const user = await User.findByPk(decoded.id, {
-      attributes: { exclude: ['password'] }
+      attributes: { exclude: ['password'] },
     });
 
     if (!user) {
@@ -59,6 +59,6 @@ const requireAdmin = (req, res, next) => {
 
 module.exports = {
   authenticateToken,
-  requireAdmin
+  requireAdmin,
 }; 
 

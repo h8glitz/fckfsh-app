@@ -15,15 +15,15 @@ const NewsLike = sequelize.define('NewsLike', {
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 }, {
   timestamps: false, // Отключаем автоматическое добавление createdAt и updatedAt
   indexes: [
     {
       // Создаем индекс для более быстрого поиска лайков пользователя
-      fields: ['userId']
-    }
-  ]
+      fields: ['userId'],
+    },
+  ],
 });
 
 module.exports = NewsLike; 

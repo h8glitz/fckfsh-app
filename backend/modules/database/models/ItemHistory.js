@@ -38,7 +38,7 @@ const ItemHistory = sequelize.define('ItemHistory', {
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-  }
+  },
 });
 
 module.exports = ItemHistory; 

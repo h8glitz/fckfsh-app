@@ -7,7 +7,7 @@ const {
   startShow,
   getParticipation,
   completeStage,
-  abandonShow
+  abandonShow,
 } = require('../controllers/showController');
 const {
   validateStartShow,
@@ -28,7 +28,7 @@ router.post('/:showId/start',
   authMiddleware, 
   validateStartShow, 
   handleValidationErrors, 
-  startShow
+  startShow,
 );
 
 // Получить информацию о текущем участии
@@ -36,7 +36,7 @@ router.get('/participation/:participationId',
   authMiddleware, 
   validateParticipationId, 
   handleValidationErrors, 
-  getParticipation
+  getParticipation,
 );
 
 // Завершить этап
@@ -44,7 +44,7 @@ router.post('/participation/:participationId/complete',
   authMiddleware, 
   validateCompleteStage, 
   handleValidationErrors, 
-  completeStage
+  completeStage,
 );
 
 // Покинуть показ
@@ -52,7 +52,7 @@ router.post('/participation/:participationId/abandon',
   authMiddleware, 
   validateAbandonShow, 
   handleValidationErrors, 
-  abandonShow
+  abandonShow,
 );
 
 module.exports = router;

@@ -17,7 +17,7 @@ class TransactionService {
       type,
       details,
       status: 'completed',
-      createdAt: new Date()
+      createdAt: new Date(),
     });
   }
 
@@ -28,7 +28,7 @@ class TransactionService {
     return await Transaction.findAll({
       where: { userId },
       order: [['createdAt', 'DESC']],
-      limit
+      limit,
     });
   }
 

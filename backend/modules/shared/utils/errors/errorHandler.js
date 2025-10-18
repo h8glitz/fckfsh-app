@@ -10,7 +10,7 @@ const errorHandler = (err, req, res, next) => {
   if (err instanceof BrandError) {
     return res.status(err.statusCode).json({
       message: err.message,
-      error: process.env.NODE_ENV === 'development' ? err.stack : undefined
+      error: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     });
   }
 
@@ -18,7 +18,7 @@ const errorHandler = (err, req, res, next) => {
   if (err.name === 'SequelizeValidationError') {
     return res.status(400).json({
       message: 'Ошибка валидации данных',
-      errors: err.errors.map(e => e.message)
+      errors: err.errors.map(e => e.message),
     });
   }
 
@@ -26,14 +26,14 @@ const errorHandler = (err, req, res, next) => {
   if (err.name === 'SequelizeUniqueConstraintError') {
     return res.status(400).json({
       message: 'Запись с такими данными уже существует',
-      field: err.fields
+      field: err.fields,
     });
   }
 
   // Handle Sequelize foreign key constraint errors
   if (err.name === 'SequelizeForeignKeyConstraintError') {
     return res.status(400).json({
-      message: 'Невозможно выполнить операцию из-за связанных данных'
+      message: 'Невозможно выполнить операцию из-за связанных данных',
     });
   }
 
@@ -43,7 +43,7 @@ const errorHandler = (err, req, res, next) => {
   // Default error response
   res.status(500).json({
     message: 'Внутренняя ошибка сервера',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
   });
 };
 

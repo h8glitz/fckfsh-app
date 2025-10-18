@@ -29,7 +29,7 @@ const uploadLimiter = rateLimit({
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 50 * 1024 * 1024 // 50MB
+    fileSize: 50 * 1024 * 1024, // 50MB
   },
   fileFilter: (req, file, cb) => {
     const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'model/gltf-binary'];
@@ -38,7 +38,7 @@ const upload = multer({
     } else {
       cb(new Error('Invalid file type. Allowed: JPG, PNG, WEBP, GLB'), false);
     }
-  }
+  },
 });
 
 // ============================================================
@@ -49,7 +49,7 @@ const upload = multer({
 router.get('/system/:filename', 
   validateSystemFilename, 
   handleValidationErrors, 
-  fileController.getSystemFile
+  fileController.getSystemFile,
 );
 
 // File upload (authenticated users only) - with rate limiting and validation
@@ -59,7 +59,7 @@ router.post('/upload',
   upload.single('file'), 
   validateFileUpload, 
   handleValidationErrors, 
-  fileController.uploadFile
+  fileController.uploadFile,
 );
 
 // Get pre-signed URL for single file (authenticated users only)
@@ -67,7 +67,7 @@ router.post('/presigned-url',
   authMiddleware, 
   validatePresignedUrl, 
   handleValidationErrors, 
-  fileController.getPresignedUrl
+  fileController.getPresignedUrl,
 );
 
 // Get pre-signed URLs for multiple files (authenticated users only)
@@ -75,7 +75,7 @@ router.post('/presigned-urls',
   authMiddleware, 
   validatePresignedUrls, 
   handleValidationErrors, 
-  fileController.getPresignedUrls
+  fileController.getPresignedUrls,
 );
 
 // Get file by ID (authenticated users only)
@@ -83,13 +83,13 @@ router.get('/:id',
   authMiddleware, 
   validateFileId, 
   handleValidationErrors, 
-  fileController.getFileById
+  fileController.getFileById,
 );
 
 // List files with filters (authenticated users only)
 router.get('/', 
   authMiddleware, 
-  fileController.listFiles
+  fileController.listFiles,
 );
 
 module.exports = router;

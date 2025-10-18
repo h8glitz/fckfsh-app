@@ -18,7 +18,7 @@ class TradeService {
       const trade = await Trade.create({
         senderId,
         receiverId,
-        status: 'pending'
+        status: 'pending',
       }, { transaction: t });
 
       // Add sender items
@@ -26,7 +26,7 @@ class TradeService {
         const senderTradeItems = senderItems.map(itemId => ({
           tradeId: trade.id,
           userItemId: itemId,
-          fromUserId: senderId
+          fromUserId: senderId,
         }));
         await TradeItem.bulkCreate(senderTradeItems, { transaction: t });
       }
@@ -36,7 +36,7 @@ class TradeService {
         const receiverTradeItems = receiverItems.map(itemId => ({
           tradeId: trade.id,
           userItemId: itemId,
-          fromUserId: receiverId
+          fromUserId: receiverId,
         }));
         await TradeItem.bulkCreate(receiverTradeItems, { transaction: t });
       }
@@ -61,10 +61,10 @@ class TradeService {
           {
             model: TradeItem,
             as: 'items',
-            include: [{ model: UserItem, as: 'userItem' }]
-          }
+            include: [{ model: UserItem, as: 'userItem' }],
+          },
         ],
-        transaction: t
+        transaction: t,
       });
 
       if (!trade) {
@@ -85,7 +85,7 @@ class TradeService {
         
         await UserItem.update(
           { userId: newOwnerId },
-          { where: { id: tradeItem.userItemId }, transaction: t }
+          { where: { id: tradeItem.userItemId }, transaction: t },
         );
 
         // Log item history
@@ -97,8 +97,8 @@ class TradeService {
           source: 'trade',
           details: {
             tradeId: trade.id,
-            toUserId: newOwnerId
-          }
+            toUserId: newOwnerId,
+          },
         }, { transaction: t });
       }
 
@@ -164,8 +164,8 @@ class TradeService {
     const where = {
       [Op.or]: [
         { senderId: userId },
-        { receiverId: userId }
-      ]
+        { receiverId: userId },
+      ],
     };
 
     if (status) {
@@ -182,12 +182,12 @@ class TradeService {
             {
               model: UserItem,
               as: 'userItem',
-              include: [{ model: Item, as: 'item' }]
-            }
-          ]
-        }
+              include: [{ model: Item, as: 'item' }],
+            },
+          ],
+        },
       ],
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
   }
 
@@ -204,11 +204,11 @@ class TradeService {
             {
               model: UserItem,
               as: 'userItem',
-              include: [{ model: Item, as: 'item' }]
-            }
-          ]
-        }
-      ]
+              include: [{ model: Item, as: 'item' }],
+            },
+          ],
+        },
+      ],
     });
   }
 }

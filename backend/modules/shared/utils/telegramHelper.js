@@ -19,7 +19,7 @@ const isUserSubscribedToChannel = async (telegramId) => {
           chat_id: `@${TELEGRAM_CHANNEL_USERNAME}`,
           user_id: telegramId,
         },
-      }
+      },
     );
 
     const status = response.data.result.status;

@@ -7,7 +7,7 @@ const BRAND_ROLES = {
   MANAGER: 'менеджер',
   CREATIVE_DIRECTOR: 'креативный директор',
   LEADER: 'руководитель',
-  ADMIN: 'admin'
+  ADMIN: 'admin',
 };
 
 // Валидные роли (массив для проверки)
@@ -20,7 +20,7 @@ const ADMIN_ROLES = [BRAND_ROLES.LEADER, BRAND_ROLES.ADMIN];
 const BRAND_STAT_TYPES = {
   REPUTATION: 'reputation',
   PROFITABILITY: 'profitability',
-  INNOVATION: 'innovation'
+  INNOVATION: 'innovation',
 };
 
 // Валидные типы статистик
@@ -31,13 +31,13 @@ const INVITE_STATUS = {
   PENDING: 'pending',
   ACCEPTED: 'accepted',
   REJECTED: 'rejected',
-  EXPIRED: 'expired'
+  EXPIRED: 'expired',
 };
 
 // Константы для расчета уровня бренда
 const BRAND_LEVEL_CONSTANTS = {
   STATS_PER_LEVEL: 30,
-  BASE_LEVEL: 1
+  BASE_LEVEL: 1,
 };
 
 // Время действия приглашений (в миллисекундах)
@@ -47,7 +47,7 @@ const INVITE_EXPIRATION_TIME = 7 * 24 * 60 * 60 * 1000; // 7 дней
 const FILE_PATHS = {
   DEFAULT_LOGO: '/logos/default.png',
   UPLOADS_PREFIX: '/uploads/',
-  LOGOS_DIR: '/uploads/logos/'
+  LOGOS_DIR: '/uploads/logos/',
 };
 
 // Сообщения об ошибках
@@ -102,7 +102,7 @@ const ERROR_MESSAGES = {
   
   // Ошибки валидации
   INVALID_ROLE: 'Необходимо указать корректную роль',
-  INVALID_REFERRAL_CODE: 'Некорректный реферальный код'
+  INVALID_REFERRAL_CODE: 'Некорректный реферальный код',
 };
 
 // Сообщения об успехе
@@ -120,7 +120,7 @@ const SUCCESS_MESSAGES = {
   REQUEST_SENT: 'Заявка на вступление успешно отправлена',
   LEFT_BRAND: 'Вы успешно покинули бренд',
   JOINED_BRAND: 'Вы успешно присоединились к бренду',
-  STAT_IMPROVED: 'Характеристика успешно улучшена'
+  STAT_IMPROVED: 'Характеристика успешно улучшена',
 };
 
 module.exports = {
@@ -134,5 +134,5 @@ module.exports = {
   INVITE_EXPIRATION_TIME,
   FILE_PATHS,
   ERROR_MESSAGES,
-  SUCCESS_MESSAGES
+  SUCCESS_MESSAGES,
 };

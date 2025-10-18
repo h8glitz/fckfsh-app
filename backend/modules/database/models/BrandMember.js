@@ -22,7 +22,7 @@ const BrandMember = sequelize.define('BrandMember', {
       'дизайнер', 
       'менеджер', 
       'admin', 
-      'member'
+      'member',
     ),
     defaultValue: 'member',
   },
@@ -33,7 +33,7 @@ const BrandMember = sequelize.define('BrandMember', {
   contribution: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
-  }
+  },
 });
 
 module.exports = BrandMember; 

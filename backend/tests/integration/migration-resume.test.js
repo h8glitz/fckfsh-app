@@ -54,7 +54,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
         totalFiles: 10,
         migratedFiles: 5,
         failedFiles: 0,
-        skippedFiles: 0
+        skippedFiles: 0,
       });
 
       testBatchId = testCheckpoint.batchId;
@@ -80,7 +80,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
         migratedAt: new Date(),
         s3Verified: true,
         ownerType: 'user',
-        ownerId: 1
+        ownerId: 1,
       });
 
       // TODO: Run migration, verify this file is skipped
@@ -124,7 +124,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
         totalFiles: 70,
         migratedFiles: 20,
         failedFiles: 0,
-        skippedFiles: 0
+        skippedFiles: 0,
       });
 
       testBatchId = checkpoint.batchId;
@@ -154,7 +154,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
         totalFiles: totalFiles,
         migratedFiles: interruptAt,
         failedFiles: 0,
-        skippedFiles: 0
+        skippedFiles: 0,
       });
 
       testBatchId = checkpoint.batchId;
@@ -195,7 +195,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
           migratedAt: new Date(),
           s3Verified: true,
           ownerType: 'user',
-          ownerId: 1
+          ownerId: 1,
         });
         testFiles.push(file);
       }
@@ -228,7 +228,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
         migratedFiles: 35,
         failedFiles: 0,
         skippedFiles: 0,
-        status: 'in_progress'
+        status: 'in_progress',
       });
 
       testBatchId = checkpoint.batchId;

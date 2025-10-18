@@ -23,14 +23,14 @@ function startBot() {
     const chatId = ctx.chat.id;
     const refCode = ctx.payload; // Получаем реферальный код из payload
 
-    const welcomeMessage = "Добро пожаловать в FCKFSH! Откройте Mini App, чтобы начать.";
+    const welcomeMessage = 'Добро пожаловать в FCKFSH! Откройте Mini App, чтобы начать.';
 
     const options = {
       reply_markup: {
         inline_keyboard: [
-          [{ text: 'Запустить Mini App', web_app: { url: refCode ? `${webAppUrl}?startapp=ref_${refCode}` : webAppUrl } }]
-        ]
-      }
+          [{ text: 'Запустить Mini App', web_app: { url: refCode ? `${webAppUrl}?startapp=ref_${refCode}` : webAppUrl } }],
+        ],
+      },
     };
 
     ctx.reply(welcomeMessage, options);
@@ -61,8 +61,8 @@ function startBot() {
           const webhookData = {
             message: {
               successful_payment: payment,
-              from: { id: userTelegramId }
-            }
+              from: { id: userTelegramId },
+            },
           };
           
           const apiUrl = process.env.API_URL || 'http://localhost:5000';
@@ -79,7 +79,7 @@ function startBot() {
               s6: 500,
               s7: 700,
               s8: 1000,
-              s9: 3000
+              s9: 3000,
             };
             
             const sapphires = packages[packageType] || 0;
@@ -95,7 +95,7 @@ function startBot() {
         // Обработка старых платежей (для совместимости)
         const userId = parseInt(payloadParts[2]);
         logger.info('Извлечен ID пользователя из payload (старый формат):', userId);
-        ctx.reply(`Спасибо за покупку! Вы успешно приобрели донат-монеты.`);
+        ctx.reply('Спасибо за покупку! Вы успешно приобрели донат-монеты.');
       } else {
         logger.error('Некорректный формат payload:', payment.invoice_payload);
       }
@@ -153,7 +153,7 @@ async function createInvoiceLink(title, description, payload, prices) {
   
   try {
     logger.info('Создаем инвойс-ссылку с параметрами:', {
-      title, description, payload, prices
+      title, description, payload, prices,
     });
     
     // Используем прямой запрос к Bot API для создания инвойс-ссылки
@@ -161,9 +161,9 @@ async function createInvoiceLink(title, description, payload, prices) {
       title,
       description,
       payload,
-      provider_token: "", // Для Stars используем пустую строку
-      currency: "XTR",    // XTR - валюта для Telegram Stars
-      prices: prices
+      provider_token: '', // Для Stars используем пустую строку
+      currency: 'XTR',    // XTR - валюта для Telegram Stars
+      prices: prices,
     });
     
     if (response.data && response.data.ok && response.data.result) {
@@ -213,7 +213,7 @@ async function createInvoice(chatId, title, description, payload, prices) {
     
     return {
       invoiceUrl,
-      messageId: response.message_id
+      messageId: response.message_id,
     };
   } catch (error) {
     logger.error('Ошибка создания инвойса:', error);
@@ -225,6 +225,6 @@ module.exports = {
   startBot,
   createInvoice,
   createInvoiceLink,
-  getBot: () => bot
+  getBot: () => bot,
 };
 

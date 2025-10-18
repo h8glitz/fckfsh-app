@@ -73,7 +73,7 @@ class MigrationService {
       migratedFiles: 0,
       failedFiles: 0,
       skippedFiles: 0,
-      lastFileIndex: -1
+      lastFileIndex: -1,
     });
 
     logger.info(`[Migration] Created batch ${batchId} with ${localFiles.length} files`);
@@ -85,7 +85,7 @@ class MigrationService {
       batchId,
       status: 'started',
       message: 'Migration started. Monitor progress at /api/admin/migration/status',
-      totalFiles: localFiles.length
+      totalFiles: localFiles.length,
     };
   }
 
@@ -105,7 +105,7 @@ class MigrationService {
     const resumeFrom = {
       fileIndex: checkpoint.lastFileIndex,
       fileName: checkpoint.lastFileName,
-      migratedFiles: checkpoint.migratedFiles
+      migratedFiles: checkpoint.migratedFiles,
     };
 
     logger.info(`[Migration] Resuming from file index ${resumeFrom.fileIndex}`);
@@ -118,7 +118,7 @@ class MigrationService {
       status: 'resumed',
       message: `Migration resumed from file index ${resumeFrom.fileIndex}`,
       totalFiles: localFiles.length,
-      resumeFrom
+      resumeFrom,
     };
   }
 
@@ -143,8 +143,8 @@ class MigrationService {
       checkpoint: {
         fileIndex: activeCheckpoint.lastFileIndex,
         fileName: activeCheckpoint.lastFileName,
-        timestamp: activeCheckpoint.timestamp
-      }
+        timestamp: activeCheckpoint.timestamp,
+      },
     };
   }
 
@@ -162,7 +162,7 @@ class MigrationService {
         migratedFiles: 0,
         failedFiles: 0,
         skippedFiles: 0,
-        progressPercent: 0
+        progressPercent: 0,
       };
     }
 
@@ -180,13 +180,13 @@ class MigrationService {
       lastCheckpoint: {
         fileIndex: checkpoint.lastFileIndex,
         fileName: checkpoint.lastFileName,
-        timestamp: checkpoint.timestamp
+        timestamp: checkpoint.timestamp,
       },
       startedAt: checkpoint.createdAt || checkpoint.timestamp,
       completedAt: checkpoint.status === 'completed' ? checkpoint.timestamp : null,
       estimatedTimeRemaining,
       lastError: checkpoint.lastError,
-      errorCount: checkpoint.errorCount
+      errorCount: checkpoint.errorCount,
     };
   }
 
@@ -200,8 +200,8 @@ class MigrationService {
     const failedFiles = await File.findAll({
       where: {
         migratedAt: null,
-        s3Key: null
-      }
+        s3Key: null,
+      },
     });
 
     if (failedFiles.length === 0) {
@@ -216,7 +216,7 @@ class MigrationService {
       status: 'in_progress',
       totalFiles: failedFiles.length,
       migratedFiles: 0,
-      failedFiles: 0
+      failedFiles: 0,
     });
 
     // TODO: Implement retry logic
@@ -224,7 +224,7 @@ class MigrationService {
     return {
       batchId: retryBatchId,
       failedCount: failedFiles.length,
-      message: `Retrying ${failedFiles.length} failed files`
+      message: `Retrying ${failedFiles.length} failed files`,
     };
   }
 
@@ -271,7 +271,7 @@ class MigrationService {
           relativePath: path.relative(this.uploadsDir, fullPath),
           name: entry.name,
           category,
-          size: stats.size
+          size: stats.size,
         });
       }
     }
@@ -294,7 +294,7 @@ class MigrationService {
       try {
         // Check if already migrated
         const existingFile = await File.findOne({
-          where: { localPath: file.relativePath }
+          where: { localPath: file.relativePath },
         });
 
         if (existingFile && existingFile.isMigrated()) {
@@ -314,7 +314,7 @@ class MigrationService {
         const result = await s3StorageService.upload(buffer, {
           category: this.normalizeCategory(file.category),
           fileName: file.name,
-          mimeType
+          mimeType,
         });
 
         // Verify checksum
@@ -340,7 +340,7 @@ class MigrationService {
             migratedAt: new Date(),
             s3Verified: verified,
             ownerType: 'user', // TODO: Determine actual owner
-            ownerId: 1 // TODO: Determine actual owner ID
+            ownerId: 1, // TODO: Determine actual owner ID
           });
         }
 
@@ -391,7 +391,7 @@ class MigrationService {
       'avatars': 'avatars',
       'logos': 'logos',
       'news': 'news',
-      'items': 'item_models' // Assume items are models by default
+      'items': 'item_models', // Assume items are models by default
     };
     return mapping[category] || category;
   }
@@ -408,7 +408,7 @@ class MigrationService {
       '.jpeg': 'image/jpeg',
       '.png': 'image/png',
       '.webp': 'image/webp',
-      '.glb': 'model/gltf-binary'
+      '.glb': 'model/gltf-binary',
     };
     return mimeTypes[ext] || 'application/octet-stream';
   }

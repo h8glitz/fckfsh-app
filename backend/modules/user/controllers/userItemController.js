@@ -35,42 +35,42 @@ async function formatItemWithUrls(item) {
 
 // Получение инвентаря пользователя по токену
 exports.getUserInventory = async (req, res) => {
-   try {
-     const userId = req.user.id;
-     const { type, rarity, equipped } = req.query;
-     const where = { userId };
-     if (equipped !== undefined) where.isEquipped = equipped === 'true';
-     const itemWhere = {};
-     if (type) itemWhere.type = type;
-     if (rarity) itemWhere.rarity = rarity;
-     const userItems = await UserItem.findAll({
-       where,
-       include: [{ 
-         model: Item, 
-         where: Object.keys(itemWhere).length > 0 ? itemWhere : undefined, 
-         required: true,
-         include: [
-           { model: File, as: 'modelFile', required: false },
-           { model: File, as: 'imageFile', required: false }
-         ]
-       }],
-       order: [['isEquipped', 'DESC'], [Item, 'rarity', 'DESC'], [Item, 'name', 'ASC']]
-     });
+  try {
+    const userId = req.user.id;
+    const { type, rarity, equipped } = req.query;
+    const where = { userId };
+    if (equipped !== undefined) where.isEquipped = equipped === 'true';
+    const itemWhere = {};
+    if (type) itemWhere.type = type;
+    if (rarity) itemWhere.rarity = rarity;
+    const userItems = await UserItem.findAll({
+      where,
+      include: [{ 
+        model: Item, 
+        where: Object.keys(itemWhere).length > 0 ? itemWhere : undefined, 
+        required: true,
+        include: [
+          { model: File, as: 'modelFile', required: false },
+          { model: File, as: 'imageFile', required: false },
+        ],
+      }],
+      order: [['isEquipped', 'DESC'], [Item, 'rarity', 'DESC'], [Item, 'name', 'ASC']],
+    });
      
-     // Format items with pre-signed URLs
-     const formattedUserItems = await Promise.all(userItems.map(async (userItem) => {
-       const userItemData = userItem.toJSON();
-       if (userItem.Item) {
-         userItemData.Item = await formatItemWithUrls(userItem.Item);
-       }
-       return userItemData;
-     }));
+    // Format items with pre-signed URLs
+    const formattedUserItems = await Promise.all(userItems.map(async (userItem) => {
+      const userItemData = userItem.toJSON();
+      if (userItem.Item) {
+        userItemData.Item = await formatItemWithUrls(userItem.Item);
+      }
+      return userItemData;
+    }));
      
-     res.status(200).json(formattedUserItems);
-   } catch (error) {
-     logger.error('Ошибка при получении инвентаря:', error);
-     res.status(500).json({ message: 'Ошибка сервера при получении инвентаря' });
-   }
+    res.status(200).json(formattedUserItems);
+  } catch (error) {
+    logger.error('Ошибка при получении инвентаря:', error);
+    res.status(500).json({ message: 'Ошибка сервера при получении инвентаря' });
+  }
 };
 
 // Получение инвентаря указанного пользователя
@@ -94,15 +94,15 @@ exports.getUserInventoryByUser = async (req, res) => {
           required: true,
           include: [
             { model: File, as: 'modelFile', required: false },
-            { model: File, as: 'imageFile', required: false }
-          ]
-        }
+            { model: File, as: 'imageFile', required: false },
+          ],
+        },
       ],
       order: [
         ['isEquipped', 'DESC'],
         [Item, 'rarity', 'DESC'],
-        [Item, 'name', 'ASC']
-      ]
+        [Item, 'name', 'ASC'],
+      ],
     });
     
     // Format items with pre-signed URLs
@@ -135,9 +135,9 @@ exports.toggleEquipItem = async (req, res) => {
         model: Item,
         include: [
           { model: File, as: 'modelFile', required: false },
-          { model: File, as: 'imageFile', required: false }
-        ]
-      }]
+          { model: File, as: 'imageFile', required: false },
+        ],
+      }],
     });
     
     if (!userItem) {
@@ -163,30 +163,30 @@ exports.toggleEquipItem = async (req, res) => {
       try {
         // Снятие предметов в том же слоте
         if (slot !== 'full') {
-                  // Для обычных слотов снимаем только предметы в том же слоте
-                  const equippedItemsInSlot = await UserItem.findAll({
-                    where: {
-                      userId,
-                      isEquipped: true
-                    },
-                    include: [{ model: Item, where: { slot } }],
-                    transaction: t
-                  });
-                  for (const ui of equippedItemsInSlot) {
-                    ui.isEquipped = false;
-                    await ui.save({ transaction: t });
-                  }
-                } else {
+          // Для обычных слотов снимаем только предметы в том же слоте
+          const equippedItemsInSlot = await UserItem.findAll({
+            where: {
+              userId,
+              isEquipped: true,
+            },
+            include: [{ model: Item, where: { slot } }],
+            transaction: t,
+          });
+          for (const ui of equippedItemsInSlot) {
+            ui.isEquipped = false;
+            await ui.save({ transaction: t });
+          }
+        } else {
           // Для "полных" предметов снимаем все остальные предметы
           await UserItem.update(
             { isEquipped: false },
             { 
               where: { 
                 userId,
-                isEquipped: true
+                isEquipped: true,
               },
-              transaction: t
-            }
+              transaction: t,
+            },
           );
         }
         
@@ -200,7 +200,7 @@ exports.toggleEquipItem = async (req, res) => {
           userId,
           action: 'equip',
           quantity: 1,
-          details: `Экипирован предмет ${userItem.Item.name} в слот ${slot}`
+          details: `Экипирован предмет ${userItem.Item.name} в слот ${slot}`,
         }, { transaction: t });
         
         await t.commit();
@@ -224,7 +224,7 @@ exports.toggleEquipItem = async (req, res) => {
         userId,
         action: 'unequip',
         quantity: 1,
-        details: `Снят предмет ${userItem.Item.name} из слота ${slot}`
+        details: `Снят предмет ${userItem.Item.name} из слота ${slot}`,
       });
     }
     
@@ -236,7 +236,7 @@ exports.toggleEquipItem = async (req, res) => {
     
     res.status(200).json({
       message: equip ? 'Предмет успешно экипирован' : 'Предмет снят',
-      userItem: userItemData
+      userItem: userItemData,
     });
   } catch (error) {
     logger.error('Ошибка при изменении статуса экипировки предмета:', error);
@@ -253,15 +253,15 @@ exports.getCurrentUserEquippedItems = async (req, res) => {
     const equippedItems = await UserItem.findAll({
       where: {
         userId,
-        isEquipped: true
+        isEquipped: true,
       },
       include: [{
         model: Item,
         include: [
           { model: File, as: 'modelFile', required: false },
-          { model: File, as: 'imageFile', required: false }
-        ]
-      }]
+          { model: File, as: 'imageFile', required: false },
+        ],
+      }],
     });
     
     // Группировка по слотам
@@ -285,7 +285,7 @@ exports.getCurrentUserEquippedItems = async (req, res) => {
         model3d: formattedItem.modelUrl,  // Pre-signed URL из S3
         rarity: item.rarity,
         type: item.type,
-        slot: item.slot
+        slot: item.slot,
       });
     }
     
@@ -293,7 +293,7 @@ exports.getCurrentUserEquippedItems = async (req, res) => {
       userId,
       username: req.user.username,
       avatar: req.user.avatar,
-      equippedItems: itemsBySlot
+      equippedItems: itemsBySlot,
     });
   } catch (error) {
     logger.error('Ошибка при получении экипированных предметов текущего пользователя:', error);
@@ -316,15 +316,15 @@ exports.getUserEquippedItems = async (req, res) => {
     const equippedItems = await UserItem.findAll({
       where: {
         userId,
-        isEquipped: true
+        isEquipped: true,
       },
       include: [{
         model: Item,
         include: [
           { model: File, as: 'modelFile' },
-          { model: File, as: 'imageFile' }
-        ]
-      }]
+          { model: File, as: 'imageFile' },
+        ],
+      }],
     });
     
     // Группировка по слотам
@@ -348,7 +348,7 @@ exports.getUserEquippedItems = async (req, res) => {
         model3d: formattedItem.modelUrl,  // Pre-signed URL из S3
         rarity: item.rarity,
         type: item.type,
-        slot: item.slot
+        slot: item.slot,
       });
     }
     
@@ -356,7 +356,7 @@ exports.getUserEquippedItems = async (req, res) => {
       userId,
       username: user.username,
       avatar: user.avatar,
-      equippedItems: itemsBySlot
+      equippedItems: itemsBySlot,
     });
   } catch (error) {
     logger.error('Ошибка при получении экипированных предметов:', error);
@@ -374,7 +374,7 @@ exports.discardItem = async (req, res) => {
     // Проверка существования предмета у пользователя
     const userItem = await UserItem.findOne({
       where: { id: userItemId, userId },
-      include: [Item]
+      include: [Item],
     });
     
     if (!userItem) {
@@ -409,7 +409,7 @@ exports.discardItem = async (req, res) => {
         userId,
         action: 'discard',
         quantity,
-        details: `Выброшен предмет ${userItem.Item.name} (количество: ${quantity})`
+        details: `Выброшен предмет ${userItem.Item.name} (количество: ${quantity})`,
       }, { transaction: t });
       
       await t.commit();
@@ -417,7 +417,7 @@ exports.discardItem = async (req, res) => {
       res.status(200).json({
         message: 'Предмет успешно выброшен',
         quantity,
-        remaining: userItem.quantity - quantity
+        remaining: userItem.quantity - quantity,
       });
     } catch (error) {
       await t.rollback();
@@ -445,7 +445,7 @@ exports.transferItemToUser = async (req, res) => {
     // Проверка существования предмета у отправителя
     const userItem = await UserItem.findOne({
       where: { id: userItemId, userId: senderId },
-      include: [Item]
+      include: [Item],
     });
     
     if (!userItem) {
@@ -478,9 +478,9 @@ exports.transferItemToUser = async (req, res) => {
       let receiverItem = await UserItem.findOne({
         where: {
           userId: receiverId,
-          itemId: userItem.itemId
+          itemId: userItem.itemId,
         },
-        transaction: t
+        transaction: t,
       });
       
       if (receiverItem) {
@@ -493,7 +493,7 @@ exports.transferItemToUser = async (req, res) => {
           userId: receiverId,
           itemId: userItem.itemId,
           quantity,
-          isEquipped: false
+          isEquipped: false,
         }, { transaction: t });
       }
       
@@ -504,7 +504,7 @@ exports.transferItemToUser = async (req, res) => {
         action: 'transfer_out',
         quantity,
         relatedUserId: receiverId,
-        details: `Передача предмета ${userItem.Item.name} пользователю ${receiver.username} (количество: ${quantity})`
+        details: `Передача предмета ${userItem.Item.name} пользователю ${receiver.username} (количество: ${quantity})`,
       }, { transaction: t });
       
       // История для получателя
@@ -514,7 +514,7 @@ exports.transferItemToUser = async (req, res) => {
         action: 'transfer_in',
         quantity,
         relatedUserId: senderId,
-        details: `Получение предмета ${userItem.Item.name} от пользователя ${req.user.username} (количество: ${quantity})`
+        details: `Получение предмета ${userItem.Item.name} от пользователя ${req.user.username} (количество: ${quantity})`,
       }, { transaction: t });
       
       await t.commit();
@@ -522,7 +522,7 @@ exports.transferItemToUser = async (req, res) => {
       res.status(200).json({
         message: 'Предмет успешно передан',
         quantity,
-        remaining: quantity < userItem.quantity ? userItem.quantity - quantity : 0
+        remaining: quantity < userItem.quantity ? userItem.quantity - quantity : 0,
       });
     } catch (error) {
       await t.rollback();
@@ -539,12 +539,12 @@ exports.getAvailableModels = async (req, res) => {
   try {
     // Базовый список моделей, доступный всем
     const baseModels = [
-      { path: '/3D/Scene.glb', type: 'model', priority: 100 }
+      { path: '/3D/Scene.glb', type: 'model', priority: 100 },
     ];
     
     // Дополнительные базовые модели и изображения
     const baseImages = [
-      { path: '/icons/LoadingLogo.svg', type: 'image', priority: 90 }
+      { path: '/icons/LoadingLogo.svg', type: 'image', priority: 90 },
     ];
     
     // Начинаем с базовых моделей и изображений
@@ -563,10 +563,10 @@ exports.getAvailableModels = async (req, res) => {
             attributes: ['id', 'name', 'model3d', 'image', 'type', 'rarity'],
             include: [
               { model: File, as: 'modelFile', required: false },
-              { model: File, as: 'imageFile', required: false }
-            ]
+              { model: File, as: 'imageFile', required: false },
+            ],
           }],
-          limit: 50 // Ограничиваем количество предметов для оптимизации
+          limit: 50, // Ограничиваем количество предметов для оптимизации
         });
         
         // Генерируем pre-signed URLs для всех предметов
@@ -580,9 +580,9 @@ exports.getAvailableModels = async (req, res) => {
               isEquipped: ui.isEquipped,
               name: ui.Item.name,
               type: ui.Item.type,
-              rarity: ui.Item.rarity
+              rarity: ui.Item.rarity,
             };
-          })
+          }),
         );
         
         // Фильтруем только те, у которых есть 3D-модели
@@ -595,7 +595,7 @@ exports.getAvailableModels = async (req, res) => {
             itemType: item.type,
             rarity: item.rarity,
             // Приоритет: экипированные предметы имеют более высокий приоритет
-            priority: item.isEquipped ? 50 : 20
+            priority: item.isEquipped ? 50 : 20,
           }));
         
         // Добавляем также изображения предметов для предзагрузки
@@ -607,7 +607,7 @@ exports.getAvailableModels = async (req, res) => {
             type: 'image',
             itemType: item.type,
             rarity: item.rarity,
-            priority: item.isEquipped ? 45 : 15 // Чуть ниже приоритет, чем у моделей
+            priority: item.isEquipped ? 45 : 15, // Чуть ниже приоритет, чем у моделей
           }));
         
         // Получаем также предметы, которые могут быть доступны в магазине
@@ -615,22 +615,22 @@ exports.getAvailableModels = async (req, res) => {
         const popularItems = await Item.findAll({
           where: {
             model3d: {
-              [sequelize.Op.ne]: null
+              [sequelize.Op.ne]: null,
             },
-            isActive: true
+            isActive: true,
           },
           order: [['popularity', 'DESC']],
           limit: 5,
           attributes: ['id', 'name', 'model3d', 'image', 'type', 'rarity', 'popularity'],
           include: [
             { model: File, as: 'modelFile', required: false },
-            { model: File, as: 'imageFile', required: false }
-          ]
+            { model: File, as: 'imageFile', required: false },
+          ],
         }).catch(() => []);
         
         // Генерируем pre-signed URLs для популярных предметов
         const popularItemsWithUrls = await Promise.all(
-          popularItems.map(item => formatItemWithUrls(item))
+          popularItems.map(item => formatItemWithUrls(item)),
         );
         
         const popularItemsModels = popularItemsWithUrls
@@ -645,7 +645,7 @@ exports.getAvailableModels = async (req, res) => {
                 type: 'model',
                 itemType: item.type,
                 rarity: item.rarity,
-                priority: 10 // Низкий приоритет для популярных предметов
+                priority: 10, // Низкий приоритет для популярных предметов
               });
             }
             
@@ -657,7 +657,7 @@ exports.getAvailableModels = async (req, res) => {
                 type: 'image',
                 itemType: item.type,
                 rarity: item.rarity,
-                priority: 5 // Ещё ниже приоритет для изображений популярных предметов
+                priority: 5, // Ещё ниже приоритет для изображений популярных предметов
               });
             }
             
@@ -676,13 +676,13 @@ exports.getAvailableModels = async (req, res) => {
     // Удаляем дубликаты по пути и сортируем по приоритету
     const uniqueAssets = allAssets
       .filter((asset, index, self) => 
-        index === self.findIndex(a => a.path === asset.path)
+        index === self.findIndex(a => a.path === asset.path),
       )
       .sort((a, b) => b.priority - a.priority);
     
     return res.status(200).json({ 
       models: uniqueAssets,
-      count: uniqueAssets.length
+      count: uniqueAssets.length,
     });
   } catch (error) {
     logger.error('Ошибка при получении списка 3D-моделей:', error);
@@ -690,10 +690,10 @@ exports.getAvailableModels = async (req, res) => {
     return res.status(200).json({ 
       models: [
         { path: '/3D/Scene.glb', type: 'model', priority: 100 },
-        { path: '/icons/LoadingLogo.svg', type: 'image', priority: 90 }
+        { path: '/icons/LoadingLogo.svg', type: 'image', priority: 90 },
       ],
       error: true,
-      message: 'Произошла ошибка при получении полного списка моделей'
+      message: 'Произошла ошибка при получении полного списка моделей',
     });
   }
 }; 

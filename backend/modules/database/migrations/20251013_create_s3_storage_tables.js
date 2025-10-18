@@ -12,66 +12,66 @@ module.exports = {
       id: {
         type: Sequelize.UUID,
         defaultValue: Sequelize.UUIDV4,
-        primaryKey: true
+        primaryKey: true,
       },
       category: {
         type: Sequelize.ENUM('avatars', 'logos', 'news', 'item_models', 'item_images'),
-        allowNull: false
+        allowNull: false,
       },
       originalName: {
         type: Sequelize.STRING(255),
-        allowNull: false
+        allowNull: false,
       },
       storedName: {
         type: Sequelize.STRING(255),
         allowNull: false,
-        unique: true
+        unique: true,
       },
       mimeType: {
         type: Sequelize.STRING(100),
-        allowNull: false
+        allowNull: false,
       },
       size: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        allowNull: false,
       },
       localPath: {
         type: Sequelize.STRING(500),
-        allowNull: true
+        allowNull: true,
       },
       s3Key: {
         type: Sequelize.STRING(500),
-        allowNull: true
+        allowNull: true,
       },
       s3Url: {
         type: Sequelize.STRING(1000),
-        allowNull: true
+        allowNull: true,
       },
       migratedAt: {
         type: Sequelize.DATE,
-        allowNull: true
+        allowNull: true,
       },
       s3Verified: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
-        allowNull: false
+        allowNull: false,
       },
       localDeleted: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
-        allowNull: false
+        allowNull: false,
       },
       deletedAt: {
         type: Sequelize.DATE,
-        allowNull: true
+        allowNull: true,
       },
       ownerType: {
         type: Sequelize.ENUM('user', 'brand', 'news', 'item'),
-        allowNull: false
+        allowNull: false,
       },
       ownerId: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        allowNull: false,
       },
       uploadedBy: {
         type: Sequelize.INTEGER,
@@ -82,31 +82,31 @@ module.exports = {
       uploadedAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.NOW
+        defaultValue: Sequelize.NOW,
       },
       updatedAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.NOW
-      }
+        defaultValue: Sequelize.NOW,
+      },
     });
 
     // Add indexes for files table
     await queryInterface.addIndex('files', ['category'], {
-      name: 'idx_category'
+      name: 'idx_category',
     });
 
     await queryInterface.addIndex('files', ['ownerType', 'ownerId'], {
-      name: 'idx_owner'
+      name: 'idx_owner',
     });
 
     await queryInterface.addIndex('files', ['migratedAt', 'localDeleted'], {
-      name: 'idx_migration'
+      name: 'idx_migration',
     });
 
     await queryInterface.addIndex('files', ['storedName'], {
       name: 'idx_stored_name',
-      unique: true
+      unique: true,
     });
 
     // Create migration_checkpoints table
@@ -114,71 +114,71 @@ module.exports = {
       id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
       },
       batchId: {
         type: Sequelize.STRING(100),
         allowNull: false,
-        unique: true
+        unique: true,
       },
       lastFileIndex: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
+        allowNull: false,
       },
       lastFileName: {
         type: Sequelize.STRING(255),
-        allowNull: true
+        allowNull: true,
       },
       timestamp: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.NOW
+        defaultValue: Sequelize.NOW,
       },
       status: {
         type: Sequelize.ENUM('in_progress', 'completed', 'failed', 'paused'),
         defaultValue: 'in_progress',
-        allowNull: false
+        allowNull: false,
       },
       totalFiles: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
+        allowNull: false,
       },
       migratedFiles: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
+        allowNull: false,
       },
       failedFiles: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
+        allowNull: false,
       },
       skippedFiles: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
+        allowNull: false,
       },
       lastError: {
         type: Sequelize.TEXT,
-        allowNull: true
+        allowNull: true,
       },
       errorCount: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
-      }
+        allowNull: false,
+      },
     });
 
     // Add indexes for migration_checkpoints table
     await queryInterface.addIndex('migration_checkpoints', ['batchId'], {
       name: 'idx_batch_id',
-      unique: true
+      unique: true,
     });
 
     await queryInterface.addIndex('migration_checkpoints', ['status'], {
-      name: 'idx_status'
+      name: 'idx_status',
     });
 
     // Create file_queues table (optional, for future scale)
@@ -186,7 +186,7 @@ module.exports = {
       id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
       },
       fileId: {
         type: Sequelize.UUID,
@@ -196,57 +196,57 @@ module.exports = {
       },
       fileBuffer: {
         type: Sequelize.BLOB('long'),
-        allowNull: true
+        allowNull: true,
       },
       metadata: {
         type: Sequelize.JSON,
-        allowNull: false
+        allowNull: false,
       },
       retries: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
-        allowNull: false
+        allowNull: false,
       },
       maxRetries: {
         type: Sequelize.INTEGER,
         defaultValue: 3,
-        allowNull: false
+        allowNull: false,
       },
       status: {
         type: Sequelize.ENUM('pending', 'processing', 'completed', 'failed'),
         defaultValue: 'pending',
-        allowNull: false
+        allowNull: false,
       },
       enqueuedAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.NOW
+        defaultValue: Sequelize.NOW,
       },
       lastAttemptAt: {
         type: Sequelize.DATE,
-        allowNull: true
+        allowNull: true,
       },
       completedAt: {
         type: Sequelize.DATE,
-        allowNull: true
+        allowNull: true,
       },
       error: {
         type: Sequelize.TEXT,
-        allowNull: true
-      }
+        allowNull: true,
+      },
     });
 
     // Add indexes for file_queues table
     await queryInterface.addIndex('file_queues', ['status'], {
-      name: 'idx_queue_status'
+      name: 'idx_queue_status',
     });
 
     await queryInterface.addIndex('file_queues', ['retries', 'status'], {
-      name: 'idx_retry'
+      name: 'idx_retry',
     });
 
     await queryInterface.addIndex('file_queues', ['enqueuedAt'], {
-      name: 'idx_enqueued'
+      name: 'idx_enqueued',
     });
   },
 
@@ -255,6 +255,6 @@ module.exports = {
     await queryInterface.dropTable('file_queues');
     await queryInterface.dropTable('migration_checkpoints');
     await queryInterface.dropTable('files');
-  }
+  },
 };
 

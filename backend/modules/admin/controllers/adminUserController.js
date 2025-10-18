@@ -12,8 +12,8 @@ const getAllUsers = async (req, res) => {
     const whereClause = search ? {
       [Op.or]: [
         { username: { [Op.iLike]: `%${search}%` } },
-        Sequelize.literal(`CAST("telegramId" AS TEXT) ILIKE '%${search}%'`)
-      ]
+        Sequelize.literal(`CAST("telegramId" AS TEXT) ILIKE '%${search}%'`),
+      ],
     } : {};
 
 
@@ -25,8 +25,8 @@ const getAllUsers = async (req, res) => {
       attributes: [
         'id', 'username', 'telegramId', 'avatar', 'coins', 'donate_coins',
         'level', 'experience', 'role', 'isBanned', 'banReason', 
-        'bannedAt', 'bannedBy', 'banExpiresAt', 'createdAt', 'updatedAt'
-      ]
+        'bannedAt', 'bannedBy', 'banExpiresAt', 'createdAt', 'updatedAt',
+      ],
     });
 
     // Получаем информацию о том, кто забанил пользователей
@@ -34,7 +34,7 @@ const getAllUsers = async (req, res) => {
       const userObj = user.toJSON();
       if (userObj.bannedBy) {
         const bannedByUser = await User.findByPk(userObj.bannedBy, {
-          attributes: ['username']
+          attributes: ['username'],
         });
         userObj.bannedByUsername = bannedByUser ? bannedByUser.username : 'Неизвестно';
       }
@@ -45,7 +45,7 @@ const getAllUsers = async (req, res) => {
       users: usersWithBanInfo,
       totalUsers: count,
       totalPages: Math.ceil(count / limit),
-      currentPage: parseInt(page)
+      currentPage: parseInt(page),
     });
   } catch (error) {
     logger.error('Ошибка при получении пользователей:', error);
@@ -80,7 +80,7 @@ const banUser = async (req, res) => {
       banReason: reason || 'Причина не указана',
       bannedAt: new Date(),
       bannedBy: adminId,
-      banExpiresAt
+      banExpiresAt,
     });
 
     res.json({ 
@@ -91,8 +91,8 @@ const banUser = async (req, res) => {
         isBanned: user.isBanned,
         banReason: user.banReason,
         bannedAt: user.bannedAt,
-        banExpiresAt: user.banExpiresAt
-      }
+        banExpiresAt: user.banExpiresAt,
+      },
     });
   } catch (error) {
     logger.error('Ошибка при бане пользователя:', error);
@@ -119,7 +119,7 @@ const unbanUser = async (req, res) => {
       banReason: null,
       bannedAt: null,
       bannedBy: null,
-      banExpiresAt: null
+      banExpiresAt: null,
     });
 
     res.json({ 
@@ -127,8 +127,8 @@ const unbanUser = async (req, res) => {
       user: {
         id: user.id,
         username: user.username,
-        isBanned: user.isBanned
-      }
+        isBanned: user.isBanned,
+      },
     });
   } catch (error) {
     logger.error('Ошибка при разбане пользователя:', error);
@@ -190,8 +190,8 @@ const changeUserRole = async (req, res) => {
       user: {
         id: user.id,
         username: user.username,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
   } catch (error) {
     logger.error('Ошибка при изменении роли пользователя:', error);
@@ -208,16 +208,16 @@ const getUserStats = async (req, res) => {
     const activeUsers = await User.count({ 
       where: { 
         updatedAt: { 
-          [Op.gte]: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) // последние 7 дней
-        } 
-      } 
+          [Op.gte]: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // последние 7 дней
+        }, 
+      }, 
     });
 
     res.json({
       totalUsers,
       bannedUsers,
       adminUsers,
-      activeUsers
+      activeUsers,
     });
   } catch (error) {
     logger.error('Ошибка при получении статистики пользователей:', error);
@@ -231,5 +231,5 @@ module.exports = {
   unbanUser,
   deleteUser,
   changeUserRole,
-  getUserStats
+  getUserStats,
 };
