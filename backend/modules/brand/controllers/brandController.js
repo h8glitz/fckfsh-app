@@ -4,6 +4,7 @@
  */
 
 const BrandService = require('../services/BrandService');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'brand' });
 
 /**
  * Get all brands
@@ -94,7 +95,7 @@ exports.getUserBrands = async (req, res, next) => {
     const brands = await BrandService.getUserBrands(req.user.id);
     res.status(200).json(brands);
   } catch (error) {
-    console.error('Error in getUserBrands:', error);
+    logger.error('Error in getUserBrands:', error);
     next(error);
   }
 };

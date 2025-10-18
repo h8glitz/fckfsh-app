@@ -1,4 +1,5 @@
 const path = require('path');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 const fs = require('fs');
 const { BrandMember, File } = require('../../database');
 const { 
@@ -17,7 +18,7 @@ const S3StorageService = require('../../file-storage/services/S3StorageService')
 const createBrandResponse = async (brand, role = null) => {
   // Validate brand object
   if (!brand || !brand.id) {
-    console.error('Invalid brand object passed to createBrandResponse:', brand);
+    logger.error('Invalid brand object passed to createBrandResponse:', brand);
     return null;
   }
 
@@ -42,7 +43,7 @@ const createBrandResponse = async (brand, role = null) => {
       }
     }
   } catch (error) {
-    console.error('Error generating logo pre-signed URL:', error);
+    logger.error('Error generating logo pre-signed URL:', error);
     // Fallback to legacy logo if available
   }
   
@@ -169,7 +170,7 @@ const deleteLogo = async (logoPath, brandId = null) => {
         try {
           await S3StorageService.delete(file.s3Key);
         } catch (error) {
-          console.error(`Failed to delete S3 logo: ${file.s3Key}`, error);
+          logger.error(`Failed to delete S3 logo: ${file.s3Key}`, error);
         }
       }
       await file.destroy();
@@ -285,3 +286,4 @@ module.exports = {
   createMemberResponse,
   createInviteResponse
 };
+

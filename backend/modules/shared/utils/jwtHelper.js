@@ -28,11 +28,11 @@ exports.ensureJwtSecret = () => {
       fs.writeFileSync(envPath, newEnvContent);
       process.env.JWT_SECRET = randomSecret;
       
-      console.log('JWT_SECRET был создан и добавлен в .env');
+      logger.info('JWT_SECRET был создан и добавлен в .env');
     }
   } catch (error) {
-    console.error('Ошибка при обеспечении JWT_SECRET:', error);
-    console.warn('Используется дефолтное значение для JWT_SECRET');
+    logger.error('Ошибка при обеспечении JWT_SECRET:', error);
+    logger.warn('Используется дефолтное значение для JWT_SECRET');
     
     if (!process.env.JWT_SECRET) {
       process.env.JWT_SECRET = 'default_secret_key_change_this_in_production';
@@ -44,7 +44,7 @@ exports.ensureJwtSecret = () => {
 exports.getJwtSecret = () => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    console.warn('Внимание: JWT_SECRET не определен в .env, используется дефолтное значение');
+    logger.warn('Внимание: JWT_SECRET не определен в .env, используется дефолтное значение');
     return 'default_secret_key_change_this_in_production';
   }
   return secret;

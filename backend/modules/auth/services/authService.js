@@ -10,6 +10,7 @@ const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { jwtHelper } = require('../../shared');
 const { getJwtSecret } = jwtHelper;
+const logger = require('../../../config/winston').createModuleLogger({ module: 'auth' });
 
 /**
  * Create user response object with avatar pre-signed URL
@@ -42,7 +43,7 @@ async function createUserResponse(user) {
       userData.avatar = avatarPresignedUrl;
     }
   } catch (error) {
-    console.error('Error generating avatar pre-signed URL:', error);
+    logger.error('Error generating avatar pre-signed URL', { error: error.message, userId: user.id });
     // Fallback to legacy avatar if available
     if (user.avatar) userData.avatar = user.avatar;
   }
@@ -56,10 +57,10 @@ async function createUserResponse(user) {
  * @param {string} referralCode - Referral code from inviter
  */
 async function handleReferral(user, referralCode) {
-  console.log('handleReferral called with:', { userId: user.id, username: user.username, referralCode });
+  logger.info('Handle referral called', { userId: user.id, username: user.username, referralCode });
   
   if (!referralCode) {
-    console.log('No referral code provided, skipping');
+    logger.debug('No referral code provided, skipping', { userId: user.id });
     return;
   }
   
@@ -96,11 +97,11 @@ async function handleReferral(user, referralCode) {
           User.increment('coins', { by: referrerBonus, where: { id: referrer.id } })
         ]);
         
-        console.log(`Referral link created: ${user.id} -> ${referrer.id}`);
+        logger.info('Referral link created', { userId: user.id, referrerId: referrer.id });
       }
     }
   } catch (error) {
-    console.error('Referral system error:', error);
+    logger.error('Referral system error', { error: error.message, userId: user.id });
   }
 }
 
@@ -131,7 +132,7 @@ function verifyToken(token) {
     const secret = getJwtSecret();
     return jwt.verify(token, secret);
   } catch (error) {
-    console.error('Token verification error:', error);
+    logger.warn('Token verification failed', { error: error.message });
     return null;
   }
 }
@@ -144,7 +145,7 @@ function verifyToken(token) {
 async function loginWithTelegram(telegramData) {
   const { telegramId, username, firstName, photoUrl, languageCode, referralCode } = telegramData;
   
-  console.log('Login attempt:', { telegramId, username, firstName, photoUrl, languageCode, referralCode });
+  logger.info('Login attempt', { telegramId, username, firstName, languageCode });
   
   if (!telegramId) {
     throw new Error('Telegram ID is required');
@@ -173,7 +174,7 @@ async function loginWithTelegram(telegramData) {
     try {
       user = await User.create(userData);
       await handleReferral(user, referralCode);
-      console.log('New user created:', user.id);
+      logger.info('New user created', { userId: user.id, telegramId, username });
     } catch (createError) {
       if (createError.name === 'SequelizeUniqueConstraintError') {
         // Race condition - user was created between findOne and create
@@ -205,7 +206,7 @@ async function loginWithTelegram(telegramData) {
       await user.update(updateData);
     }
     
-    console.log('Existing user logged in:', user.id);
+    logger.info('Existing user logged in', { userId: user.id, username: user.username });
   }
   
   // Check if user is banned

@@ -1,4 +1,5 @@
 const { UserItem, Item, User, ItemHistory, File, sequelize } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'user' });
 
 /**
  * Helper: Format Item with pre-signed URLs
@@ -26,7 +27,7 @@ async function formatItemWithUrls(item) {
       }
     }
   } catch (error) {
-    console.error('Error generating pre-signed URLs for item:', item.id, error.message);
+    logger.error('Error generating pre-signed URLs for item:', item.id, error.message);
   }
   
   return itemData;
@@ -67,7 +68,7 @@ exports.getUserInventory = async (req, res) => {
      
      res.status(200).json(formattedUserItems);
    } catch (error) {
-     console.error('Ошибка при получении инвентаря:', error);
+     logger.error('Ошибка при получении инвентаря:', error);
      res.status(500).json({ message: 'Ошибка сервера при получении инвентаря' });
    }
 };
@@ -115,7 +116,7 @@ exports.getUserInventoryByUser = async (req, res) => {
     
     res.status(200).json(formattedUserItems);
   } catch (error) {
-    console.error('Ошибка при получении инвентаря другого пользователя:', error);
+    logger.error('Ошибка при получении инвентаря другого пользователя:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении инвентаря пользователя' });
   }
 };
@@ -238,7 +239,7 @@ exports.toggleEquipItem = async (req, res) => {
       userItem: userItemData
     });
   } catch (error) {
-    console.error('Ошибка при изменении статуса экипировки предмета:', error);
+    logger.error('Ошибка при изменении статуса экипировки предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при изменении статуса экипировки предмета' });
   }
 };
@@ -295,7 +296,7 @@ exports.getCurrentUserEquippedItems = async (req, res) => {
       equippedItems: itemsBySlot
     });
   } catch (error) {
-    console.error('Ошибка при получении экипированных предметов текущего пользователя:', error);
+    logger.error('Ошибка при получении экипированных предметов текущего пользователя:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении экипированных предметов' });
   }
 };
@@ -358,7 +359,7 @@ exports.getUserEquippedItems = async (req, res) => {
       equippedItems: itemsBySlot
     });
   } catch (error) {
-    console.error('Ошибка при получении экипированных предметов:', error);
+    logger.error('Ошибка при получении экипированных предметов:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении экипированных предметов' });
   }
 };
@@ -423,7 +424,7 @@ exports.discardItem = async (req, res) => {
       throw error;
     }
   } catch (error) {
-    console.error('Ошибка при выбросе предмета:', error);
+    logger.error('Ошибка при выбросе предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при выбросе предмета' });
   }
 };
@@ -528,7 +529,7 @@ exports.transferItemToUser = async (req, res) => {
       throw error;
     }
   } catch (error) {
-    console.error('Ошибка при передаче предмета:', error);
+    logger.error('Ошибка при передаче предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при передаче предмета' });
   }
 };
@@ -667,7 +668,7 @@ exports.getAvailableModels = async (req, res) => {
         // Объединяем все модели и изображения
         allAssets = [...allAssets, ...itemsWithModels, ...itemImages, ...popularItemsModels];
       } catch (err) {
-        console.error('Ошибка при получении инвентаря пользователя:', err);
+        logger.error('Ошибка при получении инвентаря пользователя:', err);
         // В случае ошибки просто продолжаем с базовым списком
       }
     }
@@ -684,7 +685,7 @@ exports.getAvailableModels = async (req, res) => {
       count: uniqueAssets.length
     });
   } catch (error) {
-    console.error('Ошибка при получении списка 3D-моделей:', error);
+    logger.error('Ошибка при получении списка 3D-моделей:', error);
     // В случае ошибки возвращаем хотя бы базовый список
     return res.status(200).json({ 
       models: [

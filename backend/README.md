@@ -344,6 +344,225 @@ See `specs/002-s3-storage-migration/quickstart.md` for detailed test scenarios.
 
 ---
 
+## 🔄 CI/CD Pipeline
+
+### Overview
+
+The project uses **GitHub Actions** for continuous integration and continuous deployment. The CI pipeline automatically runs on every push to `main`/`dev` branches and on pull requests.
+
+### Pipeline Jobs
+
+The CI workflow consists of two parallel jobs:
+
+1. **test-backend** - Backend tests, linting, and coverage
+2. **test-frontend** - Frontend tests, linting, and build verification
+
+### Running Tests Locally
+
+Before pushing code, run the same checks locally:
+
+#### Backend Tests
+
+```bash
+cd backend
+
+# Install dependencies
+npm ci
+
+# Run linter
+npm run lint
+
+# Run tests
+npm test
+
+# Run tests with coverage
+npm run test:coverage
+```
+
+#### Frontend Tests
+
+```bash
+cd frontend
+
+# Install dependencies
+npm ci
+
+# Run linter
+npm run lint
+
+# Run tests
+npm test
+
+# Build for production
+npm run build
+```
+
+### CI Workflow Configuration
+
+The CI pipeline is defined in `.github/workflows/ci.yml` and includes:
+
+**Triggers**:
+- Push to `main` or `dev` branches
+- Pull requests targeting `main` or `dev`
+
+**Backend Job** (`test-backend`):
+- PostgreSQL 14 service container (automated test database)
+- Node.js 20
+- npm dependency caching
+- ESLint linting
+- Jest test suite
+- Coverage report generation (uploaded to Codecov)
+
+**Frontend Job** (`test-frontend`):
+- Node.js 20
+- npm dependency caching
+- ESLint linting
+- Vitest test suite
+- Production build verification
+- Build artifact upload (7-day retention)
+
+### Environment Variables in CI
+
+The CI pipeline requires the following secrets configured in GitHub repository settings:
+
+| Secret Name | Purpose | Required? |
+|-------------|---------|-----------|
+| `JWT_SECRET` | JWT token generation for tests | Optional (has fallback) |
+| `SENTRY_DSN` | Error tracking in CI builds | Optional |
+| `VITE_SENTRY_DSN` | Frontend error tracking | Optional |
+| `S3_ACCESS_KEY_ID` | S3 file storage tests | Optional (has fallback) |
+| `S3_SECRET_ACCESS_KEY` | S3 file storage tests | Optional (has fallback) |
+
+**Note**: For S3 tests in CI, the workflow provides fallback values. Real S3 credentials are only needed if you want to test actual S3 uploads in CI.
+
+See `specs/006-operational-excellence-p0-p1/GITHUB_SECRETS_SETUP.md` for detailed secret configuration instructions.
+
+### Debugging CI Failures
+
+#### 1. Check Workflow Run Logs
+
+1. Go to GitHub repository → **Actions** tab
+2. Click on the failed workflow run
+3. Click on the failed job (`test-backend` or `test-frontend`)
+4. Expand the failed step to see detailed error logs
+
+#### 2. Common Failures
+
+**Backend Tests Fail**:
+```bash
+# Reproduce locally:
+cd backend
+npm ci
+npm test
+
+# Check database connection:
+npm run migrate
+
+# Check linter errors:
+npm run lint
+```
+
+**Frontend Tests Fail**:
+```bash
+# Reproduce locally:
+cd frontend
+npm ci
+npm test
+
+# Check build errors:
+npm run build
+
+# Check linter errors:
+npm run lint
+```
+
+**Dependencies Installation Fails**:
+```bash
+# Check for package-lock.json conflicts
+git status
+
+# Regenerate lockfile if needed:
+rm package-lock.json
+npm install
+
+# Commit new lockfile:
+git add package-lock.json
+git commit -m "fix: regenerate package-lock.json"
+```
+
+#### 3. Reproduce CI Environment Locally
+
+Use Docker to run tests in the same environment as CI:
+
+```bash
+# Backend with PostgreSQL
+docker run --rm -it \
+  -v $(pwd):/app \
+  -w /app/backend \
+  --link postgres:postgres \
+  node:20 \
+  bash -c "npm ci && npm test"
+
+# Frontend
+docker run --rm -it \
+  -v $(pwd):/app \
+  -w /app/frontend \
+  node:20 \
+  bash -c "npm ci && npm test && npm run build"
+```
+
+#### 4. View Test Coverage Reports
+
+After successful CI runs, coverage reports are uploaded to Codecov:
+
+- Backend coverage: `backend/coverage/lcov.info`
+- View on Codecov dashboard (if configured)
+
+### Branch Protection Rules
+
+To ensure code quality, configure branch protection rules:
+
+1. Go to GitHub repository → **Settings** → **Branches**
+2. Add rule for `main` and `dev` branches:
+   - ✅ Require status checks to pass before merging
+     - `test-backend`
+     - `test-frontend`
+   - ✅ Require pull request reviews (1 approver)
+   - ✅ Dismiss stale pull request approvals
+   - ✅ Require linear history (optional)
+
+See `specs/006-operational-excellence-p0-p1/tasks.md` (T057) for detailed instructions.
+
+### CI Performance
+
+**Typical Run Times**:
+- Backend job: ~3-5 minutes
+- Frontend job: ~2-4 minutes
+- **Total (parallel)**: ~5 minutes
+
+**Optimization Features**:
+- npm dependency caching (reduces install time by 50%)
+- Parallel job execution (backend and frontend run simultaneously)
+- Concurrency control (cancels in-progress runs when new commits pushed)
+
+### Manual Workflow Dispatch
+
+You can manually trigger the CI pipeline from GitHub:
+
+1. Go to **Actions** tab
+2. Select **CI/CD Pipeline** workflow
+3. Click **Run workflow**
+4. Select branch and click **Run workflow**
+
+### Additional Resources
+
+- **GitHub Actions Workflow**: `.github/workflows/ci.yml`
+- **GitHub Secrets Setup**: `specs/006-operational-excellence-p0-p1/GITHUB_SECRETS_SETUP.md`
+- **Operational Excellence Tasks**: `specs/006-operational-excellence-p0-p1/tasks.md`
+- **GitHub Actions Documentation**: https://docs.github.com/en/actions
+
+---
+
 ## 🚀 Deployment
 
 ### Production Checklist
@@ -476,10 +695,10 @@ Track migration via:
 ## 🤝 Contributing
 
 1. Follow FSD architecture for frontend
-2. Use Service Layer pattern for backend
+2. Follow Modular Monolith architecture for backend (12 modules, see `modules/` directory)
 3. Write tests before implementation (TDD)
 4. Document API changes in contracts/
-5. Update README for new features
+5. Update module README for module-specific changes
 
 ---
 
@@ -489,7 +708,8 @@ Private - FCK FSH Platform
 
 ---
 
-*Last Updated: 2025-10-13*  
-*S3 Storage Migration: v1.0.0*
+*Last Updated: 2025-10-16*  
+*Architecture: Modular Monolith (12 modules, 100% migrated)*  
+*S3 Storage Migration: v1.0.0 (97% complete)*
 
 

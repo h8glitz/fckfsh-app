@@ -1,4 +1,5 @@
 const { DataTypes } = require('sequelize');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'database' });
 const sequelize = require('../config/db');
 const S3StorageService = require('../../file-storage/services/S3StorageService');
 
@@ -104,7 +105,7 @@ Show.prototype.getBackgroundImagePresignedUrl = async function(expiresIn = 3600)
   try {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   } catch (error) {
-    console.error('Error generating background image pre-signed URL:', error);
+    logger.error('Error generating background image pre-signed URL:', error);
     return this.backgroundImage; // Fallback to legacy URL
   }
 };
@@ -123,7 +124,7 @@ Show.prototype.getBrandIconPresignedUrl = async function(expiresIn = 3600) {
   try {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   } catch (error) {
-    console.error('Error generating brand icon pre-signed URL:', error);
+    logger.error('Error generating brand icon pre-signed URL:', error);
     return this.brandIcon; // Fallback to legacy URL
   }
 };

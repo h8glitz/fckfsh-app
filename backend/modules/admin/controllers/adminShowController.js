@@ -1,4 +1,5 @@
 const { Show, ShowStage, ShowParticipation, User } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'admin' });
 const { Op } = require('sequelize');
 
 // Получить все показы (админ)
@@ -16,7 +17,7 @@ const getAllShows = async (req, res) => {
 
     res.json(shows);
   } catch (error) {
-    console.error('Ошибка при получении показов:', error);
+    logger.error('Ошибка при получении показов:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -77,7 +78,7 @@ const createShow = async (req, res) => {
 
     res.status(201).json(createdShow);
   } catch (error) {
-    console.error('Ошибка при создании показа:', error);
+    logger.error('Ошибка при создании показа:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -101,7 +102,7 @@ const updateShow = async (req, res) => {
 
     res.json(updatedShow);
   } catch (error) {
-    console.error('Ошибка при обновлении показа:', error);
+    logger.error('Ошибка при обновлении показа:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -133,7 +134,7 @@ const deleteShow = async (req, res) => {
     await show.destroy();
     res.json({ message: 'Показ удален' });
   } catch (error) {
-    console.error('Ошибка при удалении показа:', error);
+    logger.error('Ошибка при удалении показа:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -161,7 +162,7 @@ const getShowsStats = async (req, res) => {
 
     res.json(stats);
   } catch (error) {
-    console.error('Ошибка при получении статистики:', error);
+    logger.error('Ошибка при получении статистики:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -200,7 +201,7 @@ const getParticipations = async (req, res) => {
       totalPages: Math.ceil(participations.count / limit)
     });
   } catch (error) {
-    console.error('Ошибка при получении участий:', error);
+    logger.error('Ошибка при получении участий:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };
@@ -223,7 +224,7 @@ const forceCompleteParticipation = async (req, res) => {
 
     res.json({ message: 'Участие обновлено', participation });
   } catch (error) {
-    console.error('Ошибка при обновлении участия:', error);
+    logger.error('Ошибка при обновлении участия:', error);
     res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 };

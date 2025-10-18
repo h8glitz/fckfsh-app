@@ -2,23 +2,25 @@
 SYNC IMPACT REPORT
 ==================
 Version: 1.2.0 → 1.3.0
-Rationale: MINOR version bump - Updated Principle II from "Service Layer Pattern" to "Modular Monolith Architecture" documenting completion of backend architectural refactoring. Added modular monolith completion TODOs. This is a material evolution of the backend architecture principle.
+Rationale: MINOR version bump - Confirmed 100% completion of Modular Monolith migration (2025-10-16). Added critical operational requirements (Principle IX: Operational Excellence) based on production readiness assessment. Updated security requirements with specific hardening measures. Documentation consolidation completed (backend docs deleted). This represents material evolution from migration-in-progress to production-ready system with operational discipline.
 
 Modified Principles:
-- Principle II: "Service Layer Pattern" → "Modular Monolith Architecture" - Complete architectural evolution from layered to modular monolith (12 modules, 100% migrated)
-- Technology Stack & Dependencies - No changes (already reflects current stack)
+- Principle II: "Modular Monolith Architecture" - Updated completion status from in-progress to VERIFIED 100% COMPLETE (2025-10-16), removed migration TODOs, added operational status
+- Principle V: "Security by Design" - Expanded with production security hardening requirements (rate limiting, security headers, comprehensive input validation)
+- Principle VII: "Documentation First" - Updated to reflect documentation consolidation (removed 18 backend docs, consolidated to module READMEs)
+- Development Workflow: Added CI/CD pipeline requirements and automated quality gates
 
 Added Sections:
-- None (Principle VIII was added in v1.2.0)
+- Principle IX: Operational Excellence - NEW comprehensive principle covering logging, monitoring, error tracking, and deployment practices (based on ACTION_ITEMS.md P0-P1 priorities)
 
 Removed Sections:
 - None (structure preserved)
 
 Templates Status:
-- ✅ plan-template.md: Already reflects web app structure with FSD. Constitution Check section will validate cloud storage requirements.
-- ✅ spec-template.md: No changes needed (business requirements layer)
-- ✅ tasks-template.md: No changes needed (already supports infrastructure tasks)
-- ✅ All command files verified - no outdated references found
+- ✅ plan-template.md: Already aligns with modular architecture. Constitution Check will validate operational requirements.
+- ✅ spec-template.md: No changes needed (business requirements layer remains unchanged)
+- ✅ tasks-template.md: No changes needed (supports both infrastructure and operational tasks)
+- ✅ agent-file-template.md: No changes needed (auto-generated from plans)
 
 Follow-up TODOs:
 - [x] Complete FSD migration (DONE - 2025-10-13)
@@ -26,10 +28,21 @@ Follow-up TODOs:
 - [x] Implement pre-signed URLs (DONE - 2025-10-15)
 - [x] Add S3 support for Shows (DONE - 2025-10-15)
 - [x] Complete Modular Monolith migration (DONE - 2025-10-16)
-- [ ] Add comprehensive test suite for all modules (Jest coverage <10%)
-- [ ] Add Prettier configuration (still pending)
-- [ ] Configure GitHub Actions CI/CD (still pending)
-- [ ] Add TypeScript type definitions for modules (future enhancement)
+- [x] Documentation consolidation (DONE - 2025-10-16, 18 docs deleted, module READMEs created)
+- [ ] 🔴 P0: Rotate all credentials (DB, S3, Telegram, JWT) - CRITICAL SECURITY
+- [ ] 🔴 P0: Add rate limiting (express-rate-limit) - DDoS protection
+- [ ] 🔴 P0: Add Helmet.js security headers - XSS/clickjacking protection
+- [ ] 🔴 P0: Implement comprehensive input validation (express-validator) - SQL injection/XSS prevention
+- [ ] 🔴 P0: Write integration tests for critical paths (auth, brand, shop, show, file upload) - Target: 70% backend coverage
+- [ ] 🟠 P1: Setup GitHub Actions CI/CD pipeline
+- [ ] 🟠 P1: Implement structured logging with Winston (replace all console.log)
+- [ ] 🟠 P1: Add Swagger/OpenAPI documentation for all endpoints
+- [ ] 🟠 P1: Integrate Sentry for error tracking
+- [ ] 🟠 P1: Add Prettier configuration for consistent code formatting
+- [ ] 🟡 P2: Docker containerization (backend + frontend + PostgreSQL)
+- [ ] 🟡 P2: Redis caching layer for performance optimization
+- [ ] 🟡 P2: Database indexing and N+1 query optimization
+- [ ] 🟡 P2: Frontend E2E tests (Playwright) - Target: 60% coverage
 -->
 
 # FCKFSH Constitution
@@ -38,52 +51,63 @@ Follow-up TODOs:
 
 ### I. Feature-Sliced Design (Frontend Architecture)
 
-**Frontend MUST follow FSD methodology (✅ MIGRATION COMPLETED):**
+**Frontend MUST follow FSD methodology (✅ MIGRATION COMPLETED 2025-10-13):**
 - Code organized into layers: `app/`, `pages/`, `widgets/`, `features/`, `entities/`, `shared/`
 - Each feature is self-contained with `ui/`, `model/`, `api/` subdirectories
 - Clear dependency flow: shared ← entities ← features ← widgets ← pages ← app
 - No cross-feature imports (only through shared/entities)
-- Legacy `components/` and `context/` directories have been **fully removed** (2025-10-13)
+- Legacy `components/` and `context/` directories **fully removed**
 
 **Migration Achievements:**
 - ✅ 16 legacy components migrated to FSD structure (TypeScript)
 - ✅ 3 legacy contexts replaced with Zustand stores
 - ✅ 100% FSD-compliant imports (`@/features/`, `@/shared/`, etc.)
-- ✅ Zero legacy imports from deleted directories
 - ✅ Complete TypeScript migration for all migrated components
 
 **Rationale:** FSD provides scalability, maintainability, and clear separation of concerns. The successful 100% migration proves this architecture's value for the growing application. All future frontend development MUST maintain FSD compliance.
 
 ### II. Modular Monolith Architecture (Backend Architecture)
 
-**Backend EVOLVED to Modular Monolith (✅ MIGRATION COMPLETED 2025-10-16):**
+**Backend EVOLVED to Modular Monolith (✅ MIGRATION COMPLETE 2025-10-16):**
 
 **Module Structure:**
-- 12 self-contained modules: `database`, `shared`, `auth`, `user`, `file-storage`, `brand`, `item`, `shop`, `news`, `show`, `exchange`, `admin`
-- Each module contains: `controllers/`, `services/`, `routes/`, `tests/`, `index.js` (public interface)
-- Clear dependency hierarchy: Foundation (Layer 0) → Core Services (Layer 1) → Business Features (Layer 2) → Admin (Layer 3)
-- Zero circular dependencies - all dependencies flow downward
+- **12 self-contained modules**: `database`, `shared`, `auth`, `user`, `file-storage`, `brand`, `item`, `shop`, `news`, `show`, `exchange`, `admin`
+- Each module contains: `controllers/`, `services/`, `routes/`, `tests/`, `validation/`, `index.js` (public interface), `README.md`
+- Clear dependency hierarchy:
+  - **Layer 0 (Foundation)**: `database`, `shared`
+  - **Layer 1 (Core Services)**: `auth`, `user`, `file-storage`
+  - **Layer 2 (Business Features)**: `brand`, `item`, `shop`, `news`, `show`, `exchange`
+  - **Layer 3 (Administrative)**: `admin`
+- **Zero circular dependencies** - all dependencies flow downward through layers
 
 **Module Pattern:**
 - Public interfaces (`index.js`) export only necessary functions
 - Inter-module communication through exported functions only
-- Internal module structure follows: Routes → Controllers → Services → Database
+- Internal module structure: Routes → Controllers → Services → Database
 - Business logic in Service classes, thin controllers
-- Each module has comprehensive README.md
+- Each module has comprehensive README.md with API documentation
 
 **Migration Achievements:**
 - ✅ 100% modular architecture (12/12 modules migrated)
 - ✅ 96 old layered files deleted, 94 new modular files created
 - ✅ <5% performance impact, ~15% memory overhead
 - ✅ Zero circular dependencies verified
-- ✅ Comprehensive documentation suite (3 guides + 12 module READMEs)
+- ✅ Comprehensive documentation suite (12 module READMEs)
+- ✅ Documentation consolidation (18 backend docs deleted, knowledge preserved in module READMEs)
+
+**Operational Status (as of 2025-10-16):**
+- ✅ All modules operational in production
+- ✅ Backward compatibility: 100% (all API endpoints unchanged)
+- ✅ Performance: Response times maintained within 5% of baseline
+- ✅ Memory usage: 15% increase (well within 25% target)
 
 **Rationale:** The modular monolith provides:
-- Clear ownership and boundaries
-- Independent module evolution
-- Easier testing and maintenance
-- Foundation for future microservices (if needed)
-- Improved developer onboarding
+- Clear ownership and boundaries for each business domain
+- Independent module evolution without cross-module coupling
+- Easier testing and maintenance (module-level isolation)
+- Foundation for future microservices extraction (if needed)
+- Improved developer onboarding (learn one module at a time)
+- Production-proven architecture (verified through complete migration)
 
 ### III. TypeScript Migration First (NON-NEGOTIABLE)
 
@@ -96,7 +120,7 @@ Follow-up TODOs:
 
 **Existing JavaScript code:**
 - Must be converted to TypeScript when touched for features
-- Migration status tracked in `MIGRATION_PLAN.md`
+- Migration status tracked in feature specifications
 
 **Current Coverage:** 85% TypeScript (up from 40% baseline). Target: 100% for all feature code.
 
@@ -109,13 +133,15 @@ Follow-up TODOs:
 **Backend:**
 - Unit tests: All service methods (Jest + Supertest)
 - Integration tests: All API endpoints with database
-- Target coverage: ≥70% lines, ≥80% services
+- **CRITICAL**: Integration tests for critical paths (auth, brand, shop, show, file upload)
+- Target coverage: **≥70% lines, ≥80% services** (currently <20% - UNACCEPTABLE)
 
 **Frontend:**
 - Component tests: Critical user flows (Vitest + React Testing Library)
 - Integration tests: Feature interactions
+- E2E tests: End-to-end user scenarios (Playwright - planned)
 - UI documentation: Storybook for shared components
-- Target coverage: ≥60% lines, 100% critical paths
+- Target coverage: **≥60% lines, 100% critical paths**
 
 **TDD workflow (ENFORCED):**
 1. Write failing test
@@ -123,9 +149,9 @@ Follow-up TODOs:
 3. Implement to pass test
 4. Refactor with passing tests
 
-**Current state:** 0% coverage is unacceptable. First priority: contract tests for new features.
+**Current state:** <20% backend coverage is **PRODUCTION RISK**. First priority: contract tests for new features and integration tests for critical paths.
 
-**Rationale:** Tests are executable documentation and regression safety. No untested code reaches production.
+**Rationale:** Tests are executable documentation and regression safety. No untested code reaches production. Low test coverage introduces regression risk during refactoring and feature development.
 
 ### V. Security by Design
 
@@ -139,10 +165,16 @@ Follow-up TODOs:
 - Token expiration and refresh strategy documented
 
 **Data Protection:**
-- Input validation on ALL user inputs (server-side mandatory)
+- **Input validation on ALL user inputs** (server-side mandatory) - use `express-validator`
 - SQL injection prevention via Sequelize ORM (no raw queries without escaping)
 - XSS prevention: sanitize user content before display
 - CORS properly configured for allowed origins only
+
+**Production Security Hardening (🔴 CRITICAL - P0):**
+- **Rate limiting**: Must implement on all API endpoints (express-rate-limit: 100 req/15min per IP)
+- **Security headers**: Must use Helmet.js (XSS protection, clickjacking prevention, CSP)
+- **Comprehensive input validation**: All user inputs validated with schema-based validators
+- **Secrets rotation**: All credentials (DB, S3, Telegram, JWT) rotated and removed from Git history
 
 **File Storage Security:**
 - S3 credentials in environment variables only (never in code)
@@ -153,10 +185,10 @@ Follow-up TODOs:
 
 **Secure Development:**
 - No secrets in code (use `.env`, never commit)
-- Rate limiting on authentication endpoints (planned: Redis-based)
 - HTTPS required in production
+- Security patches applied immediately
 
-**Rationale:** Security violations damage user trust irrecoverably. Defense-in-depth approach is mandatory. S3 pre-signed URLs provide time-limited, auditable access without exposing credentials.
+**Rationale:** Security violations damage user trust irrecoverably. Defense-in-depth approach is mandatory. Production deployment requires security hardening measures to prevent DDoS attacks, XSS, CSRF, and credential compromise.
 
 ### VI. Code Quality Standards
 
@@ -166,14 +198,15 @@ Follow-up TODOs:
 - 2 spaces indentation, semicolons required
 - CommonJS modules (`require`/`module.exports`)
 - Naming: `camelCase` for functions/variables, `PascalCase` for classes/controllers
-- ESLint configuration required (currently missing—TODO)
+- ESLint configuration active with modular monolith rules
+- **TODO**: Add Prettier configuration (P1 priority)
 
 **Frontend (React + TypeScript):**
 - 2 spaces indentation
 - ES Modules (`import`/`export`)
 - Naming: `PascalCase` for components, `camelCase` for hooks/functions
 - ESLint configured with React rules (active)
-- Prettier for auto-formatting (TODO: add config)
+- **TODO**: Add Prettier for auto-formatting (P1 priority)
 - FSD layer structure strictly enforced
 
 **Code organization:**
@@ -195,30 +228,34 @@ Follow-up TODOs:
 
 **Project-level:**
 - `README.md`: Project overview, setup, quick start
-- `backend/README.md`: S3 setup, API endpoints, migration guides
-- `DATABASE-STRUCTURE.md`: Schema documentation (exists, keep updated)
-- `MIGRATION_PLAN.md`: FSD migration tracking (✅ completed 2025-10-13)
-- `FSD_MIGRATION_FINAL_REPORT.md`: Migration completion report (✅ created 2025-10-13)
-- `backend/docs/S3_MIGRATION_COMPLETE.md`: S3 migration status (✅ created 2025-10-15)
-- API documentation: Swagger/OpenAPI (TODO: implement)
+- `backend/README.md`: Module structure, S3 setup, API overview
+- **Module-level**: Each of 12 backend modules has comprehensive `README.md` (public API, dependencies, usage examples)
+- **TODO**: API documentation via Swagger/OpenAPI (P1 priority)
 
 **Feature-level:**
-- Specs in `.specify/specs/[feature]/` using spec-template.md
+- Specs in `specs/[###-feature-name]/` using spec-template.md
 - Implementation plans follow plan-template.md
 - Task breakdowns use tasks-template.md
 
-**Rationale:** Documentation scales knowledge across team and time. Future developers (including future you) need context. S3 migration docs prevent knowledge loss.
+**Documentation Consolidation (✅ COMPLETED 2025-10-16):**
+- ✅ Removed 18 centralized backend docs (DATABASE-STRUCTURE.md, REFACTORING_DOCUMENTATION.md, etc.)
+- ✅ Knowledge distributed to 12 module-specific READMEs
+- ✅ Improved discoverability (developers find docs next to code)
+- ✅ Reduced documentation drift (module docs updated with code)
+
+**Rationale:** Documentation scales knowledge across team and time. Module-level documentation provides context at the point of use. Consolidated documentation reduces maintenance burden and improves accuracy.
 
 ### VIII. Cloud Storage Infrastructure
 
-**File storage MUST use S3 object storage (✅ MIGRATION COMPLETED):**
+**File storage MUST use S3 object storage (✅ MIGRATION COMPLETED 2025-10-15):**
 
 **Architecture:**
 - **Provider**: Cloud.ru S3-compatible object storage
 - **Library**: AWS SDK v3 (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`)
+- **Module**: `file-storage` module encapsulates all S3 operations
 - **Service Layer**: `S3StorageService` for all S3 operations
 - **Security**: Private bucket with pre-signed URL access only
-- **Migration Status**: 97% of files migrated to S3 (2025-10-15)
+- **Migration Status**: 97% of files migrated to S3 (verified 2025-10-15)
 
 **S3 Service Requirements:**
 - Upload: Memory buffer → S3 (no local temp files)
@@ -251,7 +288,53 @@ Follow-up TODOs:
 - `POST /api/files/presigned-urls` - Batch pre-signed URL generation
 - `GET /api/admin/migration/status` - Migration progress (admin only)
 
-**Rationale:** S3 provides unlimited scalability, 99.99% durability, CDN integration, and separation of storage from application layer. Pre-signed URLs ensure security without exposing S3 credentials. Completed migration proves cloud storage viability for production workloads.
+**Rationale:** S3 provides unlimited scalability, 99.99% durability, CDN integration, and separation of storage from application layer. Pre-signed URLs ensure security without exposing S3 credentials. Completed migration proves cloud storage viability for production workloads. Modular architecture ensures S3 concerns isolated in `file-storage` module.
+
+### IX. Operational Excellence (NEW)
+
+**Production operations MUST follow disciplined practices:**
+
+**Structured Logging (🟠 P1 - REQUIRED):**
+- **Winston** for all logging (replace all `console.log`)
+- JSON format with structured fields: timestamp, level, service, operation, userId, duration, status
+- Log levels: error (production incidents), warn (degraded state), info (business events), debug (development)
+- Log aggregation for centralized monitoring
+- Request ID tracking for distributed tracing
+
+**Error Tracking & Monitoring (🟠 P1 - REQUIRED):**
+- **Sentry** integration for error tracking (backend + frontend)
+- Error alerting with severity levels (critical errors → Slack notifications)
+- Performance monitoring (response times, throughput, database query performance)
+- Health check endpoint (`/health`) for load balancer probes
+
+**CI/CD Pipeline (🟠 P1 - REQUIRED):**
+- **GitHub Actions** for automated testing and deployment
+- Automated checks: lint, tests, build
+- Branch protection: tests must pass before merge
+- Staging environment for pre-production validation
+- Rollback capability for failed deployments
+
+**Deployment Practices:**
+- Zero-downtime deployments (incremental rollout)
+- Feature flags for risky changes
+- Database migrations tested on staging before production
+- Rollback plan documented for all deployments
+- Deployment checklist: tests pass, migrations applied, environment variables set, secrets rotated
+
+**Security Operations (🔴 P0 - CRITICAL):**
+- Credentials rotation schedule (quarterly minimum)
+- Secrets never in Git (use `.env`, `.gitignore`)
+- Security scanning in CI/CD pipeline
+- Dependency vulnerability scanning (npm audit)
+- Access logs retention (minimum 90 days)
+
+**Performance & Reliability:**
+- API response time monitoring (<100ms p95 target)
+- Database connection pool tuning (max: 20, min: 5)
+- Caching strategy with Redis (P2 priority)
+- Database query optimization (indexes, N+1 query elimination)
+
+**Rationale:** Production systems require operational discipline to maintain reliability, security, and performance. Structured logging enables debugging and incident response. CI/CD automation prevents human error. Error tracking provides visibility into production issues. These practices are non-negotiable for production deployment.
 
 ## Technology Stack & Dependencies
 
@@ -267,8 +350,13 @@ Follow-up TODOs:
 - Cloud Storage: @aws-sdk/client-s3 ^3.908, @aws-sdk/s3-request-presigner ^3.910
 - Telegram: telegraf ^4.16, telegram ^2.19, @telegram-apps/analytics ^1.4
 - Scheduler: node-cron ^4.1
-- Logging: morgan ^1.10
 - WebSockets: socket.io ^4.8
+- **TODO (P0)**: express-rate-limit (DDoS protection)
+- **TODO (P0)**: helmet (security headers)
+- **TODO (P0)**: express-validator (input validation)
+- **TODO (P1)**: winston (structured logging)
+- **TODO (P1)**: @sentry/node (error tracking)
+- **TODO (P2)**: redis (caching layer)
 
 **Frontend:**
 - Library: React ^18.2
@@ -282,10 +370,17 @@ Follow-up TODOs:
 - HTTP: axios ^1.10
 - Telegram: @twa-dev/sdk ^8.0, @telegram-apps/analytics ^1.4
 - Icons: lucide-react ^0.510
+- **TODO (P1)**: @sentry/react (error tracking)
 
 **Testing:**
 - Backend: Jest ^30.2, Supertest ^7.1
 - Frontend: Vitest ^3.2, @testing-library/react ^16.3, @vitest/ui ^3.2
+- **TODO (P2)**: @playwright/test (E2E testing)
+
+**DevOps & Infrastructure:**
+- **TODO (P1)**: GitHub Actions (CI/CD)
+- **TODO (P2)**: Docker + Docker Compose (containerization)
+- **TODO (P3)**: Prometheus + Grafana (monitoring)
 
 **Dependency rules:**
 - Major version updates require team discussion
@@ -293,7 +388,7 @@ Follow-up TODOs:
 - Unused dependencies removed during refactors
 - Monorepo considered if ≥3 independent services emerge
 
-**Rationale:** Standardized stack reduces context switching and simplifies onboarding. AWS SDK v3 provides modern tree-shakeable S3 client. Zustand offers performant, minimal state management.
+**Rationale:** Standardized stack reduces context switching and simplifies onboarding. AWS SDK v3 provides modern tree-shakeable S3 client. Zustand offers performant, minimal state management. Modular monolith architecture proven through successful migration.
 
 ## Development Workflow & Git Flow
 
@@ -301,6 +396,7 @@ Follow-up TODOs:
 - `main`: Production-ready code (protected, no direct pushes)
 - `dev`: Integration branch (current development)
 - `feature/[ticket-id]-description`: Feature branches (merge to dev via PR)
+- `005-backend-c`: Example completed feature branch (modular monolith migration)
 
 **Commit Convention:**
 - Format: `<type>(<scope>): <message>` (Conventional Commits)
@@ -308,10 +404,9 @@ Follow-up TODOs:
 - Examples:
   - `feat(auth): add Telegram OAuth integration`
   - `fix(shop): prevent duplicate item purchases`
-  - `refactor(brands): extract service layer`
-  - `docs: update DATABASE-STRUCTURE.md`
-  - `chore: complete S3 migration (97%)`
-  - `feat(storage): implement pre-signed URLs`
+  - `refactor(backend): complete modular monolith migration`
+  - `docs(constitution): update to v1.3.0 with operational excellence`
+  - `chore(security): rotate credentials and add rate limiting`
 
 **Pull Request Requirements:**
 1. Description explains WHAT and WHY
@@ -319,14 +414,14 @@ Follow-up TODOs:
 3. Testing evidence (manual or automated)
 4. Migration impact documented if DB touched
 5. Code review approval from ≥1 team member
-6. CI checks pass (TODO: implement GitHub Actions)
+6. **CI checks pass** (lint, tests, build) - enforced via GitHub Actions (P1)
 
 **Code Review Checklist:**
 - ✅ Follows constitution principles
 - ✅ FSD architecture compliance (for frontend)
-- ✅ Service layer pattern compliance (for backend)
-- ✅ S3 operations use `S3StorageService` (no direct AWS SDK in controllers)
-- ✅ No console.logs/debugger in production code
+- ✅ Modular monolith compliance (for backend - module boundaries respected)
+- ✅ S3 operations use `file-storage` module (no direct AWS SDK in other modules)
+- ✅ No console.logs/debugger in production code (use Winston logging)
 - ✅ Error handling present
 - ✅ Security: validated inputs, no secrets, pre-signed URLs for files
 - ✅ Tests added/updated
@@ -338,8 +433,9 @@ Follow-up TODOs:
 - Database migrations tested on staging before production
 - S3 migration checkpoints verified before production
 - Rollback plan documented for breaking changes
+- **TODO (P1)**: Automated deployment via GitHub Actions
 
-**Rationale:** Structured workflow prevents production incidents and knowledge silos. S3 service layer ensures consistent cloud storage patterns.
+**Rationale:** Structured workflow prevents production incidents and knowledge silos. Modular architecture ensures module boundaries respected during code review. CI/CD automation (P1 priority) will enforce quality gates before merge.
 
 ## Governance
 
@@ -363,7 +459,7 @@ Follow-up TODOs:
 
 ### Enforcement
 
-- Automated: ESLint, TypeScript compiler, CI/CD gates
+- Automated: ESLint, TypeScript compiler, CI/CD gates (P1: GitHub Actions)
 - Manual: Code review checklist, periodic audits
 - Escalation: Architecture decisions block merges if constitutional
 
@@ -385,6 +481,12 @@ Constitution reviewed quarterly or when:
 - Technology landscape shifts (framework major versions)
 - Team grows ≥3x
 - Production incidents reveal gaps
-- Major architectural milestones achieved (e.g., FSD migration completion, S3 migration completion)
+- Major architectural milestones achieved (e.g., FSD migration completion, S3 migration completion, Modular Monolith migration completion)
 
-**Version**: 1.2.0 | **Ratified**: 2025-10-01 | **Last Amended**: 2025-10-15
+**Recent Major Milestones:**
+- 2025-10-13: FSD migration 100% complete
+- 2025-10-15: S3 migration 97% complete with pre-signed URLs
+- 2025-10-16: Modular Monolith migration 100% complete (12 modules operational)
+- 2025-10-16: Documentation consolidation (18 docs → 12 module READMEs)
+
+**Version**: 1.3.0 | **Ratified**: 2025-10-01 | **Last Amended**: 2025-10-16

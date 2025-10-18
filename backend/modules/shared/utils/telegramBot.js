@@ -1,4 +1,5 @@
 const { Telegraf } = require('telegraf');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 const axios = require('axios');
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -8,11 +9,11 @@ let bot;
 
 function startBot() {
   if (!token) {
-    console.error('TELEGRAM_BOT_TOKEN не найден в .env. Бот не будет запущен.');
+    logger.error('TELEGRAM_BOT_TOKEN не найден в .env. Бот не будет запущен.');
     return;
   }
   if (!webAppUrl) {
-    console.error('TELEGRAM_WEB_APP_URL не найден в .env. Бот не будет запущен.');
+    logger.error('TELEGRAM_WEB_APP_URL не найден в .env. Бот не будет запущен.');
     return;
   }
 
@@ -41,11 +42,11 @@ function startBot() {
       const payment = ctx.message.successful_payment;
       const userTelegramId = ctx.from.id;
       
-      console.log('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
-      console.log('Payload платежа:', payment.invoice_payload);
-      console.log('ID транзакции:', payment.telegram_payment_charge_id);
-      console.log('Валюта:', payment.currency);
-      console.log('Сумма:', payment.total_amount);
+      logger.info('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
+      logger.info('Payload платежа:', payment.invoice_payload);
+      logger.info('ID транзакции:', payment.telegram_payment_charge_id);
+      logger.info('Валюта:', payment.currency);
+      logger.info('Сумма:', payment.total_amount);
       
       // Проверяем формат payload для Stars платежей
       const payloadParts = payment.invoice_payload.split('_');
@@ -53,7 +54,7 @@ function startBot() {
       if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
         const userId = parseInt(payloadParts[2]);
         const packageType = payloadParts[3];
-        console.log('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
+        logger.info('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
         
         try {
           // Отправляем webhook на наш сервер для обработки
@@ -87,34 +88,38 @@ function startBot() {
             ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
           }
         } catch (apiError) {
-          console.error('Ошибка при вызове API webhook:', apiError.message);
+          logger.error('Ошибка при вызове API webhook:', apiError.message);
           ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
         }
       } else if (payloadParts.length >= 4 && payloadParts[0] === 'donate_coins' && payloadParts[1] === 'purchase') {
         // Обработка старых платежей (для совместимости)
         const userId = parseInt(payloadParts[2]);
-        console.log('Извлечен ID пользователя из payload (старый формат):', userId);
+        logger.info('Извлечен ID пользователя из payload (старый формат):', userId);
         ctx.reply(`Спасибо за покупку! Вы успешно приобрели донат-монеты.`);
       } else {
-        console.error('Некорректный формат payload:', payment.invoice_payload);
+        logger.error('Некорректный формат payload:', payment.invoice_payload);
       }
     } catch (error) {
-      console.error('Ошибка при обработке успешного платежа:', error);
+      logger.error('Ошибка при обработке успешного платежа:', error);
     }
   });
 
   // Обработка предварительной проверки платежа
   bot.on('pre_checkout_query', (ctx) => {
-    console.log('Получен pre_checkout_query:', ctx.preCheckoutQuery);
+    logger.info('Получен pre_checkout_query:', ctx.preCheckoutQuery);
     ctx.answerPreCheckoutQuery(true);
   });
 
   bot.catch((err, ctx) => {
-    console.error(`Ошибка для ${ctx.updateType}:`, err);
+    logger.error(`Ошибка для ${ctx.updateType}:`, err);
   });
 
-  bot.launch();
-  console.log('Telegram бот успешно запущен.');
+  // Запуск бота асинхронно чтобы не блокировать сервер
+  bot.launch().then(() => {
+    logger.info('Telegram бот успешно запущен.');
+  }).catch(error => {
+    logger.error('Ошибка при запуске Telegram бота', { error: error.message });
+  });
 
   // Graceful stop
   process.once('SIGINT', () => bot.stop('SIGINT'));
@@ -125,10 +130,10 @@ function startBot() {
   (async () => {
     try {
       const response = await axios.get(`https://api.telegram.org/bot${token}/getMe`);
-      console.log('Информация о боте:', response.data.result);
-      console.log('Бот проверен и готов к работе. Убедитесь, что настройки платежей включены в BotFather.');
+      logger.info('Информация о боте:', response.data.result);
+      logger.info('Бот проверен и готов к работе. Убедитесь, что настройки платежей включены в BotFather.');
     } catch (error) {
-      console.error('Не удалось получить информацию о боте:', error.message);
+      logger.error('Не удалось получить информацию о боте:', error.message);
     }
   })();
 }
@@ -147,7 +152,7 @@ async function createInvoiceLink(title, description, payload, prices) {
   }
   
   try {
-    console.log('Создаем инвойс-ссылку с параметрами:', {
+    logger.info('Создаем инвойс-ссылку с параметрами:', {
       title, description, payload, prices
     });
     
@@ -162,14 +167,14 @@ async function createInvoiceLink(title, description, payload, prices) {
     });
     
     if (response.data && response.data.ok && response.data.result) {
-      console.log('Создана инвойс-ссылка:', response.data.result);
+      logger.info('Создана инвойс-ссылка:', response.data.result);
       return response.data.result; // Возвращаем инвойс-URL
     } else {
-      console.error('Ошибка в ответе API:', response.data);
+      logger.error('Ошибка в ответе API:', response.data);
       throw new Error(`Ошибка создания инвойс-ссылки: ${JSON.stringify(response.data)}`);
     }
   } catch (error) {
-    console.error('Ошибка при вызове createInvoiceLink:', 
+    logger.error('Ошибка при вызове createInvoiceLink:', 
       error.response?.data || error.message,
       'Статус:', error.response?.status);
     throw error;
@@ -211,7 +216,7 @@ async function createInvoice(chatId, title, description, payload, prices) {
       messageId: response.message_id
     };
   } catch (error) {
-    console.error('Ошибка создания инвойса:', error);
+    logger.error('Ошибка создания инвойса:', error);
     throw error;
   }
 }
@@ -222,3 +227,4 @@ module.exports = {
   createInvoiceLink,
   getBot: () => bot
 };
+

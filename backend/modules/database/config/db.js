@@ -1,4 +1,5 @@
 const { Sequelize } = require('sequelize');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'database' });
 require('dotenv').config();
 
 const sequelize = new Sequelize(
@@ -22,9 +23,9 @@ const sequelize = new Sequelize(
 const testConnection = async () => {
   try {
     await sequelize.authenticate();
-    console.log('Соединение с базой данных установлено успешно.');
+    logger.info('Соединение с базой данных установлено успешно.');
   } catch (error) {
-    console.error('Невозможно подключиться к базе данных:', error);
+    logger.error('Невозможно подключиться к базе данных:', error);
   }
 };
 

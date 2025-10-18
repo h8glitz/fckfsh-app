@@ -1,4 +1,5 @@
 const { ERROR_MESSAGES } = require('../constants/brandConstants');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 
 /**
  * Универсальный обработчик ошибок для контроллеров
@@ -8,7 +9,7 @@ const { ERROR_MESSAGES } = require('../constants/brandConstants');
 const asyncHandler = (asyncFn) => {
   return (req, res, next) => {
     Promise.resolve(asyncFn(req, res, next)).catch((error) => {
-      console.error(`Ошибка в контроллере: ${error.message}`, error.stack);
+      logger.error(`Ошибка в контроллере: ${error.message}`, error.stack);
       
       // Определение статуса и сообщения ошибки
       let status = 500;
@@ -159,3 +160,4 @@ module.exports = {
   validateFieldValues,
   validateNumericField
 };
+

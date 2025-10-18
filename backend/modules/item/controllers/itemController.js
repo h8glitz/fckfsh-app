@@ -1,4 +1,5 @@
 const { Item, UserItem, ItemHistory, User, Transaction, File, sequelize } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'item' });
 const fs = require('fs');
 const path = require('path');
 const { calculateReferralEarnings } = require('../../user/controllers/referralController');
@@ -31,7 +32,7 @@ async function formatItemWithUrls(item) {
       }
     }
   } catch (error) {
-    console.error('Error generating pre-signed URLs for item:', item.id, error.message);
+    logger.error('Error generating pre-signed URLs for item:', item.id, error.message);
   }
   
   return itemData;
@@ -110,7 +111,7 @@ exports.getAllItems = async (req, res) => {
       currentPage: parseInt(page)
     });
   } catch (error) {
-    console.error('Ошибка при получении предметов:', error);
+    logger.error('Ошибка при получении предметов:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении предметов' });
   }
 };
@@ -135,7 +136,7 @@ exports.getItemById = async (req, res) => {
 
     res.status(200).json(formattedItem);
   } catch (error) {
-    console.error('Ошибка при получении предмета:', error);
+    logger.error('Ошибка при получении предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении предмета' });
   }
 };
@@ -229,7 +230,7 @@ exports.createItem = async (req, res) => {
       item
     });
   } catch (error) {
-    console.error('Ошибка при создании предмета:', error);
+    logger.error('Ошибка при создании предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при создании предмета' });
   }
 };
@@ -337,7 +338,7 @@ exports.updateItem = async (req, res) => {
       item
     });
   } catch (error) {
-    console.error('Ошибка при обновлении предмета:', error);
+    logger.error('Ошибка при обновлении предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при обновлении предмета' });
   }
 };
@@ -363,7 +364,7 @@ exports.deleteItem = async (req, res) => {
         try {
           await S3StorageService.delete(file.s3Key);
         } catch (error) {
-          console.error(`Failed to delete S3 file: ${file.s3Key}`, error);
+          logger.error(`Failed to delete S3 file: ${file.s3Key}`, error);
         }
       }
       await file.destroy();
@@ -389,7 +390,7 @@ exports.deleteItem = async (req, res) => {
 
     res.status(200).json({ message: 'Предмет успешно удален' });
   } catch (error) {
-    console.error('Ошибка при удалении предмета:', error);
+    logger.error('Ошибка при удалении предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при удалении предмета' });
   }
 };
@@ -523,7 +524,7 @@ exports.buyItem = async (req, res) => {
       throw error;
     }
   } catch (error) {
-    console.error('Ошибка при покупке предмета:', error);
+    logger.error('Ошибка при покупке предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при покупке предмета' });
   }
 };
@@ -585,7 +586,7 @@ exports.getUserItems = async (req, res) => {
 
     res.status(200).json(formattedItems);
   } catch (error) {
-    console.error('Ошибка при получении предметов пользователя:', error);
+    logger.error('Ошибка при получении предметов пользователя:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении предметов пользователя' });
   }
 };
@@ -660,7 +661,7 @@ exports.toggleEquipItem = async (req, res) => {
       userItem
     });
   } catch (error) {
-    console.error('Ошибка при экипировке/снятии предмета:', error);
+    logger.error('Ошибка при экипировке/снятии предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при экипировке/снятии предмета' });
   }
 };
@@ -717,7 +718,7 @@ exports.getEquippedItems = async (req, res) => {
       equippedItems: itemsBySlot
     });
   } catch (error) {
-    console.error('Ошибка при получении экипированных предметов:', error);
+    logger.error('Ошибка при получении экипированных предметов:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении экипированных предметов' });
   }
 };
@@ -752,7 +753,7 @@ exports.getItemHistory = async (req, res) => {
 
     res.status(200).json(history);
   } catch (error) {
-    console.error('Ошибка при получении истории предмета:', error);
+    logger.error('Ошибка при получении истории предмета:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении истории предмета' });
   }
 };
@@ -822,7 +823,7 @@ exports.giveItemToUser = async (req, res) => {
     });
   } catch (error) {
     await t.rollback();
-    console.error('Ошибка при выдаче предмета пользователю:', error);
+    logger.error('Ошибка при выдаче предмета пользователю:', error);
     res.status(500).json({ message: 'Ошибка сервера при выдаче предмета' });
   }
 };

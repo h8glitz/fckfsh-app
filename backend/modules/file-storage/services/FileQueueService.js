@@ -1,4 +1,5 @@
 const s3StorageService = require('./S3StorageService');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'file-storage' });
 
 /**
  * File Queue Service
@@ -34,7 +35,7 @@ class FileQueueService {
 
     this.queue.push(queueItem);
 
-    console.log(`[FileQueue] File enqueued: ${metadata.fileName} (queue size: ${this.queue.length})`);
+    logger.info(`[FileQueue] File enqueued: ${metadata.fileName} (queue size: ${this.queue.length})`);
 
     // Start processing queue if not already running
     if (!this.isProcessing) {
@@ -55,7 +56,7 @@ class FileQueueService {
     if (this.isProcessing) return;
 
     this.isProcessing = true;
-    console.log('[FileQueue] Started queue processing');
+    logger.info('[FileQueue] Started queue processing');
 
     this.processingTimer = setInterval(async () => {
       await this.processQueue();
@@ -74,7 +75,7 @@ class FileQueueService {
       this.processingTimer = null;
     }
     this.isProcessing = false;
-    console.log('[FileQueue] Stopped queue processing');
+    logger.info('[FileQueue] Stopped queue processing');
   }
 
   /**
@@ -82,11 +83,11 @@ class FileQueueService {
    */
   async processQueue() {
     if (this.queue.length === 0) {
-      console.log('[FileQueue] Queue is empty');
+      logger.info('[FileQueue] Queue is empty');
       return;
     }
 
-    console.log(`[FileQueue] Processing queue (${this.queue.length} items)...`);
+    logger.info(`[FileQueue] Processing queue (${this.queue.length} items)...`);
 
     const itemsToProcess = [...this.queue]; // Copy to avoid mutation during iteration
 
@@ -98,14 +99,14 @@ class FileQueueService {
         const s3Available = await s3StorageService.testConnection();
         
         if (!s3Available) {
-          console.log('[FileQueue] S3 unavailable, skipping queue processing');
+          logger.info('[FileQueue] S3 unavailable, skipping queue processing');
           break; // Don't process more items if S3 is down
         }
 
         // Attempt upload
         const result = await s3StorageService.upload(item.fileBuffer, item.metadata);
 
-        console.log(`[FileQueue] Successfully uploaded ${item.metadata.fileName} from queue`);
+        logger.info(`[FileQueue] Successfully uploaded ${item.metadata.fileName} from queue`);
 
         // Remove from queue on success
         this.queue = this.queue.filter(q => q.id !== item.id);
@@ -114,7 +115,7 @@ class FileQueueService {
         // await this.saveFileRecord(item.metadata, result);
 
       } catch (error) {
-        console.error(`[FileQueue] Failed to upload ${item.metadata.fileName}:`, error.message);
+        logger.error(`[FileQueue] Failed to upload ${item.metadata.fileName}:`, error.message);
 
         // Update retry count
         item.retries += 1;
@@ -123,14 +124,14 @@ class FileQueueService {
 
         // Move to dead letter queue if max retries exceeded
         if (item.retries >= this.maxRetries) {
-          console.error(`[FileQueue] Max retries exceeded for ${item.metadata.fileName}, moving to DLQ`);
+          logger.error(`[FileQueue] Max retries exceeded for ${item.metadata.fileName}, moving to DLQ`);
           await this.moveToDLQ(item);
           this.queue = this.queue.filter(q => q.id !== item.id);
         }
       }
     }
 
-    console.log(`[FileQueue] Queue processing complete (${this.queue.length} items remaining)`);
+    logger.info(`[FileQueue] Queue processing complete (${this.queue.length} items remaining)`);
   }
 
   /**
@@ -140,7 +141,7 @@ class FileQueueService {
   async moveToDLQ(item) {
     // For MVP: just log it
     // In production: save to database table for manual review
-    console.error('[FileQueue] DLQ item:', {
+    logger.error('[FileQueue] DLQ item:', {
       id: item.id,
       fileName: item.metadata.fileName,
       retries: item.retries,
@@ -176,7 +177,7 @@ class FileQueueService {
    */
   clearQueue() {
     this.queue = [];
-    console.log('[FileQueue] Queue cleared');
+    logger.info('[FileQueue] Queue cleared');
   }
 
   /**
@@ -190,4 +191,5 @@ class FileQueueService {
 
 // Singleton instance
 module.exports = new FileQueueService();
+
 

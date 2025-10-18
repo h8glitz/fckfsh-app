@@ -1,4 +1,5 @@
 const { File } = require('../../database');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'file-storage' });
 const S3StorageService = require('../services/S3StorageService');
 const FileQueueService = require('../services/FileQueueService');
 const { Op } = require('sequelize');
@@ -115,7 +116,7 @@ exports.uploadFile = async (req, res) => {
       });
 
     } catch (s3Error) {
-      console.error('S3 upload failed, queueing file:', s3Error);
+      logger.error('S3 upload failed, queueing file:', s3Error);
 
       // S3 unavailable - queue for later
       const fileRecord = await File.create({
@@ -148,7 +149,7 @@ exports.uploadFile = async (req, res) => {
     }
 
   } catch (error) {
-    console.error('Error uploading file:', error);
+    logger.error('Error uploading file:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -208,7 +209,7 @@ exports.getFileById = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error fetching file:', error);
+    logger.error('Error fetching file:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -275,7 +276,7 @@ exports.listFiles = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error listing files:', error);
+    logger.error('Error listing files:', error);
     return res.status(500).json({
       success: false,
       error: {
@@ -327,7 +328,7 @@ exports.getSystemFile = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error getting system file:', error);
+    logger.error('Error getting system file:', error);
     res.status(500).json({
       success: false,
       error: {
@@ -382,7 +383,7 @@ exports.getPresignedUrl = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error generating pre-signed URL:', error);
+    logger.error('Error generating pre-signed URL:', error);
     res.status(500).json({
       success: false,
       error: {
@@ -421,7 +422,7 @@ exports.getPresignedUrls = async (req, res) => {
     const missingKeys = s3Keys.filter(key => !foundKeys.includes(key));
 
     if (missingKeys.length > 0) {
-      console.warn(`Some files not found in DB: ${missingKeys.join(', ')}`);
+      logger.warn(`Some files not found in DB: ${missingKeys.join(', ')}`);
     }
 
     // Generate pre-signed URLs for all keys
@@ -437,7 +438,7 @@ exports.getPresignedUrls = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error generating pre-signed URLs:', error);
+    logger.error('Error generating pre-signed URLs:', error);
     res.status(500).json({
       success: false,
       error: {
@@ -447,4 +448,5 @@ exports.getPresignedUrls = async (req, res) => {
     });
   }
 };
+
 

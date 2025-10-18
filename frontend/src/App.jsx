@@ -9,6 +9,7 @@ import { HomePage } from '@/pages/home';
 import { Menu } from '@/widgets/menu';
 import { FriendsPage } from '@/features/friends';
 import { NewsPage, NewsDetailsPage } from '@/features/news';
+import { SentryErrorBoundary } from '@/shared/lib/sentry';
 import {
   BrandSelectionPage,
   CreateBrandPage,
@@ -198,17 +199,51 @@ function AppContent() {
 
 function App() {
   return (
-    <Router>
-      <AuthProvider>
-        <AppSettingsProvider>
-          <ModelsProvider>
-            <DataCacheProvider>
-              <AppContent />
-            </DataCacheProvider>
-          </ModelsProvider>
-        </AppSettingsProvider>
-      </AuthProvider>
-    </Router>
+    <SentryErrorBoundary 
+      fallback={({ error, resetError }) => (
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          height: '100vh', 
+          padding: '20px',
+          backgroundColor: '#000',
+          color: '#fff'
+        }}>
+          <h1>Что-то пошло не так</h1>
+          <p>Мы получили уведомление об ошибке и скоро её исправим.</p>
+          <button 
+            onClick={resetError}
+            style={{
+              marginTop: '20px',
+              padding: '10px 20px',
+              backgroundColor: '#007AFF',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '16px',
+              cursor: 'pointer'
+            }}
+          >
+            Попробовать снова
+          </button>
+        </div>
+      )}
+      showDialog={false}
+    >
+      <Router>
+        <AuthProvider>
+          <AppSettingsProvider>
+            <ModelsProvider>
+              <DataCacheProvider>
+                <AppContent />
+              </DataCacheProvider>
+            </ModelsProvider>
+          </AppSettingsProvider>
+        </AuthProvider>
+      </Router>
+    </SentryErrorBoundary>
   );
 }
 

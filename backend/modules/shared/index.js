@@ -15,13 +15,14 @@ const roleMiddleware = require('./middlewares/roleMiddleware');
 const errorHandler = require('./middlewares/errorHandler');
 const deduplicateMiddleware = require('./middlewares/deduplicateMiddleware');
 const uploadMiddleware = require('./middlewares/uploadMiddleware');
+const validationMiddleware = require('./middlewares/validationMiddleware');
 
 // Utils
 const brandUtils = require('./utils/brandUtils');
 const jwtHelper = require('./utils/jwtHelper');
 const telegramBot = require('./utils/telegramBot');
 const telegramHelper = require('./utils/telegramHelper');
-const telegramNewsBot = require('./utils/telegramNewsBot');
+// const telegramNewsBot = require('./utils/telegramNewsBot'); // REMOVED - будет отдельный сервис
 const urlHelper = require('./utils/urlHelper');
 const BrandErrors = require('./utils/errors/BrandErrors');
 const errorHandlerUtil = require('./utils/errors/errorHandler');
@@ -39,6 +40,7 @@ module.exports = {
     errorHandler,
     deduplicateMiddleware,
     uploadMiddleware,
+    validationMiddleware,
   },
   
   // Utils
@@ -47,7 +49,7 @@ module.exports = {
     jwtHelper,
     telegramBot,
     telegramHelper,
-    telegramNewsBot,
+    // telegramNewsBot, // REMOVED - будет отдельный сервис
     urlHelper,
     BrandErrors,
     errorHandler: errorHandlerUtil,
@@ -66,11 +68,12 @@ module.exports = {
   errorHandler,
   deduplicateMiddleware,
   uploadMiddleware,
+  validationMiddleware,
   brandUtils,
   jwtHelper,
   telegramBot,
   telegramHelper,
-  telegramNewsBot,
+  // telegramNewsBot, // REMOVED - будет отдельный сервис
   urlHelper,
   BrandErrors,
   brandConstants,

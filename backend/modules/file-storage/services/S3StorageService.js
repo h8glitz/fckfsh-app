@@ -1,4 +1,5 @@
 const { s3Client, bucketName } = require('../config/s3Config');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'file-storage' });
 const { 
   PutObjectCommand, 
   GetObjectCommand, 
@@ -170,7 +171,7 @@ class S3StorageService {
       
       return localMD5 === s3ETag;
     } catch (error) {
-      console.error('Checksum verification failed:', error.message);
+      logger.error('Checksum verification failed:', error.message);
       return false;
     }
   }
@@ -264,11 +265,12 @@ class S3StorageService {
       await this.exists(testKey);
       return true;
     } catch (error) {
-      console.error('S3 connection test failed:', error.message);
+      logger.error('S3 connection test failed:', error.message);
       return false;
     }
   }
 }
 
 module.exports = new S3StorageService();
+
 

@@ -68,22 +68,22 @@ module.exports = function deduplicateMiddleware(req, res, next) {
     // Если запрос уже завершился - возвращаем кешированный результат
     if (existing.statusCode && existing.body) {
       const age = now - existing.timestamp;
-      console.log(`[deduplicateMiddleware] ✅ Returning cached result (${age}ms, status: ${existing.statusCode})`);
+      logger.info(`[deduplicateMiddleware] ✅ Returning cached result (${age}ms, status: ${existing.statusCode})`);
       return res.status(existing.statusCode).json(existing.body);
     }
     
     // Если запрос в процессе - ЖДЕМ его завершения
     if (existing.promise) {
       const age = now - existing.timestamp;
-      console.log(`[deduplicateMiddleware] ⏳ Duplicate detected (${age}ms), waiting for result...`);
+      logger.info(`[deduplicateMiddleware] ⏳ Duplicate detected (${age}ms), waiting for result...`);
       
       existing.promise
         .then(result => {
-          console.log(`[deduplicateMiddleware] ✅ Returning result from first request (status: ${result.statusCode})`);
+          logger.info(`[deduplicateMiddleware] ✅ Returning result from first request (status: ${result.statusCode})`);
           res.status(result.statusCode).json(result.body);
         })
         .catch(err => {
-          console.error(`[deduplicateMiddleware] ❌ Error waiting for first request:`, err);
+          logger.error(`[deduplicateMiddleware] ❌ Error waiting for first request:`, err);
           res.status(500).json({ message: 'Internal server error' });
         });
       
@@ -126,9 +126,9 @@ module.exports = function deduplicateMiddleware(req, res, next) {
       // Обновляем кеш
       processingRequests.set(hash, result);
       
-      console.log(`[deduplicateMiddleware] ✅ Result cached (status: ${res.statusCode})`);
+      logger.info(`[deduplicateMiddleware] ✅ Result cached (status: ${res.statusCode})`);
     } catch (e) {
-      console.error('[deduplicateMiddleware] ❌ Error caching result:', e);
+      logger.error('[deduplicateMiddleware] ❌ Error caching result:', e);
       processingRequests.delete(hash);
       if (rejectPromise) {
         rejectPromise(e);
@@ -139,4 +139,5 @@ module.exports = function deduplicateMiddleware(req, res, next) {
 
   next();
 };
+
 
