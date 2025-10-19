@@ -203,7 +203,7 @@ Success rate: 100.0%
 
 2. **Test Swagger UI** (5 min)
    - Start server: `cd backend && npm start`
-   - Open: http://localhost:3001/api-docs
+   - Open: http://localhost:5000/api-docs
    - Verify UI renders
    - Test "Try it out"
 
@@ -295,7 +295,7 @@ node specs/006-operational-excellence-p0-p1/check-swagger-endpoint.js
 
 ### Short-term (today):
 
-5. Open Swagger UI in browser: http://localhost:3001/api-docs
+5. Open Swagger UI in browser: http://localhost:5000/api-docs
 6. Configure GitHub branch protection
 7. Create PR (optional)
 

@@ -42,7 +42,7 @@
 ```bash
 cd backend
 npm start
-# Navigate to: http://localhost:3001/api-docs
+# Navigate to: http://localhost:5000/api-docs
 # Verify 109 endpoints appear correctly
 ```
 
@@ -148,7 +148,7 @@ git push origin 006-operational-excellence-p0-p1
 # Step 2: Test Swagger
 cd backend
 npm start
-# Open: http://localhost:3001/api-docs
+# Open: http://localhost:5000/api-docs
 
 # Step 3: Deploy to staging (your process)
 # ... your deployment commands ...

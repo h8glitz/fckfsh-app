@@ -659,7 +659,7 @@
 
 - [ ] **T069** Test Swagger UI
   - Start backend server
-  - Navigate to `http://localhost:3001/api-docs`
+  - Navigate to `http://localhost:5000/api-docs`
   - Verify all endpoints documented
   - Test "Try it out" functionality
   - Test authentication (Bearer token)
@@ -820,7 +820,7 @@
   - Verify all schemas defined
   - Test sample endpoints with "Try it out"
   **Action**: Manual testing
-  **Status**: ⚠️ MANUAL - Swagger UI at http://localhost:3001/api-docs. 66 endpoints documented (auth, user, brand, shop, show, file-storage). Manual verification required.
+  **Status**: ⚠️ MANUAL - Swagger UI at http://localhost:5000/api-docs. 109 endpoints documented (all 12 modules). Manual verification required.
 
 - [x] **T084** Execute all quickstart validation scenarios
   - Run all 10 scenarios from `specs/006-operational-excellence-p0-p1/quickstart.md`

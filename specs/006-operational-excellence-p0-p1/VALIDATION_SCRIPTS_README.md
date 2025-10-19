@@ -50,7 +50,7 @@ npm start
 
 # In another terminal, run the check
 node specs/006-operational-excellence-p0-p1/check-swagger-endpoint.js [port]
-# Default port: 3001
+# Default port: 5000
 ```
 
 **What it checks**:
@@ -68,7 +68,7 @@ node specs/006-operational-excellence-p0-p1/check-swagger-endpoint.js [port]
 
 **Manual follow-up**:
 After the automated check passes, manually verify:
-1. Open http://localhost:3001/api-docs in browser
+1. Open http://localhost:5000/api-docs in browser
 2. Verify UI renders correctly
 3. Test "Try it out" functionality
 4. Verify all 109 endpoints appear
@@ -102,7 +102,7 @@ Success rate: 100.0%
 
 **Prerequisites**:
 1. Start backend server: `cd backend && npm start`
-2. Ensure port 3001 is available
+2. Ensure port 5000 is available
 3. Database is running and accessible
 
 **To run**:
@@ -137,7 +137,7 @@ npm start
 node specs/006-operational-excellence-p0-p1/check-swagger-endpoint.js
 
 # 4. Open Swagger UI in browser
-# Navigate to: http://localhost:3001/api-docs
+# Navigate to: http://localhost:5000/api-docs
 ```
 
 ---
@@ -205,12 +205,12 @@ Wait for server to start, then run the check again.
 
 ### Swagger Check Fails - Port Already in Use
 
-**Problem**: `Error: listen EADDRINUSE: address already in use :::3001`
+**Problem**: `Error: listen EADDRINUSE: address already in use :::5000`
 
 **Solution**:
 ```bash
-# Find process using port 3001
-netstat -ano | findstr :3001
+# Find process using port 5000
+netstat -ano | findstr :5000
 
 # Kill the process (Windows)
 taskkill /PID <PID> /F

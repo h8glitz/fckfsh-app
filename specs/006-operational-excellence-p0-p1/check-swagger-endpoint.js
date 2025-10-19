@@ -4,12 +4,12 @@
  * Verifies that Swagger UI is accessible and properly configured
  * 
  * Usage: node check-swagger-endpoint.js [port]
- * Default port: 3001
+ * Default port: 5000
  */
 
 const http = require('http');
 
-const PORT = process.argv[2] || 3001;
+const PORT = process.argv[2] || 5000;
 const SWAGGER_PATH = '/api-docs';
 const BASE_URL = `http://localhost:${PORT}`;
 
