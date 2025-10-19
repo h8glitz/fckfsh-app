@@ -2,11 +2,7 @@ const path = require('path');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 const fs = require('fs');
 const { BrandMember, File } = require('../../database');
-const { 
-  ADMIN_ROLES, 
-  BRAND_LEVEL_CONSTANTS, 
-  FILE_PATHS, 
-} = require('../constants/brandConstants');
+const { ADMIN_ROLES, BRAND_LEVEL_CONSTANTS, FILE_PATHS } = require('../constants/brandConstants');
 const S3StorageService = require('../../file-storage/services/S3StorageService');
 
 /**
@@ -26,7 +22,7 @@ const createBrandResponse = async (brand, role = null) => {
   const membersCount = await BrandMember.count({
     where: { brandId: brand.id },
   });
-  
+
   // Generate pre-signed URL for logo if available
   let logoUrl = brand.logo;
   try {
@@ -46,7 +42,7 @@ const createBrandResponse = async (brand, role = null) => {
     logger.error('Error generating logo pre-signed URL:', error);
     // Fallback to legacy logo if available
   }
-  
+
   const response = {
     id: brand.id,
     name: brand.name,
@@ -62,23 +58,25 @@ const createBrandResponse = async (brand, role = null) => {
     maxMembers: brand.maxMembers || 10,
     ...(role && { role }),
   };
-  
+
   // Include members if they were loaded (Sequelize uses plural 'BrandMembers')
   if (brand.BrandMembers && brand.BrandMembers.length > 0) {
-    response.members = brand.BrandMembers.map(member => ({
+    response.members = brand.BrandMembers.map((member) => ({
       id: member.id,
       userId: member.userId,
       role: member.role,
       joinedAt: member.joinedAt,
-      user: member.User ? {
-        id: member.User.id,
-        username: member.User.username,
-        avatar: member.User.avatar,
-        level: member.User.level,
-      } : null,
+      user: member.User
+        ? {
+            id: member.User.id,
+            username: member.User.username,
+            avatar: member.User.avatar,
+            level: member.User.level,
+          }
+        : null,
     }));
   }
-  
+
   return response;
 };
 
@@ -91,10 +89,10 @@ const createBrandResponse = async (brand, role = null) => {
  */
 const validateBrandAccess = async (userId, brandId, requiredRoles = ADMIN_ROLES) => {
   return await BrandMember.findOne({
-    where: { 
-      userId, 
-      brandId, 
-      role: requiredRoles, 
+    where: {
+      userId,
+      brandId,
+      role: requiredRoles,
     },
   });
 };
@@ -108,13 +106,13 @@ const validateBrandAccess = async (userId, brandId, requiredRoles = ADMIN_ROLES)
  */
 const handleFileUpload = async (req, currentLogo, brandId = null) => {
   if (!req.file) return currentLogo;
-  
+
   // Delete old logo from File table
   if (brandId && currentLogo) {
     await File.destroy({
       where: { ownerType: 'brand', ownerId: brandId, category: 'logos' },
     });
-    
+
     // Remove old local file if exists (backward compatibility)
     if (currentLogo.startsWith(FILE_PATHS.UPLOADS_PREFIX)) {
       const logoPath = path.join(__dirname, '..', currentLogo);
@@ -123,7 +121,7 @@ const handleFileUpload = async (req, currentLogo, brandId = null) => {
       }
     }
   }
-  
+
   // Upload to S3
   const mimeType = require('mime-types').lookup(req.file.originalname) || 'image/jpeg';
   const { s3Key, size } = await S3StorageService.upload(req.file.buffer, {
@@ -178,9 +176,11 @@ const deleteLogo = async (logoPath, brandId = null) => {
   }
 
   // Delete local file (backward compatibility)
-  if (logoPath && 
-      logoPath !== FILE_PATHS.DEFAULT_LOGO && 
-      logoPath.startsWith(FILE_PATHS.UPLOADS_PREFIX)) {
+  if (
+    logoPath &&
+    logoPath !== FILE_PATHS.DEFAULT_LOGO &&
+    logoPath.startsWith(FILE_PATHS.UPLOADS_PREFIX)
+  ) {
     const fullPath = path.join(__dirname, '..', logoPath);
     if (fs.existsSync(fullPath)) {
       fs.unlinkSync(fullPath);
@@ -202,13 +202,12 @@ const calculateBrandLevel = (reputation, profitability, innovation, currentExper
   const totalStats = reputation + profitability + innovation + amount;
   const newLevel = Math.floor(totalStats / STATS_PER_LEVEL) + BASE_LEVEL;
   const previousLevel = Math.floor((totalStats - amount) / STATS_PER_LEVEL) + BASE_LEVEL;
-  
-  return { 
-    newLevel, 
-    experience: newLevel > previousLevel ? 0 : currentExperience + amount, 
+
+  return {
+    newLevel,
+    experience: newLevel > previousLevel ? 0 : currentExperience + amount,
   };
 };
-
 
 /**
  * Создание объекта даты истечения приглашения
@@ -236,13 +235,13 @@ const isInviteExpired = (expiresAt) => {
 const createBrandUpdateData = (body) => {
   const { name, description, reputation, profitability, innovation } = body;
   const updateData = {};
-  
+
   if (name) updateData.name = name;
   if (description) updateData.description = description;
   if (reputation !== undefined) updateData.reputation = reputation;
   if (profitability !== undefined) updateData.profitability = profitability;
   if (innovation !== undefined) updateData.innovation = innovation;
-  
+
   return updateData;
 };
 
@@ -286,4 +285,3 @@ module.exports = {
   createMemberResponse,
   createInviteResponse,
 };
-

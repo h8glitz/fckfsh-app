@@ -1,11 +1,11 @@
-import { 
-  Friend, 
-  FriendRequest, 
-  FriendRequestStatus, 
+import {
+  Friend,
+  FriendRequest,
+  FriendRequestStatus,
   FriendOnlineStatus,
   FriendshipStatus,
   FriendActivity,
-  FriendSuggestion 
+  FriendSuggestion,
 } from './types';
 
 class FriendModel {
@@ -16,14 +16,14 @@ class FriendModel {
 
   // Инициализация друзей
   initFriends(friends: Friend[]): void {
-    friends.forEach(friend => {
+    friends.forEach((friend) => {
       this.friends.set(friend.friendId, friend);
     });
   }
 
   // Инициализация заявок
   initFriendRequests(requests: FriendRequest[]): void {
-    requests.forEach(request => {
+    requests.forEach((request) => {
       this.friendRequests.set(request.id, request);
     });
   }
@@ -41,7 +41,7 @@ class FriendModel {
   // Получить друзей онлайн
   getOnlineFriends(): Friend[] {
     return this.getAllFriends().filter(
-      friend => friend.onlineStatus === FriendOnlineStatus.ONLINE
+      (friend) => friend.onlineStatus === FriendOnlineStatus.ONLINE
     );
   }
 
@@ -58,16 +58,14 @@ class FriendModel {
   // Получить входящие заявки
   getIncomingRequests(userId: number): FriendRequest[] {
     return this.getAllFriendRequests().filter(
-      request => request.toUserId === userId && 
-                 request.status === FriendRequestStatus.PENDING
+      (request) => request.toUserId === userId && request.status === FriendRequestStatus.PENDING
     );
   }
 
   // Получить исходящие заявки
   getOutgoingRequests(userId: number): FriendRequest[] {
     return this.getAllFriendRequests().filter(
-      request => request.fromUserId === userId && 
-                 request.status === FriendRequestStatus.PENDING
+      (request) => request.fromUserId === userId && request.status === FriendRequestStatus.PENDING
     );
   }
 
@@ -98,14 +96,14 @@ class FriendModel {
   // Проверить статус дружбы
   checkFriendshipStatus(userId: number, targetUserId: number): FriendshipStatus {
     const isFriend = Array.from(this.friends.values()).some(
-      friend => friend.userId === userId && friend.friendId === targetUserId
+      (friend) => friend.userId === userId && friend.friendId === targetUserId
     );
 
     const pendingRequest = Array.from(this.friendRequests.values()).find(
-      request => 
+      (request) =>
         request.status === FriendRequestStatus.PENDING &&
         ((request.fromUserId === userId && request.toUserId === targetUserId) ||
-         (request.fromUserId === targetUserId && request.toUserId === userId))
+          (request.fromUserId === targetUserId && request.toUserId === userId))
     );
 
     return {
@@ -114,8 +112,10 @@ class FriendModel {
       isBlocked: false, // TODO: Implement blocking functionality
       requestId: pendingRequest?.id,
       requestDirection: pendingRequest
-        ? pendingRequest.fromUserId === userId ? 'sent' : 'received'
-        : undefined
+        ? pendingRequest.fromUserId === userId
+          ? 'sent'
+          : 'received'
+        : undefined,
     };
   }
 
@@ -149,8 +149,8 @@ class FriendModel {
   // Получить последние активности всех друзей
   getRecentActivities(limit: number = 20): FriendActivity[] {
     const allActivities: FriendActivity[] = [];
-    
-    this.friendActivities.forEach(activities => {
+
+    this.friendActivities.forEach((activities) => {
       allActivities.push(...activities);
     });
 
@@ -172,9 +172,10 @@ class FriendModel {
   // Поиск друзей
   searchFriends(query: string): Friend[] {
     const lowercaseQuery = query.toLowerCase();
-    return this.getAllFriends().filter(friend =>
-      friend.friendName.toLowerCase().includes(lowercaseQuery) ||
-      friend.friendUsername?.toLowerCase().includes(lowercaseQuery)
+    return this.getAllFriends().filter(
+      (friend) =>
+        friend.friendName.toLowerCase().includes(lowercaseQuery) ||
+        friend.friendUsername?.toLowerCase().includes(lowercaseQuery)
     );
   }
 

@@ -25,7 +25,7 @@ export const useGameStats = (): UseGameStatsResult => {
 
       // TODO: Заменить на реальный API вызов
       // const response = await gameApi.getUserStats(user.id);
-      
+
       // Временные данные
       const mockStats: UserGameStats = {
         totalGamesPlayed: 42,
@@ -77,44 +77,47 @@ export const useGameStats = (): UseGameStatsResult => {
     loadStats();
   }, [loadStats]);
 
-  const updateStats = useCallback(async (gameType: string, score: number, won: boolean) => {
-    if (!user || !stats) return;
+  const updateStats = useCallback(
+    async (gameType: string, score: number, won: boolean) => {
+      if (!user || !stats) return;
 
-    try {
-      // TODO: Отправить результат на сервер
-      // await gameApi.saveGameResult(user.id, gameType, score, won);
+      try {
+        // TODO: Отправить результат на сервер
+        // await gameApi.saveGameResult(user.id, gameType, score, won);
 
-      // Обновляем локальную статистику
-      const updatedStats = { ...stats };
-      updatedStats.totalGamesPlayed++;
-      updatedStats.totalScore += score;
-      
-      if (won) {
-        updatedStats.totalWins++;
-      }
-      updatedStats.winRate = (updatedStats.totalWins / updatedStats.totalGamesPlayed) * 100;
+        // Обновляем локальную статистику
+        const updatedStats = { ...stats };
+        updatedStats.totalGamesPlayed++;
+        updatedStats.totalScore += score;
 
-      // Обновляем статистику конкретной игры
-      const gameStatIndex = updatedStats.gameStats.findIndex(gs => gs.gameId === gameType);
-      if (gameStatIndex >= 0) {
-        const gameStat = updatedStats.gameStats[gameStatIndex];
-        gameStat.totalPlayed++;
-        if (score > gameStat.highScore) {
-          gameStat.highScore = score;
+        if (won) {
+          updatedStats.totalWins++;
         }
-        gameStat.averageScore = Math.round(
-          (gameStat.averageScore * (gameStat.totalPlayed - 1) + score) / gameStat.totalPlayed
-        );
-        gameStat.lastPlayed = new Date().toISOString();
-      }
+        updatedStats.winRate = (updatedStats.totalWins / updatedStats.totalGamesPlayed) * 100;
 
-      updatedStats.lastPlayed = new Date().toISOString();
-      setStats(updatedStats);
-    } catch (err) {
-      console.error('Ошибка обновления статистики:', err);
-      setError('Не удалось сохранить результат');
-    }
-  }, [user, stats]);
+        // Обновляем статистику конкретной игры
+        const gameStatIndex = updatedStats.gameStats.findIndex((gs) => gs.gameId === gameType);
+        if (gameStatIndex >= 0) {
+          const gameStat = updatedStats.gameStats[gameStatIndex];
+          gameStat.totalPlayed++;
+          if (score > gameStat.highScore) {
+            gameStat.highScore = score;
+          }
+          gameStat.averageScore = Math.round(
+            (gameStat.averageScore * (gameStat.totalPlayed - 1) + score) / gameStat.totalPlayed
+          );
+          gameStat.lastPlayed = new Date().toISOString();
+        }
+
+        updatedStats.lastPlayed = new Date().toISOString();
+        setStats(updatedStats);
+      } catch (err) {
+        console.error('Ошибка обновления статистики:', err);
+        setError('Не удалось сохранить результат');
+      }
+    },
+    [user, stats]
+  );
 
   const refreshStats = useCallback(async () => {
     await loadStats();

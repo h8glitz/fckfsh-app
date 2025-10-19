@@ -9,32 +9,32 @@ interface ShowParticipantCardProps {
   className?: string;
 }
 
-export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({ 
-  participant, 
+export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
+  participant,
   showTotalStages,
   rank,
-  onClick, 
-  className = '' 
+  onClick,
+  className = '',
 }) => {
   const progressPercentage = (participant.completedStages / showTotalStages) * 100;
-  
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays === 0) return 'Сегодня';
     if (diffDays === 1) return 'Вчера';
     if (diffDays < 7) return `${diffDays} дн. назад`;
     if (diffDays < 30) return `${Math.floor(diffDays / 7)} нед. назад`;
-    
+
     return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   };
 
   const getRankDisplay = () => {
     if (!rank) return null;
-    
+
     if (rank === 1) {
       return (
         <div className="absolute top-2 right-2">
@@ -46,7 +46,7 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
         </div>
       );
     }
-    
+
     if (rank === 2) {
       return (
         <div className="absolute top-2 right-2">
@@ -56,7 +56,7 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
         </div>
       );
     }
-    
+
     if (rank === 3) {
       return (
         <div className="absolute top-2 right-2">
@@ -66,7 +66,7 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
         </div>
       );
     }
-    
+
     return (
       <div className="absolute top-2 right-2">
         <span className="text-lg font-semibold text-gray-500">#{rank}</span>
@@ -75,12 +75,12 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
   };
 
   return (
-    <div 
+    <div
       className={`relative bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer p-4 ${className}`}
       onClick={() => onClick?.(participant)}
     >
       {getRankDisplay()}
-      
+
       {/* Информация об участнике */}
       <div className="flex items-start space-x-3 mb-3">
         {participant.userAvatar ? (
@@ -96,14 +96,12 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
             </span>
           </div>
         )}
-        
+
         <div className="flex-1">
           <h4 className="text-base font-semibold text-gray-900">
             {participant.userName || `Участник #${participant.userId}`}
           </h4>
-          <p className="text-sm text-gray-500">
-            Присоединился {formatDate(participant.joinedAt)}
-          </p>
+          <p className="text-sm text-gray-500">Присоединился {formatDate(participant.joinedAt)}</p>
         </div>
       </div>
 
@@ -111,14 +109,16 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
       <div className="space-y-2 mb-3">
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">Текущий этап:</span>
-          <span className="font-medium">{participant.currentStage} из {showTotalStages}</span>
+          <span className="font-medium">
+            {participant.currentStage} из {showTotalStages}
+          </span>
         </div>
-        
+
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">Всего очков:</span>
           <span className="font-medium text-blue-600">{participant.totalScore}</span>
         </div>
-        
+
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">Пройдено этапов:</span>
           <span className="font-medium">{participant.completedStages}</span>
@@ -132,7 +132,7 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
           <span>{Math.round(progressPercentage)}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">
-          <div 
+          <div
             className={`h-2 rounded-full transition-all duration-300 ${
               participant.isFinished ? 'bg-green-600' : 'bg-blue-600'
             }`}
@@ -146,7 +146,11 @@ export const ShowParticipantCard: React.FC<ShowParticipantCardProps> = ({
         <div className="mt-3 text-center">
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
             <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clipRule="evenodd"
+              />
             </svg>
             Завершил показ
           </span>

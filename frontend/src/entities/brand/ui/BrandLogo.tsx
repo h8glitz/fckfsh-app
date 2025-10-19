@@ -9,11 +9,11 @@ interface BrandLogoProps {
   className?: string;
 }
 
-export const BrandLogo: React.FC<BrandLogoProps> = ({ 
-  brand, 
-  size = 'medium', 
+export const BrandLogo: React.FC<BrandLogoProps> = ({
+  brand,
+  size = 'medium',
   showName = false,
-  className = '' 
+  className = '',
 }) => {
   const logoUrl = brandModel.getLogoUrl(brand);
   const displayName = brandModel.getDisplayName(brand);
@@ -21,19 +21,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const sizeClasses = {
     small: 'w-8 h-8',
     medium: 'w-12 h-12',
-    large: 'w-20 h-20'
+    large: 'w-20 h-20',
   };
 
   const textSizeClasses = {
     small: 'text-sm',
     medium: 'text-base',
-    large: 'text-xl'
+    large: 'text-xl',
   };
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <img 
-        src={logoUrl} 
+      <img
+        src={logoUrl}
         alt={displayName}
         className={`${sizeClasses[size]} rounded-lg object-cover shadow-sm`}
         onError={(e) => {
@@ -42,9 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         }}
       />
       {showName && (
-        <span className={`font-medium text-gray-800 ${textSizeClasses[size]}`}>
-          {displayName}
-        </span>
+        <span className={`font-medium text-gray-800 ${textSizeClasses[size]}`}>{displayName}</span>
       )}
     </div>
   );

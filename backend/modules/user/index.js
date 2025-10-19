@@ -1,9 +1,9 @@
 /**
  * User Module
- * 
+ *
  * Handles user management, balance operations, and referral system.
  * Manages user profiles, inventory, transactions, and referrals.
- * 
+ *
  * Public Interface: Exports user service functions and routes.
  */
 
@@ -26,14 +26,14 @@ module.exports = {
   deleteUser: userService.deleteUser,
   changeUserRole: userService.changeUserRole,
   getUserStats: userService.getUserStats,
-  
+
   // Balance operations
   getUserBalance: userBalanceService.getUserBalance,
   addBalance: userBalanceService.addBalance,
   deductBalance: userBalanceService.deductBalance,
   transferBalance: userBalanceService.transferBalance,
   getTransactionHistory: userBalanceService.getTransactionHistory,
-  
+
   // Referral system
   generateReferralCode: referralService.generateReferralCode,
   getOrCreateReferralCode: referralService.getOrCreateReferralCode,
@@ -41,7 +41,7 @@ module.exports = {
   calculateReferralEarnings: referralService.calculateReferralEarnings,
   getReferralStats: referralService.getReferralStats,
   applyReferralCode: referralService.applyReferralCode,
-  
+
   // Routes for server.js registration
   routes: {
     users: userRoutes,
@@ -49,4 +49,3 @@ module.exports = {
     referral: referralRoutes,
   },
 };
-

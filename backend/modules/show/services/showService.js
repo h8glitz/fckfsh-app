@@ -12,7 +12,7 @@ class ShowService {
    */
   static async getAllShows(status = null) {
     const where = status ? { status } : {};
-    
+
     return await Show.findAll({
       where,
       include: [
@@ -99,4 +99,3 @@ class ShowService {
 }
 
 module.exports = ShowService;
-

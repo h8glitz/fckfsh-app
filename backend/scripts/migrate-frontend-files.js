@@ -52,9 +52,9 @@ async function migrateFrontendFiles() {
 
         // Check if already migrated
         const existing = await File.findOne({
-          where: { 
+          where: {
             category: fileInfo.category,
-            originalName: fileInfo.name, 
+            originalName: fileInfo.name,
           },
         });
 
@@ -71,7 +71,11 @@ async function migrateFrontendFiles() {
         console.log(colors.info(`  📊 Size: ${(stats.size / 1024).toFixed(2)} KB`));
 
         // Upload to S3
-        const { url: s3Url, s3Key, size } = await S3StorageService.upload(fileBuffer, {
+        const {
+          url: s3Url,
+          s3Key,
+          size,
+        } = await S3StorageService.upload(fileBuffer, {
           category: fileInfo.category,
           fileName: fileInfo.name,
           mimeType: 'model/gltf-binary',
@@ -106,7 +110,6 @@ async function migrateFrontendFiles() {
 
         console.log(colors.success('  ✓ Database record updated'));
         migrated++;
-
       } catch (error) {
         console.log(colors.error(`  ✗ Failed: ${error.message}`));
         failed++;
@@ -132,4 +135,3 @@ async function migrateFrontendFiles() {
 }
 
 migrateFrontendFiles();
-

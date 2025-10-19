@@ -1,6 +1,6 @@
 /**
  * BrandSelectedPage Component
- * 
+ *
  * Page shown when user selects a brand (to join or view)
  */
 
@@ -54,16 +54,16 @@ export const BrandSelectedPage: React.FC = () => {
     const loadBrand = async () => {
       try {
         setLoading(true);
-        
+
         // Проверяем, не является ли пользователь уже членом бренда
         const userBrands = await brandApi.getUserBrands();
         const isMember = userBrands.some((b: Brand) => b.id.toString() === brandId.toString());
-        
+
         if (isMember) {
           navigate(`/brand/${brandId}`);
           return;
         }
-        
+
         // Проверяем, есть ли активная заявка (с обработкой ошибок)
         let hasRequest = false;
         try {
@@ -73,10 +73,10 @@ export const BrandSelectedPage: React.FC = () => {
           console.warn('Не удалось проверить статус заявки:', err);
         }
         setRequestSent(hasRequest);
-        
+
         // Получаем данные о бренде
         const brandData = await brandApi.getById(brandId);
-        
+
         // Получаем статистику бренда (с обработкой ошибок)
         let brandStats = null;
         try {
@@ -84,7 +84,7 @@ export const BrandSelectedPage: React.FC = () => {
         } catch (err) {
           console.warn('Не удалось загрузить статистику бренда:', err);
         }
-        
+
         // Получаем уровни участников (с обработкой ошибок)
         let memberLevels: any[] = [];
         try {
@@ -92,7 +92,7 @@ export const BrandSelectedPage: React.FC = () => {
         } catch (err) {
           console.warn('Не удалось загрузить уровни участников:', err);
         }
-        
+
         // Объединяем уровни с данными участников
         const members = brandData.members || brandData.BrandMembers || [];
         const membersWithLevels = members.map((member: BrandMember) => {
@@ -101,15 +101,15 @@ export const BrandSelectedPage: React.FC = () => {
           return {
             ...member,
             User: member.User || member.user,
-            user: member.User || member.user
+            user: member.User || member.user,
           };
         });
-        
+
         setBrand({
           ...brandData,
           stats: brandStats,
           members: membersWithLevels,
-          BrandMembers: membersWithLevels // для обратной совместимости
+          BrandMembers: membersWithLevels, // для обратной совместимости
         });
       } catch (err) {
         console.error('Error loading brand:', err);
@@ -133,18 +133,18 @@ export const BrandSelectedPage: React.FC = () => {
       await brandApi.requestJoinBrand(brandId);
       setRequestSent(true);
       setSubmitSuccess(true);
-      
+
       setTimeout(() => {
         setSubmitSuccess(false);
       }, 3000);
     } catch (err: any) {
       console.error('Ошибка при отправке заявки:', err);
-      
+
       // Если заявка уже была отправлена ранее
       if (err.message?.includes('уже отправлена') || err.message?.includes('already sent')) {
         setRequestSent(true);
         setSubmitSuccess(true);
-        
+
         setTimeout(() => {
           setSubmitSuccess(false);
         }, 3000);
@@ -171,8 +171,10 @@ export const BrandSelectedPage: React.FC = () => {
       <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-20">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 font-bold mb-2">{error || 'Не удалось загрузить данные бренда'}</p>
-            <button 
+            <p className="text-red-600 font-bold mb-2">
+              {error || 'Не удалось загрузить данные бренда'}
+            </p>
+            <button
               onClick={() => navigate('/brand-selection')}
               className="bg-white text-gray-600 px-4 py-2 rounded-full"
             >
@@ -194,8 +196,17 @@ export const BrandSelectedPage: React.FC = () => {
       {/* Уведомление об успехе */}
       {submitSuccess && (
         <div className="fixed top-10 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center animate-fade-in">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 mr-2"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fillRule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clipRule="evenodd"
+            />
           </svg>
           Заявка успешно отправлена!
         </div>
@@ -205,11 +216,7 @@ export const BrandSelectedPage: React.FC = () => {
       <div className="flex flex-col items-center mt-[120px] mb-4 relative">
         <div className="w-20 h-20 rounded-full border-2 border-black bg-white flex items-center justify-center text-2xl font-semibold text-gray-500 overflow-hidden">
           {logoUrl ? (
-            <img 
-              src={logoUrl} 
-              alt="Brand avatar" 
-              className="w-full h-full object-cover" 
-            />
+            <img src={logoUrl} alt="Brand avatar" className="w-full h-full object-cover" />
           ) : (
             <span>{brand.name.charAt(0).toUpperCase()}</span>
           )}
@@ -233,22 +240,31 @@ export const BrandSelectedPage: React.FC = () => {
             {level}
           </div>
           <div className="h-6 bg-gray-300 rounded-full relative w-[80px] -ml-4 shadow-none">
-            <div 
-              className="h-full bg-white rounded-full" 
-              style={{ width: `${(brand.stats?.experience || 0) / 100 * 100}%` }}
+            <div
+              className="h-full bg-white rounded-full"
+              style={{ width: `${((brand.stats?.experience || 0) / 100) * 100}%` }}
             ></div>
           </div>
         </div>
-        
+
         {requestSent ? (
           <div className="ml-4 bg-green-600 text-white rounded-full py-2 px-4 flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5 mr-2"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              />
             </svg>
             Заявка отправлена
           </div>
         ) : (
-          <button 
+          <button
             onClick={handleSubmitRequest}
             disabled={requestSending || requestSent}
             className="ml-4 bg-[#424242] font-gill-semibold text-white rounded-full py-2 px-4 flex items-center hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -263,22 +279,32 @@ export const BrandSelectedPage: React.FC = () => {
       <div className="flex justify-center items-center">
         <div className="flex w-[340px]">
           <div className="space-y-3 w-full">
-            {(brand.members || brand.BrandMembers) && (brand.members || brand.BrandMembers).length > 0 ? (
+            {(brand.members || brand.BrandMembers) &&
+            (brand.members || brand.BrandMembers).length > 0 ? (
               (brand.members || brand.BrandMembers).map((member, idx) => (
-                <div key={idx} className="flex justify-between items-center bg-white p-1.5 rounded-full">
+                <div
+                  key={idx}
+                  className="flex justify-between items-center bg-white p-1.5 rounded-full"
+                >
                   <div className="flex items-center">
                     <div className="relative w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-visible">
                       <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                        {(member.User?.avatar || member.user?.avatar) ? (
+                        {member.User?.avatar || member.user?.avatar ? (
                           <img
-                            src={(member.User?.avatar || member.user?.avatar).startsWith('/avatars/')
-                              ? `${import.meta.env.VITE_API_URL}${member.User?.avatar || member.user?.avatar}`
-                              : (member.User?.avatar || member.user?.avatar)}
+                            src={
+                              (member.User?.avatar || member.user?.avatar).startsWith('/avatars/')
+                                ? `${import.meta.env.VITE_API_URL}${member.User?.avatar || member.user?.avatar}`
+                                : member.User?.avatar || member.user?.avatar
+                            }
                             alt={member.User?.username || member.user?.username}
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-lg">{(member.User?.username || member.user?.username || 'U').charAt(0).toUpperCase()}</span>
+                          <span className="text-lg">
+                            {(member.User?.username || member.user?.username || 'U')
+                              .charAt(0)
+                              .toUpperCase()}
+                          </span>
                         )}
                       </div>
                       <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">
@@ -286,8 +312,12 @@ export const BrandSelectedPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="ml-1">
-                      <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">{member.User?.username || member.user?.username || 'Пользователь'}</h3>
-                      <p className="font-gill-bold text-base -mt-2 ml-1.4 text-gray-500">{member.role}</p>
+                      <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">
+                        {member.User?.username || member.user?.username || 'Пользователь'}
+                      </h3>
+                      <p className="font-gill-bold text-base -mt-2 ml-1.4 text-gray-500">
+                        {member.role}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -301,4 +331,3 @@ export const BrandSelectedPage: React.FC = () => {
     </div>
   );
 };
-

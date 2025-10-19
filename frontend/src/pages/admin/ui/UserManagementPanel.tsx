@@ -112,7 +112,10 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
     }
   };
 
-  const handleRoleChange = async (userId: number, newRole: 'user' | 'editor' | 'moderator' | 'admin') => {
+  const handleRoleChange = async (
+    userId: number,
+    newRole: 'user' | 'editor' | 'moderator' | 'admin'
+  ) => {
     try {
       await usersApi.changeUserRole(userId, newRole);
       alert('User role successfully changed');
@@ -170,7 +173,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
             className={`px-3 py-1 rounded ${
-              currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === 1
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &laquo;
@@ -179,7 +184,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
             className={`px-3 py-1 rounded ${
-              currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === 1
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &lsaquo;
@@ -190,7 +197,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
               key={number}
               onClick={() => handlePageChange(number)}
               className={`px-3 py-1 rounded ${
-                currentPage === number ? 'bg-blue-700 text-white' : 'bg-blue-500 text-white hover:bg-blue-600'
+                currentPage === number
+                  ? 'bg-blue-700 text-white'
+                  : 'bg-blue-500 text-white hover:bg-blue-600'
               }`}
             >
               {number}
@@ -201,7 +210,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
             className={`px-3 py-1 rounded ${
-              currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === totalPages
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &rsaquo;
@@ -210,7 +221,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
             className={`px-3 py-1 rounded ${
-              currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === totalPages
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &raquo;
@@ -300,7 +313,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                       <td className="py-3 px-6 text-left">
                         <span
                           className={`px-2 py-1 rounded text-xs ${
-                            user.isBanned ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+                            user.isBanned
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-green-100 text-green-800'
                           }`}
                         >
                           {user.isBanned ? 'Banned' : 'Active'}
@@ -400,8 +415,8 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                   userAction === 'delete'
                     ? 'bg-red-600 hover:bg-red-700'
                     : userAction === 'ban'
-                    ? 'bg-yellow-600 hover:bg-yellow-700'
-                    : 'bg-green-600 hover:bg-green-700'
+                      ? 'bg-yellow-600 hover:bg-yellow-700'
+                      : 'bg-green-600 hover:bg-green-700'
                 }`}
               >
                 {userAction === 'ban' && 'Ban'}
@@ -415,4 +430,3 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
     </div>
   );
 };
-

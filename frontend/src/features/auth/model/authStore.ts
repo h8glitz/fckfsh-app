@@ -63,7 +63,7 @@ export class AuthStore {
 
   private async checkAuthStatus(): Promise<void> {
     this.isCheckingAuth = true;
-    
+
     try {
       const userData = await authApi.getProfile();
       userModel.setUser(userData);
@@ -121,10 +121,10 @@ export class AuthStore {
       if (data && data.token) {
         // Сохраняем токен
         setToken(data.token);
-        
+
         // Сохраняем пользователя
         userModel.setUser(data.user);
-        
+
         this.setState({
           user: data.user,
           isAuthenticated: true,
@@ -140,16 +140,16 @@ export class AuthStore {
       }
     } catch (error) {
       console.error('Ошибка авторизации:', error);
-      
+
       removeToken();
       userModel.clearUser();
-      
+
       this.setState({
         user: null,
         isAuthenticated: false,
         error: error instanceof Error ? error.message : 'Ошибка авторизации',
       });
-      
+
       throw error;
     } finally {
       this.isAuthenticating = false;
@@ -169,7 +169,7 @@ export class AuthStore {
   logout(): void {
     removeToken();
     userModel.clearUser();
-    
+
     this.setState({
       user: null,
       isAuthenticated: false,
@@ -190,12 +190,12 @@ export class AuthStore {
     try {
       const updatedUser = await authApi.updateProfile(profileData);
       userModel.updateUser(updatedUser);
-      
+
       this.setState({
         user: updatedUser,
         error: null,
       });
-      
+
       return updatedUser;
     } catch (error) {
       console.error('Ошибка при обновлении профиля:', error);
@@ -208,7 +208,7 @@ export class AuthStore {
 
   updateUser(updatedUserData: Partial<User>): void {
     userModel.updateUser(updatedUserData);
-    
+
     if (this.state.user) {
       this.setState({
         user: { ...this.state.user, ...updatedUserData },
@@ -224,7 +224,7 @@ export class AuthStore {
   subscribe(callback: (state: AuthState) => void): () => void {
     this.subscribers.push(callback);
     return () => {
-      this.subscribers = this.subscribers.filter(sub => sub !== callback);
+      this.subscribers = this.subscribers.filter((sub) => sub !== callback);
     };
   }
 
@@ -238,7 +238,7 @@ export class AuthStore {
   }
 
   private notifySubscribers(): void {
-    this.subscribers.forEach(callback => callback(this.getState()));
+    this.subscribers.forEach((callback) => callback(this.getState()));
   }
 
   private handleTokenRemoved = (): void => {

@@ -59,4 +59,3 @@ class ItemHistoryService {
 }
 
 module.exports = ItemHistoryService;
-

@@ -11,25 +11,25 @@ interface FriendRequestCardProps {
   className?: string;
 }
 
-export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({ 
+export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
   request,
   isIncoming = true,
   onAccept,
   onDecline,
   onCancel,
   onClick,
-  className = '' 
+  className = '',
 }) => {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays === 0) return 'Сегодня';
     if (diffDays === 1) return 'Вчера';
     if (diffDays < 7) return `${diffDays} дн. назад`;
-    
+
     return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   };
 
@@ -60,27 +60,31 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
     const config = statusConfig[request.status];
 
     return (
-      <span className={`px-2 py-1 text-xs font-medium rounded-full ${config.bgColor} ${config.textColor}`}>
+      <span
+        className={`px-2 py-1 text-xs font-medium rounded-full ${config.bgColor} ${config.textColor}`}
+      >
         {config.label}
       </span>
     );
   };
 
   const isPending = request.status === FriendRequestStatus.PENDING;
-  const user = isIncoming ? {
-    name: request.fromUserName,
-    username: request.fromUserUsername,
-    avatar: request.fromUserAvatar,
-    level: request.fromUserLevel,
-  } : {
-    name: request.toUserName || `Пользователь #${request.toUserId}`,
-    username: undefined,
-    avatar: undefined,
-    level: undefined,
-  };
+  const user = isIncoming
+    ? {
+        name: request.fromUserName,
+        username: request.fromUserUsername,
+        avatar: request.fromUserAvatar,
+        level: request.fromUserLevel,
+      }
+    : {
+        name: request.toUserName || `Пользователь #${request.toUserId}`,
+        username: undefined,
+        avatar: undefined,
+        level: undefined,
+      };
 
   return (
-    <div 
+    <div
       className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-4 ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={() => onClick?.(request)}
     >
@@ -107,9 +111,7 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center space-x-2">
-              <h4 className="text-base font-semibold text-gray-900 truncate">
-                {user.name}
-              </h4>
+              <h4 className="text-base font-semibold text-gray-900 truncate">{user.name}</h4>
               {user.level && (
                 <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                   Ур. {user.level}
@@ -118,13 +120,12 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
             </div>
             {getStatusBadge()}
           </div>
-          
-          {user.username && (
-            <p className="text-sm text-gray-500 truncate">@{user.username}</p>
-          )}
-          
+
+          {user.username && <p className="text-sm text-gray-500 truncate">@{user.username}</p>}
+
           <p className="text-xs text-gray-400 mt-1">
-            {isIncoming ? 'Хочет добавить вас в друзья' : 'Вы отправили запрос'} • {formatDate(request.createdAt)}
+            {isIncoming ? 'Хочет добавить вас в друзья' : 'Вы отправили запрос'} •{' '}
+            {formatDate(request.createdAt)}
           </p>
         </div>
       </div>
@@ -182,7 +183,8 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
       {/* Информация о времени ответа */}
       {request.respondedAt && request.status !== FriendRequestStatus.PENDING && (
         <div className="text-xs text-gray-500 text-right mt-2">
-          {request.status === FriendRequestStatus.ACCEPTED ? 'Принято' : 'Отклонено'} {formatDate(request.respondedAt)}
+          {request.status === FriendRequestStatus.ACCEPTED ? 'Принято' : 'Отклонено'}{' '}
+          {formatDate(request.respondedAt)}
         </div>
       )}
     </div>

@@ -8,11 +8,11 @@ interface ShowLeaderboardProps {
   className?: string;
 }
 
-export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({ 
-  entries, 
+export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
+  entries,
   currentUserId,
   showTopOnly = false,
-  className = '' 
+  className = '',
 }) => {
   const displayEntries = showTopOnly ? entries.slice(0, 10) : entries;
 
@@ -24,7 +24,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
         </div>
       );
     }
-    
+
     if (position === 2) {
       return (
         <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
@@ -32,7 +32,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
         </div>
       );
     }
-    
+
     if (position === 3) {
       return (
         <div className="w-8 h-8 bg-orange-400 rounded-full flex items-center justify-center">
@@ -55,7 +55,11 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
       return (
         <div className="flex items-center text-green-600 text-sm">
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
+            <path
+              fillRule="evenodd"
+              d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z"
+              clipRule="evenodd"
+            />
           </svg>
           <span className="ml-0.5">{change}</span>
         </div>
@@ -65,7 +69,11 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
     return (
       <div className="flex items-center text-red-600 text-sm">
         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+          <path
+            fillRule="evenodd"
+            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+            clipRule="evenodd"
+          />
         </svg>
         <span className="ml-0.5">{Math.abs(change)}</span>
       </div>
@@ -77,11 +85,11 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
       <div className="px-4 py-3 border-b border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900">Таблица лидеров</h3>
       </div>
-      
+
       <div className="divide-y divide-gray-100">
         {displayEntries.map((entry) => {
           const isCurrentUser = entry.userId === currentUserId;
-          
+
           return (
             <div
               key={entry.userId}
@@ -90,9 +98,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
               }`}
             >
               {/* Позиция */}
-              <div className="flex-shrink-0">
-                {getRankBadge(entry.position)}
-              </div>
+              <div className="flex-shrink-0">{getRankBadge(entry.position)}</div>
 
               {/* Аватар и имя */}
               <div className="flex items-center flex-1 min-w-0">
@@ -110,20 +116,18 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
                   </div>
                 )}
                 <div className="ml-3 truncate">
-                  <p className={`text-sm font-medium ${isCurrentUser ? 'text-blue-900' : 'text-gray-900'}`}>
+                  <p
+                    className={`text-sm font-medium ${isCurrentUser ? 'text-blue-900' : 'text-gray-900'}`}
+                  >
                     {entry.userName}
                     {isCurrentUser && <span className="ml-1 text-xs">(Вы)</span>}
                   </p>
-                  <p className="text-xs text-gray-500">
-                    Этапов: {entry.completedStages}
-                  </p>
+                  <p className="text-xs text-gray-500">Этапов: {entry.completedStages}</p>
                 </div>
               </div>
 
               {/* Изменение позиции */}
-              <div className="flex-shrink-0">
-                {getChangeIndicator(entry.change)}
-              </div>
+              <div className="flex-shrink-0">{getChangeIndicator(entry.change)}</div>
 
               {/* Очки */}
               <div className="flex-shrink-0 text-right">

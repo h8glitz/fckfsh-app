@@ -19,17 +19,18 @@ exports.startMigration = async (req, res) => {
       data: {
         batchId: checkpoint.batchId,
         status: resume ? 'resumed' : 'started',
-        resumeFrom: resume ? {
-          fileIndex: checkpoint.lastFileIndex,
-          fileName: checkpoint.lastFileName,
-        } : null,
+        resumeFrom: resume
+          ? {
+              fileIndex: checkpoint.lastFileIndex,
+              fileName: checkpoint.lastFileName,
+            }
+          : null,
         totalFiles: checkpoint.totalFiles,
-        message: resume 
-          ? `Migration resumed from file ${checkpoint.lastFileIndex + 1}` 
+        message: resume
+          ? `Migration resumed from file ${checkpoint.lastFileIndex + 1}`
           : 'Migration started',
       },
     });
-
   } catch (error) {
     logger.error('Error starting migration:', error);
 
@@ -77,7 +78,6 @@ exports.pauseMigration = async (req, res) => {
         message: 'Migration paused successfully',
       },
     });
-
   } catch (error) {
     logger.error('Error pausing migration:', error);
     return res.status(500).json({
@@ -116,17 +116,20 @@ exports.getMigrationStatus = async (req, res) => {
     }
 
     // Calculate progress percentage
-    const progressPercent = checkpoint.totalFiles > 0 
-      ? ((checkpoint.migratedFiles + checkpoint.skippedFiles) / checkpoint.totalFiles) * 100 
-      : 0;
+    const progressPercent =
+      checkpoint.totalFiles > 0
+        ? ((checkpoint.migratedFiles + checkpoint.skippedFiles) / checkpoint.totalFiles) * 100
+        : 0;
 
     // Estimate time remaining (simple calculation based on current speed)
     let estimatedTimeRemaining = null;
     if (checkpoint.status === 'in_progress' && checkpoint.migratedFiles > 0) {
       const elapsedTime = (new Date() - new Date(checkpoint.createdAt)) / 1000; // seconds
       const filesPerSecond = checkpoint.migratedFiles / elapsedTime;
-      const remainingFiles = checkpoint.totalFiles - checkpoint.migratedFiles - checkpoint.skippedFiles;
-      estimatedTimeRemaining = filesPerSecond > 0 ? Math.ceil(remainingFiles / filesPerSecond) : null;
+      const remainingFiles =
+        checkpoint.totalFiles - checkpoint.migratedFiles - checkpoint.skippedFiles;
+      estimatedTimeRemaining =
+        filesPerSecond > 0 ? Math.ceil(remainingFiles / filesPerSecond) : null;
     }
 
     return res.json({
@@ -151,7 +154,6 @@ exports.getMigrationStatus = async (req, res) => {
         errorCount: checkpoint.errorCount,
       },
     });
-
   } catch (error) {
     logger.error('Error getting migration status:', error);
     return res.status(500).json({
@@ -195,11 +197,14 @@ exports.getMigrationLogs = async (req, res) => {
       where,
       limit: parseInt(limit),
       offset,
-      order: [['migratedAt', 'DESC'], ['createdAt', 'DESC']],
+      order: [
+        ['migratedAt', 'DESC'],
+        ['createdAt', 'DESC'],
+      ],
     });
 
     // Format logs for response
-    const logs = files.map(file => ({
+    const logs = files.map((file) => ({
       timestamp: file.migratedAt || file.createdAt,
       operation: file.migratedAt ? 'migrate' : 'skip',
       fileName: file.originalName,
@@ -220,7 +225,6 @@ exports.getMigrationLogs = async (req, res) => {
         totalPages: Math.ceil(total / parseInt(limit)),
       },
     });
-
   } catch (error) {
     logger.error('Error getting migration logs:', error);
     return res.status(500).json({
@@ -243,10 +247,7 @@ exports.retryFailedMigration = async (req, res) => {
     const failedFiles = await File.findAll({
       where: {
         s3Verified: false,
-        [Op.or]: [
-          { s3Key: null },
-          { s3Key: '' },
-        ],
+        [Op.or]: [{ s3Key: null }, { s3Key: '' }],
       },
     });
 
@@ -271,7 +272,7 @@ exports.retryFailedMigration = async (req, res) => {
 
     // Start retry process (simplified - would normally integrate with MigrationService)
     // For now, just return the batch ID for manual processing
-    
+
     return res.status(202).json({
       success: true,
       data: {
@@ -281,7 +282,6 @@ exports.retryFailedMigration = async (req, res) => {
         message: `Retry started for ${failedFiles.length} failed files`,
       },
     });
-
   } catch (error) {
     logger.error('Error retrying failed migration:', error);
     return res.status(500).json({
@@ -293,5 +293,3 @@ exports.retryFailedMigration = async (req, res) => {
     });
   }
 };
-
-

@@ -3,7 +3,7 @@ export {
   type FriendRequest,
   type FriendshipStatus,
   FriendRequestStatus,
-  FriendOnlineStatus
+  FriendOnlineStatus,
 } from './model/types';
 
 export { friendModel } from './model/friend';

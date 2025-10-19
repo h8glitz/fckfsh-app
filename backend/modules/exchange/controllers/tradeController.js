@@ -1,4 +1,12 @@
-const { Trade, TradeItem, User, UserItem, Item, ItemHistory, sequelize } = require('../../database');
+const {
+  Trade,
+  TradeItem,
+  User,
+  UserItem,
+  Item,
+  ItemHistory,
+  sequelize,
+} = require('../../database');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'exchange' });
 const { Op } = require('sequelize');
 const { notifyNewTrade, notifyTradeStatusUpdate } = require('../sockets/tradeSocket');
@@ -9,10 +17,7 @@ exports.getUserTrades = async (req, res) => {
     const userId = req.user.id;
     const trades = await Trade.findAll({
       where: {
-        [Op.or]: [
-          { initiatorId: userId },
-          { receiverId: userId },
-        ],
+        [Op.or]: [{ initiatorId: userId }, { receiverId: userId }],
       },
       include: [
         { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
@@ -62,97 +67,101 @@ exports.createTrade = async (req, res) => {
   const { receiverId, initiatorItems, receiverItems, message } = req.body;
   const initiatorId = req.user.id;
   const idempotencyKey = req.headers['x-idempotency-key'];
-  
+
   try {
     // Проверяем, может ли получатель принимать трейды
     const receiver = await User.findByPk(receiverId);
     if (!receiver) {
       return res.status(404).json({ message: 'Получатель не найден' });
     }
-    
+
     if (!receiver.canReceiveTrades) {
-      return res.status(400).json({ message: 'Этот пользователь отключил возможность получения трейдов' });
+      return res
+        .status(400)
+        .json({ message: 'Этот пользователь отключил возможность получения трейдов' });
     }
-    
+
     // Проверяем существование и доступность предметов инициатора
     for (const item of initiatorItems) {
       const userItem = await UserItem.findOne({
-        where: { 
+        where: {
           id: item.userItemId,
           userId: initiatorId,
         },
       });
-      
+
       if (!userItem) {
-        return res.status(404).json({ 
-          message: `Предмет с ID ${item.userItemId} не найден в вашем инвентаре`, 
+        return res.status(404).json({
+          message: `Предмет с ID ${item.userItemId} не найден в вашем инвентаре`,
         });
       }
-      
+
       if (userItem.isEquipped) {
-        return res.status(400).json({ 
-          message: 'Вещь экипирована и не может участвовать в обмене', 
+        return res.status(400).json({
+          message: 'Вещь экипирована и не может участвовать в обмене',
         });
       }
-      
+
       if (userItem.quantity < item.quantity) {
-        return res.status(400).json({ 
-          message: `Недостаточное количество предмета (требуется: ${item.quantity}, доступно: ${userItem.quantity})`, 
+        return res.status(400).json({
+          message: `Недостаточное количество предмета (требуется: ${item.quantity}, доступно: ${userItem.quantity})`,
         });
       }
     }
-    
+
     // Проверяем существование и доступность предметов получателя
     for (const item of receiverItems) {
       const userItem = await UserItem.findOne({
-        where: { 
+        where: {
           id: item.userItemId,
           userId: receiverId,
         },
       });
-      
+
       if (!userItem) {
-        return res.status(404).json({ 
-          message: `Предмет с ID ${item.userItemId} не найден в инвентаре получателя`, 
+        return res.status(404).json({
+          message: `Предмет с ID ${item.userItemId} не найден в инвентаре получателя`,
         });
       }
-      
+
       if (userItem.isEquipped) {
-        return res.status(400).json({ 
-          message: 'Предмет в инвентаре получателя экипирован и не может участвовать в обмене', 
+        return res.status(400).json({
+          message: 'Предмет в инвентаре получателя экипирован и не может участвовать в обмене',
         });
       }
-      
+
       if (userItem.quantity < item.quantity) {
-        return res.status(400).json({ 
-          message: 'Недостаточное количество предмета у получателя', 
+        return res.status(400).json({
+          message: 'Недостаточное количество предмета у получателя',
         });
       }
     }
-    
+
     // Проверяем наличие активных трейдов с теми же предметами
-    const initiatorItemIds = initiatorItems.map(item => item.userItemId);
-    const receiverItemIds = receiverItems.map(item => item.userItemId);
-    
+    const initiatorItemIds = initiatorItems.map((item) => item.userItemId);
+    const receiverItemIds = receiverItems.map((item) => item.userItemId);
+
     const existingTradeItems = await TradeItem.findAll({
       where: {
         userItemId: [...initiatorItemIds, ...receiverItemIds],
         userId: [initiatorId, receiverId],
       },
-      include: [{
-        model: Trade,
-        where: {
-          status: 'pending',
+      include: [
+        {
+          model: Trade,
+          where: {
+            status: 'pending',
+          },
         },
-      }],
+      ],
     });
-    
+
     if (existingTradeItems.length > 0) {
-      return res.status(400).json({ 
-        message: 'Некоторые предметы уже участвуют в других активных обменах', 
+      return res.status(400).json({
+        message: 'Некоторые предметы уже участвуют в других активных обменах',
       });
     }
-    
+
     // Создаем трейд с проверенными данными
     const trade = await sequelize.transaction(async (t) => {
       // ВНУТРИ транзакции проверяем на дубликаты (защита от race condition)
@@ -168,20 +177,23 @@ exports.createTrade = async (req, res) => {
         lock: t.LOCK.UPDATE, // Блокируем строку
         transaction: t,
       });
-      
+
       if (recentTrade) {
         // Дубликат обнаружен - откатываем транзакцию
         throw new Error(`DUPLICATE_TRADE:${recentTrade.id}`);
       }
-      
-      const newTrade = await Trade.create({
-        initiatorId,
-        receiverId,
-        message,
-      }, { transaction: t });
-      
+
+      const newTrade = await Trade.create(
+        {
+          initiatorId,
+          receiverId,
+          message,
+        },
+        { transaction: t }
+      );
+
       const itemsToCreate = [];
-      initiatorItems.forEach(item => {
+      initiatorItems.forEach((item) => {
         itemsToCreate.push({
           tradeId: newTrade.id,
           userItemId: item.userItemId,
@@ -189,8 +201,8 @@ exports.createTrade = async (req, res) => {
           quantity: item.quantity,
         });
       });
-      
-      receiverItems.forEach(item => {
+
+      receiverItems.forEach((item) => {
         itemsToCreate.push({
           tradeId: newTrade.id,
           userItemId: item.userItemId,
@@ -198,11 +210,11 @@ exports.createTrade = async (req, res) => {
           quantity: item.quantity,
         });
       });
-      
+
       await TradeItem.bulkCreate(itemsToCreate, { transaction: t });
       return newTrade;
     });
-    
+
     const result = await Trade.findByPk(trade.id, {
       include: [
         { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
@@ -219,16 +231,16 @@ exports.createTrade = async (req, res) => {
         },
       ],
     });
-    
+
     // Отправляем WebSocket уведомление о новом обмене
     notifyNewTrade(result);
-    
+
     res.status(201).json(result);
   } catch (error) {
     // Если это ошибка дубликата, возвращаем существующий трейд
     if (error.message && error.message.startsWith('DUPLICATE_TRADE:')) {
       const existingTradeId = error.message.split(':')[1];
-      
+
       try {
         const existingTrade = await Trade.findByPk(existingTradeId, {
           include: [
@@ -246,17 +258,17 @@ exports.createTrade = async (req, res) => {
             },
           ],
         });
-        
+
         return res.status(201).json(existingTrade);
       } catch (fetchError) {
         logger.error('Ошибка при получении существующего трейда:', fetchError);
       }
     }
-    
+
     logger.error('Ошибка при создании трейда:', error);
-    res.status(500).json({ 
-      message: 'Ошибка сервера при создании трейда', 
-      error: error.message, 
+    res.status(500).json({
+      message: 'Ошибка сервера при создании трейда',
+      error: error.message,
     });
   }
 };
@@ -307,33 +319,42 @@ exports.acceptTrade = async (req, res) => {
         target.quantity += quantity;
         await target.save({ transaction: t });
       } else {
-        target = await UserItem.create({
-          userId: otherUserId,
-          itemId: original.itemId,
-          quantity,
-          isEquipped: false,
-        }, { transaction: t });
+        target = await UserItem.create(
+          {
+            userId: otherUserId,
+            itemId: original.itemId,
+            quantity,
+            isEquipped: false,
+          },
+          { transaction: t }
+        );
       }
-      await ItemHistory.create({
-        itemId: original.itemId,
-        userId,
-        action: 'trade',
-        quantity,
-        relatedUserId: otherUserId,
-        details: 'Обмен предмета',
-      }, { transaction: t });
-      await ItemHistory.create({
-        itemId: original.itemId,
-        userId: otherUserId,
-        action: 'trade',
-        quantity,
-        relatedUserId: userId,
-        details: 'Обмен предмета',
-      }, { transaction: t });
+      await ItemHistory.create(
+        {
+          itemId: original.itemId,
+          userId,
+          action: 'trade',
+          quantity,
+          relatedUserId: otherUserId,
+          details: 'Обмен предмета',
+        },
+        { transaction: t }
+      );
+      await ItemHistory.create(
+        {
+          itemId: original.itemId,
+          userId: otherUserId,
+          action: 'trade',
+          quantity,
+          relatedUserId: userId,
+          details: 'Обмен предмета',
+        },
+        { transaction: t }
+      );
     }
     await trade.update({ status: 'accepted', updatedAt: new Date() }, { transaction: t });
     await t.commit();
-    
+
     // Отправляем WebSocket уведомление об обновлении статуса
     const updatedTrade = await Trade.findByPk(trade.id, {
       include: [
@@ -347,7 +368,7 @@ exports.acceptTrade = async (req, res) => {
       ],
     });
     notifyTradeStatusUpdate(updatedTrade);
-    
+
     res.json({ message: 'Трейд принят' });
   } catch (error) {
     await t.rollback();
@@ -369,11 +390,13 @@ exports.rejectTrade = async (req, res) => {
 
     // Запрещаем отклонение неактивных трейдов
     if (trade.status !== 'pending') {
-      return res.status(400).json({ message: 'Нельзя отклонить трейд со статусом ' + trade.status });
+      return res
+        .status(400)
+        .json({ message: 'Нельзя отклонить трейд со статусом ' + trade.status });
     }
 
     await trade.update({ status: 'rejected', updatedAt: new Date() });
-    
+
     // Отправляем WebSocket уведомление об обновлении статуса
     const updatedTrade = await Trade.findByPk(trade.id, {
       include: [
@@ -382,7 +405,7 @@ exports.rejectTrade = async (req, res) => {
       ],
     });
     notifyTradeStatusUpdate(updatedTrade);
-    
+
     res.json({ message: 'Трейд отклонен' });
   } catch (error) {
     logger.error('Ошибка при отклонении трейда:', error);
@@ -401,7 +424,7 @@ exports.cancelTrade = async (req, res) => {
       return res.status(403).json({ message: 'Нет прав для отмены трейда' });
     }
     await trade.update({ status: 'cancelled', updatedAt: new Date() });
-    
+
     // Отправляем WebSocket уведомление об обновлении статуса
     const updatedTrade = await Trade.findByPk(trade.id, {
       include: [
@@ -410,7 +433,7 @@ exports.cancelTrade = async (req, res) => {
       ],
     });
     notifyTradeStatusUpdate(updatedTrade);
-    
+
     res.json({ message: 'Трейд отменен' });
   } catch (error) {
     logger.error('Ошибка при отмене трейда:', error);

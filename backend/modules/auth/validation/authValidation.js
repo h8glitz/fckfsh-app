@@ -8,39 +8,42 @@ const { body, param } = require('express-validator');
  * Validation for Telegram login
  */
 const validateTelegramLogin = [
-  body('telegramId')
-    .custom((value, { req }) => {
-      // Handle nested telegramId object
-      const telegramData = value && typeof value === 'object' ? value : req.body;
-      const id = telegramData.telegramId || value;
-      
-      if (!id) {
-        throw new Error('Telegram ID is required');
-      }
-      
-      // Telegram IDs are positive integers
-      if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
-        throw new Error('Telegram ID must be a positive integer');
-      }
-      
-      return true;
-    }),
-  
+  body('telegramId').custom((value, { req }) => {
+    // Handle nested telegramId object
+    const telegramData = value && typeof value === 'object' ? value : req.body;
+    const id = telegramData.telegramId || value;
+
+    if (!id) {
+      throw new Error('Telegram ID is required');
+    }
+
+    // Telegram IDs are positive integers
+    if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+      throw new Error('Telegram ID must be a positive integer');
+    }
+
+    return true;
+  }),
+
   body('firstName')
     .optional()
     .trim()
-    .isLength({ max: 100 }).withMessage('First name must not exceed 100 characters'),
-  
+    .isLength({ max: 100 })
+    .withMessage('First name must not exceed 100 characters'),
+
   body('lastName')
     .optional()
     .trim()
-    .isLength({ max: 100 }).withMessage('Last name must not exceed 100 characters'),
-  
+    .isLength({ max: 100 })
+    .withMessage('Last name must not exceed 100 characters'),
+
   body('username')
     .optional()
     .trim()
-    .matches(/^[a-zA-Z0-9_]+$/).withMessage('Username can only contain letters, numbers, and underscores')
-    .isLength({ min: 3, max: 30 }).withMessage('Username must be between 3 and 30 characters'),
+    .matches(/^[a-zA-Z0-9_]+$/)
+    .withMessage('Username can only contain letters, numbers, and underscores')
+    .isLength({ min: 3, max: 30 })
+    .withMessage('Username must be between 3 and 30 characters'),
 ];
 
 /**
@@ -50,23 +53,28 @@ const validateProfileUpdate = [
   body('username')
     .optional()
     .trim()
-    .matches(/^[a-zA-Z0-9_]+$/).withMessage('Username can only contain letters, numbers, and underscores')
-    .isLength({ min: 3, max: 30 }).withMessage('Username must be between 3 and 30 characters'),
-  
+    .matches(/^[a-zA-Z0-9_]+$/)
+    .withMessage('Username can only contain letters, numbers, and underscores')
+    .isLength({ min: 3, max: 30 })
+    .withMessage('Username must be between 3 and 30 characters'),
+
   body('firstName')
     .optional()
     .trim()
-    .isLength({ max: 100 }).withMessage('First name must not exceed 100 characters'),
-  
+    .isLength({ max: 100 })
+    .withMessage('First name must not exceed 100 characters'),
+
   body('lastName')
     .optional()
     .trim()
-    .isLength({ max: 100 }).withMessage('Last name must not exceed 100 characters'),
-  
+    .isLength({ max: 100 })
+    .withMessage('Last name must not exceed 100 characters'),
+
   body('bio')
     .optional()
     .trim()
-    .isLength({ max: 500 }).withMessage('Bio must not exceed 500 characters'),
+    .isLength({ max: 500 })
+    .withMessage('Bio must not exceed 500 characters'),
 ];
 
 /**
@@ -74,16 +82,17 @@ const validateProfileUpdate = [
  */
 const validateCheckUser = [
   body('telegramId')
-    .notEmpty().withMessage('Telegram ID is required')
-    .isInt({ min: 1 }).withMessage('Telegram ID must be a positive integer'),
+    .notEmpty()
+    .withMessage('Telegram ID is required')
+    .isInt({ min: 1 })
+    .withMessage('Telegram ID must be a positive integer'),
 ];
 
 /**
  * Validation for user ID parameter
  */
 const validateUserId = [
-  param('userId')
-    .isInt({ min: 1 }).withMessage('User ID must be a positive integer'),
+  param('userId').isInt({ min: 1 }).withMessage('User ID must be a positive integer'),
 ];
 
 module.exports = {

@@ -1,11 +1,16 @@
 const { s3Client, bucketName } = require('../../config/s3Config');
-const { PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
+const {
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
+  HeadObjectCommand,
+} = require('@aws-sdk/client-s3');
 const crypto = require('crypto');
 
 /**
  * Integration Test: S3 Upload/Download Operations
  * Based on quickstart.md Scenario 1
- * 
+ *
  * Prerequisites:
  * - S3 credentials configured in .env
  * - MinIO or real S3 bucket accessible
@@ -19,10 +24,12 @@ describe('S3 Storage Integration Test', () => {
     // Verify S3 connection
     try {
       // Try a simple HEAD request to verify credentials
-      await s3Client.send(new HeadObjectCommand({
-        Bucket: bucketName,
-        Key: 'test-connection', // Will 404 but validates credentials
-      }));
+      await s3Client.send(
+        new HeadObjectCommand({
+          Bucket: bucketName,
+          Key: 'test-connection', // Will 404 but validates credentials
+        })
+      );
     } catch (error) {
       if (error.name !== 'NotFound') {
         console.warn('S3 connection test warning:', error.message);
@@ -34,10 +41,12 @@ describe('S3 Storage Integration Test', () => {
     // Cleanup all test files
     for (const key of testS3Keys) {
       try {
-        await s3Client.send(new DeleteObjectCommand({
-          Bucket: bucketName,
-          Key: key,
-        }));
+        await s3Client.send(
+          new DeleteObjectCommand({
+            Bucket: bucketName,
+            Key: key,
+          })
+        );
       } catch (error) {
         console.warn(`Failed to cleanup ${key}:`, error.message);
       }
@@ -73,7 +82,7 @@ describe('S3 Storage Integration Test', () => {
     });
 
     it('should upload binary file (image) to S3', async () => {
-      const testImageBuffer = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]); // JPEG header
+      const testImageBuffer = Buffer.from([0xff, 0xd8, 0xff, 0xe0]); // JPEG header
       const testKey = `${testCategory}/test-image-${Date.now()}.jpg`;
       testS3Keys.push(testKey);
 
@@ -113,12 +122,14 @@ describe('S3 Storage Integration Test', () => {
       testS3Keys.push(testKey);
 
       // Upload first
-      await s3Client.send(new PutObjectCommand({
-        Bucket: bucketName,
-        Key: testKey,
-        Body: testBuffer,
-        ContentType: 'text/plain',
-      }));
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: bucketName,
+          Key: testKey,
+          Body: testBuffer,
+          ContentType: 'text/plain',
+        })
+      );
 
       // Download
       const downloadCommand = new GetObjectCommand({
@@ -127,7 +138,7 @@ describe('S3 Storage Integration Test', () => {
       });
 
       const downloadResult = await s3Client.send(downloadCommand);
-      
+
       // Convert stream to buffer
       const chunks = [];
       for await (const chunk of downloadResult.Body) {
@@ -144,18 +155,22 @@ describe('S3 Storage Integration Test', () => {
       const testKey = `${testCategory}/test-delete-${Date.now()}.txt`;
 
       // Upload first
-      await s3Client.send(new PutObjectCommand({
-        Bucket: bucketName,
-        Key: testKey,
-        Body: Buffer.from('Delete me'),
-        ContentType: 'text/plain',
-      }));
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: bucketName,
+          Key: testKey,
+          Body: Buffer.from('Delete me'),
+          ContentType: 'text/plain',
+        })
+      );
 
       // Verify exists
-      const headBefore = await s3Client.send(new HeadObjectCommand({
-        Bucket: bucketName,
-        Key: testKey,
-      }));
+      const headBefore = await s3Client.send(
+        new HeadObjectCommand({
+          Bucket: bucketName,
+          Key: testKey,
+        })
+      );
       expect(headBefore.$metadata.httpStatusCode).toBe(200);
 
       // Delete
@@ -169,10 +184,12 @@ describe('S3 Storage Integration Test', () => {
 
       // Verify deleted
       try {
-        await s3Client.send(new HeadObjectCommand({
-          Bucket: bucketName,
-          Key: testKey,
-        }));
+        await s3Client.send(
+          new HeadObjectCommand({
+            Bucket: bucketName,
+            Key: testKey,
+          })
+        );
         fail('File should not exist after deletion');
       } catch (error) {
         expect(error.name).toBe('NotFound');
@@ -194,7 +211,7 @@ describe('S3 Storage Integration Test', () => {
       };
 
       const key1 = generateUniqueKey(category, filename);
-      await new Promise(resolve => setTimeout(resolve, 10)); // Wait 10ms
+      await new Promise((resolve) => setTimeout(resolve, 10)); // Wait 10ms
       const key2 = generateUniqueKey(category, filename);
 
       expect(key1).not.toBe(key2);
@@ -223,11 +240,13 @@ describe('S3 Storage Integration Test', () => {
       const invalidBucket = 'non-existent-bucket-12345';
 
       try {
-        await s3Client.send(new PutObjectCommand({
-          Bucket: invalidBucket,
-          Key: 'test.txt',
-          Body: Buffer.from('test'),
-        }));
+        await s3Client.send(
+          new PutObjectCommand({
+            Bucket: invalidBucket,
+            Key: 'test.txt',
+            Body: Buffer.from('test'),
+          })
+        );
         fail('Should throw error for non-existent bucket');
       } catch (error) {
         expect(error.name).toMatch(/NoSuchBucket|NotFound|AccessDenied/);
@@ -237,16 +256,18 @@ describe('S3 Storage Integration Test', () => {
     it('should handle network errors with retry', async () => {
       // AWS SDK automatically retries on network errors
       // This test verifies the SDK is configured correctly
-      
+
       const testKey = `${testCategory}/test-retry-${Date.now()}.txt`;
       testS3Keys.push(testKey);
 
-      const result = await s3Client.send(new PutObjectCommand({
-        Bucket: bucketName,
-        Key: testKey,
-        Body: Buffer.from('test'),
-        ContentType: 'text/plain',
-      }));
+      const result = await s3Client.send(
+        new PutObjectCommand({
+          Bucket: bucketName,
+          Key: testKey,
+          Body: Buffer.from('test'),
+          ContentType: 'text/plain',
+        })
+      );
 
       expect(result.$metadata.httpStatusCode).toBe(200);
       // If network is unstable, SDK will auto-retry
@@ -261,11 +282,13 @@ describe('S3 Storage Integration Test', () => {
 
       const startTime = Date.now();
 
-      await s3Client.send(new PutObjectCommand({
-        Bucket: bucketName,
-        Key: testKey,
-        Body: testBuffer,
-      }));
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: bucketName,
+          Key: testKey,
+          Body: testBuffer,
+        })
+      );
 
       const duration = Date.now() - startTime;
 
@@ -279,21 +302,22 @@ describe('S3 Storage Integration Test', () => {
         const testKey = `${testCategory}/test-concurrent-${i}-${Date.now()}.txt`;
         testS3Keys.push(testKey);
 
-        const upload = s3Client.send(new PutObjectCommand({
-          Bucket: bucketName,
-          Key: testKey,
-          Body: Buffer.from(`Concurrent upload ${i}`),
-        }));
+        const upload = s3Client.send(
+          new PutObjectCommand({
+            Bucket: bucketName,
+            Key: testKey,
+            Body: Buffer.from(`Concurrent upload ${i}`),
+          })
+        );
 
         uploads.push(upload);
       }
 
       const results = await Promise.all(uploads);
 
-      results.forEach(result => {
+      results.forEach((result) => {
         expect(result.$metadata.httpStatusCode).toBe(200);
       });
     });
   });
 });
-

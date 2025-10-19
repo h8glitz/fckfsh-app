@@ -189,7 +189,7 @@ export const FriendsPage: React.FC = () => {
               <img src="/icons/search_player.svg" alt="Search" className="w-6 h-6" />
             </button>
           </div>
-          
+
           {showSearch && (
             <div className="w-10/12 mt-4">
               <input
@@ -235,7 +235,10 @@ export const FriendsPage: React.FC = () => {
               <h3 className="text-lg font-bold mb-3">Входящие запросы</h3>
               <div className="bg-white rounded-lg p-4">
                 {pendingRequests.map((request) => (
-                  <div key={request.id} className="flex items-center justify-between mb-3 p-3 border-b last:border-0">
+                  <div
+                    key={request.id}
+                    className="flex items-center justify-between mb-3 p-3 border-b last:border-0"
+                  >
                     <div className="flex items-center">
                       <img
                         src={request.avatar}
@@ -274,7 +277,9 @@ export const FriendsPage: React.FC = () => {
                         className="w-10 h-10 rounded-full object-cover"
                       />
                       <div className="ml-3">
-                        <div className="font-gill-bold text-[20px] text-[#424242]">{friend.name}</div>
+                        <div className="font-gill-bold text-[20px] text-[#424242]">
+                          {friend.name}
+                        </div>
                         <div className="text-sm text-gray-500">{t('friendStatus')}</div>
                       </div>
                     </div>
@@ -293,7 +298,7 @@ export const FriendsPage: React.FC = () => {
           {totalFriends > limit && (
             <div className="flex justify-center items-center gap-4 mt-6 mb-4">
               <button
-                onClick={() => setPage(prev => Math.max(1, prev - 1))}
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                 disabled={page === 1}
                 className="px-4 py-2 bg-white text-black rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -303,7 +308,9 @@ export const FriendsPage: React.FC = () => {
                 Страница {page} из {Math.ceil(totalFriends / limit)}
               </span>
               <button
-                onClick={() => setPage(prev => Math.min(Math.ceil(totalFriends / limit), prev + 1))}
+                onClick={() =>
+                  setPage((prev) => Math.min(Math.ceil(totalFriends / limit), prev + 1))
+                }
                 disabled={page === Math.ceil(totalFriends / limit)}
                 className="px-4 py-2 bg-white text-black rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >

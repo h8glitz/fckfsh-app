@@ -1,7 +1,7 @@
 /**
  * Fix S3 keys that have 'public/' prefix
  * This script removes the 'public/' prefix from s3Key in the File table
- * 
+ *
  * Run: node scripts/fix-s3-keys-public-prefix.js
  */
 
@@ -59,4 +59,3 @@ async function fixPublicPrefixInS3Keys() {
 
 // Run the fix
 fixPublicPrefixInS3Keys();
-

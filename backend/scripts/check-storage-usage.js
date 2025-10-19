@@ -6,7 +6,7 @@ const path = require('path');
 (async () => {
   await sequelize.authenticate();
   console.log('✓ DB connected\n');
-  
+
   console.log('='.repeat(60));
   console.log('  STORAGE USAGE CHECK');
   console.log('='.repeat(60) + '\n');
@@ -15,10 +15,12 @@ const path = require('path');
   const totalFiles = await File.count();
   const s3Files = await File.count({ where: { s3Url: { [require('sequelize').Op.ne]: null } } });
   const localOnlyFiles = await File.count({ where: { s3Url: null } });
-  
+
   console.log('📊 File Storage Statistics:');
   console.log(`  Total files tracked: ${totalFiles}`);
-  console.log(`  Files in S3: ${s3Files} (${totalFiles > 0 ? Math.round(s3Files/totalFiles*100) : 0}%)`);
+  console.log(
+    `  Files in S3: ${s3Files} (${totalFiles > 0 ? Math.round((s3Files / totalFiles) * 100) : 0}%)`
+  );
   console.log(`  Local only: ${localOnlyFiles}\n`);
 
   // Check Items
@@ -30,21 +32,25 @@ const path = require('path');
   });
 
   console.log('🎨 Items Storage:');
-  items.forEach(item => {
+  items.forEach((item) => {
     console.log(`\n  Item #${item.id} (${item.name}):`);
-    console.log(`    Model: ${item.modelFile?.s3Url ? '☁️  S3' : '💾 Local'} - ${item.model3d || 'N/A'}`);
-    console.log(`    Image: ${item.imageFile?.s3Url ? '☁️  S3' : '💾 Local'} - ${item.image || 'N/A'}`);
+    console.log(
+      `    Model: ${item.modelFile?.s3Url ? '☁️  S3' : '💾 Local'} - ${item.model3d || 'N/A'}`
+    );
+    console.log(
+      `    Image: ${item.imageFile?.s3Url ? '☁️  S3' : '💾 Local'} - ${item.image || 'N/A'}`
+    );
   });
 
   console.log('\n' + '='.repeat(60));
   console.log('📁 Frontend Files (not in DB):');
   console.log('='.repeat(60) + '\n');
-  
+
   const frontendPublic3D = path.join(__dirname, '../../frontend/public/3D');
   try {
     const files = await fs.readdir(frontendPublic3D);
     console.log(`  Found ${files.length} file(s) in frontend/public/3D:`);
-    files.forEach(file => console.log(`    - ${file}`));
+    files.forEach((file) => console.log(`    - ${file}`));
   } catch (err) {
     console.log('  No 3D directory found');
   }
@@ -59,9 +65,7 @@ const path = require('path');
   } else {
     console.log('\n  ℹ️  No files tracked yet (File table is empty)');
   }
-  
+
   console.log('\n');
   process.exit(0);
 })();
-
-

@@ -17,7 +17,7 @@ export const ExchangePage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const isCreatingTradeRef = useRef(false);
-  
+
   const {
     activeOffers,
     incomingOffers,
@@ -149,9 +149,9 @@ export const ExchangePage: React.FC = () => {
         receiverItems: [{ userItemId: selectedPlayerItem.userItemId, quantity: 1 }],
         message: '',
       };
-      
+
       await createOffer(tradeData);
-      
+
       // createOffer already reloads offers, no need to reload again
 
       // Close modal and reset state
@@ -159,7 +159,7 @@ export const ExchangePage: React.FC = () => {
       setSelectedMyItem(null);
       setSelectedPlayerItem(null);
       setSelectedPlayer(null);
-      
+
       alert('Предложение обмена отправлено!');
     } catch (error) {
       console.error('Error creating trade:', error);
@@ -276,10 +276,7 @@ export const ExchangePage: React.FC = () => {
       />
 
       {showPlayerSelect ? (
-        <PlayerSelect
-          searchText={searchText}
-          onPlayerSelect={handlePlayerSelect}
-        />
+        <PlayerSelect searchText={searchText} onPlayerSelect={handlePlayerSelect} />
       ) : (
         <>
           <ExchangeOffersList
@@ -329,4 +326,3 @@ export const ExchangePage: React.FC = () => {
     </div>
   );
 };
-

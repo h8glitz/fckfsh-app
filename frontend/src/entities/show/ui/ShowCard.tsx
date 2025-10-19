@@ -34,7 +34,7 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onClick, className = '
   };
 
   return (
-    <div 
+    <div
       className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer p-4 ${className}`}
       onClick={() => onClick?.(show)}
     >
@@ -42,9 +42,9 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onClick, className = '
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center space-x-3">
           {show.brandLogo && (
-            <img 
-              src={show.brandLogo} 
-              alt={show.brandName} 
+            <img
+              src={show.brandLogo}
+              alt={show.brandName}
               className="w-10 h-10 rounded-full object-cover"
             />
           )}
@@ -93,10 +93,12 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onClick, className = '
         <div className="mt-3 pt-3 border-t border-gray-100">
           <div className="flex items-center justify-between text-sm mb-1">
             <span className="text-gray-500">Текущий этап:</span>
-            <span className="font-medium">{show.currentStage} из {show.totalStages}</span>
+            <span className="font-medium">
+              {show.currentStage} из {show.totalStages}
+            </span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
-            <div 
+            <div
               className="bg-blue-600 h-2 rounded-full transition-all duration-300"
               style={{ width: `${(show.currentStage / show.totalStages) * 100}%` }}
             />

@@ -9,10 +9,7 @@ export interface FetchOptions extends RequestInit {
 /**
  * Authenticated fetch wrapper
  */
-export function authFetch<T = any>(
-  url: string,
-  options?: FetchOptions
-): Promise<T>;
+export function authFetch<T = any>(url: string, options?: FetchOptions): Promise<T>;
 
 /**
  * Token management functions
@@ -80,7 +77,11 @@ export const shopService: {
   purchaseItem: (itemId: number, quantity: number, currencyType?: string) => Promise<any>;
   purchasePack: (packId: number, currencyType?: string) => Promise<any>;
   purchaseDonateCoins: (donateCoinsPackId: number) => Promise<any>;
-  confirmTelegramPayment: (telegramPaymentChargeId: string, donateCoinsPackId: number, payload: any) => Promise<any>;
+  confirmTelegramPayment: (
+    telegramPaymentChargeId: string,
+    donateCoinsPackId: number,
+    payload: any
+  ) => Promise<any>;
   getItemDetails: (itemId: number) => Promise<any>;
   getShopStatus: () => Promise<any>;
   adminRefreshShopItems: () => Promise<any>;
@@ -225,4 +226,3 @@ export const api: {
 };
 
 export default api;
-

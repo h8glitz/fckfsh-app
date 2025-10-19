@@ -16,13 +16,13 @@ export interface AvatarData extends ModelData {
 export interface ModelsState {
   // Загруженные модели по пути
   loadedModels: Record<string, ModelData>;
-  
+
   // Данные аватара
   avatarData: AvatarData;
-  
+
   // Состояние загрузки
   initialLoadComplete: boolean;
-  
+
   // Загружаемые модели
   loadingModels: Set<string>;
 }

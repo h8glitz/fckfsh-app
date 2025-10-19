@@ -21,12 +21,12 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
     if (!canvasRef.current) return;
 
     try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
       // Создаем движок и сцену
       const engine = new BABYLON.Engine(canvasRef.current, true);
       const scene = new BABYLON.Scene(engine);
-      
+
       // Настраиваем камеру
       const camera = new BABYLON.ArcRotateCamera(
         'camera',
@@ -39,21 +39,21 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
       camera.attachControl(canvasRef.current, true);
       camera.lowerRadiusLimit = 1.5;
       camera.upperRadiusLimit = 5;
-      
+
       // Добавляем освещение
-      const light = new BABYLON.HemisphericLight(
-        'light',
-        new BABYLON.Vector3(0, 1, 0),
-        scene
-      );
+      const light = new BABYLON.HemisphericLight('light', new BABYLON.Vector3(0, 1, 0), scene);
       light.intensity = 1.2;
 
       // Загружаем базовую модель аватара
       // TODO: Загрузить реальную модель
-      const avatarMesh = BABYLON.MeshBuilder.CreateCylinder('avatar', {
-        height: 1.8,
-        diameter: 0.5,
-      }, scene);
+      const avatarMesh = BABYLON.MeshBuilder.CreateCylinder(
+        'avatar',
+        {
+          height: 1.8,
+          diameter: 0.5,
+        },
+        scene
+      );
       avatarMesh.position.y = 0.9;
 
       // Запускаем рендеринг
@@ -66,7 +66,7 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
         engine.resize();
       });
 
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         isLoading: false,
         isReady: true,
@@ -77,7 +77,7 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
       }));
     } catch (error) {
       console.error('Ошибка инициализации 3D сцены:', error);
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         isLoading: false,
         error: 'Не удалось инициализировать 3D сцену',
@@ -86,90 +86,79 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
   }, [canvasRef]);
 
   // Экипировка предмета
-  const equipItem = useCallback(async (slot: string, item: AvatarItem | null) => {
-    if (!state.scene || !state.avatarMesh) return;
+  const equipItem = useCallback(
+    async (slot: string, item: AvatarItem | null) => {
+      if (!state.scene || !state.avatarMesh) return;
 
-    // Удаляем старый предмет
-    if (itemMeshes.current[slot]) {
-      itemMeshes.current[slot].dispose();
-      delete itemMeshes.current[slot];
-    }
-
-    if (!item) {
-      setState(prev => ({
-        ...prev,
-        equippedItems: {
-          ...prev.equippedItems,
-          [slot]: null,
-        },
-      }));
-      return;
-    }
-
-    try {
-      // Загружаем новую модель
-      const result = await BABYLON.SceneLoader.ImportMeshAsync(
-        '',
-        '',
-        item.model3d,
-        state.scene
-      );
-      
-      const mesh = result.meshes[0];
-      mesh.parent = state.avatarMesh;
-      
-      // Применяем позицию, поворот и масштаб
-      if (item.position) {
-        mesh.position = new BABYLON.Vector3(
-          item.position.x,
-          item.position.y,
-          item.position.z
-        );
-      }
-      
-      if (item.rotation) {
-        mesh.rotation = new BABYLON.Vector3(
-          item.rotation.x,
-          item.rotation.y,
-          item.rotation.z
-        );
-      }
-      
-      if (item.scale) {
-        mesh.scaling = new BABYLON.Vector3(
-          item.scale.x,
-          item.scale.y,
-          item.scale.z
-        );
+      // Удаляем старый предмет
+      if (itemMeshes.current[slot]) {
+        itemMeshes.current[slot].dispose();
+        delete itemMeshes.current[slot];
       }
 
-      itemMeshes.current[slot] = mesh;
-      
-      setState(prev => ({
-        ...prev,
-        equippedItems: {
-          ...prev.equippedItems,
-          [slot]: item,
-        },
-      }));
-    } catch (error) {
-      console.error('Ошибка загрузки модели:', error);
-      setState(prev => ({
-        ...prev,
-        error: 'Не удалось загрузить модель предмета',
-      }));
-    }
-  }, [state.scene, state.avatarMesh]);
+      if (!item) {
+        setState((prev) => ({
+          ...prev,
+          equippedItems: {
+            ...prev.equippedItems,
+            [slot]: null,
+          },
+        }));
+        return;
+      }
+
+      try {
+        // Загружаем новую модель
+        const result = await BABYLON.SceneLoader.ImportMeshAsync('', '', item.model3d, state.scene);
+
+        const mesh = result.meshes[0];
+        mesh.parent = state.avatarMesh;
+
+        // Применяем позицию, поворот и масштаб
+        if (item.position) {
+          mesh.position = new BABYLON.Vector3(item.position.x, item.position.y, item.position.z);
+        }
+
+        if (item.rotation) {
+          mesh.rotation = new BABYLON.Vector3(item.rotation.x, item.rotation.y, item.rotation.z);
+        }
+
+        if (item.scale) {
+          mesh.scaling = new BABYLON.Vector3(item.scale.x, item.scale.y, item.scale.z);
+        }
+
+        itemMeshes.current[slot] = mesh;
+
+        setState((prev) => ({
+          ...prev,
+          equippedItems: {
+            ...prev.equippedItems,
+            [slot]: item,
+          },
+        }));
+      } catch (error) {
+        console.error('Ошибка загрузки модели:', error);
+        setState((prev) => ({
+          ...prev,
+          error: 'Не удалось загрузить модель предмета',
+        }));
+      }
+    },
+    [state.scene, state.avatarMesh]
+  );
 
   // Снятие предмета
-  const unequipItem = useCallback((slot: string) => {
-    equipItem(slot, null);
-  }, [equipItem]);
+  const unequipItem = useCallback(
+    (slot: string) => {
+      equipItem(slot, null);
+    },
+    [equipItem]
+  );
 
   // Сброс камеры
   const resetCamera = useCallback(() => {
     if (!state.camera) return;
-    
+
     state.camera.alpha = Math.PI / 2;
     state.camera.beta = Math.PI / 2;
     state.camera.radius = 3;
@@ -180,7 +169,7 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
     if (!state.engine) {
       throw new Error('Engine not initialized');
     }
-    
+
     return new Promise((resolve) => {
       BABYLON.Tools.CreateScreenshot(
         state.engine,
@@ -196,18 +185,18 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
     if (state.engine) {
       state.engine.dispose();
     }
-    
-    Object.values(itemMeshes.current).forEach(mesh => {
+
+    Object.values(itemMeshes.current).forEach((mesh) => {
       mesh.dispose();
     });
-    
+
     itemMeshes.current = {};
   }, [state.engine]);
 
   // Инициализация при монтировании
   useEffect(() => {
     initializeScene();
-    
+
     return () => {
       dispose();
     };
@@ -215,7 +204,7 @@ export const useAvatar = (canvasRef: React.RefObject<HTMLCanvasElement>) => {
 
   return {
     ...state,
-    
+
     // Actions
     equipItem,
     unequipItem,

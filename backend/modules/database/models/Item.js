@@ -30,7 +30,20 @@ const Item = sequelize.define('Item', {
     allowNull: false,
   },
   slot: {
-    type: DataTypes.ENUM('head', 'face', 'neck', 'chest', 'back', 'arms', 'hands', 'waist', 'legs', 'feet', 'full', 'none'),
+    type: DataTypes.ENUM(
+      'head',
+      'face',
+      'neck',
+      'chest',
+      'back',
+      'arms',
+      'hands',
+      'waist',
+      'legs',
+      'feet',
+      'full',
+      'none'
+    ),
     defaultValue: 'none',
   },
   rarity: {
@@ -103,7 +116,7 @@ Item.associate = (models) => {
 
 // Helper method to get model URL (S3 or legacy)
 // @deprecated Use getModelS3Key() and generate pre-signed URL separately
-Item.prototype.getModelUrl = function() {
+Item.prototype.getModelUrl = function () {
   // Prefer S3 model if available
   if (this.modelFile && this.modelFile.s3Url) {
     return this.modelFile.s3Url;
@@ -114,7 +127,7 @@ Item.prototype.getModelUrl = function() {
 
 // Helper method to get image URL (S3 or legacy)
 // @deprecated Use getImageS3Key() and generate pre-signed URL separately
-Item.prototype.getImageUrl = function() {
+Item.prototype.getImageUrl = function () {
   // Prefer S3 image if available
   if (this.imageFile && this.imageFile.s3Url) {
     return this.imageFile.s3Url;
@@ -124,7 +137,7 @@ Item.prototype.getImageUrl = function() {
 };
 
 // Get model S3 key for pre-signed URL generation
-Item.prototype.getModelS3Key = function() {
+Item.prototype.getModelS3Key = function () {
   if (this.modelFile && this.modelFile.s3Key) {
     return this.modelFile.s3Key;
   }
@@ -132,7 +145,7 @@ Item.prototype.getModelS3Key = function() {
 };
 
 // Get image S3 key for pre-signed URL generation
-Item.prototype.getImageS3Key = function() {
+Item.prototype.getImageS3Key = function () {
   if (this.imageFile && this.imageFile.s3Key) {
     return this.imageFile.s3Key;
   }
@@ -140,31 +153,31 @@ Item.prototype.getImageS3Key = function() {
 };
 
 // Get pre-signed model URL (async)
-Item.prototype.getModelPresignedUrl = async function(expiresIn = 3600) {
+Item.prototype.getModelPresignedUrl = async function (expiresIn = 3600) {
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getModelS3Key();
-  
+
   if (s3Key) {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   }
-  
+
   // No S3 file available - return null instead of legacy path
   // Legacy paths (/uploads/...) are no longer served
   return null;
 };
 
 // Get pre-signed image URL (async)
-Item.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
+Item.prototype.getImagePresignedUrl = async function (expiresIn = 3600) {
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getImageS3Key();
-  
+
   if (s3Key) {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   }
-  
+
   // No S3 file available - return null instead of legacy path
   // Legacy paths (/uploads/...) are no longer served
   return null;
 };
 
-module.exports = Item; 
+module.exports = Item;

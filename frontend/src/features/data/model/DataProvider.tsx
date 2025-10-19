@@ -8,9 +8,5 @@ interface DataProviderProps {
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const dataStore = useDataStore();
 
-  return (
-    <DataContext.Provider value={dataStore}>
-      {children}
-    </DataContext.Provider>
-  );
+  return <DataContext.Provider value={dataStore}>{children}</DataContext.Provider>;
 };

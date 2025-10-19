@@ -12,13 +12,13 @@ export enum AvatarItemType {
   BOTTOM = 'bottom',
   SHOES = 'shoes',
   ACCESSORY = 'accessory',
-  BACKGROUND = 'background'
+  BACKGROUND = 'background',
 }
 
 export enum AvatarGender {
   MALE = 'male',
   FEMALE = 'female',
-  UNISEX = 'unisex'
+  UNISEX = 'unisex',
 }
 
 // Базовая модель аватара

@@ -29,16 +29,22 @@ export const Games: React.FC<GamesProps> = ({ games, cooldowns, isLoading, error
   }
 
   if (error) {
-    return <div className="flex items-center justify-center py-10 text-lg text-red-500">{error}</div>;
+    return (
+      <div className="flex items-center justify-center py-10 text-lg text-red-500">{error}</div>
+    );
   }
 
   if (!games.length) {
-    return <div className="flex items-center justify-center py-10 text-lg text-gray-500">{t('no_games_available')}</div>;
+    return (
+      <div className="flex items-center justify-center py-10 text-lg text-gray-500">
+        {t('no_games_available')}
+      </div>
+    );
   }
 
   return (
     <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-      {games.map(game => {
+      {games.map((game) => {
         const cooldownSeconds = cooldowns[game.id] ?? 0;
         const disabled = !game.isAvailable || isLoading;
 

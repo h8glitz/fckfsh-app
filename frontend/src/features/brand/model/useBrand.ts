@@ -1,6 +1,6 @@
 /**
  * useBrand Hook
- * 
+ *
  * Hook for managing single brand data and members
  */
 
@@ -64,4 +64,3 @@ export const useBrand = (brandId: number | null): UseBrandResult => {
     refetch,
   };
 };
-

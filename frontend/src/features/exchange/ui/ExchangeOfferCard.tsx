@@ -19,7 +19,7 @@ export const ExchangeOfferCard: React.FC<ExchangeOfferCardProps> = ({
 }) => {
   const isReceived = offer.receiverId === userId;
   const isInitiator = offer.initiatorId === userId;
-  
+
   // Get items based on whether user is initiator or receiver
   const myItems = isInitiator ? offer.initiatorItems : offer.receiverItems;
   const theirItems = isInitiator ? offer.receiverItems : offer.initiatorItems;
@@ -32,21 +32,19 @@ export const ExchangeOfferCard: React.FC<ExchangeOfferCardProps> = ({
   return (
     <div className="bg-white rounded-2xl p-5 mx-auto my-4 w-[85%] max-w-[320px]">
       <div className="text-[18px] font-bold text-center mb-3">
-        {isReceived 
-          ? `Предложение от ${otherUserName}`
-          : `Предложение для ${otherUserName}`}
+        {isReceived ? `Предложение от ${otherUserName}` : `Предложение для ${otherUserName}`}
       </div>
-      
+
       <div className="flex justify-between mb-4">
         {/* My item */}
         <div className="text-center">
           <p className="text-gray-500 mb-1 text-sm">Отдаёшь:</p>
           <div className="bg-gray-100 rounded-lg w-[120px] h-[100px] mx-auto flex items-center justify-center">
             {myItem?.image ? (
-              <img 
-                src={myItem.image} 
-                alt={myItem.name} 
-                className="w-[70%] h-[70%] object-contain" 
+              <img
+                src={myItem.image}
+                alt={myItem.name}
+                className="w-[70%] h-[70%] object-contain"
               />
             ) : (
               <div className="text-gray-400 text-xs">Нет предмета</div>
@@ -54,23 +52,33 @@ export const ExchangeOfferCard: React.FC<ExchangeOfferCardProps> = ({
           </div>
           <p className="text-[12px] text-gray-700 mt-1">{myItem?.name || 'Не выбран'}</p>
         </div>
-        
+
         {/* Exchange arrow */}
         <div className="flex items-center justify-center px-2">
-          <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          <svg
+            className="w-6 h-6 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+            />
           </svg>
         </div>
-        
+
         {/* Their item */}
         <div className="text-center">
           <p className="text-gray-500 mb-1 text-sm">Получаешь:</p>
           <div className="bg-gray-100 rounded-lg w-[120px] h-[100px] mx-auto flex items-center justify-center">
             {theirItem?.image ? (
-              <img 
-                src={theirItem.image} 
-                alt={theirItem.name} 
-                className="w-[70%] h-[70%] object-contain" 
+              <img
+                src={theirItem.image}
+                alt={theirItem.name}
+                className="w-[70%] h-[70%] object-contain"
               />
             ) : (
               <div className="text-gray-400 text-xs">Нет предмета</div>
@@ -79,17 +87,17 @@ export const ExchangeOfferCard: React.FC<ExchangeOfferCardProps> = ({
           <p className="text-[12px] text-gray-700 mt-1">{theirItem?.name || 'Не выбран'}</p>
         </div>
       </div>
-      
+
       {/* Action buttons */}
       {isReceived ? (
         <div className="flex space-x-2">
-          <button 
+          <button
             className="bg-[#333] text-white w-1/2 py-2 rounded-full font-bold text-center hover:bg-[#444] transition-colors"
             onClick={() => onAccept?.(offer.id)}
           >
             Принять
           </button>
-          <button 
+          <button
             className="bg-[#c0c0c0] text-white w-1/2 py-2 rounded-full font-bold text-center hover:bg-[#a0a0a0] transition-colors"
             onClick={() => onReject?.(offer.id)}
           >
@@ -97,7 +105,7 @@ export const ExchangeOfferCard: React.FC<ExchangeOfferCardProps> = ({
           </button>
         </div>
       ) : (
-        <button 
+        <button
           className="bg-[#c0c0c0] text-white w-full py-2 rounded-full font-bold text-center hover:bg-[#a0a0a0] transition-colors"
           onClick={() => onCancel?.(offer.id)}
         >
@@ -141,4 +149,3 @@ function getStatusText(status: string): string {
   };
   return texts[status.toLowerCase()] || status;
 }
-

@@ -6,12 +6,12 @@ import type { GameResultModalProps } from '../model/gameTypes';
 /**
  * Компонент модального окна с результатами игры
  */
-export const GameResultModal: React.FC<GameResultModalProps> = ({ 
-  isOpen, 
-  score, 
-  glamReward, 
+export const GameResultModal: React.FC<GameResultModalProps> = ({
+  isOpen,
+  score,
+  glamReward,
   title,
-  onClose 
+  onClose,
 }) => {
   const navigate = useNavigate();
   const { t } = useTranslation('games');
@@ -33,7 +33,7 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
         <div className="bg-[#6a6a6a] text-white text-center py-4 px-6">
           <h2 className="text-2xl font-gill-bold">{title || t('game_over')}</h2>
         </div>
-        
+
         {/* Результаты */}
         <div className="p-6 flex flex-col items-center">
           {(score > 0 || score === 0) && (
@@ -43,17 +43,13 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
               </p>
             </div>
           )}
-          
+
           {(glamReward > 0 || glamReward === 0) && (
             <div className="flex flex-col items-center justify-center my-4">
               <p className="text-xl mb-2 text-black">{t('glam_received')}:</p>
               <div className="flex items-center justify-center bg-gray-100 p-3 rounded-full shadow-inner">
                 <span className="font-bold text-3xl mr-2 text-black">{glamReward}</span>
-                <img
-                  src="/icons/glam.svg"
-                  alt={t('glam')}
-                  className="w-10 h-10 animate-pulse"
-                />
+                <img src="/icons/glam.svg" alt={t('glam')} className="w-10 h-10 animate-pulse" />
               </div>
             </div>
           )}
@@ -63,19 +59,19 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
             onClick={handleClose}
             className="w-full bg-[#6a6a6a] hover:bg-[#555] text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center transition-colors mt-6"
           >
-            <svg 
-              width="24" 
-              height="24" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              xmlns="http://www.w3.org/2000/svg" 
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
               className="mr-2"
             >
-              <path 
-                d="M20 12H4M4 12L10 18M4 12L10 6" 
-                stroke="white" 
-                strokeWidth="2" 
-                strokeLinecap="round" 
+              <path
+                d="M20 12H4M4 12L10 18M4 12L10 6"
+                stroke="white"
+                strokeWidth="2"
+                strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>

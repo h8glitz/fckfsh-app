@@ -12,45 +12,41 @@ export const NewsDetailsPage: React.FC = () => {
   const newsId = parseInt(id || '0', 10);
   const { isAuthenticated } = useAuth();
 
-  const {
-    news,
-    comments,
-    loading,
-    error,
-    likeNews,
-    unlikeNews,
-    addComment,
-  } = useNewsDetails(newsId);
+  const { news, comments, loading, error, likeNews, unlikeNews, addComment } =
+    useNewsDetails(newsId);
 
   const [showImageModal, setShowImageModal] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const isSubmittingRef = useRef(false);
-  
+
   // Состояние для ответов на комментарии
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [selectedComment, setSelectedComment] = useState<number | null>(null);
   const [lastClickTime, setLastClickTime] = useState(0);
 
   // Поиск комментария по ID (рекурсивно)
-  const findCommentById = useCallback((commentId: number, commentsList = comments): any => {
-    if (!commentsList || commentsList.length === 0) {
-      console.log('[NewsDetailsPage] findCommentById: commentsList is empty');
+  const findCommentById = useCallback(
+    (commentId: number, commentsList = comments): any => {
+      if (!commentsList || commentsList.length === 0) {
+        console.log('[NewsDetailsPage] findCommentById: commentsList is empty');
+        return null;
+      }
+
+      for (const comment of commentsList) {
+        if (comment.id === commentId) {
+          console.log('[NewsDetailsPage] findCommentById found:', comment);
+          return comment;
+        }
+        if (comment.replies && comment.replies.length > 0) {
+          const found = findCommentById(commentId, comment.replies);
+          if (found) return found;
+        }
+      }
+      console.log('[NewsDetailsPage] findCommentById not found:', commentId);
       return null;
-    }
-    
-    for (const comment of commentsList) {
-      if (comment.id === commentId) {
-        console.log('[NewsDetailsPage] findCommentById found:', comment);
-        return comment;
-      }
-      if (comment.replies && comment.replies.length > 0) {
-        const found = findCommentById(commentId, comment.replies);
-        if (found) return found;
-      }
-    }
-    console.log('[NewsDetailsPage] findCommentById not found:', commentId);
-    return null;
-  }, [comments]);
+    },
+    [comments]
+  );
 
   // Логирование изменения replyTo
   useEffect(() => {
@@ -74,9 +70,9 @@ export const NewsDetailsPage: React.FC = () => {
       isAuthenticated,
       liked: news?.liked,
       isLikedByUser: news?.isLikedByUser,
-      likes: news?.likes
+      likes: news?.likes,
     });
-    
+
     if (!isAuthenticated) {
       return;
     }
@@ -94,18 +90,23 @@ export const NewsDetailsPage: React.FC = () => {
   const handleCommentClick = (commentId: number) => {
     const now = Date.now();
     const timeSinceLastClick = now - lastClickTime;
-    
+
     console.log('[NewsDetailsPage] handleCommentClick called:', {
       commentId,
       selectedComment,
       timeSinceLastClick,
-      isDoubleClick: selectedComment === commentId && timeSinceLastClick <= 1000
+      isDoubleClick: selectedComment === commentId && timeSinceLastClick <= 1000,
     });
 
     if (selectedComment === commentId && timeSinceLastClick <= 1000) {
       // Двойной клик - устанавливаем ответ на комментарий
       const comment = findCommentById(commentId);
-      console.log('[NewsDetailsPage] Double click detected! Setting reply to:', commentId, 'comment:', comment);
+      console.log(
+        '[NewsDetailsPage] Double click detected! Setting reply to:',
+        commentId,
+        'comment:',
+        comment
+      );
       setReplyTo(commentId);
       setSelectedComment(null);
       setLastClickTime(0);
@@ -125,7 +126,7 @@ export const NewsDetailsPage: React.FC = () => {
         id: news.id,
         liked: news.liked,
         isLikedByUser: news.isLikedByUser,
-        likes: news.likes
+        likes: news.likes,
       });
     }
   }, [news]);
@@ -133,7 +134,7 @@ export const NewsDetailsPage: React.FC = () => {
   // Increment views on mount
   useEffect(() => {
     if (newsId) {
-      newsApi.incrementViews(newsId).catch(err => {
+      newsApi.incrementViews(newsId).catch((err) => {
         console.error('Ошибка при увеличении просмотров:', err);
       });
     }
@@ -223,7 +224,10 @@ export const NewsDetailsPage: React.FC = () => {
             <div className="text-[28px] leading-[1.7rem] font-gill-condensed-black text-[#606060] mb-2">
               {news.title}
             </div>
-            <p style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] mb-4">
+            <p
+              style={{ fontFamily: 'gill-light' }}
+              className="text-black text-[17px] leading-[1.25rem] mb-4"
+            >
               {news.content}
             </p>
 
@@ -232,7 +236,11 @@ export const NewsDetailsPage: React.FC = () => {
               <div className="flex items-center gap-[1.75rem]">
                 <div className="flex items-center gap-1 cursor-pointer" onClick={handleLikeToggle}>
                   <img
-                    src={(news.liked || news.isLikedByUser) ? '/icons/news_liked.svg' : '/icons/news_like.svg'}
+                    src={
+                      news.liked || news.isLikedByUser
+                        ? '/icons/news_liked.svg'
+                        : '/icons/news_like.svg'
+                    }
                     alt="Like"
                     className="h-6 w-6"
                   />
@@ -273,12 +281,18 @@ export const NewsDetailsPage: React.FC = () => {
       </div>
 
       {/* Поле ввода комментария - фиксировано внизу экрана */}
-      <div className="fixed bottom-0 left-0 right-0 pt-3 pr-3 pl-3 pb-8 z-50" style={{ backgroundColor: '#616161' }}>
+      <div
+        className="fixed bottom-0 left-0 right-0 pt-3 pr-3 pl-3 pb-8 z-50"
+        style={{ backgroundColor: '#616161' }}
+      >
         {/* Индикатор ответа на комментарий */}
         {replyTo !== null && (
           <div className="max-w-md mx-auto mb-2 flex items-center justify-between bg-[#343434] rounded-2xl px-4 py-2">
             <span className="text-white text-sm font-gill-light">
-              Ответ на {findCommentById(replyTo)?.User?.username || findCommentById(replyTo)?.user?.username || 'комментарий'}
+              Ответ на{' '}
+              {findCommentById(replyTo)?.User?.username ||
+                findCommentById(replyTo)?.user?.username ||
+                'комментарий'}
             </span>
             <button
               type="button"
@@ -300,33 +314,33 @@ export const NewsDetailsPage: React.FC = () => {
             </button>
           </div>
         )}
-        
+
         <form
           className="flex items-center gap-2 max-w-md mx-auto"
           onSubmit={async (e) => {
             e.preventDefault();
             console.log('[NewsDetailsPage] Form submitted, replyTo:', replyTo);
-            
+
             // Немедленная проверка и блокировка через ref
             if (isSubmittingRef.current) {
               console.log('[NewsDetailsPage] Already submitting, skipping...');
               return;
             }
-            
+
             const formData = new FormData(e.currentTarget);
             const comment = formData.get('comment') as string;
-            
+
             if (!comment?.trim()) {
               console.log('[NewsDetailsPage] Empty comment, skipping...');
               return;
             }
-            
+
             // Устанавливаем флаг блокировки НЕМЕДЛЕННО
             isSubmittingRef.current = true;
             setIsSubmittingComment(true);
-            
+
             e.currentTarget.reset();
-            
+
             try {
               console.log('[NewsDetailsPage] Calling addComment with parentId:', replyTo);
               await addComment(comment.trim(), replyTo || undefined);
@@ -341,7 +355,10 @@ export const NewsDetailsPage: React.FC = () => {
             }
           }}
         >
-          <div className="flex items-center flex-1 px-4 py-2 rounded-[2.3rem]" style={{ backgroundColor: '#343434' }}>
+          <div
+            className="flex items-center flex-1 px-4 py-2 rounded-[2.3rem]"
+            style={{ backgroundColor: '#343434' }}
+          >
             <input
               type="text"
               name="comment"
@@ -354,10 +371,7 @@ export const NewsDetailsPage: React.FC = () => {
               maxLength={155}
               disabled={isSubmittingComment}
             />
-            <button
-              type="submit"
-              disabled={isSubmittingComment}
-            >
+            <button type="submit" disabled={isSubmittingComment}>
               <img
                 src="/icons/send.svg"
                 alt="Send"

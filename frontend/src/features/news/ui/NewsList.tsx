@@ -57,9 +57,7 @@ export const NewsList: React.FC<NewsListProps> = ({ news, loading, onLike }) => 
 
   // Empty state
   if (!news || news.length === 0) {
-    return (
-      <p className="text-lg text-center mt-8">Нет доступных новостей</p>
-    );
+    return <p className="text-lg text-center mt-8">Нет доступных новостей</p>;
   }
 
   // News list

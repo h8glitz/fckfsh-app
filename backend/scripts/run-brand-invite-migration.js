@@ -16,21 +16,24 @@ async function runMigration() {
     console.log('✅ Соединение с PostgreSQL установлено\n');
 
     // Читаем SQL файл миграции
-    const migrationPath = path.join(__dirname, '../migrations/20251015_update_brand_invite_status_pg.sql');
+    const migrationPath = path.join(
+      __dirname,
+      '../migrations/20251015_update_brand_invite_status_pg.sql'
+    );
     const migrationSQL = fs.readFileSync(migrationPath, 'utf8');
 
     // Разбиваем на отдельные команды (по блокам DO $$)
     const commands = migrationSQL
       .split(/;(?=\s*(?:--|$|\n\n|DO))/g)
-      .map(cmd => cmd.trim())
-      .filter(cmd => cmd && !cmd.startsWith('--') && cmd !== '');
+      .map((cmd) => cmd.trim())
+      .filter((cmd) => cmd && !cmd.startsWith('--') && cmd !== '');
 
     console.log(`📋 Найдено ${commands.length} команд для выполнения\n`);
 
     // Выполняем команды по очереди
     for (let i = 0; i < commands.length; i++) {
       const command = commands[i];
-      
+
       // Пропускаем SELECT запросы (они только для проверки)
       if (command.startsWith('SELECT')) {
         console.log(`⏭️  Пропускаем SELECT запрос ${i + 1}\n`);
@@ -43,9 +46,11 @@ async function runMigration() {
         console.log(`✅ Команда ${i + 1} выполнена успешно\n`);
       } catch (error) {
         // Игнорируем ошибки "already exists"
-        if (error.message.includes('already exists') || 
-            error.message.includes('already added') ||
-            error.message.includes('duplicate')) {
+        if (
+          error.message.includes('already exists') ||
+          error.message.includes('already added') ||
+          error.message.includes('duplicate')
+        ) {
           console.log(`⚠️  Команда ${i + 1} - элемент уже существует (пропускаем)\n`);
         } else {
           console.error(`❌ Ошибка при выполнении команды ${i + 1}:`, error.message);
@@ -56,7 +61,7 @@ async function runMigration() {
 
     // Проверяем результат
     console.log('\n📊 Проверяем результат миграции...\n');
-    
+
     // Проверяем структуру таблицы
     const [columns] = await sequelize.query(`
       SELECT column_name, data_type, is_nullable 
@@ -64,7 +69,7 @@ async function runMigration() {
       WHERE table_name = 'BrandInvites'
       ORDER BY ordinal_position;
     `);
-    
+
     console.log('📋 Структура таблицы BrandInvites:');
     console.table(columns);
 
@@ -77,9 +82,9 @@ async function runMigration() {
       )
       ORDER BY enumsortorder;
     `);
-    
+
     console.log('\n✅ Доступные статусы:');
-    enumValues.forEach(val => console.log(`   - ${val.enumlabel}`));
+    enumValues.forEach((val) => console.log(`   - ${val.enumlabel}`));
 
     // Показываем статистику заявок
     const [stats] = await sequelize.query(`
@@ -88,7 +93,7 @@ async function runMigration() {
       GROUP BY status
       ORDER BY status;
     `);
-    
+
     console.log('\n📊 Статистика заявок:');
     console.table(stats);
 
@@ -99,7 +104,7 @@ async function runMigration() {
       ORDER BY "createdAt" DESC
       LIMIT 5;
     `);
-    
+
     if (recent.length > 0) {
       console.log('\n📋 Последние заявки:');
       console.table(recent);
@@ -113,7 +118,6 @@ async function runMigration() {
     console.log('  ✅ Добавлен статус "cancelled"');
     console.log('  ✅ Добавлен статус "expired"');
     console.log('  ✅ Для pending заявок установлен expiresAt\n');
-
   } catch (error) {
     console.error('\n❌ ОШИБКА ПРИ ВЫПОЛНЕНИИ МИГРАЦИИ:', error);
     console.error('Детали:', error.message);
@@ -126,4 +130,3 @@ async function runMigration() {
 
 // Запускаем миграцию
 runMigration();
-

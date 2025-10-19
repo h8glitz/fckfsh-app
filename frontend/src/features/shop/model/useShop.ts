@@ -31,7 +31,7 @@ export const useShop = (): UseShopResult => {
 
       // TODO: Заменить на реальный API вызов
       // const response = await shopApi.getItems();
-      
+
       // Временные данные
       const mockItems: ShopItem[] = [
         {
@@ -63,10 +63,9 @@ export const useShop = (): UseShopResult => {
 
       // Извлекаем уникальные категории
       const uniqueCategories = Array.from(
-        new Set(mockItems.map(item => item.category).filter(Boolean))
+        new Set(mockItems.map((item) => item.category).filter(Boolean))
       ) as string[];
       setCategories(uniqueCategories);
-
     } catch (err) {
       console.error('Ошибка загрузки товаров:', err);
       setError('Не удалось загрузить товары');
@@ -85,15 +84,15 @@ export const useShop = (): UseShopResult => {
 
     // Фильтр по категории
     if (selectedCategory) {
-      filtered = filtered.filter(item => item.category === selectedCategory);
+      filtered = filtered.filter((item) => item.category === selectedCategory);
     }
 
     // Фильтр по поиску
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(item =>
-        item.name.toLowerCase().includes(query) ||
-        item.description?.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        (item) =>
+          item.name.toLowerCase().includes(query) || item.description?.toLowerCase().includes(query)
       );
     }
 

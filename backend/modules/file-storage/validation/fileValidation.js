@@ -13,14 +13,10 @@ const validateFileUpload = [
     .optional()
     .isIn(['avatar', 'brand', 'show', 'item', 'scene', 'other'])
     .withMessage('Invalid file category'),
-  
-  body('isPublic')
-    .optional()
-    .isBoolean().withMessage('isPublic must be a boolean'),
-  
-  body('metadata')
-    .optional()
-    .isObject().withMessage('Metadata must be an object'),
+
+  body('isPublic').optional().isBoolean().withMessage('isPublic must be a boolean'),
+
+  body('metadata').optional().isObject().withMessage('Metadata must be an object'),
 ];
 
 /**
@@ -29,39 +25,45 @@ const validateFileUpload = [
 const validatePresignedUrl = [
   body('key')
     .trim()
-    .notEmpty().withMessage('File key is required')
-    .isLength({ min: 1, max: 500 }).withMessage('File key must be 1-500 characters')
-    .matches(/^[a-zA-Z0-9\-_./]+$/).withMessage('File key contains invalid characters'),
-  
+    .notEmpty()
+    .withMessage('File key is required')
+    .isLength({ min: 1, max: 500 })
+    .withMessage('File key must be 1-500 characters')
+    .matches(/^[a-zA-Z0-9\-_./]+$/)
+    .withMessage('File key contains invalid characters'),
+
   body('expiresIn')
     .optional()
-    .isInt({ min: 60, max: 604800 }).withMessage('expiresIn must be between 60 and 604800 seconds (7 days)'),
+    .isInt({ min: 60, max: 604800 })
+    .withMessage('expiresIn must be between 60 and 604800 seconds (7 days)'),
 ];
 
 /**
  * Validation for presigned URLs request (multiple files)
  */
 const validatePresignedUrls = [
-  body('keys')
-    .isArray({ min: 1, max: 50 }).withMessage('Keys must be an array with 1-50 items'),
-  
+  body('keys').isArray({ min: 1, max: 50 }).withMessage('Keys must be an array with 1-50 items'),
+
   body('keys.*')
     .trim()
-    .notEmpty().withMessage('Each file key is required')
-    .isLength({ min: 1, max: 500 }).withMessage('Each file key must be 1-500 characters')
-    .matches(/^[a-zA-Z0-9\-_./]+$/).withMessage('File key contains invalid characters'),
-  
+    .notEmpty()
+    .withMessage('Each file key is required')
+    .isLength({ min: 1, max: 500 })
+    .withMessage('Each file key must be 1-500 characters')
+    .matches(/^[a-zA-Z0-9\-_./]+$/)
+    .withMessage('File key contains invalid characters'),
+
   body('expiresIn')
     .optional()
-    .isInt({ min: 60, max: 604800 }).withMessage('expiresIn must be between 60 and 604800 seconds (7 days)'),
+    .isInt({ min: 60, max: 604800 })
+    .withMessage('expiresIn must be between 60 and 604800 seconds (7 days)'),
 ];
 
 /**
  * Validation for file ID parameter
  */
 const validateFileId = [
-  param('id')
-    .isInt({ min: 1 }).withMessage('File ID must be a positive integer'),
+  param('id').isInt({ min: 1 }).withMessage('File ID must be a positive integer'),
 ];
 
 /**
@@ -70,9 +72,12 @@ const validateFileId = [
 const validateSystemFilename = [
   param('filename')
     .trim()
-    .notEmpty().withMessage('Filename is required')
-    .matches(/^[a-zA-Z0-9\-_.]+$/).withMessage('Filename contains invalid characters')
-    .isLength({ min: 1, max: 100 }).withMessage('Filename must be 1-100 characters'),
+    .notEmpty()
+    .withMessage('Filename is required')
+    .matches(/^[a-zA-Z0-9\-_.]+$/)
+    .withMessage('Filename contains invalid characters')
+    .isLength({ min: 1, max: 100 })
+    .withMessage('Filename must be 1-100 characters'),
 ];
 
 /**
@@ -83,18 +88,15 @@ const validateFileListFilters = [
     .optional()
     .isIn(['avatar', 'brand', 'show', 'item', 'scene', 'other'])
     .withMessage('Invalid file category'),
-  
-  body('isPublic')
-    .optional()
-    .isBoolean().withMessage('isPublic must be a boolean'),
-  
+
+  body('isPublic').optional().isBoolean().withMessage('isPublic must be a boolean'),
+
   body('limit')
     .optional()
-    .isInt({ min: 1, max: 100 }).withMessage('Limit must be between 1 and 100'),
-  
-  body('offset')
-    .optional()
-    .isInt({ min: 0 }).withMessage('Offset must be a non-negative integer'),
+    .isInt({ min: 1, max: 100 })
+    .withMessage('Limit must be between 1 and 100'),
+
+  body('offset').optional().isInt({ min: 0 }).withMessage('Offset must be a non-negative integer'),
 ];
 
 module.exports = {
@@ -105,4 +107,3 @@ module.exports = {
   validateSystemFilename,
   validateFileListFilters,
 };
-

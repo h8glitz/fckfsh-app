@@ -23,28 +23,26 @@ export const StagesShowPage: React.FC = () => {
   }
 
   // Mock stages for demonstration (in production, these would come from show.ShowStages)
-  const stages = show.ShowStages || Array.from({ length: show.totalStages }, (_, i) => ({
-    id: i + 1,
-    showId: show.id,
-    stageNumber: i + 1,
-    title: `Этап ${i + 1}`,
-    hasCaptcha: i % 2 === 0,
-    timeMinutes: show.stageTimeMinutes,
-    createdAt: new Date().toISOString(),
-  }));
+  const stages =
+    show.ShowStages ||
+    Array.from({ length: show.totalStages }, (_, i) => ({
+      id: i + 1,
+      showId: show.id,
+      stageNumber: i + 1,
+      title: `Этап ${i + 1}`,
+      hasCaptcha: i % 2 === 0,
+      timeMinutes: show.stageTimeMinutes,
+      createdAt: new Date().toISOString(),
+    }));
 
   return (
     <div className="bg-[#f5f5f5] min-h-screen w-full">
       <div className="relative bg-[#e2e2e2] w-full mx-auto rounded-b-3xl shadow-md pb-5 pt-0">
         {/* Header with background image and brand info */}
         <div className="relative" style={{ height: '120px' }}>
-          <img
-            src={show.backgroundImage}
-            alt="Header"
-            className="w-full h-full object-cover"
-          />
+          <img src={show.backgroundImage} alt="Header" className="w-full h-full object-cover" />
         </div>
-        
+
         <div className="flex items-center justify-between px-6 pt-4 pb-2 bg-[#e2e2e2] rounded-b-3xl -mt-8 z-10 relative">
           <div>
             <h1 className="text-2xl font-bold text-black leading-tight">{show.brand}</h1>
@@ -67,9 +65,7 @@ export const StagesShowPage: React.FC = () => {
               <div className="ml-2 font-bold text-[#222] text-lg">{stage.title}</div>
               {idx === 0 ? (
                 <>
-                  <p className="text-base text-[#494949] font-bold mt-1 ml-2">
-                    Готов к началу
-                  </p>
+                  <p className="text-base text-[#494949] font-bold mt-1 ml-2">Готов к началу</p>
                   <button
                     onClick={() => navigate('/shows')}
                     className="block bg-[#424242] text-white text-center font-bold text-base rounded-2xl w-fit mx-auto px-6 py-1 mt-2"

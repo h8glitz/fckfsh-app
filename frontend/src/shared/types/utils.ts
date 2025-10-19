@@ -46,11 +46,14 @@ declare global {
         openTelegramLink: (url: string) => void;
         openInvoice: (url: string, callback?: (status: string) => void) => void;
         // Расширенные методы
-        showPopup: (params: {
-          title: string;
-          message: string;
-          buttons: Array<{ type?: string; id?: string; text?: string }>;
-        }, callback?: (buttonId: string) => void) => void;
+        showPopup: (
+          params: {
+            title: string;
+            message: string;
+            buttons: Array<{ type?: string; id?: string; text?: string }>;
+          },
+          callback?: (buttonId: string) => void
+        ) => void;
         disableVerticalSwipes: (disabled: boolean) => void;
       };
     };

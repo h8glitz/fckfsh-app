@@ -1,6 +1,6 @@
 /**
  * ErrorModal Component
- * 
+ *
  * Modal for displaying error messages
  */
 
@@ -34,4 +34,3 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({ isOpen, onClose, message
     </div>
   );
 };
-

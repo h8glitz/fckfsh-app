@@ -31,7 +31,7 @@ const translations = {
     ...enExchange,
     ...enGames,
     ...enBrands,
-    ...enModals
+    ...enModals,
   },
   ru: {
     ...ruSettings,
@@ -43,15 +43,15 @@ const translations = {
     ...ruGames,
     ...ruBrands,
     ...ruModals,
-    ...ruExchange
-  }
+    ...ruExchange,
+  },
 };
 
 // Отладочная информация для проверки загрузки переводов
 console.log('Loaded translations for miniGames:', {
   ru_availableIn: translations.ru.miniGames?.availableIn,
   ru_hoursShort: translations.ru.miniGames?.hoursShort,
-  ru_minutesShort: translations.ru.miniGames?.minutesShort
+  ru_minutesShort: translations.ru.miniGames?.minutesShort,
 });
 
 export const useTranslation = () => {
@@ -59,15 +59,15 @@ export const useTranslation = () => {
 
   const t = (key) => {
     // Специальная обработка для miniGames.description
-    if (key === "miniGames.description") {
-      return language === "ru" ? "Играй и выигрывай призы!" : "Play and win prizes!";
+    if (key === 'miniGames.description') {
+      return language === 'ru' ? 'Играй и выигрывай призы!' : 'Play and win prizes!';
     }
-    
+
     // Сначала проверяем, есть ли точный ключ в переводах
     if (translations[language][key] !== undefined) {
       return translations[language][key];
     }
-    
+
     // Если точного ключа нет, пробуем разбить по точкам и найти вложенный объект
     const keys = key.split('.');
     let translation = translations[language];
@@ -82,4 +82,4 @@ export const useTranslation = () => {
   };
 
   return { t };
-}; 
+};

@@ -7,14 +7,14 @@ class ShopModel {
 
   // Инициализация товаров
   initItems(items: ShopItem[]): void {
-    items.forEach(item => {
+    items.forEach((item) => {
       this.items.set(item.id, item);
     });
   }
 
   // Инициализация категорий
   initCategories(categories: ShopCategory[]): void {
-    categories.forEach(category => {
+    categories.forEach((category) => {
       this.categories.set(category.id, category);
     });
   }
@@ -31,29 +31,30 @@ class ShopModel {
 
   // Получить товары по категории
   getItemsByCategory(categoryId: string): ShopItem[] {
-    return Array.from(this.items.values())
-      .filter(item => item.category === categoryId);
+    return Array.from(this.items.values()).filter((item) => item.category === categoryId);
   }
 
   // Получить доступные товары (с учетом stock и expires)
   getAvailableItems(): ShopItem[] {
     const now = new Date().toISOString();
-    return Array.from(this.items.values())
-      .filter(item => {
-        if (item.stock !== undefined && item.stock <= 0) return false;
-        if (item.expiresAt && item.expiresAt < now) return false;
-        return true;
-      });
+    return Array.from(this.items.values()).filter((item) => {
+      if (item.stock !== undefined && item.stock <= 0) return false;
+      if (item.expiresAt && item.expiresAt < now) return false;
+      return true;
+    });
   }
 
   // Получить товары со скидкой
   getDiscountedItems(): ShopItem[] {
-    return Array.from(this.items.values())
-      .filter(item => item.discount && item.discount > 0);
+    return Array.from(this.items.values()).filter((item) => item.discount && item.discount > 0);
   }
 
   // Проверить, может ли пользователь купить товар
-  canPurchase(item: ShopItem, userBalance: Record<Currency, number>, userLevel: number): {
+  canPurchase(
+    item: ShopItem,
+    userBalance: Record<Currency, number>,
+    userLevel: number
+  ): {
     canBuy: boolean;
     reason?: string;
   } {
@@ -84,7 +85,7 @@ class ShopModel {
   // Добавить покупку в историю
   addPurchase(purchase: PurchaseHistory): void {
     this.purchaseHistory.push(purchase);
-    
+
     // Уменьшить stock если есть
     const item = this.items.get(purchase.itemId);
     if (item && item.stock !== undefined) {
@@ -95,7 +96,7 @@ class ShopModel {
   // Получить историю покупок
   getPurchaseHistory(userId?: number): PurchaseHistory[] {
     if (userId) {
-      return this.purchaseHistory.filter(p => p.userId === userId);
+      return this.purchaseHistory.filter((p) => p.userId === userId);
     }
     return this.purchaseHistory;
   }
@@ -103,7 +104,7 @@ class ShopModel {
   // Рассчитать статистику покупок
   calculateStats(userId: number): ShopStats {
     const userPurchases = this.getPurchaseHistory(userId);
-    
+
     const totalSpent: Record<Currency, number> = {
       coins: 0,
       sapphires: 0,
@@ -112,20 +113,19 @@ class ShopModel {
 
     const categoryCount: Record<string, number> = {};
 
-    userPurchases.forEach(purchase => {
+    userPurchases.forEach((purchase) => {
       totalSpent[purchase.currency] += purchase.price * purchase.quantity;
-      
+
       const item = this.getItem(purchase.itemId);
       if (item) {
         categoryCount[item.category] = (categoryCount[item.category] || 0) + 1;
       }
     });
 
-    const favoriteCategory = Object.entries(categoryCount)
-      .sort(([, a], [, b]) => b - a)[0]?.[0];
+    const favoriteCategory = Object.entries(categoryCount).sort(([, a], [, b]) => b - a)[0]?.[0];
 
-    const lastPurchase = userPurchases
-      .sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt))[0]?.purchasedAt;
+    const lastPurchase = userPurchases.sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt))[0]
+      ?.purchasedAt;
 
     return {
       totalPurchases: userPurchases.length,
@@ -137,8 +137,7 @@ class ShopModel {
 
   // Получить все категории
   getAllCategories(): ShopCategory[] {
-    return Array.from(this.categories.values())
-      .sort((a, b) => a.order - b.order);
+    return Array.from(this.categories.values()).sort((a, b) => a.order - b.order);
   }
 }
 

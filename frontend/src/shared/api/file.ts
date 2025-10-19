@@ -56,7 +56,7 @@ export const fileApi = {
     const formData = new FormData();
     formData.append('file', input.file);
     formData.append('category', input.category);
-    
+
     if (input.ownerType) {
       formData.append('ownerType', input.ownerType);
     }
@@ -67,8 +67,8 @@ export const fileApi = {
     try {
       const response = await httpClient.post('/files/upload', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          'Content-Type': 'multipart/form-data',
+        },
       });
 
       // Handle queued response (S3 temporarily unavailable)
@@ -108,15 +108,16 @@ export const fileApi = {
    * @returns FileListResponse with files and pagination
    */
   async listFiles(filters?: FileListFilters): Promise<FileListResponse> {
-    const queryString = filters 
-      ? '?' + new URLSearchParams(
+    const queryString = filters
+      ? '?' +
+        new URLSearchParams(
           Object.entries(filters)
             .filter(([_, value]) => value !== undefined)
             .map(([key, value]) => [key, String(value)])
             .reduce((obj, [key, value]) => ({ ...obj, [key]: value }), {})
         ).toString()
       : '';
-    
+
     return await httpClient.get(`/files${queryString}`);
   },
 
@@ -126,7 +127,10 @@ export const fileApi = {
    * @param expiresIn - URL expiration time in seconds (default: 3600)
    * @returns Pre-signed URL and expiration info
    */
-  async getPresignedUrl(s3Key: string, expiresIn = 3600): Promise<{ url: string; s3Key: string; expiresIn: number }> {
+  async getPresignedUrl(
+    s3Key: string,
+    expiresIn = 3600
+  ): Promise<{ url: string; s3Key: string; expiresIn: number }> {
     const response = await httpClient.post('/files/presigned-url', { s3Key, expiresIn });
     return response.data;
   },
@@ -137,9 +141,11 @@ export const fileApi = {
    * @param expiresIn - URL expiration time in seconds (default: 3600)
    * @returns Map of s3Key to pre-signed URL
    */
-  async getPresignedUrls(s3Keys: string[], expiresIn = 3600): Promise<{ urls: Record<string, string>; expiresIn: number }> {
+  async getPresignedUrls(
+    s3Keys: string[],
+    expiresIn = 3600
+  ): Promise<{ urls: Record<string, string>; expiresIn: number }> {
     const response = await httpClient.post('/files/presigned-urls', { s3Keys, expiresIn });
     return response.data;
-  }
+  },
 };
-

@@ -54,12 +54,12 @@ describe('POST /api/admin/migration/start - Contract Test', () => {
 
       if (response.status === 202) {
         expect(response.body.data.status).toBe('resumed');
-        
+
         if (response.body.data.resumeFrom) {
           expect(response.body.data.resumeFrom).toHaveProperty('fileIndex');
           expect(response.body.data.resumeFrom).toHaveProperty('fileName');
           expect(response.body.data.resumeFrom).toHaveProperty('migratedFiles');
-          
+
           expect(typeof response.body.data.resumeFrom.fileIndex).toBe('number');
           expect(typeof response.body.data.resumeFrom.fileName).toBe('string');
           expect(typeof response.body.data.resumeFrom.migratedFiles).toBe('number');
@@ -298,4 +298,3 @@ describe('POST /api/admin/migration/retry-failed - Contract Test', () => {
     });
   });
 });
-

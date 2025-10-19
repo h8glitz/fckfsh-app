@@ -36,11 +36,12 @@ export const NewsCard: React.FC<NewsCardProps> = ({ news, onClick, onLike }) => 
           {news.title}
         </div>
 
-        <p style={{ fontFamily: 'gill-light' }} className="text-black text-[17px] leading-[1.25rem] mb-4">
+        <p
+          style={{ fontFamily: 'gill-light' }}
+          className="text-black text-[17px] leading-[1.25rem] mb-4"
+        >
           {news.content &&
-            (news.content.length > 150
-              ? `${news.content.substring(0, 150)}...`
-              : news.content)}
+            (news.content.length > 150 ? `${news.content.substring(0, 150)}...` : news.content)}
         </p>
 
         <div className="ml-[10px] flex justify-between items-center text-gray-600 text-sm">

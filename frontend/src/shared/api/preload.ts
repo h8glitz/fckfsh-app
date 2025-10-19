@@ -55,7 +55,7 @@ class PreloadApi {
   // Предзагрузить все необходимые данные для приложения
   async preloadAppData(options: PreloadOptions = {}): Promise<PreloadData> {
     const queryParams = new URLSearchParams();
-    
+
     // По умолчанию загружаем всё
     const defaultOptions: PreloadOptions = {
       includeUser: true,
@@ -64,15 +64,15 @@ class PreloadApi {
       includeUserItems: true,
       includeSettings: true,
     };
-    
+
     const finalOptions = { ...defaultOptions, ...options };
-    
+
     Object.entries(finalOptions).forEach(([key, value]) => {
       if (value) {
         queryParams.append(key, 'true');
       }
     });
-    
+
     const query = queryParams.toString();
     const response = await apiClient.get<PreloadData>(`/preload${query ? `?${query}` : ''}`);
     return response;

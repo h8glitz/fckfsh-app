@@ -2,12 +2,12 @@
 
 /**
  * Module Structure Template Generator
- * 
+ *
  * Creates a new module with standard directory structure and boilerplate files.
- * 
+ *
  * Usage:
  *   node scripts/create-module.js <module-name>
- * 
+ *
  * Example:
  *   node scripts/create-module.js payments
  */
@@ -48,7 +48,7 @@ const directories = [
   path.join(modulePath, 'tests'),
 ];
 
-directories.forEach(dir => {
+directories.forEach((dir) => {
   fs.mkdirSync(dir, { recursive: true });
   console.log(`✓ Created ${dir}`);
 });
@@ -167,7 +167,7 @@ module.exports = {
 
 fs.writeFileSync(
   path.join(modulePath, 'controllers', `${camelCase}Controller.js`),
-  controllerContent,
+  controllerContent
 );
 console.log(`✓ Created controllers/${camelCase}Controller.js`);
 
@@ -238,10 +238,7 @@ module.exports = {
 };
 `;
 
-fs.writeFileSync(
-  path.join(modulePath, 'services', `${camelCase}Service.js`),
-  serviceContent,
-);
+fs.writeFileSync(path.join(modulePath, 'services', `${camelCase}Service.js`), serviceContent);
 console.log(`✓ Created services/${camelCase}Service.js`);
 
 // 4. Routes
@@ -291,10 +288,7 @@ router.delete('/:id', authMiddleware, ${camelCase}Controller.remove);
 module.exports = router;
 `;
 
-fs.writeFileSync(
-  path.join(modulePath, 'routes', `${camelCase}Routes.js`),
-  routesContent,
-);
+fs.writeFileSync(path.join(modulePath, 'routes', `${camelCase}Routes.js`), routesContent);
 console.log(`✓ Created routes/${camelCase}Routes.js`);
 
 // 5. Validation (placeholder)
@@ -334,7 +328,7 @@ module.exports = {
 
 fs.writeFileSync(
   path.join(modulePath, 'validation', `${camelCase}Validation.js`),
-  validationContent,
+  validationContent
 );
 console.log(`✓ Created validation/${camelCase}Validation.js`);
 
@@ -375,10 +369,7 @@ describe('${pascalCase} API', () => {
 });
 `;
 
-fs.writeFileSync(
-  path.join(modulePath, 'tests', `${camelCase}.integration.test.js`),
-  testContent,
-);
+fs.writeFileSync(path.join(modulePath, 'tests', `${camelCase}.integration.test.js`), testContent);
 console.log(`✓ Created tests/${camelCase}.integration.test.js`);
 
 // 7. README.md
@@ -487,8 +478,7 @@ console.log('3. Add validation logic in validation/${camelCase}Validation.js');
 console.log('4. Update README.md with module details');
 console.log('5. Register module in server.js:');
 console.log('');
-console.log('   const ${moduleName}Module = require(\'./modules/${moduleName}\');');
-console.log('   app.use(\'/api/${moduleName}\', ${moduleName}Module.routes);');
+console.log("   const ${moduleName}Module = require('./modules/${moduleName}');");
+console.log("   app.use('/api/${moduleName}', ${moduleName}Module.routes);");
 console.log('');
 console.log('6. Write tests in tests/${camelCase}.integration.test.js');
-

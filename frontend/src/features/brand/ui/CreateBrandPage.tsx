@@ -1,6 +1,6 @@
 /**
  * CreateBrandPage Component
- * 
+ *
  * Page to create a new brand
  */
 
@@ -68,7 +68,7 @@ export const CreateBrandPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Ошибка при создании бренда:', err);
-      
+
       if (err.message && err.message.includes('уже существует')) {
         setError(`Бренд с именем "${brandName}" уже существует.`);
       } else if (err.message && err.message.includes('уже есть бренд')) {
@@ -128,11 +128,7 @@ export const CreateBrandPage: React.FC = () => {
               onChange={handleLogoChange}
             />
             {logo ? (
-              <img
-                src={logo}
-                alt={t('logo')}
-                className="w-full h-full object-cover rounded-full"
-              />
+              <img src={logo} alt={t('logo')} className="w-full h-full object-cover rounded-full" />
             ) : (
               <img
                 src="/icons/SelectedAvatarBrand.svg"
@@ -191,4 +187,3 @@ export const CreateBrandPage: React.FC = () => {
     </div>
   );
 };
-

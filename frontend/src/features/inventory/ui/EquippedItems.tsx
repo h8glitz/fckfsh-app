@@ -13,7 +13,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
   equippedItems,
   onUnequip,
   onItemClick,
-  className = ''
+  className = '',
 }) => {
   const slots: { type: ItemType; label: string; icon: string }[] = [
     { type: ItemType.HAT, label: 'Головной убор', icon: '🎩' },
@@ -30,7 +30,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
   return (
     <div className={`bg-white rounded-lg shadow-md p-6 ${className}`}>
       <h3 className="text-lg font-semibold mb-4">Экипированные предметы</h3>
-      
+
       <div className="grid grid-cols-3 gap-4">
         {slots.map(({ type, label, icon }) => {
           const item = equippedItems[type];
@@ -59,18 +59,16 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
                     alt={item.item.name}
                     className="absolute inset-0 w-full h-full object-cover rounded-lg"
                   />
-                  
+
                   {/* Оверлей с информацией */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent rounded-lg">
                     <div className="absolute bottom-0 left-0 right-0 p-2">
-                      <p className="text-white text-xs font-medium truncate">
-                        {item.item.name}
-                      </p>
+                      <p className="text-white text-xs font-medium truncate">{item.item.name}</p>
                     </div>
                   </div>
 
                   {/* Индикатор редкости */}
-                  <div 
+                  <div
                     className="absolute top-1 right-1 w-2 h-2 rounded-full"
                     style={{ backgroundColor: itemModel.getRarityColor(item.item.rarity) }}
                   />
@@ -85,8 +83,18 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
                       className="absolute top-1 left-1 p-1 bg-white/90 rounded-full opacity-0 hover:opacity-100 transition-opacity shadow-md"
                       title="Снять"
                     >
-                      <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      <svg
+                        className="w-4 h-4 text-red-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M6 18L18 6M6 6l12 12"
+                        />
                       </svg>
                     </button>
                   )}
@@ -105,7 +113,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
             {Object.values(equippedItems).filter(Boolean).length} / {slots.length}
           </span>
         </div>
-        
+
         {/* Общая стоимость */}
         <div className="flex justify-between items-center mt-2">
           <span className="text-sm text-gray-600">Общая стоимость:</span>
@@ -113,7 +121,8 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
             {Object.values(equippedItems)
               .filter(Boolean)
               .reduce((sum, item) => sum + (item?.item.price || 0), 0)
-              .toLocaleString()} ₽
+              .toLocaleString()}{' '}
+            ₽
           </span>
         </div>
       </div>

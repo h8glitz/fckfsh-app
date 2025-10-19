@@ -1,12 +1,12 @@
 /**
  * Sentry Configuration for Frontend
- * 
+ *
  * Error tracking and performance monitoring for React application
- * 
+ *
  * Environment Variables Required:
  * - VITE_SENTRY_DSN: Sentry project DSN (from sentry.io)
  * - VITE_APP_ENV: development | staging | production
- * 
+ *
  * Sampling:
  * - Traces: 10% in production (performance overhead consideration)
  * - Replays: 10% of sessions, 100% of error sessions
@@ -20,7 +20,7 @@ import * as Sentry from '@sentry/react';
  */
 export function initSentry() {
   const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
-  
+
   if (!sentryDsn) {
     console.warn('⚠️  VITE_SENTRY_DSN not configured - error tracking disabled');
     return false;
@@ -32,7 +32,7 @@ export function initSentry() {
   Sentry.init({
     dsn: sentryDsn,
     environment,
-    
+
     // Performance Monitoring
     integrations: [
       Sentry.browserTracingIntegration(),
@@ -41,14 +41,14 @@ export function initSentry() {
         blockAllMedia: true, // Block all media for privacy
       }),
     ],
-    
+
     // Performance: 10% sample rate in production, 100% in dev
     tracesSampleRate: isProduction ? 0.1 : 1.0,
-    
+
     // Session Replay: 10% of normal sessions, 100% of error sessions
     replaysSessionSampleRate: isProduction ? 0.1 : 1.0,
     replaysOnErrorSampleRate: 1.0,
-    
+
     // Filter sensitive data before sending
     beforeSend(event, hint) {
       // Remove localStorage and sessionStorage (may contain tokens)
@@ -59,11 +59,13 @@ export function initSentry() {
       // Filter out known non-critical errors
       if (event.exception && event.exception.values) {
         const errorMessage = event.exception.values[0].value || '';
-        
+
         // Don't send network errors (handled by axios interceptors)
-        if (errorMessage.includes('Network Error') || 
-            errorMessage.includes('ECONNREFUSED') ||
-            errorMessage.includes('Failed to fetch')) {
+        if (
+          errorMessage.includes('Network Error') ||
+          errorMessage.includes('ECONNREFUSED') ||
+          errorMessage.includes('Failed to fetch')
+        ) {
           return null;
         }
 
@@ -75,9 +77,9 @@ export function initSentry() {
         // Don't send third-party script errors
         if (event.exception.values[0].stacktrace?.frames) {
           const frames = event.exception.values[0].stacktrace.frames;
-          const isThirdParty = frames.some(frame => 
-            frame.filename?.includes('telegram.org') ||
-            frame.filename?.includes('googleapis.com')
+          const isThirdParty = frames.some(
+            (frame) =>
+              frame.filename?.includes('telegram.org') || frame.filename?.includes('googleapis.com')
           );
           if (isThirdParty) {
             return null;
@@ -91,9 +93,9 @@ export function initSentry() {
     // Additional options
     maxBreadcrumbs: 50,
     attachStacktrace: true,
-    
+
     // Release tracking (optional)
-    release: import.meta.env.VITE_APP_VERSION 
+    release: import.meta.env.VITE_APP_VERSION
       ? `fckfsh-frontend@${import.meta.env.VITE_APP_VERSION}`
       : undefined,
   });
@@ -122,11 +124,14 @@ export function setSentryUser(user: { id: number; username?: string; email?: str
 /**
  * Capture custom error with context
  */
-export function captureError(error: Error, context?: {
-  tags?: Record<string, string>;
-  extra?: Record<string, any>;
-  level?: Sentry.SeverityLevel;
-}) {
+export function captureError(
+  error: Error,
+  context?: {
+    tags?: Record<string, string>;
+    extra?: Record<string, any>;
+    level?: Sentry.SeverityLevel;
+  }
+) {
   Sentry.captureException(error, {
     tags: context?.tags || {},
     extra: context?.extra || {},
@@ -138,7 +143,7 @@ export function captureError(error: Error, context?: {
  * Capture custom message
  */
 export function captureMessage(
-  message: string, 
+  message: string,
   level: Sentry.SeverityLevel = 'info',
   context?: {
     tags?: Record<string, string>;
@@ -155,11 +160,7 @@ export function captureMessage(
 /**
  * Add breadcrumb for debugging
  */
-export function addBreadcrumb(
-  category: string, 
-  message: string, 
-  data?: Record<string, any>
-) {
+export function addBreadcrumb(category: string, message: string, data?: Record<string, any>) {
   Sentry.addBreadcrumb({
     category,
     message,
@@ -176,4 +177,3 @@ export const SentryErrorBoundary = Sentry.ErrorBoundary;
 
 // Re-export Sentry for advanced usage
 export { Sentry };
-

@@ -19,15 +19,19 @@ async function checkUserBrands(userId) {
       process.exit(1);
     }
 
-    console.log(`👤 Пользователь: ${user.username} (ID: ${user.id}, Telegram: ${user.telegramId})\n`);
+    console.log(
+      `👤 Пользователь: ${user.username} (ID: ${user.id}, Telegram: ${user.telegramId})\n`
+    );
 
     // Find brand memberships
     const memberships = await BrandMember.findAll({
       where: { userId },
-      include: [{
-        model: Brand,
-        attributes: ['id', 'name', 'creatorId', 'logo'],
-      }],
+      include: [
+        {
+          model: Brand,
+          attributes: ['id', 'name', 'creatorId', 'logo'],
+        },
+      ],
     });
 
     if (memberships.length === 0) {
@@ -38,11 +42,13 @@ async function checkUserBrands(userId) {
       console.log('   3. Или вступите в бренд через заявку\n');
     } else {
       console.log(`✅ Найдено брендов: ${memberships.length}\n`);
-      
+
       memberships.forEach((membership, index) => {
         console.log(`${index + 1}. Бренд: ${membership.Brand.name} (ID: ${membership.Brand.id})`);
         console.log(`   Роль: ${membership.role}`);
-        console.log(`   Создатель: ${membership.Brand.creatorId === userId ? 'Да (этот пользователь)' : 'Нет'}`);
+        console.log(
+          `   Создатель: ${membership.Brand.creatorId === userId ? 'Да (этот пользователь)' : 'Нет'}`
+        );
         console.log(`   Дата вступления: ${membership.joinedAt}`);
         console.log('');
       });
@@ -56,7 +62,9 @@ async function checkUserBrands(userId) {
 
     console.log('📊 Доступные бренды в системе (первые 10):');
     allBrands.forEach((brand, index) => {
-      console.log(`   ${index + 1}. ${brand.name} (ID: ${brand.id}, Создатель: ${brand.creatorId})`);
+      console.log(
+        `   ${index + 1}. ${brand.name} (ID: ${brand.id}, Создатель: ${brand.creatorId})`
+      );
     });
 
     process.exit(0);
@@ -69,4 +77,3 @@ async function checkUserBrands(userId) {
 // Get userId from command line
 const userId = process.argv[2] || 68; // Default to user from logs
 checkUserBrands(userId);
-

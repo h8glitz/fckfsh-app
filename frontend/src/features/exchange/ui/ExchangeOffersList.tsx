@@ -25,9 +25,9 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
   onRejectOffer,
 }) => {
   // Filter only pending offers (active ones)
-  const activeSentOffers = sentOffers.filter(offer => offer.status === 'pending');
-  const activeReceivedOffers = receivedOffers.filter(offer => offer.status === 'pending');
-  
+  const activeSentOffers = sentOffers.filter((offer) => offer.status === 'pending');
+  const activeReceivedOffers = receivedOffers.filter((offer) => offer.status === 'pending');
+
   const hasOffers = activeSentOffers.length > 0 || activeReceivedOffers.length > 0;
 
   if (loading) {
@@ -85,19 +85,19 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
           {isTradesEnabled ? (
             <div className="flex flex-col items-center gap-3">
               <img src="/icons/trade.svg" alt="No Trade" className="w-[48px] h-[48px] opacity-50" />
-              <div className="text-[14px]">
-                У вас пока нет предложений обмена
-              </div>
+              <div className="text-[14px]">У вас пока нет предложений обмена</div>
               <p className="text-xs text-gray-500 max-w-[280px]">
                 Создайте новое предложение, чтобы обменяться предметами с другими игроками
               </p>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3">
-              <img src="/icons/trade.svg" alt="Trade Disabled" className="w-[48px] h-[48px] opacity-30" />
-              <div className="text-[14px]">
-                Обмен отключён
-              </div>
+              <img
+                src="/icons/trade.svg"
+                alt="Trade Disabled"
+                className="w-[48px] h-[48px] opacity-30"
+              />
+              <div className="text-[14px]">Обмен отключён</div>
               <p className="text-xs text-gray-500 max-w-[280px]">
                 Включите обмен в настройках, чтобы получать предложения
               </p>
@@ -108,4 +108,3 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
     </div>
   );
 };
-

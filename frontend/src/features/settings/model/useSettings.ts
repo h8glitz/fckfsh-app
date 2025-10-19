@@ -17,12 +17,12 @@ export const useSettingsStore = () => {
     const saved = localStorage.getItem('theme');
     return (saved as Theme) || 'light';
   });
-  
+
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('language');
     return (saved as Language) || 'ru';
   });
-  
+
   const [soundOn, setSoundOnState] = useState<boolean>(() => {
     const saved = localStorage.getItem('soundOn');
     return saved ? saved === 'true' : true;
@@ -31,7 +31,7 @@ export const useSettingsStore = () => {
   const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme);
     localStorage.setItem('theme', newTheme);
-    
+
     // Применяем тему к документу
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(newTheme);
@@ -59,7 +59,7 @@ export const useSettingsStore = () => {
     soundOn,
     setTheme,
     setLanguage,
-    setSoundOn
+    setSoundOn,
   };
 };
 

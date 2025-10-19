@@ -22,25 +22,29 @@ export interface WelcomeModalStatus {
 
 export class UserApi {
   async searchUsers(searchTerm: string): Promise<User[]> {
-    return httpClient.get<User[]>(`${API_ENDPOINTS.users.base}?search=${encodeURIComponent(searchTerm)}`);
+    return httpClient.get<User[]>(
+      `${API_ENDPOINTS.users.base}?search=${encodeURIComponent(searchTerm)}`
+    );
   }
-  
+
   async claimReward(language: string): Promise<RewardResponse> {
     return httpClient.post<RewardResponse>(API_ENDPOINTS.users.reward, { language });
   }
-  
+
   async checkRewardStatus(): Promise<RewardStatus> {
     return httpClient.get<RewardStatus>(API_ENDPOINTS.users.rewardStatus);
   }
-  
+
   async updateTradeStatus(canReceiveTrades: boolean): Promise<{ success: boolean }> {
     return httpClient.post<{ success: boolean }>(`${API_ENDPOINTS.users.base}/trade-status`, {
-      canReceiveTrades
+      canReceiveTrades,
     });
   }
-  
+
   async getTradeStatus(): Promise<{ canReceiveTrades: boolean }> {
-    return httpClient.get<{ canReceiveTrades: boolean }>(`${API_ENDPOINTS.users.base}/trade-status`);
+    return httpClient.get<{ canReceiveTrades: boolean }>(
+      `${API_ENDPOINTS.users.base}/trade-status`
+    );
   }
 
   async getWelcomeModalStatus(): Promise<WelcomeModalStatus> {
@@ -49,7 +53,7 @@ export class UserApi {
 
   async updateWelcomeModalStatus(): Promise<{ success: boolean }> {
     return httpClient.post<{ success: boolean }>(`${API_ENDPOINTS.users.base}/welcome-modal`, {
-      seen: true
+      seen: true,
     });
   }
 }

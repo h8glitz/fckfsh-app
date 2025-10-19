@@ -10,11 +10,7 @@ require('dotenv').config({ path: path.join(__dirname, '../.env.test') });
 process.env.NODE_ENV = 'test';
 
 // Import test database utilities
-const {
-  setupTestDb,
-  cleanTestDb,
-  teardownTestDb,
-} = require('./test-db-config');
+const { setupTestDb, cleanTestDb, teardownTestDb } = require('./test-db-config');
 
 // Increase timeout for integration tests
 jest.setTimeout(10000);
@@ -22,7 +18,7 @@ jest.setTimeout(10000);
 // Global test setup
 beforeAll(async () => {
   console.log('🧪 Starting test suite...');
-  
+
   try {
     // Setup test database connection
     await setupTestDb();
@@ -43,7 +39,7 @@ afterAll(async () => {
   } catch (error) {
     console.error('⚠️ Error closing test database:', error);
   }
-  
+
   console.log('✅ Test suite completed');
 });
 
@@ -52,7 +48,6 @@ afterEach(async () => {
   // Note: This cleans ALL data after each test
   // For better performance, consider cleaning only in specific test suites
   // that require it (using beforeEach/afterEach in the test file)
-  
   // Uncomment to enable automatic cleanup after each test:
   // try {
   //   await cleanTestDb();
@@ -69,4 +64,3 @@ afterEach(async () => {
 //   info: jest.fn(),
 //   warn: jest.fn(),
 // };
-

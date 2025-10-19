@@ -164,9 +164,7 @@ export const GamesPage: React.FC = () => {
           const hours = Math.floor(remainingMinutes / 60);
           const minutes = remainingMinutes % 60;
 
-          alert(
-            `Game is on cooldown. Available in: ${hours > 0 ? `${hours}h ` : ''}${minutes}m`
-          );
+          alert(`Game is on cooldown. Available in: ${hours > 0 ? `${hours}h ` : ''}${minutes}m`);
         } else {
           alert('Game is on cooldown. Try again later.');
         }

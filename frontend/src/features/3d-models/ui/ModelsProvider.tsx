@@ -13,7 +13,7 @@ export function ModelsProvider({ children }: ModelsProviderProps) {
       // modelsStore.getState().reset();
     };
   }, []);
-  
+
   // Провайдер не нужен для Zustand, но оставляем для консистентности с другими features
   return <>{children}</>;
 }

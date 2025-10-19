@@ -1,6 +1,6 @@
 /**
  * MiniGamesPage Component
- * 
+ *
  * Page for brand mini-games
  */
 
@@ -24,4 +24,3 @@ export const MiniGamesPage: React.FC = () => {
     </div>
   );
 };
-

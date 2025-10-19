@@ -1,6 +1,6 @@
 /**
  * Auth Service
- * 
+ *
  * Business logic for authentication and authorization.
  * Handles JWT tokens, Telegram OAuth, user sessions.
  */
@@ -30,12 +30,12 @@ async function createUserResponse(user) {
     bannedAt: user.bannedAt || null,
     banExpiresAt: user.banExpiresAt || null,
   };
-  
+
   // Add optional fields
   if (user.donate_coins !== undefined) userData.donate_coins = user.donate_coins;
   if (user.experience !== undefined) userData.experience = user.experience;
   if (user.language) userData.language = user.language;
-  
+
   // Generate pre-signed URL for avatar (if exists in S3)
   try {
     const avatarPresignedUrl = await user.getAvatarPresignedUrl();
@@ -43,11 +43,14 @@ async function createUserResponse(user) {
       userData.avatar = avatarPresignedUrl;
     }
   } catch (error) {
-    logger.error('Error generating avatar pre-signed URL', { error: error.message, userId: user.id });
+    logger.error('Error generating avatar pre-signed URL', {
+      error: error.message,
+      userId: user.id,
+    });
     // Fallback to legacy avatar if available
     if (user.avatar) userData.avatar = user.avatar;
   }
-  
+
   return userData;
 }
 
@@ -58,45 +61,45 @@ async function createUserResponse(user) {
  */
 async function handleReferral(user, referralCode) {
   logger.info('Handle referral called', { userId: user.id, username: user.username, referralCode });
-  
+
   if (!referralCode) {
     logger.debug('No referral code provided, skipping', { userId: user.id });
     return;
   }
-  
+
   try {
     let referrer = await User.findOne({ where: { referralCode } });
-    
+
     // Backward compatibility - search by ID
     if (!referrer && /^\d+$/.test(referralCode)) {
       referrer = await User.findByPk(parseInt(referralCode));
     }
-    
+
     if (referrer && referrer.id !== user.id) {
       // Check if user already used a referral code
       const existingReferral = await Referral.findOne({
         where: { referredUserId: user.id },
       });
-      
+
       if (!existingReferral) {
         await user.update({ referredBy: referrer.id });
-        
+
         // Create referral record
         await Referral.create({
           referrerId: referrer.id,
           referredUserId: user.id,
           status: 'active',
         });
-        
+
         // Give bonuses
         const newUserBonus = 50;
         const referrerBonus = 100;
-        
+
         await Promise.all([
           User.increment('coins', { by: newUserBonus, where: { id: user.id } }),
           User.increment('coins', { by: referrerBonus, where: { id: referrer.id } }),
         ]);
-        
+
         logger.info('Referral link created', { userId: user.id, referrerId: referrer.id });
       }
     }
@@ -117,7 +120,7 @@ function generateToken(user) {
     username: user.username,
     role: user.role || 'user',
   };
-  
+
   const secret = getJwtSecret();
   return jwt.sign(payload, secret, { expiresIn: '365d' });
 }
@@ -144,14 +147,14 @@ function verifyToken(token) {
  */
 async function loginWithTelegram(telegramData) {
   const { telegramId, username, firstName, photoUrl, languageCode, referralCode } = telegramData;
-  
+
   logger.info('Login attempt', { telegramId, username, firstName, languageCode });
-  
+
   if (!telegramId) {
     throw new Error('Telegram ID is required');
   }
-  
-  let user = await User.findOne({ 
+
+  let user = await User.findOne({
     where: { telegramId: telegramId.toString() },
     include: [
       {
@@ -160,17 +163,17 @@ async function loginWithTelegram(telegramData) {
       },
     ],
   });
-  
+
   if (!user) {
     // Create new user
     const userData = {
       telegramId: telegramId.toString(),
       username: username || firstName || `user_${telegramId}`,
     };
-    
+
     if (photoUrl) userData.avatar = photoUrl;
     if (languageCode) userData.language = languageCode;
-    
+
     try {
       user = await User.create(userData);
       await handleReferral(user, referralCode);
@@ -178,7 +181,7 @@ async function loginWithTelegram(telegramData) {
     } catch (createError) {
       if (createError.name === 'SequelizeUniqueConstraintError') {
         // Race condition - user was created between findOne and create
-        user = await User.findOne({ 
+        user = await User.findOne({
           where: { telegramId: telegramId.toString() },
           include: [
             {
@@ -197,18 +200,18 @@ async function loginWithTelegram(telegramData) {
   } else {
     // Update existing user
     const updateData = {};
-    
+
     if (username && user.username !== username) updateData.username = username;
     if (photoUrl && user.avatar !== photoUrl) updateData.avatar = photoUrl;
     if (languageCode && user.language !== languageCode) updateData.language = languageCode;
-    
+
     if (Object.keys(updateData).length > 0) {
       await user.update(updateData);
     }
-    
+
     logger.info('Existing user logged in', { userId: user.id, username: user.username });
   }
-  
+
   // Check if user is banned
   if (user.isBanned) {
     const now = new Date();
@@ -219,10 +222,10 @@ async function loginWithTelegram(telegramData) {
       throw new Error(`User is banned: ${user.banReason || 'No reason provided'}`);
     }
   }
-  
+
   const token = generateToken(user);
   const userData = await createUserResponse(user);
-  
+
   return { user: userData, token };
 }
 
@@ -240,11 +243,11 @@ async function getUserProfile(userId) {
       },
     ],
   });
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   return await createUserResponse(user);
 }
 
@@ -263,25 +266,25 @@ async function updateUserProfile(userId, updateData) {
       },
     ],
   });
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   // Only allow updating specific fields
   const allowedFields = ['username', 'language'];
   const filteredData = {};
-  
-  allowedFields.forEach(field => {
+
+  allowedFields.forEach((field) => {
     if (updateData[field] !== undefined) {
       filteredData[field] = updateData[field];
     }
   });
-  
+
   if (Object.keys(filteredData).length > 0) {
     await user.update(filteredData);
   }
-  
+
   return await createUserResponse(user);
 }
 
@@ -294,24 +297,28 @@ async function getUserFriends(userId) {
   // Get user's referrals
   const myReferrals = await Referral.findAll({
     where: { referrerId: userId },
-    include: [{
-      model: User,
-      as: 'referredUser',
-      attributes: ['id', 'username', 'avatar', 'coins', 'level'],
-    }],
+    include: [
+      {
+        model: User,
+        as: 'referredUser',
+        attributes: ['id', 'username', 'avatar', 'coins', 'level'],
+      },
+    ],
   });
-  
+
   // Get who invited current user
   const myReferrer = await Referral.findOne({
     where: { referredUserId: userId },
-    include: [{
-      model: User,
-      as: 'referrer',
-      attributes: ['id', 'username', 'avatar', 'coins', 'level'],
-    }],
+    include: [
+      {
+        model: User,
+        as: 'referrer',
+        attributes: ['id', 'username', 'avatar', 'coins', 'level'],
+      },
+    ],
   });
-  
-  const friends = myReferrals.map(r => ({
+
+  const friends = myReferrals.map((r) => ({
     id: r.referredUser.id,
     username: r.referredUser.username,
     avatar: r.referredUser.avatar,
@@ -321,16 +328,18 @@ async function getUserFriends(userId) {
     joinedAt: r.createdAt,
     potentialBonus: r.totalEarnings || 0,
   }));
-  
+
   return {
     friends: friends,
-    referrer: myReferrer ? {
-      id: myReferrer.referrer.id,
-      username: myReferrer.referrer.username,
-      avatar: myReferrer.referrer.avatar,
-      coins: myReferrer.referrer.coins,
-      level: myReferrer.referrer.level,
-    } : null,
+    referrer: myReferrer
+      ? {
+          id: myReferrer.referrer.id,
+          username: myReferrer.referrer.username,
+          avatar: myReferrer.referrer.avatar,
+          coins: myReferrer.referrer.coins,
+          level: myReferrer.referrer.level,
+        }
+      : null,
     hasReferrals: friends.length > 0,
   };
 }
@@ -345,4 +354,3 @@ module.exports = {
   updateUserProfile,
   getUserFriends,
 };
-

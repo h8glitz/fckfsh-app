@@ -12,7 +12,7 @@ interface AvatarPreviewProps {
   className?: string;
 }
 
-export const AvatarPreview: React.FC<AvatarPreviewProps> = ({ 
+export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
   avatar,
   customization,
   size = 'md',
@@ -20,13 +20,13 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
   showLevel = false,
   interactive = false,
   onClick,
-  className = ''
+  className = '',
 }) => {
   const sizeStyles = {
     sm: 'w-16 h-16',
     md: 'w-24 h-24',
     lg: 'w-32 h-32',
-    xl: 'w-48 h-48'
+    xl: 'w-48 h-48',
   };
 
   // Используем либо переданную кастомизацию, либо из аватара
@@ -44,15 +44,19 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
       { type: 'top', id: currentCustomization.topId },
       { type: 'face', id: currentCustomization.faceId, color: currentCustomization.skinColor },
       { type: 'eyes', id: currentCustomization.eyesId, color: currentCustomization.eyeColor },
-      { type: 'eyebrows', id: currentCustomization.eyebrowsId, color: currentCustomization.eyebrowsColor },
+      {
+        type: 'eyebrows',
+        id: currentCustomization.eyebrowsId,
+        color: currentCustomization.eyebrowsColor,
+      },
       { type: 'nose', id: currentCustomization.noseId },
       { type: 'mouth', id: currentCustomization.mouthId },
       { type: 'hair', id: currentCustomization.hairId, color: currentCustomization.hairColor },
       { type: 'shoes', id: currentCustomization.shoesId },
-      ...(currentCustomization.accessoryIds?.map(id => ({ type: 'accessory', id })) || [])
+      ...(currentCustomization.accessoryIds?.map((id) => ({ type: 'accessory', id })) || []),
     ];
 
-    return layers.filter(layer => layer.id);
+    return layers.filter((layer) => layer.id);
   }, [currentCustomization]);
 
   const containerClasses = `
@@ -64,10 +68,7 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
 
   return (
     <div className="inline-block">
-      <div 
-        className={containerClasses}
-        onClick={interactive ? onClick : undefined}
-      >
+      <div className={containerClasses} onClick={interactive ? onClick : undefined}>
         {avatarLayers ? (
           <div className="relative w-full h-full">
             {avatarLayers.map((layer, index) => (
@@ -80,20 +81,18 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
                   // Применяем цвет через CSS фильтры для определенных слоев
-                  ...(layer.color ? {
-                    filter: `hue-rotate(${getHueRotation(layer.color)}deg)`
-                  } : {})
+                  ...(layer.color
+                    ? {
+                        filter: `hue-rotate(${getHueRotation(layer.color)}deg)`,
+                      }
+                    : {}),
                 }}
               />
             ))}
           </div>
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <img
-              src="/icons/avatar.svg"
-              alt="Default avatar"
-              className="w-1/2 h-1/2 opacity-50"
-            />
+            <img src="/icons/avatar.svg" alt="Default avatar" className="w-1/2 h-1/2 opacity-50" />
           </div>
         )}
 
@@ -105,9 +104,7 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
 
       {/* Имя аватара */}
       {showName && avatar && (
-        <p className="text-center mt-1 text-sm font-medium text-gray-900 truncate">
-          {avatar.name}
-        </p>
+        <p className="text-center mt-1 text-sm font-medium text-gray-900 truncate">{avatar.name}</p>
       )}
 
       {/* Уровень (если есть) */}
@@ -127,12 +124,12 @@ function getHueRotation(hexColor: string): number {
   const r = parseInt(hex.substr(0, 2), 16);
   const g = parseInt(hex.substr(2, 2), 16);
   const b = parseInt(hex.substr(4, 2), 16);
-  
+
   // Конвертируем RGB в HSL и возвращаем hue
   const max = Math.max(r, g, b) / 255;
   const min = Math.min(r, g, b) / 255;
   const d = max - min;
-  
+
   let h = 0;
   if (d !== 0) {
     if (max === r / 255) {
@@ -143,6 +140,6 @@ function getHueRotation(hexColor: string): number {
       h = ((r - g) / 255 / d + 4) / 6;
     }
   }
-  
+
   return h * 360;
 }

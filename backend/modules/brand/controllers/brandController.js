@@ -38,14 +38,10 @@ exports.getBrandById = async (req, res, next) => {
  */
 exports.createBrand = async (req, res, next) => {
   try {
-    const brand = await BrandService.createBrand(
-      req.user.id,
-      req.body,
-      req.file,
-    );
-    res.status(201).json({ 
-      message: 'Бренд успешно создан', 
-      brand, 
+    const brand = await BrandService.createBrand(req.user.id, req.body, req.file);
+    res.status(201).json({
+      message: 'Бренд успешно создан',
+      brand,
     });
   } catch (error) {
     next(error);
@@ -58,15 +54,10 @@ exports.createBrand = async (req, res, next) => {
  */
 exports.updateBrand = async (req, res, next) => {
   try {
-    const brand = await BrandService.updateBrand(
-      req.params.id,
-      req.user.id,
-      req.body,
-      req.file,
-    );
-    res.status(200).json({ 
-      message: 'Бренд успешно обновлен', 
-      brand, 
+    const brand = await BrandService.updateBrand(req.params.id, req.user.id, req.body, req.file);
+    res.status(200).json({
+      message: 'Бренд успешно обновлен',
+      brand,
     });
   } catch (error) {
     next(error);
@@ -112,4 +103,3 @@ exports.getBrandStats = async (req, res, next) => {
     next(error);
   }
 };
-

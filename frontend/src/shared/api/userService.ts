@@ -15,7 +15,7 @@ export const userServiceApi = {
   async getUserEquippedItems(userId?: number): Promise<any> {
     const endpoint = userId ? `/users/${userId}/equipped` : '/user/equipped';
     return await httpClient.get(endpoint);
-  }
+  },
 };
 
 // Legacy совместимость

@@ -1,10 +1,6 @@
 // Integration test for database configuration
 
-const {
-  getTestDb,
-  cleanTestDb,
-  seedAllFixtures,
-} = require('../test-db-config');
+const { getTestDb, cleanTestDb, seedAllFixtures } = require('../test-db-config');
 const { createTestUsers } = require('../fixtures');
 
 describe('Test Database Configuration', () => {
@@ -51,4 +47,3 @@ describe('Test Database Configuration', () => {
     // For now, we just verify the fixtures are structured correctly
   });
 });
-

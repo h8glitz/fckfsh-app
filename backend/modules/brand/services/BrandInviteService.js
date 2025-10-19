@@ -5,7 +5,7 @@
 
 const { Brand, BrandMember, BrandInvite, User, sequelize } = require('../../database');
 const { BrandErrors, brandUtils } = require('../../shared').utils;
-const { 
+const {
   BrandNotFoundError,
   InviteNotFoundError,
   InviteAlreadyExistsError,
@@ -52,8 +52,8 @@ class BrandInviteService {
     }
 
     // Check if invite already exists
-    const existingInvite = await BrandInvite.findOne({ 
-      where: { userId, brandId, status: 'pending' }, 
+    const existingInvite = await BrandInvite.findOne({
+      where: { userId, brandId, status: 'pending' },
     });
     if (existingInvite) {
       throw new InviteAlreadyExistsError('Приглашение уже отправлено пользователю');
@@ -75,16 +75,18 @@ class BrandInviteService {
    * Accept invite (user accepts admin's invitation)
    */
   static async acceptInvite(inviteId, userId) {
-    const invite = await BrandInvite.findByPk(inviteId, { 
-      include: [{ 
-        model: Brand,
-        include: [
-          {
-            association: 'logoFile',
-            required: false,
-          },
-        ],
-      }], 
+    const invite = await BrandInvite.findByPk(inviteId, {
+      include: [
+        {
+          model: Brand,
+          include: [
+            {
+              association: 'logoFile',
+              required: false,
+            },
+          ],
+        },
+      ],
     });
 
     if (!invite) {
@@ -105,8 +107,8 @@ class BrandInviteService {
     }
 
     // Check if user is already a member of ANY brand
-    const existingMembership = await BrandMember.findOne({ 
-      where: { userId }, 
+    const existingMembership = await BrandMember.findOne({
+      where: { userId },
     });
     if (existingMembership) {
       // Update invite status to cancelled
@@ -117,24 +119,27 @@ class BrandInviteService {
     const t = await sequelize.transaction();
     try {
       await Promise.all([
-        BrandMember.create({
-          userId,
-          brandId: invite.brandId,
-          role: invite.role,
-          joinedAt: new Date(),
-        }, { transaction: t }),
+        BrandMember.create(
+          {
+            userId,
+            brandId: invite.brandId,
+            role: invite.role,
+            joinedAt: new Date(),
+          },
+          { transaction: t }
+        ),
         invite.update({ status: 'accepted' }, { transaction: t }),
         // Cancel all other pending invites for this user
         BrandInvite.update(
           { status: 'cancelled' },
-          { 
-            where: { 
-              userId, 
+          {
+            where: {
+              userId,
               status: 'pending',
               id: { [require('sequelize').Op.ne]: invite.id }, // exclude current invite
             },
-            transaction: t, 
-          },
+            transaction: t,
+          }
         ),
       ]);
 
@@ -151,7 +156,7 @@ class BrandInviteService {
    */
   static async rejectInvite(inviteId, userId) {
     const invite = await BrandInvite.findByPk(inviteId);
-    
+
     if (!invite) {
       throw new InviteNotFoundError();
     }
@@ -190,16 +195,16 @@ class BrandInviteService {
     }
 
     // Check if request already exists
-    const existingInvite = await BrandInvite.findOne({ 
-      where: { userId, brandId, status: 'pending' }, 
+    const existingInvite = await BrandInvite.findOne({
+      where: { userId, brandId, status: 'pending' },
     });
     if (existingInvite) {
       throw new InviteAlreadyExistsError('Заявка уже отправлена');
     }
 
     // Check if brand has a leader
-    const brandOwner = await BrandMember.findOne({ 
-      where: { brandId, role: 'руководитель' }, 
+    const brandOwner = await BrandMember.findOne({
+      where: { brandId, role: 'руководитель' },
     });
     if (!brandOwner) {
       throw new Error('У бренда нет владельца');
@@ -222,15 +227,17 @@ class BrandInviteService {
    */
   static async approveMemberRequest(inviteId, approverId) {
     const invite = await BrandInvite.findByPk(inviteId, {
-      include: [{ 
-        model: Brand,
-        include: [
-          {
-            association: 'logoFile',
-            required: false,
-          },
-        ],
-      }],
+      include: [
+        {
+          model: Brand,
+          include: [
+            {
+              association: 'logoFile',
+              required: false,
+            },
+          ],
+        },
+      ],
     });
 
     if (!invite) {
@@ -248,8 +255,8 @@ class BrandInviteService {
     }
 
     // Check if user is already a member of ANY brand
-    const existingMembership = await BrandMember.findOne({ 
-      where: { userId: invite.userId }, 
+    const existingMembership = await BrandMember.findOne({
+      where: { userId: invite.userId },
     });
     if (existingMembership) {
       // Update invite status to cancelled
@@ -259,26 +266,29 @@ class BrandInviteService {
 
     const t = await sequelize.transaction();
     try {
-      await BrandMember.create({
-        userId: invite.userId,
-        brandId: invite.brandId,
-        role: invite.role || 'member',
-        joinedAt: new Date(),
-      }, { transaction: t });
+      await BrandMember.create(
+        {
+          userId: invite.userId,
+          brandId: invite.brandId,
+          role: invite.role || 'member',
+          joinedAt: new Date(),
+        },
+        { transaction: t }
+      );
 
       await invite.update({ status: 'accepted' }, { transaction: t });
-      
+
       // Cancel all other pending invites for this user
       await BrandInvite.update(
         { status: 'cancelled' },
-        { 
-          where: { 
-            userId: invite.userId, 
+        {
+          where: {
+            userId: invite.userId,
             status: 'pending',
             id: { [require('sequelize').Op.ne]: invite.id }, // exclude current invite
           },
-          transaction: t, 
-        },
+          transaction: t,
+        }
       );
 
       await t.commit();
@@ -293,15 +303,17 @@ class BrandInviteService {
    */
   static async rejectMemberRequest(inviteId, rejecterId) {
     const invite = await BrandInvite.findByPk(inviteId, {
-      include: [{ 
-        model: Brand,
-        include: [
-          {
-            association: 'logoFile',
-            required: false,
-          },
-        ],
-      }],
+      include: [
+        {
+          model: Brand,
+          include: [
+            {
+              association: 'logoFile',
+              required: false,
+            },
+          ],
+        },
+      ],
     });
 
     if (!invite) {
@@ -348,7 +360,7 @@ class BrandInviteService {
       order: [['createdAt', 'DESC']],
     });
 
-    return invites.map(invite => ({
+    return invites.map((invite) => ({
       id: invite.id,
       status: invite.status,
       message: invite.message,
@@ -372,4 +384,3 @@ class BrandInviteService {
 }
 
 module.exports = BrandInviteService;
-

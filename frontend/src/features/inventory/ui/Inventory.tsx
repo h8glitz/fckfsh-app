@@ -47,12 +47,12 @@ export const Inventory: React.FC<InventoryProps> = ({
         // Fill categories with items
         response.forEach((item: any) => {
           const slot = item.Item?.slot || 'none';
-          
+
           // In selection mode, skip equipped items (they can't be traded)
           if (selectionMode && item.isEquipped) {
             return;
           }
-          
+
           if (itemsByCategory[slot]) {
             itemsByCategory[slot].push({
               id: item.id,
@@ -200,7 +200,12 @@ export const Inventory: React.FC<InventoryProps> = ({
               aria-label="Close"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </button>
           )}
@@ -218,11 +223,7 @@ export const Inventory: React.FC<InventoryProps> = ({
               }`}
               onClick={() => handleCategoryChange(category.id)}
             >
-              <img
-                src={category.icon}
-                alt={category.labelKey}
-                className="w-8 h-8 object-contain"
-              />
+              <img src={category.icon} alt={category.labelKey} className="w-8 h-8 object-contain" />
             </div>
           ))}
         </div>
@@ -237,16 +238,12 @@ export const Inventory: React.FC<InventoryProps> = ({
           )}
 
           {/* Error message */}
-          {error && (
-            <div className="p-5 text-red-500 text-center">{error}</div>
-          )}
+          {error && <div className="p-5 text-red-500 text-center">{error}</div>}
 
           {/* Empty inventory message */}
-          {!isLoading && !error && (inventoryItems[selectedCategory]?.length === 0) && (
+          {!isLoading && !error && inventoryItems[selectedCategory]?.length === 0 && (
             <div className="w-full flex flex-col items-center justify-center pt-10">
-              <p className="text-gray-500 text-center">
-                No items in this category
-              </p>
+              <p className="text-gray-500 text-center">No items in this category</p>
             </div>
           )}
 

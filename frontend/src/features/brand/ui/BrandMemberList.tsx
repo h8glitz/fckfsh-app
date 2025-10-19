@@ -1,6 +1,6 @@
 /**
  * BrandMemberList Component
- * 
+ *
  * Display list of brand members
  */
 
@@ -64,4 +64,3 @@ export const BrandMemberList: React.FC<BrandMemberListProps> = ({
     </div>
   );
 };
-

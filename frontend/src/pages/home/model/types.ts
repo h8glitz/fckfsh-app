@@ -59,5 +59,5 @@ export const SAVED_CAMERA_POSITION = {
   alpha: 1.53,
   beta: 1.59,
   radius: 4.28,
-  target: { x: 0, y: 1, z: 0 }
+  target: { x: 0, y: 1, z: 0 },
 };

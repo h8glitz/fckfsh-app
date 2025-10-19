@@ -97,11 +97,9 @@ async function main() {
     // Scan shows directory
     console.log(colors.info('📂 Scanning shows directory...'));
     const allFiles = await scanDirectory(SHOWS_DIR);
-    
+
     // Filter only images
-    const imageFiles = allFiles.filter(f => 
-      /\.(jpg|jpeg|png|webp|svg)$/i.test(f.name),
-    );
+    const imageFiles = allFiles.filter((f) => /\.(jpg|jpeg|png|webp|svg)$/i.test(f.name));
 
     console.log(colors.success(`  ✓ Found ${imageFiles.length} image files\n`));
 
@@ -114,11 +112,10 @@ async function main() {
     let skippedCount = 0;
 
     // Group files by category
-    const backgrounds = imageFiles.filter(f => f.relativePath.includes('background'));
-    const brandIcons = imageFiles.filter(f => f.relativePath.includes('brand_icons'));
-    const otherIcons = imageFiles.filter(f => 
-      !f.relativePath.includes('background') && 
-      !f.relativePath.includes('brand_icons'),
+    const backgrounds = imageFiles.filter((f) => f.relativePath.includes('background'));
+    const brandIcons = imageFiles.filter((f) => f.relativePath.includes('brand_icons'));
+    const otherIcons = imageFiles.filter(
+      (f) => !f.relativePath.includes('background') && !f.relativePath.includes('brand_icons')
     );
 
     // Upload backgrounds
@@ -128,7 +125,7 @@ async function main() {
         try {
           // Check if already exists
           const existing = await File.findOne({
-            where: { 
+            where: {
               originalName: file.name,
               category: 'show_backgrounds',
             },
@@ -154,7 +151,7 @@ async function main() {
       for (const file of brandIcons) {
         try {
           const existing = await File.findOne({
-            where: { 
+            where: {
               originalName: file.name,
               category: 'show_brand_icons',
             },
@@ -180,7 +177,7 @@ async function main() {
       for (const file of otherIcons) {
         try {
           const existing = await File.findOne({
-            where: { 
+            where: {
               originalName: file.name,
               category: 'show_ui_icons',
             },
@@ -211,7 +208,6 @@ async function main() {
     console.log(colors.info('  1. Update Show model to use File associations'));
     console.log(colors.info('  2. Update adminShowController to generate pre-signed URLs'));
     console.log(colors.info('  3. Test shows in admin panel\n'));
-
   } catch (error) {
     console.error(colors.error('\n❌ Migration failed:'), error.message);
     console.error(error);
@@ -220,4 +216,3 @@ async function main() {
 }
 
 main();
-

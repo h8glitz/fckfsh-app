@@ -30,11 +30,16 @@ export const ExchangeHeader: React.FC<ExchangeHeaderProps> = ({
           aria-label="Back"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
         </button>
       )}
-      
+
       {showPlayerSelect ? (
         /* Search input */
         <div className="flex-grow relative mx-2 max-w-full">
@@ -55,12 +60,12 @@ export const ExchangeHeader: React.FC<ExchangeHeaderProps> = ({
           {title}
         </div>
       )}
-      
+
       {/* Toggle switch (only visible when not in player select mode) */}
       {!showPlayerSelect && (
         <div
           className={`w-10 h-5 rounded-full cursor-pointer transition-colors duration-300 ${
-            isTradesEnabled ? "bg-[#4a4a4a]" : "bg-[#bdbdbd]"
+            isTradesEnabled ? 'bg-[#4a4a4a]' : 'bg-[#bdbdbd]'
           } relative flex-shrink-0`}
           onClick={onToggleExchange}
           role="switch"
@@ -69,7 +74,7 @@ export const ExchangeHeader: React.FC<ExchangeHeaderProps> = ({
         >
           <div
             className={`w-[18px] h-[18px] bg-white rounded-full absolute top-[1px] transition-all duration-300 shadow-sm ${
-              isTradesEnabled ? "left-[20px]" : "left-[2px]"
+              isTradesEnabled ? 'left-[20px]' : 'left-[2px]'
             }`}
           />
         </div>
@@ -77,4 +82,3 @@ export const ExchangeHeader: React.FC<ExchangeHeaderProps> = ({
     </div>
   );
 };
-

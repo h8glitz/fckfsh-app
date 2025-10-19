@@ -58,13 +58,5 @@ module.exports = {
       },
     },
   ],
-  ignorePatterns: [
-    'node_modules/',
-    'coverage/',
-    'dist/',
-    'build/',
-    '*.min.js',
-    'uploads/',
-  ],
+  ignorePatterns: ['node_modules/', 'coverage/', 'dist/', 'build/', '*.min.js', 'uploads/'],
 };
-

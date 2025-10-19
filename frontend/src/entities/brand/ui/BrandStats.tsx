@@ -38,7 +38,7 @@ export const BrandStats: React.FC<BrandStatsProps> = ({ stats, className = '' })
   return (
     <div className={`bg-white rounded-lg shadow-md p-6 ${className}`}>
       <h3 className="text-lg font-semibold mb-4">Статистика бренда</h3>
-      
+
       <div className="grid grid-cols-2 gap-4 mb-6">
         {statItems.map((item, index) => (
           <div key={index} className="text-center p-3 bg-gray-50 rounded-lg">
@@ -52,14 +52,16 @@ export const BrandStats: React.FC<BrandStatsProps> = ({ stats, className = '' })
       <div className="border-t pt-4">
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-600">Рост за месяц</span>
-          <span className={`text-lg font-semibold ${
-            stats.growthRate >= 0 ? 'text-green-600' : 'text-red-600'
-          }`}>
+          <span
+            className={`text-lg font-semibold ${
+              stats.growthRate >= 0 ? 'text-green-600' : 'text-red-600'
+            }`}
+          >
             {formatGrowthRate(stats.growthRate)}
           </span>
         </div>
         <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-          <div 
+          <div
             className={`h-full transition-all duration-500 ${
               stats.growthRate >= 0 ? 'bg-green-500' : 'bg-red-500'
             }`}

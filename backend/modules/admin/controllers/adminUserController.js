@@ -9,13 +9,14 @@ const getAllUsers = async (req, res) => {
     search = search.trim();
     const offset = (page - 1) * limit;
 
-    const whereClause = search ? {
-      [Op.or]: [
-        { username: { [Op.iLike]: `%${search}%` } },
-        Sequelize.literal(`CAST("telegramId" AS TEXT) ILIKE '%${search}%'`),
-      ],
-    } : {};
-
+    const whereClause = search
+      ? {
+          [Op.or]: [
+            { username: { [Op.iLike]: `%${search}%` } },
+            Sequelize.literal(`CAST("telegramId" AS TEXT) ILIKE '%${search}%'`),
+          ],
+        }
+      : {};
 
     const { count, rows: users } = await User.findAndCountAll({
       where: whereClause,
@@ -23,23 +24,38 @@ const getAllUsers = async (req, res) => {
       offset: parseInt(offset),
       order: [['createdAt', 'DESC']],
       attributes: [
-        'id', 'username', 'telegramId', 'avatar', 'coins', 'donate_coins',
-        'level', 'experience', 'role', 'isBanned', 'banReason', 
-        'bannedAt', 'bannedBy', 'banExpiresAt', 'createdAt', 'updatedAt',
+        'id',
+        'username',
+        'telegramId',
+        'avatar',
+        'coins',
+        'donate_coins',
+        'level',
+        'experience',
+        'role',
+        'isBanned',
+        'banReason',
+        'bannedAt',
+        'bannedBy',
+        'banExpiresAt',
+        'createdAt',
+        'updatedAt',
       ],
     });
 
     // Получаем информацию о том, кто забанил пользователей
-    const usersWithBanInfo = await Promise.all(users.map(async (user) => {
-      const userObj = user.toJSON();
-      if (userObj.bannedBy) {
-        const bannedByUser = await User.findByPk(userObj.bannedBy, {
-          attributes: ['username'],
-        });
-        userObj.bannedByUsername = bannedByUser ? bannedByUser.username : 'Неизвестно';
-      }
-      return userObj;
-    }));
+    const usersWithBanInfo = await Promise.all(
+      users.map(async (user) => {
+        const userObj = user.toJSON();
+        if (userObj.bannedBy) {
+          const bannedByUser = await User.findByPk(userObj.bannedBy, {
+            attributes: ['username'],
+          });
+          userObj.bannedByUsername = bannedByUser ? bannedByUser.username : 'Неизвестно';
+        }
+        return userObj;
+      })
+    );
 
     res.json({
       users: usersWithBanInfo,
@@ -83,7 +99,7 @@ const banUser = async (req, res) => {
       banExpiresAt,
     });
 
-    res.json({ 
+    res.json({
       message: 'Пользователь успешно забанен',
       user: {
         id: user.id,
@@ -122,7 +138,7 @@ const unbanUser = async (req, res) => {
       banExpiresAt: null,
     });
 
-    res.json({ 
+    res.json({
       message: 'Пользователь успешно разбанен',
       user: {
         id: user.id,
@@ -185,7 +201,7 @@ const changeUserRole = async (req, res) => {
       await user.update({ role });
     }
 
-    res.json({ 
+    res.json({
       message: `Роль пользователя изменена на ${user.role}`,
       user: {
         id: user.id,
@@ -205,12 +221,12 @@ const getUserStats = async (req, res) => {
     const totalUsers = await User.count();
     const bannedUsers = await User.count({ where: { isBanned: true } });
     const adminUsers = await User.count({ where: { role: 'admin' } });
-    const activeUsers = await User.count({ 
-      where: { 
-        updatedAt: { 
+    const activeUsers = await User.count({
+      where: {
+        updatedAt: {
           [Op.gte]: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // последние 7 дней
-        }, 
-      }, 
+        },
+      },
     });
 
     res.json({

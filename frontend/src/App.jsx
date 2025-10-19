@@ -1,7 +1,11 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/features/auth';
-import { getReferralCode, clearReferralCode, initTelegramWebApp } from './utils/telegramInitializer';
+import {
+  getReferralCode,
+  clearReferralCode,
+  initTelegramWebApp,
+} from './utils/telegramInitializer';
 import { authService } from './services/api';
 import { Layout } from '@/widgets/layout';
 import { Footer } from '@/widgets/Footer';
@@ -30,12 +34,13 @@ import { Fragment } from 'react';
 import { AdminPage } from '@/pages/admin'; // компонент админ-панели (FSD)
 import { Loading } from '@/shared/ui/loading'; // FSD-compliant loading screen
 
-import TelegramAnalytics from '@telegram-apps/analytics'
+import TelegramAnalytics from '@telegram-apps/analytics';
 
 console.log('Инициализация аналитики Telegram...');
 TelegramAnalytics.init({
-   token: 'eyJhcHBfbmFtZSI6ImZja19mYXNoaW9uIiwiYXBwX3VybCI6Imh0dHBzOi8vdC5tZS9mY2tmc2hib3QiLCJhcHBfZG9tYWluIjoiaHR0cHM6Ly90Z2Zja2ZzaGFwcC5ydS8ifQ==!QhLM3eXj6/TxJbUkW270Ugogqkq8pfVZLUmhv6Cp3so=',
-   appName: 'FCK FASHION',
+  token:
+    'eyJhcHBfbmFtZSI6ImZja19mYXNoaW9uIiwiYXBwX3VybCI6Imh0dHBzOi8vdC5tZS9mY2tmc2hib3QiLCJhcHBfZG9tYWluIjoiaHR0cHM6Ly90Z2Zja2ZzaGFwcC5ydS8ifQ==!QhLM3eXj6/TxJbUkW270Ugogqkq8pfVZLUmhv6Cp3so=',
+  appName: 'FCK FASHION',
 });
 console.log('Аналитика Telegram успешно инициализирована.');
 
@@ -74,20 +79,30 @@ function AppContent() {
   const location = useLocation();
   const { loginByTelegramId, isAuthenticated, loading } = useAuth();
   const [authAttempted, setAuthAttempted] = useState(false);
-  const hideFooterRoutes = ['/news/', '/brand', '/brand-selected', '/match', '/typer', '/gemfever', '/show-stage', '/show-results'];
+  const hideFooterRoutes = [
+    '/news/',
+    '/brand',
+    '/brand-selected',
+    '/match',
+    '/typer',
+    '/gemfever',
+    '/show-stage',
+    '/show-results',
+  ];
   // Состояние для загрузочного экрана
   const [isInitialLoading, setIsInitialLoading] = useState(true);
-  
+
   // Проверка, является ли текущий путь страницей бренда с ID
-  const shouldHideFooter = hideFooterRoutes.includes(location.pathname) ||
-                           location.pathname.startsWith('/brand/') ||
-                           location.pathname.startsWith('/news/') ||
-                           location.pathname.startsWith('/show-stage/');
+  const shouldHideFooter =
+    hideFooterRoutes.includes(location.pathname) ||
+    location.pathname.startsWith('/brand/') ||
+    location.pathname.startsWith('/news/') ||
+    location.pathname.startsWith('/show-stage/');
 
   // Обработчик завершения загрузки
   const handleLoadingComplete = useCallback(() => {
     setIsInitialLoading(false);
-    
+
     // Инициализация Telegram WebApp после загрузки
     if (window.Telegram?.WebApp) {
       window.Telegram.WebApp.ready();
@@ -98,42 +113,49 @@ function AppContent() {
   useEffect(() => {
     const handleTelegramAuth = async () => {
       // Авторизуемся только если еще не аутентифицированы и не пытались авторизоваться
-      if (!isAuthenticated && !authAttempted && !loading && window.Telegram && window.Telegram.WebApp) {
+      if (
+        !isAuthenticated &&
+        !authAttempted &&
+        !loading &&
+        window.Telegram &&
+        window.Telegram.WebApp
+      ) {
         try {
           setAuthAttempted(true);
           const tg = window.Telegram.WebApp;
           tg.ready();
-          
+
           // Сначала инициализируем Telegram WebApp для обработки реферального кода
           const initResult = initTelegramWebApp();
           console.log('Результат инициализации Telegram WebApp:', initResult);
-          
+
           if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            const { id, username, first_name, last_name, photo_url, language_code, is_premium } = tg.initDataUnsafe.user;
-            
+            const { id, username, first_name, last_name, photo_url, language_code, is_premium } =
+              tg.initDataUnsafe.user;
+
             // Получаем реферальный код после инициализации
             const referralCode = getReferralCode();
             console.log('Реферальный код при авторизации:', referralCode);
             console.log('Telegram initDataUnsafe:', tg.initDataUnsafe);
             console.log('Start param:', tg.initDataUnsafe?.start_param);
-            
+
             await loginByTelegramId(id, username, {
               firstName: first_name,
               lastName: last_name,
               photoUrl: photo_url,
               languageCode: language_code,
               isPremium: is_premium,
-              referralCode: referralCode // Передаем реферальный код
+              referralCode: referralCode, // Передаем реферальный код
             });
           } else {
             console.warn('Данные пользователя Telegram не найдены, вход не выполнен.');
           }
         } catch (error) {
-          console.error("Ошибка автоматической авторизации через Telegram:", error);
+          console.error('Ошибка автоматической авторизации через Telegram:', error);
         }
       }
     };
-    
+
     // Небольшая задержка перед попыткой авторизации
     const timer = setTimeout(handleTelegramAuth, 100);
     return () => clearTimeout(timer);
@@ -146,7 +168,7 @@ function AppContent() {
       if (referralCode) {
         console.log('Очищаем реферальный код после авторизации');
         clearReferralCode();
-        
+
         // Показываем уведомление пользователю
         if (window.Telegram?.WebApp?.showAlert) {
           window.Telegram.WebApp.showAlert('🎉 Вы успешно присоединились по приглашению друга!');
@@ -164,10 +186,12 @@ function AppContent() {
     <Layout>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/app" element={<TelegramEntrypoint />} /> {/* Специальный маршрут для Telegram Mini App */}
+        <Route path="/app" element={<TelegramEntrypoint />} />{' '}
+        {/* Специальный маршрут для Telegram Mini App */}
         <Route path="/main" element={<HomePage />} />
         <Route path="/news" element={<NewsPage />} />
-        <Route path="/news/:id" element={<NewsDetailsPage />} /> {/* 👈 добавили маршрут для деталей новости */}
+        <Route path="/news/:id" element={<NewsDetailsPage />} />{' '}
+        {/* 👈 добавили маршрут для деталей новости */}
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/games" element={<GamesPage />} />
@@ -199,21 +223,23 @@ function AppContent() {
 
 function App() {
   return (
-    <SentryErrorBoundary 
+    <SentryErrorBoundary
       fallback={({ error, resetError }) => (
-        <div style={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          height: '100vh', 
-          padding: '20px',
-          backgroundColor: '#000',
-          color: '#fff'
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            padding: '20px',
+            backgroundColor: '#000',
+            color: '#fff',
+          }}
+        >
           <h1>Что-то пошло не так</h1>
           <p>Мы получили уведомление об ошибке и скоро её исправим.</p>
-          <button 
+          <button
             onClick={resetError}
             style={{
               marginTop: '20px',
@@ -223,7 +249,7 @@ function App() {
               border: 'none',
               borderRadius: '8px',
               fontSize: '16px',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             Попробовать снова

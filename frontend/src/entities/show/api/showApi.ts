@@ -10,7 +10,7 @@ import type {
   ShowParticipant,
   ShowResult,
   Leaderboard,
-  ParticipantStats
+  ParticipantStats,
 } from '../model/types';
 
 class ShowApi {
@@ -19,7 +19,7 @@ class ShowApi {
   // Получить список показов с фильтрами
   async getShows(filters?: ShowFilters): Promise<ShowsResponse> {
     const params = new URLSearchParams();
-    
+
     if (filters) {
       Object.entries(filters).forEach(([key, value]) => {
         if (value !== undefined) {
@@ -106,9 +106,7 @@ class ShowApi {
 
   // Получить лидерборд показа
   async getLeaderboard(showId: number, limit = 100): Promise<Leaderboard> {
-    const response = await apiClient.get(
-      `${this.baseUrl}/${showId}/leaderboard?limit=${limit}`
-    );
+    const response = await apiClient.get(`${this.baseUrl}/${showId}/leaderboard?limit=${limit}`);
     return response.data;
   }
 
@@ -120,9 +118,7 @@ class ShowApi {
 
   // Получить статистику пользователя по показам
   async getUserShowStats(userId?: number): Promise<ParticipantStats> {
-    const url = userId
-      ? `${this.baseUrl}/stats/user/${userId}`
-      : `${this.baseUrl}/stats/my`;
+    const url = userId ? `${this.baseUrl}/stats/user/${userId}` : `${this.baseUrl}/stats/my`;
     const response = await apiClient.get(url);
     return response.data;
   }

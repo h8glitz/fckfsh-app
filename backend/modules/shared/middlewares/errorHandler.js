@@ -10,11 +10,11 @@ const asyncHandler = (asyncFn) => {
   return (req, res, next) => {
     Promise.resolve(asyncFn(req, res, next)).catch((error) => {
       logger.error(`Ошибка в контроллере: ${error.message}`, error.stack);
-      
+
       // Определение статуса и сообщения ошибки
       let status = 500;
       let message = ERROR_MESSAGES.SERVER_ERROR;
-      
+
       // Обработка известных ошибок
       switch (error.message) {
         case ERROR_MESSAGES.BRAND_NOT_FOUND:
@@ -24,7 +24,7 @@ const asyncHandler = (asyncFn) => {
           status = 404;
           message = error.message;
           break;
-          
+
         case ERROR_MESSAGES.BRAND_NAME_EXISTS:
         case ERROR_MESSAGES.MEMBER_ALREADY_EXISTS:
         case ERROR_MESSAGES.INVITE_ALREADY_SENT:
@@ -43,7 +43,7 @@ const asyncHandler = (asyncFn) => {
           status = 400;
           message = error.message;
           break;
-          
+
         case ERROR_MESSAGES.ACCESS_DENIED:
         case ERROR_MESSAGES.BRAND_UPDATE_ACCESS_DENIED:
         case ERROR_MESSAGES.BRAND_DELETE_ACCESS_DENIED:
@@ -55,10 +55,13 @@ const asyncHandler = (asyncFn) => {
           status = 403;
           message = error.message;
           break;
-          
+
         default:
           // Если это неизвестная ошибка, оставляем общее сообщение
-          if (error.message.includes('Validation error') || error.name === 'SequelizeValidationError') {
+          if (
+            error.message.includes('Validation error') ||
+            error.name === 'SequelizeValidationError'
+          ) {
             status = 400;
             message = 'Ошибка валидации данных';
           } else if (error.name === 'SequelizeUniqueConstraintError') {
@@ -67,7 +70,7 @@ const asyncHandler = (asyncFn) => {
           }
           break;
       }
-      
+
       res.status(status).json({ message });
     });
   };
@@ -80,17 +83,19 @@ const asyncHandler = (asyncFn) => {
  */
 const validateRequiredFields = (requiredFields) => {
   return (req, res, next) => {
-    const missingFields = requiredFields.filter(field => {
+    const missingFields = requiredFields.filter((field) => {
       const value = req.body[field];
-      return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+      return (
+        value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+      );
     });
-    
+
     if (missingFields.length > 0) {
       return res.status(400).json({
         message: `Обязательные поля отсутствуют: ${missingFields.join(', ')}`,
       });
     }
-    
+
     next();
   };
 };
@@ -104,13 +109,13 @@ const validateRequiredFields = (requiredFields) => {
 const validateFieldValues = (fieldName, allowedValues) => {
   return (req, res, next) => {
     const value = req.body[fieldName];
-    
+
     if (value && !allowedValues.includes(value)) {
       return res.status(400).json({
         message: `Недопустимое значение для поля ${fieldName}. Разрешенные значения: ${allowedValues.join(', ')}`,
       });
     }
-    
+
     next();
   };
 };
@@ -124,32 +129,32 @@ const validateFieldValues = (fieldName, allowedValues) => {
 const validateNumericField = (fieldName, options = {}) => {
   return (req, res, next) => {
     const value = req.body[fieldName];
-    
+
     if (value !== undefined) {
       const numValue = Number(value);
-      
+
       if (isNaN(numValue)) {
         return res.status(400).json({
           message: `Поле ${fieldName} должно быть числом`,
         });
       }
-      
+
       if (options.min !== undefined && numValue < options.min) {
         return res.status(400).json({
           message: `Поле ${fieldName} должно быть не менее ${options.min}`,
         });
       }
-      
+
       if (options.max !== undefined && numValue > options.max) {
         return res.status(400).json({
           message: `Поле ${fieldName} должно быть не более ${options.max}`,
         });
       }
-      
+
       // Заменяем значение на число
       req.body[fieldName] = numValue;
     }
-    
+
     next();
   };
 };
@@ -160,4 +165,3 @@ module.exports = {
   validateFieldValues,
   validateNumericField,
 };
-

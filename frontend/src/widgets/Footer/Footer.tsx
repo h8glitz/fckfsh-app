@@ -39,31 +39,31 @@ export const Footer: React.FC<FooterProps> = ({
   }, [isAuthenticated]);
 
   const footerItems = [
-    { 
-      name: t("profile"), 
-      icon: "/icons/profile.svg", 
-      page: "main" 
+    {
+      name: t('profile'),
+      icon: '/icons/profile.svg',
+      page: 'main',
     },
-    { 
-      name: t("brands"), 
-      icon: "/icons/brands.svg", 
-      activeIcon: "/icons/brands.svg", 
-      page: "brand-selection" 
+    {
+      name: t('brands'),
+      icon: '/icons/brands.svg',
+      activeIcon: '/icons/brands.svg',
+      page: 'brand-selection',
     },
-    { 
-      name: t("news"), 
-      icon: "/icons/news.svg", 
-      page: "news" 
+    {
+      name: t('news'),
+      icon: '/icons/news.svg',
+      page: 'news',
     },
-    { 
-      name: t("menu"), 
-      icon: "/icons/menu.svg", 
-      page: "menu" 
+    {
+      name: t('menu'),
+      icon: '/icons/menu.svg',
+      page: 'menu',
     },
-    { 
-      name: t("friends"), 
-      icon: "/icons/friends.svg", 
-      page: "friends" 
+    {
+      name: t('friends'),
+      icon: '/icons/friends.svg',
+      page: 'friends',
     },
   ];
 
@@ -77,13 +77,13 @@ export const Footer: React.FC<FooterProps> = ({
 
   // Проверка активного пути
   const isActive = (page: string): boolean => {
-    if (page === "main" && pathname === "/") return true;
+    if (page === 'main' && pathname === '/') return true;
     return pathname.includes(`/${page}`);
   };
 
   // Проверяем, нужно ли скрыть футер
-  const shouldHideFooter = hiddenRoutes.some(route => 
-    pathname.includes(route) && pathname !== '/brand-selection'
+  const shouldHideFooter = hiddenRoutes.some(
+    (route) => pathname.includes(route) && pathname !== '/brand-selection'
   );
 
   if (shouldHideFooter) {
@@ -91,15 +91,17 @@ export const Footer: React.FC<FooterProps> = ({
   }
 
   return (
-    <div className={`
+    <div
+      className={`
       fixed bottom-0 left-0 right-0 bg-black 
       flex justify-around items-center py-4 
       shadow-inner rounded-t-3xl z-50
       ${className}
-    `}>
+    `}
+    >
       {footerItems.map((item) => {
         const isActivePage = isActive(item.page);
-        const isActiveBrandPage = item.name === t("brands") && pathname === "/brand";
+        const isActiveBrandPage = item.name === t('brands') && pathname === '/brand';
 
         return (
           <NavItem
@@ -109,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({
             activeIcon={item.activeIcon}
             page={item.page}
             isActive={isActivePage || isActiveBrandPage}
-            onClick={item.name === t("brands") ? handleBrandClick : undefined}
+            onClick={item.name === t('brands') ? handleBrandClick : undefined}
           />
         );
       })}

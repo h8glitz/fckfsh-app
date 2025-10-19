@@ -203,7 +203,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
             className={`px-3 py-1 rounded ${
-              currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === 1
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &laquo;
@@ -212,7 +214,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
             className={`px-3 py-1 rounded ${
-              currentPage === 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === 1
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &lsaquo;
@@ -223,7 +227,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
               key={number}
               onClick={() => handlePageChange(number)}
               className={`px-3 py-1 rounded ${
-                currentPage === number ? 'bg-blue-700 text-white' : 'bg-blue-500 text-white hover:bg-blue-600'
+                currentPage === number
+                  ? 'bg-blue-700 text-white'
+                  : 'bg-blue-500 text-white hover:bg-blue-600'
               }`}
             >
               {number}
@@ -234,7 +240,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
             className={`px-3 py-1 rounded ${
-              currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === totalPages
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &rsaquo;
@@ -243,7 +251,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
             className={`px-3 py-1 rounded ${
-              currentPage === totalPages ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white hover:bg-blue-600'
+              currentPage === totalPages
+                ? 'bg-gray-200 text-gray-500'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &raquo;
@@ -251,10 +261,14 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
         </div>
         <div className="flex items-center space-x-2 text-sm">
           <span>
-            Showing {(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, totalItems)} of{' '}
-            {totalItems}
+            Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
+            {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}
           </span>
-          <select value={itemsPerPage} onChange={handleItemsPerPageChange} className="px-2 py-1 border rounded">
+          <select
+            value={itemsPerPage}
+            onChange={handleItemsPerPageChange}
+            className="px-2 py-1 border rounded"
+          >
             <option value="5">5</option>
             <option value="10">10</option>
             <option value="20">20</option>
@@ -310,7 +324,11 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                     <td className="py-3 px-6 text-left">{item.id}</td>
                     <td className="py-3 px-6 text-left">
                       {item.image && (
-                        <img src={item.image} alt={item.name} className="w-12 h-12 object-cover rounded" />
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-12 h-12 object-cover rounded"
+                        />
                       )}
                     </td>
                     <td className="py-3 px-6 text-left">{item.name}</td>
@@ -391,7 +409,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
               {giveItemStatus.message && (
                 <div
                   className={`mb-4 p-3 rounded-md ${
-                    giveItemStatus.isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+                    giveItemStatus.isError
+                      ? 'bg-red-100 text-red-700'
+                      : 'bg-green-100 text-green-700'
                   }`}
                 >
                   {giveItemStatus.message}
@@ -421,4 +441,3 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
     </div>
   );
 };
-

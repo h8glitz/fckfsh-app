@@ -16,26 +16,25 @@ export const NewsPage: React.FC = () => {
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   // Функция для увеличения просмотров
-  const incrementNewsViews = useCallback(async (newsId: number) => {
-    if (viewedNews.has(newsId)) return;
+  const incrementNewsViews = useCallback(
+    async (newsId: number) => {
+      if (viewedNews.has(newsId)) return;
 
-    try {
-      const response = await newsApi.incrementViews(newsId);
-      setViewedNews(prev => new Set([...prev, newsId]));
+      try {
+        const response = await newsApi.incrementViews(newsId);
+        setViewedNews((prev) => new Set([...prev, newsId]));
 
-      if (response.isNewView) {
-        setNews(prevNews =>
-          prevNews.map(item =>
-            item.id === newsId
-              ? { ...item, views: response.views }
-              : item
-          )
-        );
+        if (response.isNewView) {
+          setNews((prevNews) =>
+            prevNews.map((item) => (item.id === newsId ? { ...item, views: response.views } : item))
+          );
+        }
+      } catch (err) {
+        console.error('Ошибка при увеличении просмотров:', err);
       }
-    } catch (err) {
-      console.error('Ошибка при увеличении просмотров:', err);
-    }
-  }, [viewedNews]);
+    },
+    [viewedNews]
+  );
 
   // Intersection Observer для отслеживания видимости новостей
   useEffect(() => {
@@ -68,13 +67,13 @@ export const NewsPage: React.FC = () => {
     if (!observerRef.current) return;
 
     const newsElements = document.querySelectorAll('[data-news-id]');
-    newsElements.forEach(element => {
+    newsElements.forEach((element) => {
       observerRef.current!.observe(element);
     });
 
     return () => {
       if (observerRef.current) {
-        newsElements.forEach(element => {
+        newsElements.forEach((element) => {
           observerRef.current!.unobserve(element);
         });
       }

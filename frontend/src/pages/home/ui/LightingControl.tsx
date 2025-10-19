@@ -10,7 +10,7 @@ interface LightingControlProps {
 export const LightingControl: React.FC<LightingControlProps> = ({
   hemisphericLight,
   pointLight,
-  updateLightSettings
+  updateLightSettings,
 }) => {
   if (!hemisphericLight || !pointLight) {
     return null;
@@ -19,7 +19,7 @@ export const LightingControl: React.FC<LightingControlProps> = ({
   return (
     <div className="lighting-controls p-4 bg-white rounded-lg shadow-md">
       <h3 className="text-lg font-bold mb-4">Настройки освещения</h3>
-      
+
       <div className="mb-4">
         <label className="block text-sm font-medium mb-2">
           Основной свет: {hemisphericLight.intensity}
@@ -34,7 +34,7 @@ export const LightingControl: React.FC<LightingControlProps> = ({
           className="w-full"
         />
       </div>
-      
+
       <div className="mb-4">
         <label className="block text-sm font-medium mb-2">
           Точечный свет: {pointLight.intensity}
@@ -49,7 +49,7 @@ export const LightingControl: React.FC<LightingControlProps> = ({
           className="w-full"
         />
       </div>
-      
+
       <div className="mb-4">
         <label className="block text-sm font-medium mb-2">
           Высота света: {pointLight.position.y}
@@ -64,11 +64,9 @@ export const LightingControl: React.FC<LightingControlProps> = ({
           className="w-full"
         />
       </div>
-      
+
       <div className="mb-4">
-        <label className="block text-sm font-medium mb-2">
-          Цвет окружения:
-        </label>
+        <label className="block text-sm font-medium mb-2">Цвет окружения:</label>
         <input
           type="color"
           value={hemisphericLight.diffuse.toHexString()}

@@ -1,12 +1,12 @@
 /**
  * Shop Module Integration Tests
- * 
+ *
  * Tests P0 security requirements:
  * - Purchase validation
  * - Telegram Stars payment flow
  * - Transaction validation
  * - Balance checks
- * 
+ *
  * Related: T026 (Phase 3.4 - P0 Integration Tests)
  */
 
@@ -31,14 +31,12 @@ describe('Shop Module Integration Tests', () => {
     await sequelize.authenticate();
     console.log('✅ Shop test database connected');
 
-    const loginResponse = await request(app)
-      .post('/api/auth/telegram-login')
-      .send({
-        telegramId: 777888999,
-        firstName: 'Shop',
-        lastName: 'Tester',
-        username: 'shop_tester',
-      });
+    const loginResponse = await request(app).post('/api/auth/telegram-login').send({
+      telegramId: 777888999,
+      firstName: 'Shop',
+      lastName: 'Tester',
+      username: 'shop_tester',
+    });
 
     testUser = loginResponse.body.user;
     authToken = loginResponse.body.token;
@@ -54,9 +52,7 @@ describe('Shop Module Integration Tests', () => {
 
   describe('GET /api/shop/items', () => {
     it('should get shop items list', async () => {
-      const response = await request(app)
-        .get('/api/shop/items')
-        .expect(200);
+      const response = await request(app).get('/api/shop/items').expect(200);
 
       expect(Array.isArray(response.body)).toBe(true);
     });
@@ -64,9 +60,7 @@ describe('Shop Module Integration Tests', () => {
 
   describe('GET /api/shop/status', () => {
     it('should get shop status', async () => {
-      const response = await request(app)
-        .get('/api/shop/status')
-        .expect(200);
+      const response = await request(app).get('/api/shop/status').expect(200);
 
       expect(response.body).toHaveProperty('status');
     });
@@ -96,7 +90,7 @@ describe('Shop Module Integration Tests', () => {
             field: 'itemId',
             message: expect.stringContaining('required'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -153,9 +147,7 @@ describe('Shop Module Integration Tests', () => {
 
   describe('GET /api/shop/stars/packages', () => {
     it('should get Telegram Stars packages', async () => {
-      const response = await request(app)
-        .get('/api/shop/stars/packages')
-        .expect(200);
+      const response = await request(app).get('/api/shop/stars/packages').expect(200);
 
       expect(Array.isArray(response.body)).toBe(true);
     });
@@ -292,4 +284,3 @@ describe('Shop Module Integration Tests', () => {
     });
   });
 });
-

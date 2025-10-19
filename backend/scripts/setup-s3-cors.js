@@ -1,9 +1,9 @@
 /**
  * Setup S3 CORS Configuration
- * 
+ *
  * This script configures CORS policy on the S3 bucket to allow
  * frontend requests from the application domain.
- * 
+ *
  * Usage:
  *   node scripts/setup-s3-cors.js
  */
@@ -69,10 +69,9 @@ async function setupCORS() {
     console.log('✅ Setup complete!');
     console.log('');
     console.log('📝 Allowed origins:');
-    response.CORSRules[0].AllowedOrigins.forEach(origin => {
+    response.CORSRules[0].AllowedOrigins.forEach((origin) => {
       console.log(`   - ${origin}`);
     });
-
   } catch (error) {
     console.error('❌ Error setting up CORS:');
     console.error(error.message);

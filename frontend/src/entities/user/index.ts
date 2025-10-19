@@ -1,11 +1,11 @@
-export { 
+export {
   type User,
   type UserProfile,
   type UserStats,
   type CreateUserDto,
   type UpdateUserDto,
   UserRole,
-  UserStatus
+  UserStatus,
 } from './model/types';
 
 export { userModel } from './model/user';

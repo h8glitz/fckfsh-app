@@ -5,7 +5,7 @@ export {
   type AvatarPreset,
   type AvatarCustomization,
   AvatarItemType,
-  AvatarGender
+  AvatarGender,
 } from './model/types';
 
 export { avatarModel } from './model/avatar';

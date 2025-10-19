@@ -6,20 +6,18 @@ export class AuthApi {
   async loginByTelegramId(userData: LoginData): Promise<AuthResponse> {
     console.log('Отправка данных для авторизации:', {
       ...userData,
-      telegramId: userData.telegramId ? String(userData.telegramId).substring(0, 4) + '...' : null
+      telegramId: userData.telegramId ? String(userData.telegramId).substring(0, 4) + '...' : null,
     });
-    
+
     try {
-      const data = await httpClient.post<AuthResponse>(
-        API_ENDPOINTS.auth.login,
-        userData,
-        { skipAuthCheck: true }
-      );
-      
+      const data = await httpClient.post<AuthResponse>(API_ENDPOINTS.auth.login, userData, {
+        skipAuthCheck: true,
+      });
+
       if (!data || !data.token) {
         throw new Error('Сервер не вернул токен авторизации');
       }
-      
+
       console.log('Авторизация успешна, получен токен');
       return data;
     } catch (error) {
@@ -29,10 +27,7 @@ export class AuthApi {
   }
 
   async checkTelegramUser(telegramId: number): Promise<{ exists: boolean }> {
-    return httpClient.get(
-      `${API_ENDPOINTS.auth.checkUser}/${telegramId}`,
-      { skipAuthCheck: true }
-    );
+    return httpClient.get(`${API_ENDPOINTS.auth.checkUser}/${telegramId}`, { skipAuthCheck: true });
   }
 
   async getProfile(): Promise<User> {
@@ -44,13 +39,18 @@ export class AuthApi {
   }
 
   // Методы для работы с друзьями и рефералами
-  async getFriends(params?: { search?: string; page?: number; limit?: number; offset?: number }): Promise<any> {
+  async getFriends(params?: {
+    search?: string;
+    page?: number;
+    limit?: number;
+    offset?: number;
+  }): Promise<any> {
     const queryParams = new URLSearchParams();
     if (params?.search) queryParams.append('search', params.search);
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.offset !== undefined) queryParams.append('offset', params.offset.toString());
-    
+
     const query = queryParams.toString();
     return httpClient.get(`/referral/friends${query ? `?${query}` : ''}`);
   }
@@ -66,7 +66,7 @@ export class AuthApi {
     const referralLink = `https://t.me/${botUsername}?start=ref_${response.referralCode}`;
     return {
       referralLink,
-      code: response.referralCode
+      code: response.referralCode,
     };
   }
 }

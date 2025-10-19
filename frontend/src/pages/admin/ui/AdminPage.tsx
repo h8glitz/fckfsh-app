@@ -135,9 +135,7 @@ export const AdminPage: React.FC = () => {
           <ItemManagementPanel currentUserRole={user.role as any} />
         )}
 
-        {activeTab === 'shop' && currentTabs.includes('shop') && (
-          <ShopManagementPanel />
-        )}
+        {activeTab === 'shop' && currentTabs.includes('shop') && <ShopManagementPanel />}
 
         {activeTab === 'news' && currentTabs.includes('news') && (
           <NewsModerationPanel brands={brands} currentUserRole={user.role as any} />

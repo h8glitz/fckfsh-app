@@ -11,7 +11,7 @@ export const ShowResultsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  
+
   const result = location.state as ShowResult | undefined;
 
   if (!result?.showData) {
@@ -35,7 +35,7 @@ export const ShowResultsPage: React.FC = () => {
           />
           <div className="absolute inset-0 bg-black bg-opacity-30 rounded-t-3xl"></div>
         </div>
-        
+
         <div className="flex items-center justify-between px-6 pt-4 pb-2 bg-[#e2e2e2] rounded-b-3xl -mt-8 z-10 relative">
           <div>
             <h1 className="text-2xl font-bold text-black leading-tight">{showData.brand}</h1>
@@ -48,7 +48,7 @@ export const ShowResultsPage: React.FC = () => {
         <div className="mt-6 px-6">
           <div className="bg-white p-6 rounded-3xl text-center">
             <h2 className="text-2xl font-bold text-[#222] mb-6">{t('show.results')}:</h2>
-            
+
             {/* Stars */}
             <div className="flex justify-center items-center mb-6 space-x-2">
               {Array.from({ length: maxStars }, (_, i) => (
@@ -57,9 +57,10 @@ export const ShowResultsPage: React.FC = () => {
                 </div>
               ))}
             </div>
-            
+
             <p className="text-lg text-[#494949] mb-8">
-              {t('show.congratulations')}! {t('show.completedAllStages')} {starsEarned}/{maxStars} {t('show.stars')}!
+              {t('show.congratulations')}! {t('show.completedAllStages')} {starsEarned}/{maxStars}{' '}
+              {t('show.stars')}!
             </p>
 
             {/* Rewards */}
@@ -68,7 +69,9 @@ export const ShowResultsPage: React.FC = () => {
               <div className="space-y-2 text-left">
                 {rewards?.experience && (
                   <div className="flex items-center">
-                    <span className="text-lg">• {rewards.experience} {t('show.experiencePoints')}</span>
+                    <span className="text-lg">
+                      • {rewards.experience} {t('show.experiencePoints')}
+                    </span>
                   </div>
                 )}
                 {rewards?.glams && (
@@ -78,7 +81,9 @@ export const ShowResultsPage: React.FC = () => {
                 )}
                 {rewards?.items && rewards.items.length > 0 && (
                   <div className="flex items-center">
-                    <span className="text-lg">• {rewards.items.length} {t('show.randomItems')}</span>
+                    <span className="text-lg">
+                      • {rewards.items.length} {t('show.randomItems')}
+                    </span>
                   </div>
                 )}
               </div>
@@ -97,4 +102,3 @@ export const ShowResultsPage: React.FC = () => {
     </div>
   );
 };
-

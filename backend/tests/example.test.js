@@ -32,4 +32,3 @@ describe('Supertest Configuration Test', () => {
     expect(typeof request).toBe('function');
   });
 });
-

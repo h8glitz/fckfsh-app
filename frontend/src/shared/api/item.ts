@@ -1,11 +1,11 @@
 import { httpClient } from './base';
-import { 
-  Item, 
-  UserItem, 
+import {
+  Item,
+  UserItem,
   EquippedItems,
   ItemFilters,
   PurchaseItemInput,
-  EquipItemInput 
+  EquipItemInput,
 } from '@/entities/item';
 
 export const itemApi = {
@@ -74,5 +74,5 @@ export const itemApi = {
   // Поиск предметов
   async search(query: string): Promise<Item[]> {
     return await httpClient.get(`/items/search?q=${encodeURIComponent(query)}`);
-  }
+  },
 };

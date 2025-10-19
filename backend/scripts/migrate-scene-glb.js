@@ -11,7 +11,7 @@ async function migrateSceneGlb() {
   console.log('🎭 Миграция Scene.glb в S3...\n');
 
   const scenePath = path.join(__dirname, '../../frontend/public/3D/Scene.glb');
-  
+
   try {
     // Проверяем существование файла
     await fs.access(scenePath);
@@ -20,7 +20,7 @@ async function migrateSceneGlb() {
     // Читаем файл
     const fileBuffer = await fs.readFile(scenePath);
     const stats = await fs.stat(scenePath);
-    
+
     console.log(`📊 Размер файла: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
     console.log('⬆️  Загружаем в S3...\n');
 
@@ -47,7 +47,6 @@ async function migrateSceneGlb() {
     console.log('   3. Удалите локальный файл Scene.glb после проверки\n');
 
     console.log('✅ Миграция Scene.glb завершена! 🎉\n');
-
   } catch (error) {
     if (error.code === 'ENOENT') {
       console.error('❌ Файл Scene.glb не найден по пути:', scenePath);
@@ -60,4 +59,3 @@ async function migrateSceneGlb() {
 }
 
 migrateSceneGlb();
-

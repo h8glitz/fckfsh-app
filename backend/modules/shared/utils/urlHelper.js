@@ -19,9 +19,9 @@ const getApiUrl = (path) => {
  */
 const getImageUrl = (imagePath) => {
   if (!imagePath) return null;
-  
+
   const baseUrl = config.api.baseUrl;
-  
+
   if (imagePath.startsWith('http')) {
     // Если это уже полный URL, оставляем как есть
     return imagePath;

@@ -27,7 +27,7 @@ exports.changeMemberRole = async (req, res, next) => {
     const member = await BrandMemberService.changeMemberRole(
       req.params.memberId,
       req.body.role,
-      req.user.id,
+      req.user.id
     );
     res.status(200).json({
       message: 'Роль участника успешно изменена',
@@ -44,10 +44,7 @@ exports.changeMemberRole = async (req, res, next) => {
  */
 exports.removeMember = async (req, res, next) => {
   try {
-    const removedMember = await BrandMemberService.removeMember(
-      req.params.memberId,
-      req.user.id,
-    );
+    const removedMember = await BrandMemberService.removeMember(req.params.memberId, req.user.id);
     res.status(200).json({
       message: 'Участник успешно удален из бренда',
       removedMember,
@@ -56,4 +53,3 @@ exports.removeMember = async (req, res, next) => {
     next(error);
   }
 };
-

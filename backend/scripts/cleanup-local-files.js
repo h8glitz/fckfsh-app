@@ -2,7 +2,7 @@
 
 /**
  * Local File Cleanup Script
- * 
+ *
  * Deletes local files after 7-day retention period following S3 migration.
  * Features:
  * - 7-day retention enforcement
@@ -63,7 +63,9 @@ async function cleanupLocalFiles() {
     });
 
     if (filesToCleanup.length === 0) {
-      console.log(colors.success('✅ No files to clean up. All local files are within retention period.\n'));
+      console.log(
+        colors.success('✅ No files to clean up. All local files are within retention period.\n')
+      );
       return {
         deletedCount: 0,
         freedSpace: 0,
@@ -98,7 +100,6 @@ async function cleanupLocalFiles() {
         freedSpace += fileSize;
 
         console.log(colors.success(`  ✓ Deleted: ${file.originalName} (${formatBytes(fileSize)})`));
-
       } catch (error) {
         if (error.code === 'ENOENT') {
           // File already deleted, just update DB
@@ -108,7 +109,9 @@ async function cleanupLocalFiles() {
           });
           console.log(colors.warn(`  ⚠️  Already deleted: ${file.originalName}`));
         } else {
-          console.error(colors.error(`  ❌ Failed to delete ${file.originalName}: ${error.message}`));
+          console.error(
+            colors.error(`  ❌ Failed to delete ${file.originalName}: ${error.message}`)
+          );
           errorCount++;
         }
       }
@@ -129,7 +132,6 @@ async function cleanupLocalFiles() {
       freedSpace,
       errorCount,
     };
-
   } catch (error) {
     console.error('\n' + colors.error('❌ Cleanup failed with error:'));
     console.error(colors.error(error.stack));
@@ -154,7 +156,7 @@ function formatBytes(bytes) {
  */
 function scheduleCleanupJob() {
   const cron = require('node-cron');
-  
+
   // Run daily at 3:00 AM
   cron.schedule('0 3 * * *', async () => {
     console.log('\n' + colors.info('⏰ Running scheduled cleanup job...'));

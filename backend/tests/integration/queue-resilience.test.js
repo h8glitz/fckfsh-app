@@ -32,4 +32,3 @@ describe('Queue Resilience Integration Test', () => {
     expect(true).toBe(true);
   });
 });
-

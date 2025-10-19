@@ -26,12 +26,9 @@ const buildQueryString = (filters?: NewsFilters): string => {
 
   if (filters.category) params.append('category', filters.category);
   if (filters.search) params.append('search', filters.search);
-  if (filters.brandId !== undefined)
-    params.append('brandId', filters.brandId.toString());
-  if (filters.limit !== undefined)
-    params.append('limit', filters.limit.toString());
-  if (filters.offset !== undefined)
-    params.append('offset', filters.offset.toString());
+  if (filters.brandId !== undefined) params.append('brandId', filters.brandId.toString());
+  if (filters.limit !== undefined) params.append('limit', filters.limit.toString());
+  if (filters.offset !== undefined) params.append('offset', filters.offset.toString());
 
   const queryString = params.toString();
   return queryString ? `?${queryString}` : '';
@@ -122,24 +119,19 @@ export const newsApi = {
    * Add a comment to news article
    * POST /api/news/:id/comments
    */
-  async addComment(
-    newsId: number,
-    data: CommentPostRequest
-  ): Promise<NewsComment | null> {
+  async addComment(newsId: number, data: CommentPostRequest): Promise<NewsComment | null> {
     console.log('[newsApi] addComment called with:', { newsId, data });
     try {
       // Use existing newsService.addComment
-      const response = await newsService.addComment(
-        newsId,
-        data.content,
-        data.parentId || null
-      );
+      const response = await newsService.addComment(newsId, data.content, data.parentId || null);
       console.log('[newsApi] addComment response:', response);
       return response;
     } catch (err: any) {
       // Игнорируем ошибку 429 (duplicate request) - первый запрос уже создал комментарий
       if (err?.message?.includes('429') || err?.message?.includes('Duplicate request')) {
-        console.log('[newsApi] Duplicate request detected (429), ignoring - comment will be created by first request');
+        console.log(
+          '[newsApi] Duplicate request detected (429), ignoring - comment will be created by first request'
+        );
         return null; // Возвращаем null, чтобы не падать с ошибкой
       }
       // Прокидываем другие ошибки
@@ -157,4 +149,3 @@ export const newsApi = {
     return response;
   },
 };
-

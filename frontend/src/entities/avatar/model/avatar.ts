@@ -1,6 +1,6 @@
-import { 
-  Avatar, 
-  AvatarItem, 
+import {
+  Avatar,
+  AvatarItem,
   AvatarItemType,
   AvatarGender,
   AvatarCustomization,
@@ -8,7 +8,7 @@ import {
   AvatarCategory,
   AvatarColor,
   AvatarColorPalette,
-  AvatarValidation
+  AvatarValidation,
 } from './types';
 
 class AvatarModel {
@@ -19,12 +19,12 @@ class AvatarModel {
   private colorPalette: AvatarColorPalette = {
     skin: [],
     hair: [],
-    eyes: []
+    eyes: [],
   };
 
   // Инициализация аватаров пользователя
   initAvatars(avatars: Avatar[]): void {
-    avatars.forEach(avatar => {
+    avatars.forEach((avatar) => {
       this.avatars.set(avatar.id, avatar);
       if (avatar.isActive) {
         this.activeAvatarId = avatar.id;
@@ -34,14 +34,14 @@ class AvatarModel {
 
   // Инициализация предметов
   initItems(items: AvatarItem[]): void {
-    items.forEach(item => {
+    items.forEach((item) => {
       this.items.set(item.id, item);
     });
   }
 
   // Инициализация пресетов
   initPresets(presets: AvatarPreset[]): void {
-    presets.forEach(preset => {
+    presets.forEach((preset) => {
       this.presets.set(preset.id, preset);
     });
   }
@@ -73,9 +73,10 @@ class AvatarModel {
 
   // Получить предметы по типу
   getItemsByType(type: AvatarItemType, gender?: AvatarGender): AvatarItem[] {
-    return Array.from(this.items.values()).filter(item => {
+    return Array.from(this.items.values()).filter((item) => {
       const matchesType = item.type === type;
-      const matchesGender = !gender || item.gender === gender || item.gender === AvatarGender.UNISEX;
+      const matchesGender =
+        !gender || item.gender === gender || item.gender === AvatarGender.UNISEX;
       return matchesType && matchesGender;
     });
   }
@@ -95,11 +96,11 @@ class AvatarModel {
       AvatarItemType.BOTTOM,
       AvatarItemType.SHOES,
       AvatarItemType.ACCESSORY,
-      AvatarItemType.BACKGROUND
+      AvatarItemType.BACKGROUND,
     ];
 
     // Собираем информацию о категориях
-    Array.from(this.items.values()).forEach(item => {
+    Array.from(this.items.values()).forEach((item) => {
       if (gender && item.gender !== gender && item.gender !== AvatarGender.UNISEX) {
         return;
       }
@@ -109,7 +110,7 @@ class AvatarModel {
         name: this.getTypeName(item.type),
         order: categoryOrder.indexOf(item.type),
         availableCount: 0,
-        ownedCount: 0
+        ownedCount: 0,
       };
 
       existing.availableCount!++;
@@ -137,7 +138,7 @@ class AvatarModel {
       [AvatarItemType.BOTTOM]: 'Низ',
       [AvatarItemType.SHOES]: 'Обувь',
       [AvatarItemType.ACCESSORY]: 'Аксессуары',
-      [AvatarItemType.BACKGROUND]: 'Фон'
+      [AvatarItemType.BACKGROUND]: 'Фон',
     };
     return names[type] || type;
   }
@@ -204,29 +205,32 @@ class AvatarModel {
   applyPreset(avatarId: number, presetId: number): boolean {
     const avatar = this.avatars.get(avatarId);
     const preset = this.presets.get(presetId);
-    
+
     if (avatar && preset) {
       avatar.customization = { ...preset.customization };
       avatar.gender = preset.gender;
       return true;
     }
-    
+
     return false;
   }
 
   // Валидировать кастомизацию
-  validateCustomization(customization: AvatarCustomization, gender: AvatarGender): AvatarValidation {
+  validateCustomization(
+    customization: AvatarCustomization,
+    gender: AvatarGender
+  ): AvatarValidation {
     const errors: AvatarValidation['errors'] = [];
     const warnings: string[] = [];
 
     // Проверка обязательных частей
     const requiredParts: (keyof AvatarCustomization)[] = ['faceId', 'bodyId'];
-    
-    requiredParts.forEach(part => {
+
+    requiredParts.forEach((part) => {
       if (!customization[part]) {
         errors.push({
           field: part,
-          message: `${part} обязательно для заполнения`
+          message: `${part} обязательно для заполнения`,
         });
       }
     });
@@ -244,7 +248,7 @@ class AvatarModel {
     return {
       isValid: errors.length === 0,
       errors: errors.length > 0 ? errors : undefined,
-      warnings: warnings.length > 0 ? warnings : undefined
+      warnings: warnings.length > 0 ? warnings : undefined,
     };
   }
 
@@ -255,7 +259,7 @@ class AvatarModel {
 
   // Получить владение предметами
   getOwnedItems(): AvatarItem[] {
-    return Array.from(this.items.values()).filter(item => item.isOwned);
+    return Array.from(this.items.values()).filter((item) => item.isOwned);
   }
 
   // Пометить предмет как купленный
@@ -271,7 +275,7 @@ class AvatarModel {
     let coins = 0;
     let gems = 0;
 
-    Object.values(customization).forEach(value => {
+    Object.values(customization).forEach((value) => {
       if (typeof value === 'number') {
         const item = this.items.get(value);
         if (item && !item.isOwned && item.isPurchasable) {
@@ -283,7 +287,7 @@ class AvatarModel {
         }
       } else if (Array.isArray(value)) {
         // Для accessoryIds
-        value.forEach(id => {
+        value.forEach((id) => {
           const item = this.items.get(id);
           if (item && !item.isOwned && item.isPurchasable) {
             if (item.currency === 'coins') {

@@ -40,7 +40,7 @@ function getTestDb() {
         dialect: testDbConfig.dialect,
         logging: testDbConfig.logging,
         pool: testDbConfig.pool,
-      },
+      }
     );
   }
   return testSequelize;
@@ -126,10 +126,9 @@ async function runTestMigrations() {
 
   try {
     // Run migrations using sequelize-cli
-    const { stdout, stderr } = await execPromise(
-      'npx sequelize-cli db:migrate --env test',
-      { cwd: path.join(__dirname, '..') },
-    );
+    const { stdout, stderr } = await execPromise('npx sequelize-cli db:migrate --env test', {
+      cwd: path.join(__dirname, '..'),
+    });
 
     if (stderr) {
       console.warn('⚠️ Migration warnings:', stderr);
@@ -169,4 +168,3 @@ module.exports = {
   runTestMigrations,
   seedTestDb,
 };
-

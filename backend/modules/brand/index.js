@@ -1,9 +1,9 @@
 /**
  * Brand Module
- * 
+ *
  * Handles brand management, member operations, and invitations.
  * Business domain module for fashion brand functionality.
- * 
+ *
  * Public Interface: Exports brand service functions and routes.
  */
 
@@ -23,13 +23,13 @@ module.exports = {
   deleteBrand: BrandService.deleteBrand,
   getUserBrands: BrandService.getUserBrands,
   getBrandStats: BrandService.getBrandStats,
-  
+
   // Brand member operations
   getBrandMembers: BrandMemberService.getBrandMembers,
   changeMemberRole: BrandMemberService.changeMemberRole,
   removeMember: BrandMemberService.removeMember,
   checkAccess: BrandMemberService.checkAccess,
-  
+
   // Brand invite operations
   inviteUser: BrandInviteService.inviteUser,
   sendJoinRequest: BrandInviteService.sendJoinRequest,
@@ -38,8 +38,7 @@ module.exports = {
   cancelInvite: BrandInviteService.cancelInvite,
   getInvites: BrandInviteService.getInvites,
   getPendingInvites: BrandInviteService.getPendingInvites,
-  
+
   // Routes for server.js registration
   routes: brandRoutes,
 };
-

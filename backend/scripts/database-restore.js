@@ -23,8 +23,9 @@ if (!fs.existsSync(backupDir)) {
 }
 
 // Получаем список файлов бэкапов
-const backupFiles = fs.readdirSync(backupDir)
-  .filter(file => file.startsWith('backup_') && file.endsWith('.sql'))
+const backupFiles = fs
+  .readdirSync(backupDir)
+  .filter((file) => file.startsWith('backup_') && file.endsWith('.sql'))
   .sort()
   .reverse(); // Сортируем по убыванию, чтобы последние были в начале
 
@@ -55,44 +56,54 @@ rl.question('Введите номер файла для восстановле�
   const selectedFile = backupFiles[fileIndex];
   const backupFilePath = path.join(backupDir, selectedFile);
 
-  rl.question(`Восстановить базу данных ${dbConfig.database} из файла ${selectedFile}? (y/n): `, (confirm) => {
-    if (confirm.toLowerCase() !== 'y') {
-      console.log('Восстановление отменено');
-      rl.close();
-      return;
-    }
-
-    console.log(`Восстанавливаю базу данных из файла: ${backupFilePath}`);
-    
-    // Команда для восстановления бэкапа
-    const env = { ...process.env, PGPASSWORD: dbConfig.password };
-    
-    // Используем pg_restore для формата -Fc
-    const pg_restore = spawn('pg_restore', [
-      `-h${dbConfig.host}`,
-      `-p${dbConfig.port}`,
-      `-U${dbConfig.user}`,
-      '-v',                // Подробный режим
-      '-c',                // Очищаем базу перед восстановлением
-      '-d', dbConfig.database, // База данных
-      backupFilePath,       // Файл бэкапа
-    ], { env });
-
-    pg_restore.stdout.on('data', (data) => {
-      console.log(`stdout: ${data}`);
-    });
-
-    pg_restore.stderr.on('data', (data) => {
-      console.log(`stderr: ${data}`);
-    });
-
-    pg_restore.on('close', (code) => {
-      if (code === 0) {
-        console.log('Восстановление базы данных успешно завершено');
-      } else {
-        console.log(`Восстановление завершено с кодом: ${code}. Некоторые предупреждения могут быть нормальным явлением.`);
+  rl.question(
+    `Восстановить базу данных ${dbConfig.database} из файла ${selectedFile}? (y/n): `,
+    (confirm) => {
+      if (confirm.toLowerCase() !== 'y') {
+        console.log('Восстановление отменено');
+        rl.close();
+        return;
       }
-      rl.close();
-    });
-  });
-}); 
+
+      console.log(`Восстанавливаю базу данных из файла: ${backupFilePath}`);
+
+      // Команда для восстановления бэкапа
+      const env = { ...process.env, PGPASSWORD: dbConfig.password };
+
+      // Используем pg_restore для формата -Fc
+      const pg_restore = spawn(
+        'pg_restore',
+        [
+          `-h${dbConfig.host}`,
+          `-p${dbConfig.port}`,
+          `-U${dbConfig.user}`,
+          '-v', // Подробный режим
+          '-c', // Очищаем базу перед восстановлением
+          '-d',
+          dbConfig.database, // База данных
+          backupFilePath, // Файл бэкапа
+        ],
+        { env }
+      );
+
+      pg_restore.stdout.on('data', (data) => {
+        console.log(`stdout: ${data}`);
+      });
+
+      pg_restore.stderr.on('data', (data) => {
+        console.log(`stderr: ${data}`);
+      });
+
+      pg_restore.on('close', (code) => {
+        if (code === 0) {
+          console.log('Восстановление базы данных успешно завершено');
+        } else {
+          console.log(
+            `Восстановление завершено с кодом: ${code}. Некоторые предупреждения могут быть нормальным явлением.`
+          );
+        }
+        rl.close();
+      });
+    }
+  );
+});

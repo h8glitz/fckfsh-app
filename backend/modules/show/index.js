@@ -1,9 +1,9 @@
 /**
  * Show Module
- * 
+ *
  * Handles fashion show functionality including show management, participation, voting, and leaderboards.
  * Business domain module for fashion show events.
- * 
+ *
  * Public Interface: Exports show service functions and routes.
  */
 
@@ -20,14 +20,13 @@ module.exports = {
   getShowById: ShowService.getShowById,
   participate: ShowService.participate,
   getLeaderboard: ShowService.getLeaderboard,
-  
+
   // Stage operations
   getStagesByShowId: ShowStageService.getStagesByShowId,
   getCurrentStage: ShowStageService.getCurrentStage,
   completeStage: ShowStageService.completeStage,
   submitVote: ShowStageService.submitVote,
-  
+
   // Routes for server.js registration
   routes: showRoutes,
 };
-

@@ -33,17 +33,16 @@ class RequestDeduplicator {
 
     // Create new request
     console.log(`✨ [Dedup] Creating new request for: ${key}`);
-    const promise = requestFn()
-      .finally(() => {
-        // Clean up after request completes
-        setTimeout(() => {
-          this.pendingRequests.delete(key);
-        }, ttl);
-      });
+    const promise = requestFn().finally(() => {
+      // Clean up after request completes
+      setTimeout(() => {
+        this.pendingRequests.delete(key);
+      }, ttl);
+    });
 
     this.pendingRequests.set(key, {
       promise,
-      timestamp: now
+      timestamp: now,
     });
 
     return promise;

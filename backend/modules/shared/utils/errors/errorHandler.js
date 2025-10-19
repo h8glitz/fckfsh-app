@@ -18,7 +18,7 @@ const errorHandler = (err, req, res, next) => {
   if (err.name === 'SequelizeValidationError') {
     return res.status(400).json({
       message: 'Ошибка валидации данных',
-      errors: err.errors.map(e => e.message),
+      errors: err.errors.map((e) => e.message),
     });
   }
 
@@ -48,4 +48,3 @@ const errorHandler = (err, req, res, next) => {
 };
 
 module.exports = errorHandler;
-

@@ -24,10 +24,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
     return (
       <div key={comment.id} className="mb-7">
-        <div
-          className="relative flex items-end"
-          style={{ marginLeft: `${marginLeft}px` }}
-        >
+        <div className="relative flex items-end" style={{ marginLeft: `${marginLeft}px` }}>
           {/* Аватарка */}
           <div className="flex-shrink-0">
             <img
@@ -73,9 +70,5 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     );
   };
 
-  return (
-    <div>
-      {comments.map((comment) => renderComment(comment, level))}
-    </div>
-  );
+  return <div>{comments.map((comment) => renderComment(comment, level))}</div>;
 };

@@ -56,14 +56,15 @@ class AdminApi {
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.search) queryParams.append('search', params.search);
     if (params?.role) queryParams.append('role', params.role);
-    if (params?.is_banned !== undefined) queryParams.append('is_banned', params.is_banned.toString());
-    
+    if (params?.is_banned !== undefined)
+      queryParams.append('is_banned', params.is_banned.toString());
+
     const query = queryParams.toString();
     const response = await apiClient.get<{
       users: UserManagement[];
       total: number;
     }>(`/admin/users${query ? `?${query}` : ''}`);
-    
+
     return response;
   }
 
@@ -92,12 +93,15 @@ class AdminApi {
   }
 
   // Управление балансом пользователя
-  async updateUserBalance(userId: string, data: {
-    coins?: number;
-    donate_coins?: number;
-    operation: 'add' | 'subtract' | 'set';
-    reason?: string;
-  }) {
+  async updateUserBalance(
+    userId: string,
+    data: {
+      coins?: number;
+      donate_coins?: number;
+      operation: 'add' | 'subtract' | 'set';
+      reason?: string;
+    }
+  ) {
     const response = await apiClient.post(`/admin/users/${userId}/balance`, data);
     return response;
   }
@@ -120,13 +124,13 @@ class AdminApi {
     if (params?.status) queryParams.append('status', params.status);
     if (params?.date_from) queryParams.append('date_from', params.date_from);
     if (params?.date_to) queryParams.append('date_to', params.date_to);
-    
+
     const query = queryParams.toString();
     const response = await apiClient.get<{
       transactions: TransactionRecord[];
       total: number;
     }>(`/admin/transactions${query ? `?${query}` : ''}`);
-    
+
     return response;
   }
 
@@ -153,8 +157,9 @@ class AdminApi {
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.search) queryParams.append('search', params.search);
-    if (params?.is_active !== undefined) queryParams.append('is_active', params.is_active.toString());
-    
+    if (params?.is_active !== undefined)
+      queryParams.append('is_active', params.is_active.toString());
+
     const query = queryParams.toString();
     const response = await apiClient.get(`/admin/brands${query ? `?${query}` : ''}`);
     return response;
@@ -180,7 +185,7 @@ class AdminApi {
     if (params?.search) queryParams.append('search', params.search);
     if (params?.brand_id) queryParams.append('brand_id', params.brand_id.toString());
     if (params?.category) queryParams.append('category', params.category);
-    
+
     const query = queryParams.toString();
     const response = await apiClient.get(`/admin/items${query ? `?${query}` : ''}`);
     return response;
@@ -219,16 +224,19 @@ class AdminApi {
     if (params?.module) queryParams.append('module', params.module);
     if (params?.date_from) queryParams.append('date_from', params.date_from);
     if (params?.date_to) queryParams.append('date_to', params.date_to);
-    
+
     const query = queryParams.toString();
     const response = await apiClient.get(`/admin/logs${query ? `?${query}` : ''}`);
     return response;
   }
 
   // Экспорт данных
-  async exportData(type: 'users' | 'transactions' | 'brands' | 'items', format: 'csv' | 'json' = 'csv') {
+  async exportData(
+    type: 'users' | 'transactions' | 'brands' | 'items',
+    format: 'csv' | 'json' = 'csv'
+  ) {
     const response = await apiClient.get(`/admin/export/${type}?format=${format}`, {
-      responseType: 'blob'
+      responseType: 'blob',
     } as any);
     return response;
   }

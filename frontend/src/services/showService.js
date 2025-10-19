@@ -14,7 +14,7 @@ export const showService = {
   // Начать участие в показе
   startShow: async (showId) => {
     return makeRequest(`/shows/${showId}/start`, {
-      method: 'POST'
+      method: 'POST',
     });
   },
 
@@ -27,14 +27,14 @@ export const showService = {
   completeStage: async (participationId, captchaCompleted = false) => {
     return makeRequest(`/shows/participation/${participationId}/complete`, {
       method: 'POST',
-      body: JSON.stringify({ captchaCompleted })
+      body: JSON.stringify({ captchaCompleted }),
     });
   },
 
   // Покинуть показ
   abandonShow: async (participationId) => {
     return makeRequest(`/shows/participation/${participationId}/abandon`, {
-      method: 'POST'
+      method: 'POST',
     });
-  }
+  },
 };

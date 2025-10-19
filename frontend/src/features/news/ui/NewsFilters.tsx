@@ -24,14 +24,9 @@ const NEWS_CATEGORIES = [
   'Business',
 ];
 
-export const NewsFilters: React.FC<NewsFiltersProps> = ({
-  filters,
-  onFilterChange,
-}) => {
+export const NewsFilters: React.FC<NewsFiltersProps> = ({ filters, onFilterChange }) => {
   const [searchInput, setSearchInput] = useState(filters.search || '');
-  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(
-    null
-  );
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null);
 
   // Debounced search
   useEffect(() => {
@@ -123,14 +118,18 @@ export const NewsFilters: React.FC<NewsFiltersProps> = ({
       {hasActiveFilters && (
         <div className="mt-3 flex flex-wrap gap-2">
           {filters.category && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900 
-                           text-blue-800 dark:text-blue-200 rounded-full text-sm">
+            <span
+              className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900 
+                           text-blue-800 dark:text-blue-200 rounded-full text-sm"
+            >
               Category: {filters.category}
             </span>
           )}
           {filters.search && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900 
-                           text-green-800 dark:text-green-200 rounded-full text-sm">
+            <span
+              className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900 
+                           text-green-800 dark:text-green-200 rounded-full text-sm"
+            >
               Search: {filters.search}
             </span>
           )}
@@ -139,4 +138,3 @@ export const NewsFilters: React.FC<NewsFiltersProps> = ({
     </div>
   );
 };
-

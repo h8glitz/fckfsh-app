@@ -9,21 +9,21 @@
  * @returns {string} - Переведенное описание
  */
 export const translateShowDescription = (description, t) => {
-  if (!description || !t) return description || "";
-  
+  if (!description || !t) return description || '';
+
   // Проверяем, содержит ли описание "Весна-лето" и город
-  if (description.includes("Весна-лето")) {
-    const year = description.match(/\d{4}/)?.[0] || "";
-    let city = "";
-    
-    if (description.includes("Милан")) {
-      city = t("show.cities.milan");
-    } else if (description.includes("Париж")) {
-      city = t("show.cities.paris");
+  if (description.includes('Весна-лето')) {
+    const year = description.match(/\d{4}/)?.[0] || '';
+    let city = '';
+
+    if (description.includes('Милан')) {
+      city = t('show.cities.milan');
+    } else if (description.includes('Париж')) {
+      city = t('show.cities.paris');
     }
-    
-    return `${t("show.seasons.springSummer")} ${city} ${year}`;
+
+    return `${t('show.seasons.springSummer')} ${city} ${year}`;
   }
-  
+
   return description;
-}; 
+};

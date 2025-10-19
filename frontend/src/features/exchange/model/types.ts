@@ -17,7 +17,7 @@ export enum ExchangeStatus {
   ACCEPTED = 'accepted',
   REJECTED = 'rejected',
   CANCELLED = 'cancelled',
-  COMPLETED = 'completed'
+  COMPLETED = 'completed',
 }
 
 export interface ExchangeOffer {

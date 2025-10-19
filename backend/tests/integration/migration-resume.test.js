@@ -1,7 +1,7 @@
 /**
  * Integration Test: Migration Checkpoint Resume
  * Based on quickstart.md Scenario 4
- * 
+ *
  * Tests that migration can be paused and resumed from checkpoint
  * without re-uploading already migrated files.
  */
@@ -61,7 +61,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
 
       // TODO: Resume migration
       // const result = await migrationService.startMigration(true, testBatchId);
-      
+
       // Verify resume started from index 5 (not 0)
       // expect(result.resumeFrom.fileIndex).toBe(5);
       // expect(result.resumeFrom.migratedFiles).toBe(5);
@@ -85,7 +85,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
 
       // TODO: Run migration, verify this file is skipped
       // const result = await migrationService.startMigration();
-      
+
       // Verify skipped count increased
       // const checkpoint = await MigrationCheckpoint.findOne({ where: { batchId: result.batchId } });
       // expect(checkpoint.skippedFiles).toBeGreaterThan(0);
@@ -104,7 +104,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
 
     it('should save checkpoint every 5 minutes', async () => {
       // TODO: Mock slow file upload, verify checkpoint saved after 5 minutes
-      
+
       // This will be tested with time mocking
       expect(true).toBe(true); // Placeholder
     });
@@ -113,7 +113,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
   describe('Resume Scenarios', () => {
     it('should continue from checkpoint after server restart', async () => {
       // Simulate server restart scenario
-      
+
       // 1. Create checkpoint as if migration was interrupted
       const checkpoint = await MigrationCheckpoint.create({
         batchId: `batch-restart-${Date.now()}`,
@@ -141,7 +141,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
 
     it('should handle migration interrupted at 50% and resume correctly', async () => {
       // Quickstart Scenario 4: Migration interrupted at 50%
-      
+
       const totalFiles = 10;
       const interruptAt = 5;
 
@@ -174,7 +174,7 @@ describe('Migration Checkpoint Resume Integration Test', () => {
       // Verify each file uploaded only once (check S3 key in File table)
 
       const files = await File.findAll({ where: { migratedAt: { [Op.not]: null } } });
-      const s3Keys = files.map(f => f.s3Key);
+      const s3Keys = files.map((f) => f.s3Key);
       const uniqueKeys = new Set(s3Keys);
 
       expect(uniqueKeys.size).toBe(s3Keys.length); // No duplicates
@@ -240,4 +240,3 @@ describe('Migration Checkpoint Resume Integration Test', () => {
     });
   });
 });
-

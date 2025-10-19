@@ -32,7 +32,9 @@ class MigrationService {
         // Resume specific batch
         checkpoint = await MigrationCheckpoint.findByBatchId(batchId);
         if (!checkpoint || !checkpoint.canResume()) {
-          throw new Error(`Cannot resume batch ${batchId}. Status: ${checkpoint?.status || 'not found'}`);
+          throw new Error(
+            `Cannot resume batch ${batchId}. Status: ${checkpoint?.status || 'not found'}`
+          );
         }
       } else if (resume) {
         // Resume latest in-progress checkpoint
@@ -61,10 +63,10 @@ class MigrationService {
    */
   async startNewMigration() {
     const batchId = `batch-${new Date().toISOString().split('T')[0]}-${Date.now()}`;
-    
+
     // Scan local files
     const localFiles = await this.scanLocalFiles();
-    
+
     // Create checkpoint
     const checkpoint = await MigrationCheckpoint.create({
       batchId,
@@ -96,7 +98,7 @@ class MigrationService {
    */
   async resumeMigration(checkpoint) {
     const localFiles = await this.scanLocalFiles();
-    
+
     // Update checkpoint
     checkpoint.status = 'in_progress';
     checkpoint.totalFiles = localFiles.length;
@@ -128,7 +130,7 @@ class MigrationService {
    */
   async pauseMigration() {
     const checkpoint = await MigrationCheckpoint.findInProgress();
-    
+
     if (!checkpoint || checkpoint.length === 0) {
       throw new Error('No migration is currently running');
     }
@@ -209,7 +211,7 @@ class MigrationService {
     }
 
     const retryBatchId = `${batchId || 'batch'}-retry-${Date.now()}`;
-    
+
     // Create new checkpoint for retry
     const checkpoint = await MigrationCheckpoint.create({
       batchId: retryBatchId,
@@ -238,7 +240,7 @@ class MigrationService {
 
     for (const category of categories) {
       const categoryDir = path.join(this.uploadsDir, category);
-      
+
       if (fs.existsSync(categoryDir)) {
         const categoryFiles = await this.scanDirectory(categoryDir, category);
         files.push(...categoryFiles);
@@ -349,7 +351,6 @@ class MigrationService {
 
         // Save checkpoint if needed
         await this.saveCheckpointIfNeeded(checkpoint, i, file.name);
-
       } catch (error) {
         logger.error(`[Migration] Failed to migrate ${file.name}:`, error.message);
         checkpoint.failedFiles += 1;
@@ -388,10 +389,10 @@ class MigrationService {
    */
   normalizeCategory(category) {
     const mapping = {
-      'avatars': 'avatars',
-      'logos': 'logos',
-      'news': 'news',
-      'items': 'item_models', // Assume items are models by default
+      avatars: 'avatars',
+      logos: 'logos',
+      news: 'news',
+      items: 'item_models', // Assume items are models by default
     };
     return mapping[category] || category;
   }
@@ -432,5 +433,3 @@ class MigrationService {
 }
 
 module.exports = new MigrationService();
-
-

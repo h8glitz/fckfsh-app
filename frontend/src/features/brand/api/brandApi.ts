@@ -1,6 +1,6 @@
 /**
  * Brand API Client
- * 
+ *
  * Handles all brand-related API calls
  */
 
@@ -125,10 +125,7 @@ export const brandApi = {
   /**
    * Update member role
    */
-  async updateMemberRole(
-    memberId: number,
-    role: string
-  ): Promise<BrandMember> {
+  async updateMemberRole(memberId: number, role: string): Promise<BrandMember> {
     return authFetch(`/brands/member/${memberId}/role`, {
       method: 'PUT',
       body: JSON.stringify({ role }),
@@ -174,7 +171,7 @@ export const brandApi = {
     // Используем brandId как часть ключа идемпотентности
     // Это обеспечит что один пользователь может отправить только одну заявку на конкретный бренд
     const idempotencyKey = `join-brand-${brandId}`;
-    
+
     return authFetch('/brands/join-request', {
       method: 'POST',
       body: JSON.stringify({ brandId }),
@@ -230,4 +227,3 @@ export const brandApi = {
     return authFetch('/brands/user');
   },
 };
-

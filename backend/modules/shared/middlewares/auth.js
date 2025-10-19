@@ -10,7 +10,9 @@ const authenticateToken = async (req, res, next) => {
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     logger.info('Auth failed: No token or incorrect format.');
-    return res.status(401).json({ message: 'Требуется авторизация: токен отсутствует или имеет неверный формат' });
+    return res
+      .status(401)
+      .json({ message: 'Требуется авторизация: токен отсутствует или имеет неверный формат' });
   }
 
   const token = authHeader.split(' ')[1];
@@ -32,14 +34,13 @@ const authenticateToken = async (req, res, next) => {
     logger.info('User found and attached to request:', user.username);
     req.user = user; // Прикрепляем всего пользователя к запросу
     next();
-
   } catch (error) {
     logger.error('Auth failed with error:', error.name, error.message);
-    
+
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ message: 'Токен истек' });
     }
-    
+
     return res.status(401).json({ message: 'Недействительный токен' });
   }
 };
@@ -49,16 +50,15 @@ const requireAdmin = (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({ message: 'Требуется авторизация' });
   }
-  
+
   if (req.user.role !== 'admin') {
     return res.status(403).json({ message: 'Доступ запрещен: требуются права администратора' });
   }
-  
+
   next();
 };
 
 module.exports = {
   authenticateToken,
   requireAdmin,
-}; 
-
+};

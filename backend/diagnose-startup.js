@@ -66,7 +66,8 @@ try {
 console.log('\nStep 6: Testing database connection...');
 try {
   const { sequelize } = require('./modules/database');
-  sequelize.authenticate()
+  sequelize
+    .authenticate()
     .then(() => {
       console.log('✅ Database connection successful');
       console.log('\n=== All diagnostics passed! ===');
@@ -82,5 +83,3 @@ try {
   console.error('   Stack:', error.stack);
   process.exit(1);
 }
-
-

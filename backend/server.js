@@ -51,6 +51,9 @@ const { updateShop } = shopController;
 console.log('[Server] ✓ Shop loaded');
 const logger = require('./config/winston');
 console.log('[Server] ✓ Winston loaded');
+const swaggerUi = require('swagger-ui-express');
+const { swaggerSpec } = require('./config/swagger');
+console.log('[Server] ✓ Swagger loaded');
 
 // Инициализация JWT Secret
 console.log('[Server] Initializing JWT secret...');
@@ -71,20 +74,22 @@ console.log('[Server] ✓ Trust proxy set');
 // P0 SECURITY: Helmet.js - Security Headers (T007)
 // ============================================================
 console.log('[Server] Configuring Helmet middleware...');
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"], // Telegram Web App requires inline scripts
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", 'data:', 'https://s3.cloud.ru'], // S3 pre-signed URLs
-      connectSrc: ["'self'", 'https://api.telegram.org'],
-      objectSrc: ["'none'"],
-      upgradeInsecureRequests: [],
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"], // Telegram Web App requires inline scripts
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'https://s3.cloud.ru'], // S3 pre-signed URLs
+        connectSrc: ["'self'", 'https://api.telegram.org'],
+        objectSrc: ["'none'"],
+        upgradeInsecureRequests: [],
+      },
     },
-  },
-  crossOriginEmbedderPolicy: false, // Telegram Web App iframe compatibility
-}));
+    crossOriginEmbedderPolicy: false, // Telegram Web App iframe compatibility
+  })
+);
 console.log('[Server] ✓ Helmet middleware configured');
 
 // ============================================================
@@ -111,7 +116,7 @@ const corsOptions = {
   origin: (origin, callback) => {
     // Разрешаем запросы без origin (Postman, curl, etc)
     if (!origin) return callback(null, true);
-    
+
     // Разрешаем все для отладки
     logger.debug('[CORS] Request from origin', { origin });
     callback(null, true);
@@ -132,7 +137,7 @@ console.log('[Server] Adding request logging middleware...');
 app.use((req, res, next) => {
   const requestId = `req-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
   req.requestId = requestId;
-  
+
   if (req.method === 'POST' && req.path === '/api/brands') {
     logger.http('Brand creation request', {
       requestId,
@@ -187,6 +192,24 @@ app.get('/dev-login', (req, res) => {
 });
 console.log('[Server] ✓ Dev-login route added');
 
+// ============================================================
+// P1 API DOCUMENTATION: Swagger UI (T060)
+// ============================================================
+console.log('[Server] Adding Swagger UI...');
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customCss: '.swagger-ui .topbar { display: none }',
+    customSiteTitle: 'FCKFSH API Documentation',
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  })
+);
+logger.info('Swagger UI available at /api-docs');
+console.log('[Server] ✓ Swagger UI added at /api-docs');
+
 // Маршруты API - Apply global rate limiting
 console.log('[Server] Adding API routes with rate limiting...');
 app.use('/api', apiLimiter, routes);
@@ -213,8 +236,8 @@ if (process.env.SENTRY_DSN) {
 // Обработка ошибок
 console.log('[Server] Adding custom error handler...');
 app.use((err, req, res, next) => {
-  logger.error('Server error', { 
-    error: err.message, 
+  logger.error('Server error', {
+    error: err.message,
     stack: err.stack,
     path: req.path,
     method: req.method,
@@ -234,24 +257,26 @@ const startServer = async () => {
     await sequelize.authenticate();
     logger.info('Database connection established');
     console.log('[Server] ✓ Database authenticated');
-    
+
     // Создаем HTTP сервер для Socket.IO
     const http = require('http');
     const httpServer = http.createServer(app);
-    
+
     // Инициализация WebSocket для обменов (опционально)
     try {
       const { initializeTradeSocket } = require('./modules/exchange/sockets/tradeSocket');
       initializeTradeSocket(httpServer);
       logger.info('WebSocket server initialized');
     } catch (error) {
-      logger.warn('WebSocket not initialized - server running without real-time updates', { error: error.message });
+      logger.warn('WebSocket not initialized - server running without real-time updates', {
+        error: error.message,
+      });
     }
-    
+
     // Запуск сервера
     httpServer.listen(PORT, () => {
       logger.info('='.repeat(60));
-      logger.info('Server started', { 
+      logger.info('Server started', {
         port: PORT,
         pid: process.pid,
         startTime: new Date().toISOString(),
@@ -259,7 +284,7 @@ const startServer = async () => {
         devUrl: `http://localhost:${PORT}/dev-login`,
       });
       logger.info('='.repeat(60));
-      
+
       // Запуск телеграм-бота для взаимодействия с пользователями
       // Убедитесь, что TELEGRAM_BOT_TOKEN и TELEGRAM_WEB_APP_URL заданы в вашем .env файле
       startBot();
@@ -271,7 +296,6 @@ const startServer = async () => {
         logger.info('Starting scheduled shop update...');
         updateShop();
       });
-
     });
   } catch (error) {
     console.error('[Server] ❌ Fatal error in startServer():', error.message);
@@ -282,7 +306,7 @@ const startServer = async () => {
 };
 
 console.log('[Server] Calling startServer()...');
-startServer().catch(err => {
+startServer().catch((err) => {
   console.error('[Server] ❌ Unhandled error in startServer():', err);
   process.exit(1);
 });

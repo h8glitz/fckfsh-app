@@ -72,4 +72,3 @@ class ShowStageService {
 }
 
 module.exports = ShowStageService;
-

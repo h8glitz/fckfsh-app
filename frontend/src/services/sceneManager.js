@@ -11,39 +11,39 @@ class SceneManager {
     this.scene = null;
     this.camera = null;
     this.canvas = null;
-    
+
     // Модели и меши
     this.avatarMeshes = [];
     this.avatarSkeleton = null;
     this.equippedMeshes = new Map(); // slot -> meshes[]
-    
+
     // Освещение
     this.hemisphericLight = null;
     this.pointLight = null;
-    
+
     // Кэш моделей
     this.modelsCache = new Map(); // path -> { meshes, skeletons }
-    
+
     // Состояние
     this.isInitialized = false;
     this.isAvatarLoaded = false;
-    
+
     // Настройки камеры по умолчанию
     this.defaultCameraPosition = {
       alpha: 1.53,
       beta: 1.59,
       radius: 4.28,
-      target: new BABYLON.Vector3(0, 1, 0)
+      target: new BABYLON.Vector3(0, 1, 0),
     };
-    
+
     // Настройки освещения по умолчанию
     this.defaultLightSettings = {
       hemisphericIntensity: 0.7,
       pointIntensity: 0.5,
       pointPositionY: 5,
-      ambientColor: '#ffffff'
+      ambientColor: '#ffffff',
     };
-    
+
     this.currentLightSettings = { ...this.defaultLightSettings };
   }
 
@@ -55,35 +55,34 @@ class SceneManager {
       console.warn('SceneManager уже инициализирован');
       return;
     }
-    
+
     try {
       this.canvas = canvas;
-      
+
       // Создаем движок
       this.engine = new BABYLON.Engine(canvas, true, {
         preserveDrawingBuffer: true,
-        stencil: true
+        stencil: true,
       });
-      
+
       // Создаем сцену
       this.scene = new BABYLON.Scene(this.engine);
       this.scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
-      
+
       // Настройка камеры
       this.setupCamera();
-      
+
       // Настройка освещения
       this.setupLighting();
-      
+
       // Настройка рендеринга
       this.setupRenderLoop();
-      
+
       // Обработчик изменения размера
       this.setupResizeHandler();
-      
+
       this.isInitialized = true;
       console.log('SceneManager инициализирован успешно');
-      
     } catch (error) {
       console.error('Ошибка инициализации SceneManager:', error);
       throw error;
@@ -103,7 +102,7 @@ class SceneManager {
       pos.target,
       this.scene
     );
-    
+
     this.camera.attachControl(this.canvas, true);
     this.camera.minZ = 0.1;
     this.camera.wheelDeltaPercentage = 0.01;
@@ -121,18 +120,18 @@ class SceneManager {
   setupLighting() {
     // Полусферический свет
     this.hemisphericLight = new BABYLON.HemisphericLight(
-      'hemisphericLight', 
-      new BABYLON.Vector3(0, 1, 0), 
+      'hemisphericLight',
+      new BABYLON.Vector3(0, 1, 0),
       this.scene
     );
-    
+
     // Точечный свет
     this.pointLight = new BABYLON.PointLight(
       'pointLight',
       new BABYLON.Vector3(0, 5, 0),
       this.scene
     );
-    
+
     // Применяем настройки освещения
     this.updateLightSettings(this.currentLightSettings);
   }
@@ -175,19 +174,18 @@ class SceneManager {
 
     try {
       const result = await this.loadModel(modelPath);
-      
+
       this.avatarMeshes = result.meshes;
       this.avatarSkeleton = result.skeletons?.[0] || null;
       this.isAvatarLoaded = true;
-      
+
       // Применяем камеру после загрузки аватара
       setTimeout(() => {
         this.resetCameraPosition();
       }, 200);
-      
+
       console.log('Аватар загружен успешно:', this.avatarMeshes.length, 'мешей');
       return { meshes: this.avatarMeshes, skeleton: this.avatarSkeleton };
-      
     } catch (error) {
       console.error('Ошибка загрузки аватара:', error);
       throw error;
@@ -202,13 +200,13 @@ class SceneManager {
     if (this.modelsCache.has(modelPath)) {
       console.log(`Используем модель из кэша: ${modelPath}`);
       const cached = this.modelsCache.get(modelPath);
-      
+
       // Клонируем меши для нового использования
-      const clonedMeshes = cached.meshes.map(mesh => mesh.clone(mesh.name + '_clone'));
-      
-      return { 
-        meshes: clonedMeshes, 
-        skeletons: cached.skeletons 
+      const clonedMeshes = cached.meshes.map((mesh) => mesh.clone(mesh.name + '_clone'));
+
+      return {
+        meshes: clonedMeshes,
+        skeletons: cached.skeletons,
       };
     }
 
@@ -231,16 +229,16 @@ class SceneManager {
         (meshes, particleSystems, skeletons) => {
           // Сохраняем оригинал в кэш
           this.modelsCache.set(modelPath, {
-            meshes: meshes.map(mesh => mesh.clone(mesh.name + '_original')),
-            skeletons
+            meshes: meshes.map((mesh) => mesh.clone(mesh.name + '_original')),
+            skeletons,
           });
-          
+
           console.log(`Модель загружена: ${modelPath}, мешей: ${meshes.length}`);
           resolve({ meshes, skeletons });
         },
         (progress) => {
           if (progress.lengthComputable) {
-            const percentage = (progress.loaded * 100 / progress.total).toFixed(2);
+            const percentage = ((progress.loaded * 100) / progress.total).toFixed(2);
             console.log(`Загрузка модели ${modelPath}: ${percentage}%`);
           }
         },
@@ -271,27 +269,26 @@ class SceneManager {
 
       // Загружаем новую модель
       const result = await this.loadModel(modelPath);
-      
+
       // Привязываем к аватару
-      const equippedMeshes = result.meshes.map(mesh => {
+      const equippedMeshes = result.meshes.map((mesh) => {
         if (this.avatarMeshes[0]) {
           mesh.parent = this.avatarMeshes[0];
         }
         if (this.avatarSkeleton) {
           mesh.skeleton = this.avatarSkeleton;
         }
-        
+
         // Применяем освещение к новым мешам
         this.applyLightingToMesh(mesh);
-        
+
         return mesh;
       });
 
       // Сохраняем экипированные меши
       this.equippedMeshes.set(slot, equippedMeshes);
-      
+
       console.log(`Предмет экипирован в слот ${slot}:`, equippedMeshes.length, 'мешей');
-      
     } catch (error) {
       console.error(`Ошибка экипировки предмета в слот ${slot}:`, error);
       throw error;
@@ -304,7 +301,7 @@ class SceneManager {
   unequipSlot(slot) {
     if (this.equippedMeshes.has(slot)) {
       const meshes = this.equippedMeshes.get(slot);
-      meshes.forEach(mesh => {
+      meshes.forEach((mesh) => {
         try {
           mesh.dispose();
         } catch (error) {
@@ -324,15 +321,17 @@ class SceneManager {
       throw new Error('Аватар не загружен');
     }
 
-    const promises = Object.entries(itemsData).map(([slot, items]) => {
-      // Берем первый предмет из каждого слота (или можно изменить логику)
-      const item = Array.isArray(items) ? items[0] : items;
-      if (item?.model3d) {
-        return this.equipItem(slot, item.model3d).catch(error => {
-          console.error(`Ошибка экипировки предмета в слот ${slot}:`, error);
-        });
-      }
-    }).filter(Boolean);
+    const promises = Object.entries(itemsData)
+      .map(([slot, items]) => {
+        // Берем первый предмет из каждого слота (или можно изменить логику)
+        const item = Array.isArray(items) ? items[0] : items;
+        if (item?.model3d) {
+          return this.equipItem(slot, item.model3d).catch((error) => {
+            console.error(`Ошибка экипировки предмета в слот ${slot}:`, error);
+          });
+        }
+      })
+      .filter(Boolean);
 
     await Promise.allSettled(promises);
     console.log('Массовая экипировка завершена');
@@ -396,7 +395,7 @@ class SceneManager {
   applyLightingToAllMeshes() {
     if (!this.scene) return;
 
-    this.scene.meshes.forEach(mesh => {
+    this.scene.meshes.forEach((mesh) => {
       this.applyLightingToMesh(mesh);
     });
   }
@@ -437,7 +436,7 @@ class SceneManager {
     this.equippedMeshes.forEach((meshes, slot) => {
       info[slot] = {
         meshCount: meshes.length,
-        meshNames: meshes.map(m => m.name)
+        meshNames: meshes.map((m) => m.name),
       };
     });
     return info;
@@ -448,7 +447,7 @@ class SceneManager {
    */
   clearAllEquipment() {
     this.equippedMeshes.forEach((meshes, slot) => {
-      meshes.forEach(mesh => {
+      meshes.forEach((mesh) => {
         try {
           mesh.dispose();
         } catch (error) {
@@ -491,7 +490,6 @@ class SceneManager {
       this.isAvatarLoaded = false;
 
       console.log('SceneManager освобожден');
-      
     } catch (error) {
       console.error('Ошибка при освобождении SceneManager:', error);
     }

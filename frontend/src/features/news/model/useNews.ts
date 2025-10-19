@@ -33,9 +33,7 @@ export const useNews = (filters?: NewsFilters): UseNewsReturn => {
       setNews(data);
     } catch (err) {
       console.error('Error fetching news:', err);
-      setError(
-        err instanceof Error ? err.message : 'Failed to fetch news'
-      );
+      setError(err instanceof Error ? err.message : 'Failed to fetch news');
       setNews([]);
     } finally {
       setLoading(false);

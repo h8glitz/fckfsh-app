@@ -2,7 +2,7 @@
 
 /**
  * Direct File Migration Script
- * 
+ *
  * Scans the uploads directory and migrates all files to S3.
  * This script bypasses database lookups and works directly with filesystem.
  */
@@ -60,17 +60,17 @@ function getCategoryFromPath(filePath) {
  */
 async function scanDirectory(dirPath, fileList = []) {
   const entries = await fs.readdir(dirPath, { withFileTypes: true });
-  
+
   for (const entry of entries) {
     const fullPath = path.join(dirPath, entry.name);
-    
+
     if (entry.isDirectory()) {
       await scanDirectory(fullPath, fileList);
     } else {
       fileList.push(fullPath);
     }
   }
-  
+
   return fileList;
 }
 
@@ -119,15 +119,14 @@ async function migrateFiles() {
         });
 
         successCount++;
-        
+
         // Progress indicator
         if ((i + 1) % 10 === 0 || i === allFiles.length - 1) {
-          const progress = ((i + 1) / allFiles.length * 100).toFixed(1);
+          const progress = (((i + 1) / allFiles.length) * 100).toFixed(1);
           console.log(colors.info(`  Progress: ${progress}% (${i + 1}/${allFiles.length})`));
         }
 
         console.log(colors.success(`  ✓ ${category}/${fileName} → ${s3Key}`));
-
       } catch (error) {
         errorCount++;
         errors.push({ file: relativePath, error: error.message });
@@ -140,7 +139,7 @@ async function migrateFiles() {
     console.log(colors.bold(colors.success('  MIGRATION COMPLETE')));
     console.log('='.repeat(60));
     console.log(colors.success(`  ✓ Successfully uploaded: ${successCount} files`));
-    
+
     if (errorCount > 0) {
       console.log(colors.error(`  ✗ Failed: ${errorCount} files`));
       console.log('\n' + colors.warn('Failed files:'));
@@ -148,7 +147,7 @@ async function migrateFiles() {
         console.log(colors.warn(`  - ${file}: ${error}`));
       });
     }
-    
+
     console.log('='.repeat(60) + '\n');
 
     console.log(colors.info('📝 Next steps:'));
@@ -156,7 +155,6 @@ async function migrateFiles() {
     console.log(colors.info('  2. Update database references to use S3 URLs'));
     console.log(colors.info('  3. Test file access from frontend'));
     console.log(colors.info('  4. After 7 days, local files will be auto-cleaned\n'));
-
   } catch (error) {
     console.error('\n' + colors.error('❌ Migration failed:'));
     console.error(colors.error(error.stack));
@@ -174,4 +172,3 @@ migrateFiles()
     console.error(colors.error('❌ Migration script failed:'), error);
     process.exit(1);
   });
-

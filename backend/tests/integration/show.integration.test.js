@@ -1,12 +1,12 @@
 /**
  * Show Module Integration Tests
- * 
+ *
  * Tests P0 security requirements:
  * - Show participation validation
  * - Stage completion validation
  * - Vote validation
  * - Show state management
- * 
+ *
  * Related: T027 (Phase 3.4 - P0 Integration Tests)
  */
 
@@ -33,14 +33,12 @@ describe('Show Module Integration Tests', () => {
     await sequelize.authenticate();
     console.log('✅ Show test database connected');
 
-    const loginResponse = await request(app)
-      .post('/api/auth/telegram-login')
-      .send({
-        telegramId: 555666777,
-        firstName: 'Show',
-        lastName: 'Participant',
-        username: 'show_participant_test',
-      });
+    const loginResponse = await request(app).post('/api/auth/telegram-login').send({
+      telegramId: 555666777,
+      firstName: 'Show',
+      lastName: 'Participant',
+      username: 'show_participant_test',
+    });
 
     testUser = loginResponse.body.user;
     authToken = loginResponse.body.token;
@@ -56,9 +54,7 @@ describe('Show Module Integration Tests', () => {
 
   describe('GET /api/shows', () => {
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .get('/api/shows')
-        .expect(401);
+      const response = await request(app).get('/api/shows').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized/i);
     });
@@ -70,7 +66,7 @@ describe('Show Module Integration Tests', () => {
         .expect(200);
 
       expect(Array.isArray(response.body)).toBe(true);
-      
+
       // Save first show for further tests
       if (response.body.length > 0) {
         testShow = response.body[0];
@@ -80,9 +76,7 @@ describe('Show Module Integration Tests', () => {
 
   describe('POST /api/shows/:showId/start', () => {
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .post('/api/shows/1/start')
-        .expect(401);
+      const response = await request(app).post('/api/shows/1/start').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized/i);
     });
@@ -100,7 +94,7 @@ describe('Show Module Integration Tests', () => {
             field: 'showId',
             message: expect.stringContaining('positive integer'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -135,7 +129,7 @@ describe('Show Module Integration Tests', () => {
 
       expect(response.body).toHaveProperty('id');
       expect(response.body).toHaveProperty('showId', testShow.id);
-      
+
       // Save for further tests
       testParticipation = response.body;
     });
@@ -143,9 +137,7 @@ describe('Show Module Integration Tests', () => {
 
   describe('GET /api/shows/participation/:participationId', () => {
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .get('/api/shows/participation/1')
-        .expect(401);
+      const response = await request(app).get('/api/shows/participation/1').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized/i);
     });
@@ -278,9 +270,7 @@ describe('Show Module Integration Tests', () => {
 
   describe('POST /api/shows/participation/:participationId/abandon', () => {
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .post('/api/shows/participation/1/abandon')
-        .expect(401);
+      const response = await request(app).post('/api/shows/participation/1/abandon').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized/i);
     });
@@ -325,4 +315,3 @@ describe('Show Module Integration Tests', () => {
     });
   });
 });
-

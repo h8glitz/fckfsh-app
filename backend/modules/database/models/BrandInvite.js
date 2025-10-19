@@ -36,4 +36,4 @@ const BrandInvite = sequelize.define('BrandInvite', {
   },
 });
 
-module.exports = BrandInvite; 
+module.exports = BrandInvite;

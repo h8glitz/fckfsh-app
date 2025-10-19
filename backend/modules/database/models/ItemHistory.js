@@ -41,4 +41,4 @@ const ItemHistory = sequelize.define('ItemHistory', {
   },
 });
 
-module.exports = ItemHistory; 
+module.exports = ItemHistory;

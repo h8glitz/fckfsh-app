@@ -92,7 +92,7 @@ async function runMigration() {
 
     // Проверяем результат
     console.log('📊 Проверяем результат миграции...\n');
-    
+
     // Структура таблицы
     const [columns] = await sequelize.query(`
       SELECT column_name, data_type, is_nullable 
@@ -100,7 +100,7 @@ async function runMigration() {
       WHERE table_name = 'BrandInvites'
       ORDER BY ordinal_position;
     `);
-    
+
     console.log('📋 Структура таблицы BrandInvites:');
     console.table(columns);
 
@@ -113,9 +113,9 @@ async function runMigration() {
       )
       ORDER BY enumsortorder;
     `);
-    
+
     console.log('\n✅ Доступные статусы:');
-    enumValues.forEach(val => console.log(`   - ${val.enumlabel}`));
+    enumValues.forEach((val) => console.log(`   - ${val.enumlabel}`));
 
     // Статистика
     const [stats] = await sequelize.query(`
@@ -124,7 +124,7 @@ async function runMigration() {
       GROUP BY status
       ORDER BY status;
     `);
-    
+
     if (stats.length > 0) {
       console.log('\n📊 Статистика заявок:');
       console.table(stats);
@@ -139,7 +139,7 @@ async function runMigration() {
       ORDER BY "createdAt" DESC
       LIMIT 5;
     `);
-    
+
     if (recent.length > 0) {
       console.log('\n📋 Последние заявки:');
       console.table(recent);
@@ -152,7 +152,6 @@ async function runMigration() {
     console.log('  ✅ Добавлен статус "expired"');
     console.log('  ✅ Для pending заявок установлен expiresAt\n');
     console.log('⚠️  ВАЖНО: Перезапустите сервер для применения изменений в модели!\n');
-
   } catch (error) {
     console.error('\n❌ ОШИБКА ПРИ ВЫПОЛНЕНИИ МИГРАЦИИ:', error);
     console.error('Детали:', error.message);
@@ -164,4 +163,3 @@ async function runMigration() {
 }
 
 runMigration();
-

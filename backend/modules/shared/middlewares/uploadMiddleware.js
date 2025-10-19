@@ -14,8 +14,8 @@ const createUploadDirectories = () => {
     'uploads/items/models',
     'uploads/news',
   ];
-  
-  directories.forEach(dir => {
+
+  directories.forEach((dir) => {
     const dirPath = path.join(__dirname, '..', dir);
     if (!fs.existsSync(dirPath)) {
       fs.mkdirSync(dirPath, { recursive: true });
@@ -35,21 +35,29 @@ const fileFilter = (req, file, cb) => {
     // Разрешенные форматы для 3D моделей
     const allowedExtensions = ['.gltf', '.glb', '.obj', '.fbx'];
     const fileExtension = path.extname(file.originalname).toLowerCase();
-    
+
     if (allowedExtensions.includes(fileExtension)) {
       cb(null, true);
     } else {
-      cb(new Error('Неподдерживаемый формат 3D модели. Разрешены только .gltf, .glb, .obj, .fbx'), false);
+      cb(
+        new Error('Неподдерживаемый формат 3D модели. Разрешены только .gltf, .glb, .obj, .fbx'),
+        false
+      );
     }
   } else {
     // Разрешенные форматы для изображений
     const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
     const fileExtension = path.extname(file.originalname).toLowerCase();
-    
+
     if (allowedExtensions.includes(fileExtension)) {
       cb(null, true);
     } else {
-      cb(new Error('Неподдерживаемый формат изображения. Разрешены только .jpg, .jpeg, .png, .gif, .webp, .svg'), false);
+      cb(
+        new Error(
+          'Неподдерживаемый формат изображения. Разрешены только .jpg, .jpeg, .png, .gif, .webp, .svg'
+        ),
+        false
+      );
     }
   }
 };
@@ -63,4 +71,4 @@ const upload = multer({
   },
 });
 
-module.exports = upload; 
+module.exports = upload;

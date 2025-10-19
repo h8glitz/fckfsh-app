@@ -28,7 +28,7 @@ describe('GET /api/files/:id - Contract Test', () => {
       // Verify response structure matches OpenAPI contract
       expect(response.body).toHaveProperty('success', true);
       expect(response.body).toHaveProperty('data');
-      
+
       const { data } = response.body;
       expect(data).toHaveProperty('id');
       expect(data).toHaveProperty('url');
@@ -153,7 +153,7 @@ describe('GET /api/files - List Files Contract Test', () => {
         .expect('Content-Type', /json/);
 
       if (response.status === 200 && response.body.data.length > 0) {
-        response.body.data.forEach(file => {
+        response.body.data.forEach((file) => {
           expect(file.category).toBe('avatars');
         });
       }
@@ -166,7 +166,7 @@ describe('GET /api/files - List Files Contract Test', () => {
         .expect('Content-Type', /json/);
 
       if (response.status === 200 && response.body.data.length > 0) {
-        response.body.data.forEach(file => {
+        response.body.data.forEach((file) => {
           expect(file.ownerType).toBe('user');
           expect(file.ownerId).toBe(1);
         });
@@ -185,4 +185,3 @@ describe('GET /api/files - List Files Contract Test', () => {
     });
   });
 });
-

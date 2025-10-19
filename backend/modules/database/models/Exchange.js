@@ -36,4 +36,4 @@ const Exchange = sequelize.define('Exchange', {
   },
 });
 
-module.exports = Exchange; 
+module.exports = Exchange;

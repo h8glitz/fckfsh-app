@@ -34,10 +34,7 @@ export const Modal: React.FC<ModalProps> = ({
           <div className="flex items-center justify-between p-4 border-b">
             {title && <h3 className="text-lg font-semibold">{title}</h3>}
             {showCloseButton && (
-              <button
-                onClick={onClose}
-                className="text-gray-400 hover:text-gray-600"
-              >
+              <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
                 ✕
               </button>
             )}

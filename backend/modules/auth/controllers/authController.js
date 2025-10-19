@@ -1,6 +1,6 @@
 /**
  * Auth Controller
- * 
+ *
  * Handles HTTP requests/responses for authentication endpoints.
  * Thin layer - delegates to authService for business logic.
  */
@@ -25,11 +25,11 @@ exports.updateProfile = async (req, res) => {
         },
       ],
     });
-    
+
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
-    
+
     // Handle avatar upload if present
     if (req.file) {
       try {
@@ -39,7 +39,7 @@ exports.updateProfile = async (req, res) => {
           filename: `${user.id}-${Date.now()}`,
           mimetype: req.file.mimetype,
         });
-        
+
         // Delete old avatar from S3
         if (user.avatarFileId) {
           const oldFile = await File.findByPk(user.avatarFileId);
@@ -48,7 +48,7 @@ exports.updateProfile = async (req, res) => {
           }
           await oldFile.destroy();
         }
-        
+
         // Create new file record
         const fileRecord = await File.create({
           userId: user.id,
@@ -59,19 +59,19 @@ exports.updateProfile = async (req, res) => {
           entityType: 'user_avatar',
           entityId: user.id,
         });
-        
+
         await user.update({ avatarFileId: fileRecord.id });
       } catch (uploadError) {
         logger.error('Avatar upload failed', { error: uploadError.message, userId: req.user.id });
         return res.status(500).json({ message: 'Avatar upload failed' });
       }
     }
-    
+
     // Update username
     if (username && username !== user.username) {
       await user.update({ username });
     }
-    
+
     // Reload user with avatar
     await user.reload({
       include: [
@@ -81,7 +81,7 @@ exports.updateProfile = async (req, res) => {
         },
       ],
     });
-    
+
     const userData = await authService.createUserResponse(user);
     res.json(userData);
   } catch (error) {
@@ -122,11 +122,11 @@ exports.getUserProfile = async (req, res) => {
         },
       ],
     });
-    
+
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
-    
+
     res.json(user);
   } catch (error) {
     logger.error('Get user profile failed', { error: error.message, targetUserId: req.params.id });
@@ -155,24 +155,28 @@ exports.getFriends = async (req, res) => {
 exports.telegramLogin = async (req, res) => {
   try {
     // Extract data (support different formats)
-    const telegramData = req.body.telegramId && typeof req.body.telegramId === 'object' 
-      ? req.body.telegramId 
-      : req.body;
-    
+    const telegramData =
+      req.body.telegramId && typeof req.body.telegramId === 'object'
+        ? req.body.telegramId
+        : req.body;
+
     const { user, token } = await authService.loginWithTelegram(telegramData);
-    
+
     res.json({ user, token });
   } catch (error) {
-    logger.error('Telegram login failed', { error: error.message, telegramId: req.body.telegramId });
-    
+    logger.error('Telegram login failed', {
+      error: error.message,
+      telegramId: req.body.telegramId,
+    });
+
     if (error.message === 'Telegram ID is required') {
       return res.status(400).json({ message: error.message });
     }
-    
+
     if (error.message.startsWith('User is banned')) {
       return res.status(403).json({ message: error.message });
     }
-    
+
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -184,19 +188,22 @@ exports.telegramLogin = async (req, res) => {
 exports.checkUserExists = async (req, res) => {
   try {
     const { telegramId } = req.body;
-    
+
     if (!telegramId) {
       return res.status(400).json({ message: 'Telegram ID is required' });
     }
-    
-    const user = await User.findOne({ 
+
+    const user = await User.findOne({
       where: { telegramId: telegramId.toString() },
       attributes: ['id', 'username', 'telegramId'],
     });
-    
+
     res.json({ exists: !!user });
   } catch (error) {
-    logger.error('Check user exists failed', { error: error.message, telegramId: req.body.telegramId });
+    logger.error('Check user exists failed', {
+      error: error.message,
+      telegramId: req.body.telegramId,
+    });
     res.status(500).json({ message: 'Server error' });
   }
 };

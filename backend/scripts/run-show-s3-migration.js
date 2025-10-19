@@ -100,7 +100,7 @@ async function runMigration() {
 
     // Проверяем результат
     console.log('📊 Проверяем результат миграции...\n');
-    
+
     const [columns] = await sequelize.query(`
       SELECT column_name, data_type, is_nullable 
       FROM information_schema.columns 
@@ -108,7 +108,7 @@ async function runMigration() {
         AND column_name IN ('backgroundImageFileId', 'brandIconFileId', 'backgroundImage', 'brandIcon')
       ORDER BY ordinal_position;
     `);
-    
+
     console.log('📋 Структура таблицы Shows (S3 поля):');
     console.table(columns);
 
@@ -117,7 +117,7 @@ async function runMigration() {
       SELECT COUNT(*) as total_shows
       FROM "Shows";
     `);
-    
+
     console.log('\n📊 Статистика:');
     console.table(showStats);
 
@@ -127,7 +127,6 @@ async function runMigration() {
     console.log('  ✅ Добавлено поле brandIconFileId');
     console.log('  ✅ Добавлены Foreign Keys к Files\n');
     console.log('⚠️  ВАЖНО: Перезапустите сервер для применения изменений в модели!\n');
-
   } catch (error) {
     console.error('\n❌ ОШИБКА ПРИ ВЫПОЛНЕНИИ МИГРАЦИИ:', error);
     console.error('Детали:', error.message);
@@ -139,4 +138,3 @@ async function runMigration() {
 }
 
 runMigration();
-

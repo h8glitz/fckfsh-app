@@ -20,7 +20,7 @@ export interface UseShowStageReturn {
 /**
  * Hook for managing show participation and stage completion
  * Handles timer countdown and stage progression
- * 
+ *
  * @param participationId Participation ID
  */
 export const useShowStage = (participationId: number): UseShowStageReturn => {
@@ -38,7 +38,7 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
       setLoading(true);
       setError(null);
       const data = await showsApi.getParticipation(participationId);
-      
+
       if (data.timeExpired) {
         setError('Time expired for this show');
         return;
@@ -50,7 +50,7 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
       if (data.stageStartTime) {
         const stageStart = new Date(data.stageStartTime);
         const now = new Date();
-        
+
         if (now < stageStart) {
           setIsWaiting(true);
         } else {
@@ -72,7 +72,7 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
     const interval = setInterval(() => {
       const stageStart = new Date(participation.stageStartTime!);
       const now = new Date();
-      
+
       if (isWaiting) {
         // Waiting period
         if (now >= stageStart) {
@@ -95,7 +95,7 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
         // Active stage
         const stageEnd = new Date(stageStart);
         stageEnd.setMinutes(stageEnd.getMinutes() + (participation.Show?.stageTimeMinutes || 3));
-        
+
         if (now >= stageEnd) {
           setError('Stage time expired');
         } else {
@@ -109,32 +109,35 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
     return () => clearInterval(interval);
   }, [participation, isWaiting, isCompletionWindow, completionTimeRemaining]);
 
-  const completeStage = useCallback(async (captchaCompleted: boolean = false) => {
-    if (!canComplete) {
-      throw new Error('Cannot complete stage at this time');
-    }
-
-    try {
-      setLoading(true);
-      const result = await showsApi.completeStage(participationId, captchaCompleted);
-      
-      if (result.reward) {
-        // Show completed - return result
-        return result;
-      } else {
-        // Stage completed - reload participation
-        await loadParticipation();
-        setIsCompletionWindow(false);
-        setCompletionTimeRemaining(0);
-        setCanComplete(false);
+  const completeStage = useCallback(
+    async (captchaCompleted: boolean = false) => {
+      if (!canComplete) {
+        throw new Error('Cannot complete stage at this time');
       }
-    } catch (err: any) {
-      console.error('Error completing stage:', err);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [participationId, canComplete, loadParticipation]);
+
+      try {
+        setLoading(true);
+        const result = await showsApi.completeStage(participationId, captchaCompleted);
+
+        if (result.reward) {
+          // Show completed - return result
+          return result;
+        } else {
+          // Stage completed - reload participation
+          await loadParticipation();
+          setIsCompletionWindow(false);
+          setCompletionTimeRemaining(0);
+          setCanComplete(false);
+        }
+      } catch (err: any) {
+        console.error('Error completing stage:', err);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [participationId, canComplete, loadParticipation]
+  );
 
   const abandon = useCallback(async () => {
     try {
@@ -152,10 +155,12 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
     loadParticipation();
   }, [loadParticipation]);
 
-  const currentStageData = participation?.currentStageInfo || 
+  const currentStageData =
+    participation?.currentStageInfo ||
     participation?.Show?.ShowStages?.find(
       (stage) => stage.stageNumber === participation.currentStage
-    ) || null;
+    ) ||
+    null;
 
   return {
     participation,
@@ -172,4 +177,3 @@ export const useShowStage = (participationId: number): UseShowStageReturn => {
     refetch: loadParticipation,
   };
 };
-

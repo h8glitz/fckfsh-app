@@ -40,13 +40,12 @@ const fileStorageModule = require('../modules/file-storage');
 const fileRoutes = fileStorageModule.routes;
 const migrationRoutes = fileStorageModule.migrationRoutes;
 
-
 // Подключаем маршруты
 router.use('/auth', authRoutes);
-router.use('/users', userRoutes);  // User module
-router.use('/user-items', userItemRoutes_modular);  // User module
-router.use('/referral', referralRoutes_modular);  // User module
-router.use('/items', userItemRoutes_modular);  // Support for model loading
+router.use('/users', userRoutes); // User module
+router.use('/user-items', userItemRoutes_modular); // User module
+router.use('/referral', referralRoutes_modular); // User module
+router.use('/items', userItemRoutes_modular); // Support for model loading
 
 router.use('/brands', brandRoutes);
 router.use('/shop', shopRoutes);

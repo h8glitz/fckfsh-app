@@ -47,12 +47,12 @@ export class TokenService {
   subscribeToTokenChanges(callback: (token: string | null) => void): () => void {
     this.subscribers.push(callback);
     return () => {
-      this.subscribers = this.subscribers.filter(sub => sub !== callback);
+      this.subscribers = this.subscribers.filter((sub) => sub !== callback);
     };
   }
 
   private notifySubscribers(token: string | null): void {
-    this.subscribers.forEach(callback => callback(token));
+    this.subscribers.forEach((callback) => callback(token));
   }
 }
 
@@ -63,5 +63,5 @@ const tokenService = TokenService.getInstance();
 export const getToken = () => tokenService.getToken();
 export const setToken = (token: string) => tokenService.setToken(token);
 export const removeToken = () => tokenService.removeToken();
-export const subscribeToTokenChanges = (callback: (token: string | null) => void) => 
+export const subscribeToTokenChanges = (callback: (token: string | null) => void) =>
   tokenService.subscribeToTokenChanges(callback);

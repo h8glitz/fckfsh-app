@@ -1,4 +1,13 @@
-const { News, NewsNoApprove, User, Brand, NewsLike, sequelize, NewsView, File } = require('../../database');
+const {
+  News,
+  NewsNoApprove,
+  User,
+  Brand,
+  NewsLike,
+  sequelize,
+  NewsView,
+  File,
+} = require('../../database');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'news' });
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +19,7 @@ const S3StorageService = require('../../file-storage/services/S3StorageService')
  */
 async function uploadNewsImageToS3(fileBuffer, originalName, newsId) {
   const mimeType = require('mime-types').lookup(originalName) || 'image/jpeg';
-  
+
   const { s3Key, size } = await S3StorageService.upload(fileBuffer, {
     category: 'news',
     fileName: originalName,
@@ -39,11 +48,11 @@ exports.getAllNews = async (req, res) => {
   try {
     const { limit = 10, offset = 0, brandId } = req.query;
     const userId = req.user ? req.user.id : null;
-    
+
     // Формирование условий поиска
     const where = {};
     if (brandId) where.brandId = brandId;
-    
+
     // Атрибуты для выборки
     const attributes = {
       include: [
@@ -72,7 +81,7 @@ exports.getAllNews = async (req, res) => {
         'liked',
       ]);
     }
-    
+
     // Получение новостей с пагинацией
     const news = await News.findAndCountAll({
       where,
@@ -92,7 +101,7 @@ exports.getAllNews = async (req, res) => {
       offset: parseInt(offset),
       order: [['createdAt', 'DESC']],
     });
-    
+
     res.status(200).json({
       news: news.rows,
       totalCount: news.count,
@@ -110,7 +119,7 @@ exports.getNewsById = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user?.id; // Получаем ID пользователя из optionalAuthMiddleware
-    
+
     // Формируем атрибуты запроса
     const attributes = {
       include: [
@@ -125,7 +134,7 @@ exports.getNewsById = async (req, res) => {
         ],
       ],
     };
-    
+
     // Если пользователь авторизован, добавляем проверку лайка
     if (userId) {
       attributes.include.push([
@@ -139,7 +148,7 @@ exports.getNewsById = async (req, res) => {
         'liked',
       ]);
     }
-    
+
     const news = await News.findByPk(id, {
       attributes,
       include: [
@@ -154,14 +163,14 @@ exports.getNewsById = async (req, res) => {
         },
       ],
     });
-    
+
     if (!news) {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
-    
+
     // Преобразуем объект новости для ответа
     const newsData = news.toJSON();
-    
+
     // Проверяем и исправляем путь к изображению
     if (newsData.image && !newsData.image.startsWith('http')) {
       // Если путь к изображению не начинается с http, добавляем полный путь
@@ -169,9 +178,11 @@ exports.getNewsById = async (req, res) => {
         newsData.image = '/' + newsData.image;
       }
     }
-    
-    logger.info(`[getNewsById] News ${id} - userId: ${userId}, liked: ${newsData.liked}, likes: ${newsData.likes}`);
-    
+
+    logger.info(
+      `[getNewsById] News ${id} - userId: ${userId}, liked: ${newsData.liked}, likes: ${newsData.likes}`
+    );
+
     res.status(200).json(newsData);
   } catch (error) {
     logger.error('Ошибка при получении новости:', error);
@@ -185,7 +196,7 @@ exports.createNews = async (req, res) => {
     const userId = req.user.id;
     const { title, content, brandId } = req.body;
     const imagePath = null;
-    
+
     // Проверка прав на создание новостей от имени бренда
     if (brandId) {
       const isBrandMember = await sequelize.models.BrandMember.findOne({
@@ -195,12 +206,14 @@ exports.createNews = async (req, res) => {
           role: ['руководитель', 'креативный директор', 'менеджер', 'admin'],
         },
       });
-      
+
       if (!isBrandMember) {
-        return res.status(403).json({ message: 'У вас нет прав для создания новостей от имени этого бренда' });
+        return res
+          .status(403)
+          .json({ message: 'У вас нет прав для создания новостей от имени этого бренда' });
       }
     }
-    
+
     // Создание новости на модерации (image will be uploaded after)
     const newsItem = await NewsNoApprove.create({
       title,
@@ -216,7 +229,7 @@ exports.createNews = async (req, res) => {
       await uploadNewsImageToS3(req.file.buffer, req.file.originalname, newsItem.id);
       // Note: image URL is now stored in File table, accessed via news.imageFile association
     }
-    
+
     res.status(201).json({
       message: 'Новость отправлена на модерацию',
       news: newsItem,
@@ -233,13 +246,13 @@ exports.moderateNews = async (req, res) => {
     const { id } = req.params;
     const { approved, rejectionReason } = req.body;
     const userId = req.user.id;
-    
+
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для модерации новостей' });
     }
-    
+
     // Поиск новости на модерации
     const newsItem = await NewsNoApprove.findByPk(id, {
       include: [
@@ -251,11 +264,11 @@ exports.moderateNews = async (req, res) => {
         },
       ],
     });
-    
+
     if (!newsItem) {
       return res.status(404).json({ message: 'Новость на модерации не найдена' });
     }
-    
+
     // Обработка решения
     if (approved) {
       // Создание одобренной новости
@@ -268,16 +281,16 @@ exports.moderateNews = async (req, res) => {
         source: newsItem.source || null,
         sourceUrl: newsItem.sourceUrl || null,
       });
-      
+
       // Обновление статуса новости на модерации
       await newsItem.update({
         status: 'approved',
         moderatedBy: userId,
         moderatedAt: new Date(),
       });
-      
+
       // TODO: Уведомление создателя об одобрении (если есть)
-      
+
       res.status(200).json({
         message: 'Новость успешно одобрена и опубликована',
         news: approvedNews,
@@ -290,9 +303,9 @@ exports.moderateNews = async (req, res) => {
         moderatedBy: userId,
         moderatedAt: new Date(),
       });
-      
+
       // TODO: Уведомление создателя об отклонении (если есть)
-      
+
       res.status(200).json({
         message: 'Новость отклонена',
         news: newsItem,
@@ -309,13 +322,15 @@ exports.getNewsForModeration = async (req, res) => {
   try {
     const { limit = 20, offset = 0, status = 'pending' } = req.query;
     const userId = req.user.id;
-    
+
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для просмотра новостей на модерации' });
+      return res
+        .status(403)
+        .json({ message: 'У вас нет прав для просмотра новостей на модерации' });
     }
-    
+
     // Получение новостей на модерации
     const news = await NewsNoApprove.findAndCountAll({
       where: { status },
@@ -336,7 +351,7 @@ exports.getNewsForModeration = async (req, res) => {
       offset: parseInt(offset),
       order: [['createdAt', 'ASC']],
     });
-    
+
     res.status(200).json({
       news: news.rows,
       totalCount: news.count,
@@ -345,7 +360,12 @@ exports.getNewsForModeration = async (req, res) => {
     });
   } catch (error) {
     logger.error('Ошибка при получении новостей на модерации:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении новостей на модерации', error: error.message });
+    res
+      .status(500)
+      .json({
+        message: 'Ошибка сервера при получении новостей на модерации',
+        error: error.message,
+      });
   }
 };
 
@@ -355,27 +375,27 @@ exports.updateNews = async (req, res) => {
     const { id } = req.params;
     const { title, content, image } = req.body;
     const userId = req.user.id;
-    
+
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
-    
+
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (news.createdBy !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для обновления этой новости' });
     }
-    
+
     // Обновление новости
     const updateData = {};
     if (title) updateData.title = title;
     if (content) updateData.content = content;
     if (image) updateData.image = image;
-    
+
     await news.update(updateData);
-    
+
     res.status(200).json({
       message: 'Новость успешно обновлена',
       news,
@@ -391,22 +411,22 @@ exports.deleteNews = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    
+
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
-    
+
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (news.createdBy !== userId && user.role !== 'admin') {
       return res.status(403).json({ message: 'У вас нет прав для удаления этой новости' });
     }
-    
+
     // Удаление новости
     await news.destroy();
-    
+
     res.status(200).json({
       message: 'Новость успешно удалена',
     });
@@ -421,18 +441,23 @@ exports.incrementViews = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user ? req.user.id : null;
-    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
-    
+    const ipAddress =
+      req.ip ||
+      req.headers['x-forwarded-for'] ||
+      req.connection.remoteAddress ||
+      req.socket.remoteAddress ||
+      'unknown';
+
     // Получение новости
     const news = await News.findByPk(id);
-    
+
     if (!news) {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
 
     // Проверяем, просматривал ли этот пользователь/IP новость в течение последнего часа
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000); // 1 час назад
-    
+
     const existingView = await NewsView.findOne({
       where: {
         newsId: id,
@@ -443,7 +468,7 @@ exports.incrementViews = async (req, res) => {
         },
       },
     });
-    
+
     // Если не было просмотра за последний час, засчитываем новый
     if (!existingView) {
       // Создаем запись о просмотре
@@ -453,11 +478,11 @@ exports.incrementViews = async (req, res) => {
         ipAddress,
         viewedAt: new Date(),
       });
-      
+
       // Увеличиваем счетчик просмотров
       news.views += 1;
       await news.save();
-      
+
       res.status(200).json({
         message: 'Счетчик просмотров увеличен',
         views: news.views,
@@ -482,34 +507,34 @@ exports.toggleLikeNews = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    
+
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
-    
+
     // Проверка наличия лайка от пользователя
     const existingLike = await NewsLike.findOne({
       where: { newsId: id, userId },
     });
-    
+
     // Начинаем транзакцию для согласованного обновления данных
     const t = await sequelize.transaction();
-    
+
     try {
       if (existingLike) {
         // Если лайк уже стоит - убираем его
         await existingLike.destroy({ transaction: t });
-        
+
         if (news.likes > 0) {
           // Уменьшаем счетчик лайков в новости
           news.likes -= 1;
           await news.save({ transaction: t });
         }
-        
+
         await t.commit();
-        
+
         res.status(200).json({
           message: 'Лайк удален',
           likes: news.likes,
@@ -517,17 +542,20 @@ exports.toggleLikeNews = async (req, res) => {
         });
       } else {
         // Если лайка нет - добавляем
-        await NewsLike.create({
-          newsId: id,
-          userId,
-        }, { transaction: t });
-        
+        await NewsLike.create(
+          {
+            newsId: id,
+            userId,
+          },
+          { transaction: t }
+        );
+
         // Увеличиваем счетчик лайков в новости
         news.likes += 1;
         await news.save({ transaction: t });
-        
+
         await t.commit();
-        
+
         res.status(200).json({
           message: 'Лайк добавлен',
           likes: news.likes,
@@ -541,13 +569,13 @@ exports.toggleLikeNews = async (req, res) => {
     }
   } catch (error) {
     logger.error('Ошибка при обновлении лайков новости:', error);
-    
+
     // Обработка ошибки дубликата (race condition)
     if (error.name === 'SequelizeUniqueConstraintError' && error.parent?.code === '23505') {
       logger.info('[toggleLikeNews] Duplicate like detected (race condition), returning 429');
       return res.status(429).json({ message: 'Duplicate request' });
     }
-    
+
     res.status(500).json({ message: 'Ошибка сервера при обновлении лайков новости' });
   }
 };
@@ -557,18 +585,18 @@ exports.checkUserLike = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    
+
     // Проверка существования новости
     const news = await News.findByPk(id);
     if (!news) {
       return res.status(404).json({ message: 'Новость не найдена' });
     }
-    
+
     // Проверка наличия лайка от пользователя
     const existingLike = await NewsLike.findOne({
       where: { newsId: id, userId },
     });
-    
+
     res.status(200).json({
       liked: !!existingLike,
       likes: news.likes,
@@ -619,7 +647,7 @@ exports.getAllNewsNoApprove = async (req, res) => {
 exports.getNewsNoApproveById = async (req, res) => {
   try {
     const { id } = req.params;
-    
+
     const newsNoApprove = await NewsNoApprove.findByPk(id, {
       include: [
         {
@@ -696,15 +724,18 @@ exports.approveNews = async (req, res) => {
 
     try {
       // Создание опубликованной новости на основе неподтвержденной
-      const news = await News.create({
-        title: newsNoApprove.title,
-        content: newsNoApprove.content,
-        image: newsNoApprove.image,
-        category: category || newsNoApprove.category,
-        brandId: newsNoApprove.brandId,
-        createdBy: req.user.id, // модератор, который одобрил
-        publicationDate: new Date(),
-      }, { transaction: t });
+      const news = await News.create(
+        {
+          title: newsNoApprove.title,
+          content: newsNoApprove.content,
+          image: newsNoApprove.image,
+          category: category || newsNoApprove.category,
+          brandId: newsNoApprove.brandId,
+          createdBy: req.user.id, // модератор, который одобрил
+          publicationDate: new Date(),
+        },
+        { transaction: t }
+      );
 
       // Удаление неподтвержденной новости
       await newsNoApprove.destroy({ transaction: t });
@@ -766,25 +797,27 @@ exports.updateNewsNoApprove = async (req, res) => {
     const { id } = req.params;
     const { title, content, brandId } = req.body;
     const userId = req.user.id;
-    
+
     // Проверка прав доступа
     const user = await User.findByPk(userId);
     if (user.role !== 'admin') {
-      return res.status(403).json({ message: 'У вас нет прав для редактирования новостей на модерации' });
+      return res
+        .status(403)
+        .json({ message: 'У вас нет прав для редактирования новостей на модерации' });
     }
-    
+
     // Проверка существования новости на модерации
     const newsItem = await NewsNoApprove.findByPk(id);
     if (!newsItem) {
       return res.status(404).json({ message: 'Новость на модерации не найдена' });
     }
-    
+
     // Подготовка данных для обновления
     const updateData = {};
     if (title) updateData.title = title;
     if (content) updateData.content = content;
     if (brandId !== undefined) updateData.brandId = brandId || null;
-    
+
     // Обработка загруженного изображения (S3)
     if (req.file) {
       // Delete old image from File table
@@ -794,25 +827,33 @@ exports.updateNewsNoApprove = async (req, res) => {
         });
 
         // Remove old local file if exists (backward compatibility)
-        if (!newsItem.image.startsWith('http') && fs.existsSync(path.join(__dirname, '..', newsItem.image))) {
+        if (
+          !newsItem.image.startsWith('http') &&
+          fs.existsSync(path.join(__dirname, '..', newsItem.image))
+        ) {
           fs.unlinkSync(path.join(__dirname, '..', newsItem.image));
         }
       }
-      
+
       // Upload to S3
       await uploadNewsImageToS3(req.file.buffer, req.file.originalname, newsItem.id);
       // Note: image URL is now stored in File table, accessed via news.imageFile association
     }
-    
+
     // Обновление новости
     await newsItem.update(updateData);
-    
+
     res.status(200).json({
       message: 'Новость на модерации успешно обновлена',
       news: newsItem,
     });
   } catch (error) {
     logger.error('Ошибка при обновлении новости на модерации:', error);
-    res.status(500).json({ message: 'Ошибка сервера при обновлении новости на модерации', error: error.message });
+    res
+      .status(500)
+      .json({
+        message: 'Ошибка сервера при обновлении новости на модерации',
+        error: error.message,
+      });
   }
 };

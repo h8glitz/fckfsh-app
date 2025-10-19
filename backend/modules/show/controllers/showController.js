@@ -7,7 +7,7 @@ const getShows = async (req, res) => {
   try {
     const userId = req.user.id;
     const user = await User.findByPk(userId);
-    
+
     if (!user) {
       return res.status(404).json({ error: 'Пользователь не найден' });
     }
@@ -25,63 +25,67 @@ const getShows = async (req, res) => {
     });
 
     // Проверяем участие пользователя в каждом показе
-    const showsWithStatus = await Promise.all(shows.map(async (show) => {
-      const isUnlocked = user.level >= show.requiredLevel;
-      
-      // Проверяем активное участие
-      const activeParticipation = await ShowParticipation.findOne({
-        where: {
-          userId,
-          showId: show.id,
-          status: 'active',
-        },
-      });
+    const showsWithStatus = await Promise.all(
+      shows.map(async (show) => {
+        const isUnlocked = user.level >= show.requiredLevel;
 
-      // Проверяем последнее завершенное участие для кулдауна
-      const lastParticipation = await ShowParticipation.findOne({
-        where: {
-          userId,
-          showId: show.id,
-          status: { [Op.in]: ['completed', 'failed', 'abandoned'] },
-        },
-        order: [['updatedAt', 'DESC']],
-      });
+        // Проверяем активное участие
+        const activeParticipation = await ShowParticipation.findOne({
+          where: {
+            userId,
+            showId: show.id,
+            status: 'active',
+          },
+        });
 
-      let canParticipate = isUnlocked;
-      let cooldownRemaining = 0;
+        // Проверяем последнее завершенное участие для кулдауна
+        const lastParticipation = await ShowParticipation.findOne({
+          where: {
+            userId,
+            showId: show.id,
+            status: { [Op.in]: ['completed', 'failed', 'abandoned'] },
+          },
+          order: [['updatedAt', 'DESC']],
+        });
 
-      if (lastParticipation) {
-        const cooldownEnd = new Date(lastParticipation.updatedAt);
-        cooldownEnd.setHours(cooldownEnd.getHours() + show.cooldownHours);
-        const now = new Date();
-        
-        if (now < cooldownEnd) {
-          canParticipate = false;
-          cooldownRemaining = Math.ceil((cooldownEnd - now) / (1000 * 60)); // в минутах
+        let canParticipate = isUnlocked;
+        let cooldownRemaining = 0;
+
+        if (lastParticipation) {
+          const cooldownEnd = new Date(lastParticipation.updatedAt);
+          cooldownEnd.setHours(cooldownEnd.getHours() + show.cooldownHours);
+          const now = new Date();
+
+          if (now < cooldownEnd) {
+            canParticipate = false;
+            cooldownRemaining = Math.ceil((cooldownEnd - now) / (1000 * 60)); // в минутах
+          }
         }
-      }
 
-      return {
-        id: show.id,
-        name: show.name,
-        brand: show.brand,
-        description: show.description,
-        requiredLevel: show.requiredLevel,
-        rewardCoins: show.rewardCoins,
-        backgroundImage: show.backgroundImage,
-        brandIcon: show.brandIcon,
-        totalStages: show.totalStages,
-        isUnlocked,
-        canParticipate: canParticipate && !activeParticipation,
-        isActive: !!activeParticipation,
-        cooldownRemaining,
-        currentParticipation: activeParticipation ? {
-          id: activeParticipation.id,
-          currentStage: activeParticipation.currentStage,
-          status: activeParticipation.status,
-        } : null,
-      };
-    }));
+        return {
+          id: show.id,
+          name: show.name,
+          brand: show.brand,
+          description: show.description,
+          requiredLevel: show.requiredLevel,
+          rewardCoins: show.rewardCoins,
+          backgroundImage: show.backgroundImage,
+          brandIcon: show.brandIcon,
+          totalStages: show.totalStages,
+          isUnlocked,
+          canParticipate: canParticipate && !activeParticipation,
+          isActive: !!activeParticipation,
+          cooldownRemaining,
+          currentParticipation: activeParticipation
+            ? {
+                id: activeParticipation.id,
+                currentStage: activeParticipation.currentStage,
+                status: activeParticipation.status,
+              }
+            : null,
+        };
+      })
+    );
 
     res.json(showsWithStatus);
   } catch (error) {
@@ -135,10 +139,10 @@ const startShow = async (req, res) => {
       const cooldownEnd = new Date(lastParticipation.updatedAt);
       cooldownEnd.setHours(cooldownEnd.getHours() + show.cooldownHours);
       const now = new Date();
-      
+
       if (now < cooldownEnd) {
         const cooldownRemaining = Math.ceil((cooldownEnd - now) / (1000 * 60));
-        return res.status(400).json({ 
+        return res.status(400).json({
           error: 'Кулдаун еще не закончился',
           cooldownRemaining,
         });
@@ -157,7 +161,9 @@ const startShow = async (req, res) => {
     });
 
     if (todayParticipations >= show.maxAttemptsPerStage) {
-      return res.status(400).json({ error: 'Превышено максимальное количество попыток на сегодня' });
+      return res
+        .status(400)
+        .json({ error: 'Превышено максимальное количество попыток на сегодня' });
     }
 
     // Создаем новое участие
@@ -216,14 +222,14 @@ const getParticipation = async (req, res) => {
     if (participation.status === 'active' && participation.stageStartTime) {
       const stageEndTime = new Date(participation.stageStartTime);
       stageEndTime.setMinutes(stageEndTime.getMinutes() + participation.Show.stageTimeMinutes);
-      
+
       if (new Date() > stageEndTime) {
         // Время этапа истекло - завершаем участие
         await participation.update({
           status: 'failed',
           lastActivityTime: new Date(),
         });
-        
+
         return res.json({
           ...participation.toJSON(),
           timeExpired: true,
@@ -233,7 +239,7 @@ const getParticipation = async (req, res) => {
 
     // Определяем, нужна ли капча для текущего этапа
     const currentStageInfo = participation.Show.ShowStages.find(
-      stage => stage.stageNumber === participation.currentStage,
+      (stage) => stage.stageNumber === participation.currentStage
     );
 
     const needsCaptcha = Math.random() < 0.3; // 30% шанс капчи
@@ -276,13 +282,13 @@ const completeStage = async (req, res) => {
     if (participation.stageStartTime) {
       const stageEndTime = new Date(participation.stageStartTime);
       stageEndTime.setMinutes(stageEndTime.getMinutes() + show.stageTimeMinutes);
-      
+
       if (now > stageEndTime) {
         await participation.update({
           status: 'failed',
           lastActivityTime: now,
         });
-        
+
         return res.status(400).json({ error: 'Время этапа истекло' });
       }
     }

@@ -12,7 +12,8 @@ const BOARD_HEIGHT = 100;
 const GEM_DROP_SPEED = 0.52;
 const PHYSICS_TICK_MS = 1000 / 60;
 
-const generateRandomGemType = () => INITIAL_GEM_TYPES[Math.floor(Math.random() * INITIAL_GEM_TYPES.length)];
+const generateRandomGemType = () =>
+  INITIAL_GEM_TYPES[Math.floor(Math.random() * INITIAL_GEM_TYPES.length)];
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
@@ -33,7 +34,7 @@ export const GemFeverGame: React.FC = () => {
   const boardRef = useRef<HTMLDivElement | null>(null);
 
   const seedNextGems = useCallback(() => {
-    setNextGems(prev => {
+    setNextGems((prev) => {
       const queue = [...prev];
       while (queue.length < 10) {
         queue.push(generateRandomGemType());
@@ -43,7 +44,7 @@ export const GemFeverGame: React.FC = () => {
   }, []);
 
   const addNewCurrentGem = useCallback(() => {
-    setNextGems(prev => {
+    setNextGems((prev) => {
       const queue = [...prev];
       const nextType = queue.length ? queue.shift()! : generateRandomGemType();
       while (queue.length < 5) {
@@ -54,71 +55,76 @@ export const GemFeverGame: React.FC = () => {
     });
   }, []);
 
-  const mergeGems = useCallback((gemsToCheck: Gem[]): Gem[] => {
-    const process = (list: Gem[]): Gem[] => {
-      let updated = [...list];
-      let merged = false;
-      const collided = new Set<number | string>();
+  const mergeGems = useCallback(
+    (gemsToCheck: Gem[]): Gem[] => {
+      const process = (list: Gem[]): Gem[] => {
+        let updated = [...list];
+        let merged = false;
+        const collided = new Set<number | string>();
 
-      for (let i = 0; i < updated.length; i += 1) {
-        for (let j = i + 1; j < updated.length; j += 1) {
-          const gemA = updated[i];
-          const gemB = updated[j];
+        for (let i = 0; i < updated.length; i += 1) {
+          for (let j = i + 1; j < updated.length; j += 1) {
+            const gemA = updated[i];
+            const gemB = updated[j];
 
-          if (collided.has(gemA.id) || collided.has(gemB.id) || gemA.type !== gemB.type) {
-            continue;
-          }
+            if (collided.has(gemA.id) || collided.has(gemB.id) || gemA.type !== gemB.type) {
+              continue;
+            }
 
-          const configA = GEMS[gemA.type];
-          const configB = GEMS[gemB.type];
-          if (!configA || !configB) {
-            continue;
-          }
+            const configA = GEMS[gemA.type];
+            const configB = GEMS[gemB.type];
+            if (!configA || !configB) {
+              continue;
+            }
 
-          const distance = calculateDistance(gemA.x, gemA.y, gemB.x, gemB.y);
-          const mergeDistance = Math.min(configA.size, configB.size) * 0.6;
+            const distance = calculateDistance(gemA.x, gemA.y, gemB.x, gemB.y);
+            const mergeDistance = Math.min(configA.size, configB.size) * 0.6;
 
-          if (distance < mergeDistance) {
-            merged = true;
-            collided.add(gemA.id);
-            collided.add(gemB.id);
-            triggerHapticFeedback('medium');
-            setScore(prev => prev + configA.score);
+            if (distance < mergeDistance) {
+              merged = true;
+              collided.add(gemA.id);
+              collided.add(gemB.id);
+              triggerHapticFeedback('medium');
+              setScore((prev) => prev + configA.score);
 
-            const nextType = configA.nextType;
-            if (nextType) {
-              const newGem: Gem = {
-                id: `${Date.now()}-${Math.random()}`,
-                type: nextType,
-                x: (gemA.x + gemB.x) / 2,
-                y: (gemA.y + gemB.y) / 2,
-              };
-              updated.push(newGem);
+              const nextType = configA.nextType;
+              if (nextType) {
+                const newGem: Gem = {
+                  id: `${Date.now()}-${Math.random()}`,
+                  type: nextType,
+                  x: (gemA.x + gemB.x) / 2,
+                  y: (gemA.y + gemB.y) / 2,
+                };
+                updated.push(newGem);
 
-              setDiscoveredGemTypes(prev => (prev.includes(nextType) ? prev : [...prev, nextType]));
-              const nextConfig = GEMS[nextType];
-              if (nextConfig && !nextConfig.nextType) {
-                setIsGameWon(true);
+                setDiscoveredGemTypes((prev) =>
+                  prev.includes(nextType) ? prev : [...prev, nextType]
+                );
+                const nextConfig = GEMS[nextType];
+                if (nextConfig && !nextConfig.nextType) {
+                  setIsGameWon(true);
+                }
               }
             }
           }
         }
+
+        if (!merged) {
+          return updated;
+        }
+
+        const filtered = updated.filter((gem) => !collided.has(gem.id));
+        return process(filtered);
+      };
+
+      if (isGameOver || isGameWon) {
+        return gemsToCheck;
       }
 
-      if (!merged) {
-        return updated;
-      }
-
-      const filtered = updated.filter(gem => !collided.has(gem.id));
-      return process(filtered);
-    };
-
-    if (isGameOver || isGameWon) {
-      return gemsToCheck;
-    }
-
-    return process(gemsToCheck);
-  }, [isGameOver, isGameWon]);
+      return process(gemsToCheck);
+    },
+    [isGameOver, isGameWon]
+  );
 
   useEffect(() => {
     seedNextGems();
@@ -141,7 +147,7 @@ export const GemFeverGame: React.FC = () => {
       const halfSize = gemConfig.size / 2;
       const relativeX = ((clientX - rect.left) / rect.width) * BOARD_WIDTH;
       const clampedX = clamp(relativeX, halfSize, BOARD_WIDTH - halfSize);
-      setCurrentGem(prev => (prev ? { ...prev, x: clampedX } : prev));
+      setCurrentGem((prev) => (prev ? { ...prev, x: clampedX } : prev));
     },
     [currentGem, isGameOver]
   );
@@ -156,7 +162,7 @@ export const GemFeverGame: React.FC = () => {
       id: Date.now(),
     };
 
-    setGems(prev => mergeGems([...prev, gemToPlace]));
+    setGems((prev) => mergeGems([...prev, gemToPlace]));
     setCurrentGem(null);
 
     setTimeout(() => {
@@ -170,15 +176,15 @@ export const GemFeverGame: React.FC = () => {
         return;
       }
 
-      setGems(prev => {
+      setGems((prev) => {
         if (!prev.length) {
           return prev;
         }
 
         let moved = false;
-        const updated = prev.map(gem => ({ ...gem }));
+        const updated = prev.map((gem) => ({ ...gem }));
 
-        updated.forEach(gem => {
+        updated.forEach((gem) => {
           const config = GEMS[gem.type];
           if (!config) {
             return;
@@ -267,7 +273,7 @@ export const GemFeverGame: React.FC = () => {
   useEffect(() => {
     const awardReward = async () => {
       if ((isGameOver || isGameWon) && !rewardClaimed) {
-        const gemsForReward = discoveredGemTypes.filter(id => id >= 1 && id <= 10);
+        const gemsForReward = discoveredGemTypes.filter((id) => id >= 1 && id <= 10);
         let calculatedReward = gemsForReward.length * 2;
         if (discoveredGemTypes.includes(10)) {
           calculatedReward += 5;
@@ -323,9 +329,24 @@ export const GemFeverGame: React.FC = () => {
 
       <div className="relative flex h-screen w-full max-w-md flex-col bg-[#e8e8e8]">
         <div className="z-10 flex items-center justify-between px-4 pb-4 pt-[120px]">
-          <button onClick={() => navigate(-1)} className="flex h-10 w-10 items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 12H4M4 12L10 18M4 12L10 6" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <button
+            onClick={() => navigate(-1)}
+            className="flex h-10 w-10 items-center justify-center"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 12H4M4 12L10 18M4 12L10 6"
+                stroke="black"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
 
@@ -355,7 +376,7 @@ export const GemFeverGame: React.FC = () => {
                 <div className="absolute left-0 top-0 h-full w-2 bg-[#c0c0c0]" />
                 <div className="absolute right-0 top-0 h-full w-2 bg-[#c0c0c0]" />
 
-                {gems.map(gem => {
+                {gems.map((gem) => {
                   const config = GEMS[gem.type];
                   if (!config) {
                     return null;
@@ -374,7 +395,11 @@ export const GemFeverGame: React.FC = () => {
                         filter: 'drop-shadow(0 4px 3px rgba(0, 0, 0, 0.2))',
                       }}
                     >
-                      <img src={config.src} alt={config.name} className="h-full w-full object-contain" />
+                      <img
+                        src={config.src}
+                        alt={config.name}
+                        className="h-full w-full object-contain"
+                      />
                     </div>
                   );
                 })}
@@ -392,7 +417,11 @@ export const GemFeverGame: React.FC = () => {
                       filter: 'drop-shadow(0 4px 3px rgba(0, 0, 0, 0.2))',
                     }}
                   >
-                    <img src={GEMS[currentGem.type].src} alt={GEMS[currentGem.type].name} className="h-full w-full object-contain" />
+                    <img
+                      src={GEMS[currentGem.type].src}
+                      alt={GEMS[currentGem.type].name}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                 )}
               </div>
@@ -402,15 +431,32 @@ export const GemFeverGame: React.FC = () => {
 
           <div className="mt-4 flex w-full justify-center">
             <div className="flex items-center space-x-2 rounded-full bg-white py-2 px-3 shadow-md">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(gemId => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((gemId) =>
                 discoveredGemTypes.includes(gemId) ? (
-                  <img key={gemId} src={GEMS[gemId].src} alt={GEMS[gemId].name} className="h-7 w-7 flex-shrink-0" />
+                  <img
+                    key={gemId}
+                    src={GEMS[gemId].src}
+                    alt={GEMS[gemId].name}
+                    className="h-7 w-7 flex-shrink-0"
+                  />
                 ) : null
-              ))}
+              )}
 
               <div className="ml-2 rounded-full bg-white p-1">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M9 6L15 12L9 18" stroke="#333333" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M9 6L15 12L9 18"
+                    stroke="#333333"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
             </div>

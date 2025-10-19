@@ -11,21 +11,21 @@ interface AvatarItemCardProps {
   className?: string;
 }
 
-export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({ 
+export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
   item,
   isSelected = false,
   isEquipped = false,
   onSelect,
   onPurchase,
   showPrice = true,
-  className = ''
+  className = '',
 }) => {
   const getRarityStyles = () => {
     const rarityStyles = {
       common: 'border-gray-300',
       rare: 'border-blue-400',
       epic: 'border-purple-400',
-      legendary: 'border-orange-400 animate-pulse'
+      legendary: 'border-orange-400 animate-pulse',
     };
     return rarityStyles[item.rarity || 'common'];
   };
@@ -36,12 +36,14 @@ export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
     const rarityConfig = {
       rare: { label: 'Редкий', bg: 'bg-blue-100', text: 'text-blue-800' },
       epic: { label: 'Эпический', bg: 'bg-purple-100', text: 'text-purple-800' },
-      legendary: { label: 'Легендарный', bg: 'bg-orange-100', text: 'text-orange-800' }
+      legendary: { label: 'Легендарный', bg: 'bg-orange-100', text: 'text-orange-800' },
     };
 
     const config = rarityConfig[item.rarity];
     return (
-      <span className={`absolute top-1 right-1 px-1.5 py-0.5 text-xs font-medium rounded ${config.bg} ${config.text}`}>
+      <span
+        className={`absolute top-1 right-1 px-1.5 py-0.5 text-xs font-medium rounded ${config.bg} ${config.text}`}
+      >
         {config.label}
       </span>
     );
@@ -56,7 +58,7 @@ export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
   };
 
   return (
-    <div 
+    <div
       className={`
         relative bg-white rounded-lg border-2 transition-all cursor-pointer
         ${isSelected ? 'border-blue-500 shadow-lg' : getRarityStyles()}
@@ -80,7 +82,11 @@ export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded">
             <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+                clipRule="evenodd"
+              />
             </svg>
           </div>
         )}
@@ -89,7 +95,7 @@ export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
       {/* Информация о предмете */}
       <div className="px-2 pb-2">
         <h4 className="text-sm font-medium text-gray-900 truncate">{item.name}</h4>
-        
+
         {/* Цена или статус */}
         <div className="mt-1 flex items-center justify-between">
           {item.isOwned ? (
@@ -116,7 +122,11 @@ export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
       {isEquipped && (
         <div className="absolute top-1 left-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
           <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            <path
+              fillRule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clipRule="evenodd"
+            />
           </svg>
         </div>
       )}
@@ -132,7 +142,11 @@ export const AvatarItemCard: React.FC<AvatarItemCardProps> = ({
       {!item.isOwned && !item.isPurchasable && (
         <div className="absolute inset-0 bg-black bg-opacity-20 rounded-lg flex items-center justify-center">
           <svg className="w-8 h-8 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+            <path
+              fillRule="evenodd"
+              d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+              clipRule="evenodd"
+            />
           </svg>
         </div>
       )}

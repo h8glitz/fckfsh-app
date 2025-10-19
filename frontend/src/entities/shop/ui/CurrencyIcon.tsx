@@ -25,10 +25,6 @@ export const CurrencyIcon: React.FC<CurrencyIconProps> = ({
   className = '',
 }) => {
   const config = currencyConfig[currency];
-  
-  return (
-    <span className={`${sizeMap[size]} ${config.color} ${className}`}>
-      {config.icon}
-    </span>
-  );
+
+  return <span className={`${sizeMap[size]} ${config.color} ${className}`}>{config.icon}</span>;
 };

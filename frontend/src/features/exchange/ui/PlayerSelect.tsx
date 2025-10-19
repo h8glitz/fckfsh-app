@@ -15,10 +15,7 @@ interface Player {
   status: string;
 }
 
-export const PlayerSelect: React.FC<PlayerSelectProps> = ({
-  searchText,
-  onPlayerSelect,
-}) => {
+export const PlayerSelect: React.FC<PlayerSelectProps> = ({ searchText, onPlayerSelect }) => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -133,9 +130,7 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({
 
       <div className="w-full h-[calc(100vh-250px)] overflow-y-auto px-4">
         {searchText.length === 0 && (
-          <h3 className="text-center text-[24px] font-bold text-black mb-4">
-            Друзья
-          </h3>
+          <h3 className="text-center text-[24px] font-bold text-black mb-4">Друзья</h3>
         )}
         {players.length > 0 ? (
           players.map((player, index) => {
@@ -163,9 +158,7 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({
           })
         ) : (
           <p className="text-center text-gray-500">
-            {searchText.length > 0
-              ? 'Игроки не найдены'
-              : 'У вас пока нет друзей'}
+            {searchText.length > 0 ? 'Игроки не найдены' : 'У вас пока нет друзей'}
           </p>
         )}
         {loadingMore && (
@@ -177,4 +170,3 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({
     </div>
   );
 };
-

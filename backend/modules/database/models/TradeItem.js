@@ -25,4 +25,4 @@ const TradeItem = sequelize.define('TradeItem', {
   },
 });
 
-module.exports = TradeItem; 
+module.exports = TradeItem;

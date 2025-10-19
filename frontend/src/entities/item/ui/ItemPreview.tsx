@@ -8,10 +8,10 @@ interface ItemPreviewProps {
   className?: string;
 }
 
-export const ItemPreview: React.FC<ItemPreviewProps> = ({ 
-  item, 
+export const ItemPreview: React.FC<ItemPreviewProps> = ({
+  item,
   showDetails = false,
-  className = '' 
+  className = '',
 }) => {
   const imageUrl = itemModel.getImageUrl(item);
   const rarityColor = itemModel.getRarityColor(item.rarity);
@@ -25,22 +25,15 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
       {/* Галерея изображений */}
       <div className="relative">
         <div className="aspect-square bg-gray-100">
-          <img 
-            src={imageUrl} 
-            alt={item.name}
-            className="w-full h-full object-cover"
-          />
+          <img src={imageUrl} alt={item.name} className="w-full h-full object-cover" />
         </div>
-        
+
         {/* Миниатюры дополнительных изображений */}
         {item.images.length > 1 && (
           <div className="absolute bottom-4 left-4 right-4 flex gap-2">
             {item.images.slice(1, 4).map((img, index) => (
-              <div 
-                key={index}
-                className="w-16 h-16 bg-white rounded-lg shadow-md overflow-hidden"
-              >
-                <img 
+              <div key={index} className="w-16 h-16 bg-white rounded-lg shadow-md overflow-hidden">
+                <img
                   src={img.startsWith('http') ? img : `/uploads/items/images/${img}`}
                   alt={`${item.name} ${index + 2}`}
                   className="w-full h-full object-cover"
@@ -56,7 +49,7 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
         )}
 
         {/* Полоса редкости */}
-        <div 
+        <div
           className="absolute top-0 left-0 right-0 h-2"
           style={{ backgroundColor: rarityColor }}
         />
@@ -69,13 +62,15 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
             <h2 className="text-2xl font-bold text-gray-800 mb-1">
               {itemModel.getDisplayName(item)}
             </h2>
-            <p className="text-gray-600">{typeName} • {categoryName}</p>
+            <p className="text-gray-600">
+              {typeName} • {categoryName}
+            </p>
           </div>
-          <div 
+          <div
             className="px-3 py-1 rounded-full text-sm font-medium"
-            style={{ 
+            style={{
               backgroundColor: `${rarityColor}20`,
-              color: rarityColor 
+              color: rarityColor,
             }}
           >
             {rarityName}
@@ -129,8 +124,11 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
                 <>
                   <dt className="text-sm text-gray-500">Пол</dt>
                   <dd className="text-sm font-medium text-gray-800">
-                    {item.attributes.gender === 'male' ? 'Мужской' : 
-                     item.attributes.gender === 'female' ? 'Женский' : 'Унисекс'}
+                    {item.attributes.gender === 'male'
+                      ? 'Мужской'
+                      : item.attributes.gender === 'female'
+                        ? 'Женский'
+                        : 'Унисекс'}
                   </dd>
                 </>
               )}
@@ -142,7 +140,7 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
                 <h4 className="text-sm text-gray-500 mb-2">Теги</h4>
                 <div className="flex flex-wrap gap-2">
                   {item.attributes.tags.map((tag, index) => (
-                    <span 
+                    <span
                       key={index}
                       className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
                     >
@@ -160,8 +158,18 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
           <div className="border-t pt-6 mt-6">
             <button className="w-full py-3 bg-blue-500 text-white font-medium rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                />
               </svg>
               Посмотреть в 3D
             </button>

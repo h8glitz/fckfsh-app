@@ -56,6 +56,10 @@ jobs:
         run: npm run lint
         continue-on-error: true
       
+      - name: Check code formatting (Prettier)
+        working-directory: backend
+        run: npm run prettier:check
+      
       - name: Run backend tests
         working-directory: backend
         run: npm test
@@ -111,6 +115,10 @@ jobs:
         working-directory: frontend
         run: npm run lint
         continue-on-error: true
+      
+      - name: Check code formatting (Prettier)
+        working-directory: frontend
+        run: npm run prettier:check
       
       - name: Run frontend tests
         working-directory: frontend

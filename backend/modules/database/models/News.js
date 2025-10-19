@@ -64,7 +64,7 @@ News.associate = (models) => {
 
 // Helper method to get image URL (S3 or legacy)
 // @deprecated Use getImageS3Key() and generate pre-signed URL separately
-News.prototype.getImageUrl = function() {
+News.prototype.getImageUrl = function () {
   // Prefer S3 image if available
   if (this.imageFile && this.imageFile.s3Url) {
     return this.imageFile.s3Url;
@@ -74,7 +74,7 @@ News.prototype.getImageUrl = function() {
 };
 
 // Get image S3 key for pre-signed URL generation
-News.prototype.getImageS3Key = function() {
+News.prototype.getImageS3Key = function () {
   if (this.imageFile && this.imageFile.s3Key) {
     return this.imageFile.s3Key;
   }
@@ -82,16 +82,16 @@ News.prototype.getImageS3Key = function() {
 };
 
 // Get pre-signed image URL (async)
-News.prototype.getImagePresignedUrl = async function(expiresIn = 3600) {
+News.prototype.getImagePresignedUrl = async function (expiresIn = 3600) {
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getImageS3Key();
-  
+
   if (s3Key) {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   }
-  
+
   // Fallback to legacy image
   return this.image;
 };
 
-module.exports = News; 
+module.exports = News;

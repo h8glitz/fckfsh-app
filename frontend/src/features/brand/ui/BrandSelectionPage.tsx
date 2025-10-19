@@ -1,6 +1,6 @@
 /**
  * BrandSelectionPage Component
- * 
+ *
  * Page to browse and select brands
  */
 
@@ -184,4 +184,3 @@ export const BrandSelectionPage: React.FC = () => {
     </div>
   );
 };
-

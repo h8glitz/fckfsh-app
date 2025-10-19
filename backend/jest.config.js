@@ -63,4 +63,3 @@ module.exports = {
   // Detect open handles (useful for debugging)
   detectOpenHandles: false,
 };
-

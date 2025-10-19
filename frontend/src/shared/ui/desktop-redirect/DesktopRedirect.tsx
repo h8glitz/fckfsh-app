@@ -10,7 +10,9 @@ export const DesktopRedirect: React.FC<DesktopRedirectProps> = () => {
         <img src="/icons/symbolRedirect.svg" alt="Warning" className="w-8 h-8 mr-3" />
         <div>
           <p className="text-lg font-gill-bold">Не удалось запустить игру.</p>
-          <p className="text-sm text-gray-400 font-gill-semibold">К сожалению, не поддерживается на вашем устройстве.</p>
+          <p className="text-sm text-gray-400 font-gill-semibold">
+            К сожалению, не поддерживается на вашем устройстве.
+          </p>
         </div>
       </div>
 

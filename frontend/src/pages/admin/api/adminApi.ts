@@ -1,7 +1,7 @@
 /**
  * Admin API Client
  * FSD Layer: pages/admin/api
- * 
+ *
  * This module wraps the existing adminService with TypeScript types
  * and provides a clean FSD-compliant API interface.
  */
@@ -59,23 +59,29 @@ export const newsApi = {
   },
 
   // Update pending news
-  updatePendingNews: async (id: number, newsData: {
-    title?: string;
-    content?: string;
-    brandId?: string;
-    image?: File;
-  }): Promise<NewsNoApprove> => {
+  updatePendingNews: async (
+    id: number,
+    newsData: {
+      title?: string;
+      content?: string;
+      brandId?: string;
+      image?: File;
+    }
+  ): Promise<NewsNoApprove> => {
     const result = await adminService.updateNewsNoApprove(id, newsData);
     return result as unknown as NewsNoApprove;
   },
 
   // Update approved news
-  updateNews: async (id: number, newsData: {
-    title?: string;
-    content?: string;
-    brandId?: string;
-    image?: File;
-  }): Promise<AdminNews> => {
+  updateNews: async (
+    id: number,
+    newsData: {
+      title?: string;
+      content?: string;
+      brandId?: string;
+      image?: File;
+    }
+  ): Promise<AdminNews> => {
     const result = await adminService.updateNews(id, newsData);
     return result as unknown as AdminNews;
   },
@@ -91,13 +97,20 @@ export const newsApi = {
  */
 export const usersApi = {
   // Get all users with pagination and search
-  getAllUsers: async (page: number = 1, limit: number = 20, search: string = ''): Promise<UsersResponse> => {
+  getAllUsers: async (
+    page: number = 1,
+    limit: number = 20,
+    search: string = ''
+  ): Promise<UsersResponse> => {
     const result = await adminService.getAllUsers(page, limit, search);
     return result as unknown as UsersResponse;
   },
 
   // Ban user
-  banUser: async (userId: number, payload: BanUserPayload): Promise<{ message: string; user: AdminUser }> => {
+  banUser: async (
+    userId: number,
+    payload: BanUserPayload
+  ): Promise<{ message: string; user: AdminUser }> => {
     const result = await adminService.banUser(userId, payload.reason, payload.duration as any);
     return result as unknown as { message: string; user: AdminUser };
   },
@@ -115,7 +128,10 @@ export const usersApi = {
   },
 
   // Change user role
-  changeUserRole: async (userId: number, role: 'user' | 'editor' | 'moderator' | 'admin'): Promise<{ message: string; user: AdminUser }> => {
+  changeUserRole: async (
+    userId: number,
+    role: 'user' | 'editor' | 'moderator' | 'admin'
+  ): Promise<{ message: string; user: AdminUser }> => {
     const result = await adminService.changeUserRole(userId, role);
     return result as unknown as { message: string; user: AdminUser };
   },
@@ -126,7 +142,11 @@ export const usersApi = {
  */
 export const itemsApi = {
   // Get all items with pagination and search
-  getAllItems: async (page: number = 1, limit: number = 20, search: string = ''): Promise<ItemsResponse> => {
+  getAllItems: async (
+    page: number = 1,
+    limit: number = 20,
+    search: string = ''
+  ): Promise<ItemsResponse> => {
     const result = await adminService.getAllItems(page, limit, search);
     return result as unknown as ItemsResponse;
   },
@@ -144,7 +164,11 @@ export const itemsApi = {
   },
 
   // Give item to user
-  giveItemToUser: async (itemId: number, username: string, quantity: number): Promise<{ message: string }> => {
+  giveItemToUser: async (
+    itemId: number,
+    username: string,
+    quantity: number
+  ): Promise<{ message: string }> => {
     const result = await adminService.giveItemToUser(itemId, username, quantity);
     return result as unknown as { message: string };
   },
@@ -160,4 +184,3 @@ export const adminApi = {
 };
 
 export default adminApi;
-

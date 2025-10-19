@@ -9,7 +9,7 @@ const logger = require('../../../config/winston').createModuleLogger({ module: '
  */
 async function formatItemWithUrls(item) {
   const itemData = item.toJSON ? item.toJSON() : item;
-  
+
   // Generate pre-signed URLs for model and image
   try {
     if (item.getModelPresignedUrl) {
@@ -23,7 +23,7 @@ async function formatItemWithUrls(item) {
   } catch (error) {
     logger.error('Error generating pre-signed URLs for item:', item.id, error.message);
   }
-  
+
   return itemData;
 }
 
@@ -31,24 +31,24 @@ const updateShop = async () => {
   try {
     // Очищаем текущий ассортимент
     await Shop.destroy({ where: {} });
-    
+
     // Получаем предметы для продажи за coins
     const coinsItems = await Item.findAll({
       where: { shopPriceType: 'coins' },
     });
-    
+
     // Получаем предметы для продажи за donate_coins
     const donateCoinsItems = await Item.findAll({
       where: { shopPriceType: 'donate_coins' },
     });
-    
+
     const shopItems = [];
-    
+
     // Выбираем до 4 случайных предметов для продажи за coins
     if (coinsItems.length > 0) {
       const shuffledCoinsItems = coinsItems.sort(() => 0.5 - Math.random());
       const selectedCoinsItems = shuffledCoinsItems.slice(0, Math.min(4, coinsItems.length));
-      
+
       for (const item of selectedCoinsItems) {
         shopItems.push({
           itemId: item.id,
@@ -57,12 +57,12 @@ const updateShop = async () => {
         });
       }
     }
-    
+
     // Выбираем до 1 случайного предмета для продажи за donate_coins
     if (donateCoinsItems.length > 0) {
       const shuffledDonateItems = donateCoinsItems.sort(() => 0.5 - Math.random());
       const selectedDonateItems = shuffledDonateItems.slice(0, 1);
-      
+
       for (const item of selectedDonateItems) {
         shopItems.push({
           itemId: item.id,
@@ -71,12 +71,12 @@ const updateShop = async () => {
         });
       }
     }
-    
+
     // Создаем записи в магазине
     if (shopItems.length > 0) {
       await Shop.bulkCreate(shopItems);
     }
-    
+
     logger.info(`Магазин обновлен! Добавлено ${shopItems.length} предметов`);
   } catch (error) {
     logger.error('Ошибка при обновлении магазина:', error);
@@ -86,46 +86,49 @@ const updateShop = async () => {
 const getShopItems = async (req, res) => {
   try {
     const items = await Shop.findAll({
-      include: [{ 
-        model: Item, 
-        as: 'item',
-        include: [
-          { model: File, as: 'modelFile', required: false },
-          { model: File, as: 'imageFile', required: false },
-        ],
-      }],
+      include: [
+        {
+          model: Item,
+          as: 'item',
+          include: [
+            { model: File, as: 'modelFile', required: false },
+            { model: File, as: 'imageFile', required: false },
+          ],
+        },
+      ],
     });
-        
+
     // Преобразуем данные для удобства использования во frontend
-    const formattedItems = await Promise.all(items.map(async (shopItem) => {
-      let itemData = null;
-            
-      if (shopItem.item) {
-        // Get pre-signed URLs for item
-        itemData = await formatItemWithUrls(shopItem.item);
-      }
-            
-      return {
-        id: shopItem.id,
-        itemId: shopItem.itemId,
-        priceType: shopItem.priceType,
-        price: shopItem.price,
-        isActive: shopItem.isActive,
-        addedAt: shopItem.addedAt,
-        lastUpdated: shopItem.lastUpdated,
-        sortOrder: shopItem.sortOrder,
-        // Вложенный объект item с pre-signed URLs
-        item: itemData,
-      };
-    }));
-        
+    const formattedItems = await Promise.all(
+      items.map(async (shopItem) => {
+        let itemData = null;
+
+        if (shopItem.item) {
+          // Get pre-signed URLs for item
+          itemData = await formatItemWithUrls(shopItem.item);
+        }
+
+        return {
+          id: shopItem.id,
+          itemId: shopItem.itemId,
+          priceType: shopItem.priceType,
+          price: shopItem.price,
+          isActive: shopItem.isActive,
+          addedAt: shopItem.addedAt,
+          lastUpdated: shopItem.lastUpdated,
+          sortOrder: shopItem.sortOrder,
+          // Вложенный объект item с pre-signed URLs
+          item: itemData,
+        };
+      })
+    );
+
     res.json(formattedItems);
   } catch (error) {
     logger.error('Ошибка при получении товаров магазина:', error);
     res.status(500).json({ message: 'Внутренняя ошибка сервера' });
   }
 };
-
 
 const getShopStatus = async (req, res) => {
   try {
@@ -160,41 +163,86 @@ const createStarsInvoice = async (req, res) => {
   try {
     const { packageType } = req.body;
     const userId = req.user.id;
-        
+
     if (!packageType) {
       return res.status(400).json({ message: 'Не указан тип пакета' });
     }
-        
+
     // Определяем пакеты сапфиров
     const packages = {
-      s1: { stars: 49, sapphires: 20, title: 'Стартовый пакет', description: '20 сапфиров за 49 звезд' },
-      s2: { stars: 99, sapphires: 50, title: 'Малый пакет', description: '50 сапфиров за 99 звезд' },
-      s3: { stars: 159, sapphires: 100, title: 'Базовый пакет', description: '100 сапфиров за 159 звезд' },
-      s4: { stars: 229, sapphires: 150, title: 'Средний пакет', description: '150 сапфиров за 229 звезд' },
-      s5: { stars: 299, sapphires: 200, title: 'Продвинутый пакет', description: '200 сапфиров за 299 звезд' },
-      s6: { stars: 499, sapphires: 500, title: 'Большой пакет', description: '500 сапфиров за 499 звезд' },
-      s7: { stars: 699, sapphires: 700, title: 'Премиум пакет', description: '700 сапфиров за 699 звезд' },
-      s8: { stars: 899, sapphires: 1000, title: 'Мега пакет', description: '1000 сапфиров за 899 звезд' },
-      s9: { stars: 1999, sapphires: 3000, title: 'Ультра пакет', description: '3000 сапфиров за 1999 звезд' },
+      s1: {
+        stars: 49,
+        sapphires: 20,
+        title: 'Стартовый пакет',
+        description: '20 сапфиров за 49 звезд',
+      },
+      s2: {
+        stars: 99,
+        sapphires: 50,
+        title: 'Малый пакет',
+        description: '50 сапфиров за 99 звезд',
+      },
+      s3: {
+        stars: 159,
+        sapphires: 100,
+        title: 'Базовый пакет',
+        description: '100 сапфиров за 159 звезд',
+      },
+      s4: {
+        stars: 229,
+        sapphires: 150,
+        title: 'Средний пакет',
+        description: '150 сапфиров за 229 звезд',
+      },
+      s5: {
+        stars: 299,
+        sapphires: 200,
+        title: 'Продвинутый пакет',
+        description: '200 сапфиров за 299 звезд',
+      },
+      s6: {
+        stars: 499,
+        sapphires: 500,
+        title: 'Большой пакет',
+        description: '500 сапфиров за 499 звезд',
+      },
+      s7: {
+        stars: 699,
+        sapphires: 700,
+        title: 'Премиум пакет',
+        description: '700 сапфиров за 699 звезд',
+      },
+      s8: {
+        stars: 899,
+        sapphires: 1000,
+        title: 'Мега пакет',
+        description: '1000 сапфиров за 899 звезд',
+      },
+      s9: {
+        stars: 1999,
+        sapphires: 3000,
+        title: 'Ультра пакет',
+        description: '3000 сапфиров за 1999 звезд',
+      },
     };
-        
+
     const selectedPackage = packages[packageType];
     if (!selectedPackage) {
       return res.status(400).json({ message: 'Неизвестный тип пакета' });
     }
-        
+
     // Создаем уникальный payload
     const timestamp = Date.now();
     const payload = `stars_purchase_${userId}_${packageType}_${timestamp}`;
-        
+
     // Создаем инвойс-ссылку
     const invoiceUrl = await createInvoiceLink(
       selectedPackage.title,
       selectedPackage.description,
       payload,
-      [{ label: selectedPackage.title, amount: selectedPackage.stars }],
+      [{ label: selectedPackage.title, amount: selectedPackage.stars }]
     );
-        
+
     res.json({
       success: true,
       invoice: {
@@ -203,7 +251,6 @@ const createStarsInvoice = async (req, res) => {
         package: selectedPackage,
       },
     });
-        
   } catch (error) {
     logger.error('Ошибка при создании Stars инвойса:', error);
     res.status(500).json({ message: 'Ошибка при создании платежа' });
@@ -214,21 +261,25 @@ const createStarsInvoice = async (req, res) => {
 const handleStarsWebhook = async (req, res) => {
   try {
     const update = req.body;
-        
+
     // Проверяем на успешный платеж
     if (update.message && update.message.successful_payment) {
       const payment = update.message.successful_payment;
       const userTelegramId = update.message.from.id;
-            
+
       logger.info('Получен Stars платеж:', payment);
-            
+
       // Парсим payload
       const payloadParts = payment.invoice_payload.split('_');
-            
-      if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
+
+      if (
+        payloadParts.length >= 4 &&
+        payloadParts[0] === 'stars' &&
+        payloadParts[1] === 'purchase'
+      ) {
         const userId = parseInt(payloadParts[2]);
         const packageType = payloadParts[3];
-                
+
         // Определяем количество сапфиров для начисления
         const packages = {
           s1: 20,
@@ -241,16 +292,16 @@ const handleStarsWebhook = async (req, res) => {
           s8: 1000,
           s9: 3000,
         };
-                
+
         const sapphiresToAdd = packages[packageType];
         if (!sapphiresToAdd) {
           logger.error('Неизвестный тип пакета:', packageType);
           return res.status(400).json({ message: 'Неизвестный тип пакета' });
         }
-                
+
         // Начинаем транзакцию
         const t = await sequelize.transaction();
-                
+
         try {
           // Находим пользователя
           const user = await User.findByPk(userId, { transaction: t });
@@ -258,52 +309,57 @@ const handleStarsWebhook = async (req, res) => {
             await t.rollback();
             return res.status(404).json({ message: 'Пользователь не найден' });
           }
-                    
+
           // Проверяем, не был ли этот платеж уже обработан
           const existingTransaction = await Transaction.findOne({
             where: { telegramPaymentChargeId: payment.telegram_payment_charge_id },
             transaction: t,
           });
-                    
+
           if (existingTransaction) {
             await t.rollback();
             logger.info('Платеж уже был обработан:', payment.telegram_payment_charge_id);
             return res.json({ success: true, message: 'Платеж уже обработан' });
           }
-                    
+
           // Логируем состояние пользователя до начисления
           logger.info(`Пользователь ${userId} до начисления: donate_coins = ${user.donate_coins}`);
-                    
+
           // Начисляем сапфиры
           await user.increment('donate_coins', { by: sapphiresToAdd, transaction: t });
-                    
+
           // Перезагружаем пользователя для проверки
           await user.reload({ transaction: t });
-          logger.info(`Пользователь ${userId} после начисления: donate_coins = ${user.donate_coins}`);
-                    
+          logger.info(
+            `Пользователь ${userId} после начисления: donate_coins = ${user.donate_coins}`
+          );
+
           // Создаем запись о транзакции
-          await Transaction.create({
-            userId: userId,
-            type: 'donate_coins_purchase',
-            amount: sapphiresToAdd,
-            description: `Покупка ${sapphiresToAdd} сапфиров через Telegram Stars (${packageType})`,
-            telegramPaymentChargeId: payment.telegram_payment_charge_id,
-            invoicePayload: payment.invoice_payload,
-          }, { transaction: t });
-                    
+          await Transaction.create(
+            {
+              userId: userId,
+              type: 'donate_coins_purchase',
+              amount: sapphiresToAdd,
+              description: `Покупка ${sapphiresToAdd} сапфиров через Telegram Stars (${packageType})`,
+              telegramPaymentChargeId: payment.telegram_payment_charge_id,
+              invoicePayload: payment.invoice_payload,
+            },
+            { transaction: t }
+          );
+
           await t.commit();
-                    
-          logger.info(`Успешно начислено ${sapphiresToAdd} сапфиров пользователю ${userId}. Итого: ${user.donate_coins}`);
-                    
+
+          logger.info(
+            `Успешно начислено ${sapphiresToAdd} сапфиров пользователю ${userId}. Итого: ${user.donate_coins}`
+          );
         } catch (error) {
           await t.rollback();
           throw error;
         }
       }
     }
-        
+
     res.json({ success: true });
-        
   } catch (error) {
     logger.error('Ошибка при обработке Stars webhook:', error);
     res.status(500).json({ message: 'Ошибка обработки платежа' });
@@ -387,9 +443,8 @@ const getStarsPackages = async (req, res) => {
         popular: false,
       },
     ];
-        
+
     res.json({ packages });
-        
   } catch (error) {
     logger.error('Ошибка при получении пакетов Stars:', error);
     res.status(500).json({ message: 'Внутренняя ошибка сервера' });

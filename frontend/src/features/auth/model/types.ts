@@ -26,7 +26,11 @@ export interface AuthState {
 
 export interface AuthContextValue extends AuthState {
   token: string | null;
-  loginByTelegramId: (telegramId: number, username: string, additionalData?: Partial<LoginData>) => Promise<void>;
+  loginByTelegramId: (
+    telegramId: number,
+    username: string,
+    additionalData?: Partial<LoginData>
+  ) => Promise<void>;
   checkTelegramUser: (telegramId: number) => Promise<{ exists: boolean }>;
   logout: () => void;
   updateProfile: (profileData: Partial<User>) => Promise<User>;

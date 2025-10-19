@@ -15,9 +15,9 @@ async function listAllS3Files(prefix) {
     });
 
     const response = await s3Client.send(command);
-    
+
     if (response.Contents) {
-      files.push(...response.Contents.map(f => f.Key));
+      files.push(...response.Contents.map((f) => f.Key));
     }
 
     continuationToken = response.NextContinuationToken;
@@ -28,19 +28,19 @@ async function listAllS3Files(prefix) {
 
 async function findMissingFiles() {
   console.log('Checking for missing files...\n');
-  
+
   // Get all image files from DB
   const dbFiles = await File.findAll({
     where: { category: 'item_images' },
     attributes: ['id', 's3Key', 'originalName'],
   });
-  
+
   console.log(`Found ${dbFiles.length} image files in DB`);
-  
+
   // Get all files from S3
   const s3Files = await listAllS3Files('item_images/');
   console.log(`Found ${s3Files.length} files in S3\n`);
-  
+
   // Find missing files
   const missing = [];
   for (const dbFile of dbFiles) {
@@ -48,17 +48,17 @@ async function findMissingFiles() {
       missing.push(dbFile);
     }
   }
-  
+
   if (missing.length === 0) {
     console.log('✅ All files exist in S3!');
   } else {
     console.log(`❌ Found ${missing.length} missing files:\n`);
-    missing.forEach(f => {
+    missing.forEach((f) => {
       console.log(`  - ${f.originalName}`);
       console.log(`    DB: ${f.s3Key}`);
       console.log(`    ID: ${f.id}\n`);
     });
-    
+
     // Try to find similar files in S3
     console.log('\nLooking for similar files in S3...\n');
     for (const m of missing) {
@@ -66,18 +66,17 @@ async function findMissingFiles() {
       const match = m.originalName.match(/^(\d+)-/);
       if (match) {
         const baseTimestamp = match[1];
-        const similar = s3Files.filter(s3 => s3.includes(baseTimestamp));
+        const similar = s3Files.filter((s3) => s3.includes(baseTimestamp));
         if (similar.length > 0) {
           console.log(`  ${m.originalName}:`);
-          similar.forEach(s => console.log(`    → ${s}`));
+          similar.forEach((s) => console.log(`    → ${s}`));
           console.log('');
         }
       }
     }
   }
-  
+
   process.exit(0);
 }
 
 findMissingFiles();
-

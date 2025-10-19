@@ -12,4 +12,3 @@ module.exports = {
   ...brandMemberController,
   ...brandInviteController,
 };
-

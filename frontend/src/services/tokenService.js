@@ -8,14 +8,14 @@ class TokenService {
     this.token = null;
     this.listeners = new Set();
     this.isInitialized = false;
-    
+
     // Инициализация токена из localStorage
     this.initializeToken();
   }
 
   initializeToken() {
     if (this.isInitialized) return;
-    
+
     const storedToken = localStorage.getItem('token');
     if (storedToken) {
       this.token = storedToken;
@@ -31,14 +31,14 @@ class TokenService {
   setToken(token) {
     console.log('TokenService: Установка нового токена');
     this.token = token;
-    
+
     if (token) {
       localStorage.setItem('token', token);
     } else {
       localStorage.removeItem('token');
       localStorage.removeItem('debug_token');
     }
-    
+
     // Уведомляем всех слушателей об изменении токена
     this.notifyListeners(token);
   }
@@ -48,7 +48,7 @@ class TokenService {
     this.token = null;
     localStorage.removeItem('token');
     localStorage.removeItem('debug_token');
-    
+
     // Уведомляем всех слушателей
     this.notifyListeners(null);
   }
@@ -62,7 +62,7 @@ class TokenService {
   }
 
   notifyListeners(token) {
-    this.listeners.forEach(listener => {
+    this.listeners.forEach((listener) => {
       try {
         listener(token);
       } catch (error) {

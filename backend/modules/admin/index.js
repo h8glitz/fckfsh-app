@@ -1,9 +1,9 @@
 /**
  * Admin Module
- * 
+ *
  * Handles administrative operations including user management, show administration, and system statistics.
  * Administrative module with role-based access control.
- * 
+ *
  * Public Interface: Exports admin service functions and routes.
  */
 
@@ -25,7 +25,7 @@ module.exports = {
   deleteUser: AdminUserService.deleteUser,
   changeUserRole: AdminUserService.changeUserRole,
   adjustUserBalance: AdminUserService.adjustUserBalance,
-  
+
   // Show management
   getAllShows: AdminShowService.getAllShows,
   createShow: AdminShowService.createShow,
@@ -34,9 +34,8 @@ module.exports = {
   activateShow: AdminShowService.activateShow,
   completeShow: AdminShowService.completeShow,
   getShowStats: AdminShowService.getShowStats,
-  
+
   // Routes for server.js registration
   routes: adminRoutes,
   userRoutes: adminUserRoutes,
 };
-

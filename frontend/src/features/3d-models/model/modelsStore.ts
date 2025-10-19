@@ -7,16 +7,16 @@ interface ModelsStore extends ModelsState {
   addLoadedModel: (modelPath: string, modelData: ModelData) => void;
   hasLoadedModel: (modelPath: string) => boolean;
   getLoadedModel: (modelPath: string) => ModelData | undefined;
-  
+
   // Методы для работы с аватаром
   setAvatarModelData: (meshes: any, skeletons: any, scene: any) => void;
   clearAvatarData: () => void;
-  
+
   // Управление состоянием загрузки
   completeInitialLoad: () => void;
   setModelLoading: (modelPath: string, loading: boolean) => void;
   isModelLoading: (modelPath: string) => boolean;
-  
+
   // Очистка данных
   clearModel: (modelPath: string) => void;
   clearAllModels: () => void;
@@ -29,62 +29,62 @@ const initialState: ModelsState = {
     meshes: null,
     skeletons: null,
     scene: null,
-    loaded: false
+    loaded: false,
   },
   initialLoadComplete: false,
-  loadingModels: new Set()
+  loadingModels: new Set(),
 };
 
 export const modelsStore = create<ModelsStore>()(
   devtools(
     subscribeWithSelector((set, get) => ({
       ...initialState,
-      
+
       addLoadedModel: (modelPath, modelData) => {
-        set(state => ({
+        set((state) => ({
           loadedModels: {
             ...state.loadedModels,
-            [modelPath]: modelData
-          }
+            [modelPath]: modelData,
+          },
         }));
       },
-      
+
       hasLoadedModel: (modelPath) => {
         return !!get().loadedModels[modelPath];
       },
-      
+
       getLoadedModel: (modelPath) => {
         return get().loadedModels[modelPath];
       },
-      
+
       setAvatarModelData: (meshes, skeletons, scene) => {
         set({
           avatarData: {
             meshes,
             skeletons,
             scene,
-            loaded: true
-          }
+            loaded: true,
+          },
         });
       },
-      
+
       clearAvatarData: () => {
         set({
           avatarData: {
             meshes: null,
             skeletons: null,
             scene: null,
-            loaded: false
-          }
+            loaded: false,
+          },
         });
       },
-      
+
       completeInitialLoad: () => {
         set({ initialLoadComplete: true });
       },
-      
+
       setModelLoading: (modelPath, loading) => {
-        set(state => {
+        set((state) => {
           const newLoadingModels = new Set(state.loadingModels);
           if (loading) {
             newLoadingModels.add(modelPath);
@@ -94,39 +94,39 @@ export const modelsStore = create<ModelsStore>()(
           return { loadingModels: newLoadingModels };
         });
       },
-      
+
       isModelLoading: (modelPath) => {
         return get().loadingModels.has(modelPath);
       },
-      
+
       clearModel: (modelPath) => {
-        set(state => {
+        set((state) => {
           const newLoadedModels = { ...state.loadedModels };
           delete newLoadedModels[modelPath];
-          
+
           const newLoadingModels = new Set(state.loadingModels);
           newLoadingModels.delete(modelPath);
-          
+
           return {
             loadedModels: newLoadedModels,
-            loadingModels: newLoadingModels
+            loadingModels: newLoadingModels,
           };
         });
       },
-      
+
       clearAllModels: () => {
         set({
           loadedModels: {},
-          loadingModels: new Set()
+          loadingModels: new Set(),
         });
       },
-      
+
       reset: () => {
         set(initialState);
-      }
+      },
     })),
     {
-      name: '3d-models'
+      name: '3d-models',
     }
   )
 );
@@ -138,18 +138,18 @@ export const loadModel = async (
   options?: ModelLoadOptions
 ): Promise<ModelData> => {
   const store = modelsStore.getState();
-  
+
   // Проверяем, загружена ли модель
   if (!options?.forceReload && store.hasLoadedModel(modelPath)) {
     return store.getLoadedModel(modelPath)!;
   }
-  
+
   // Проверяем, загружается ли модель сейчас
   if (store.isModelLoading(modelPath)) {
     // Ждем завершения загрузки
     return new Promise((resolve) => {
       const unsubscribe = modelsStore.subscribe(
-        state => state.loadingModels,
+        (state) => state.loadingModels,
         (loadingModels) => {
           if (!loadingModels.has(modelPath)) {
             unsubscribe();
@@ -162,10 +162,10 @@ export const loadModel = async (
       );
     });
   }
-  
+
   // Начинаем загрузку
   store.setModelLoading(modelPath, true);
-  
+
   try {
     const modelData = await loadFunction();
     store.addLoadedModel(modelPath, modelData);
@@ -173,7 +173,7 @@ export const loadModel = async (
   } catch (error) {
     const errorData: ModelData = {
       loaded: false,
-      error: error as Error
+      error: error as Error,
     };
     store.addLoadedModel(modelPath, errorData);
     throw error;

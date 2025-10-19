@@ -1,4 +1,12 @@
-const { Item, UserItem, ItemHistory, User, Transaction, File, sequelize } = require('../../database');
+const {
+  Item,
+  UserItem,
+  ItemHistory,
+  User,
+  Transaction,
+  File,
+  sequelize,
+} = require('../../database');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'item' });
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +19,7 @@ const S3StorageService = require('../../file-storage/services/S3StorageService')
  */
 async function formatItemWithUrls(item) {
   const itemData = item.toJSON ? item.toJSON() : item;
-  
+
   // Generate pre-signed URLs for model and image
   try {
     if (item.getModelPresignedUrl) {
@@ -34,7 +42,7 @@ async function formatItemWithUrls(item) {
   } catch (error) {
     logger.error('Error generating pre-signed URLs for item:', item.id, error.message);
   }
-  
+
   return itemData;
 }
 
@@ -42,9 +50,10 @@ async function formatItemWithUrls(item) {
  * Helper: Upload file to S3 and create File record
  */
 async function uploadToS3(fileBuffer, originalName, category, itemId) {
-  const mimeType = originalName.endsWith('.glb') ? 'model/gltf-binary' : 
-    require('mime-types').lookup(originalName) || 'application/octet-stream';
-  
+  const mimeType = originalName.endsWith('.glb')
+    ? 'model/gltf-binary'
+    : require('mime-types').lookup(originalName) || 'application/octet-stream';
+
   // Upload to S3
   const { s3Key, size } = await S3StorageService.upload(fileBuffer, {
     category,
@@ -102,7 +111,7 @@ exports.getAllItems = async (req, res) => {
     });
 
     // Format items with pre-signed URLs
-    const formattedItems = await Promise.all(items.map(item => formatItemWithUrls(item)));
+    const formattedItems = await Promise.all(items.map((item) => formatItemWithUrls(item)));
 
     res.status(200).json({
       items: formattedItems,
@@ -163,7 +172,9 @@ exports.createItem = async (req, res) => {
     }
 
     if (name.trim().length > 255) {
-      return res.status(400).json({ message: 'Название предмета не может быть длиннее 255 символов' });
+      return res
+        .status(400)
+        .json({ message: 'Название предмета не может быть длиннее 255 символов' });
     }
 
     // Создаем предмет или возвращаем ошибку, если название занято
@@ -181,7 +192,7 @@ exports.createItem = async (req, res) => {
         isLimited: Boolean(isLimited),
         totalAvailable: isLimited ? parseInt(totalAvailable, 10) || null : null,
         remainingStock: isLimited ? parseInt(totalAvailable, 10) || null : null,
-        stats: typeof stats === 'string' ? JSON.parse(stats) : (stats || {}),
+        stats: typeof stats === 'string' ? JSON.parse(stats) : stats || {},
       },
     });
     if (!created) {
@@ -195,7 +206,7 @@ exports.createItem = async (req, res) => {
           req.files.image[0].buffer,
           req.files.image[0].originalname,
           'item_images',
-          item.id,
+          item.id
         );
         // Note: image URL is now stored in File table, accessed via item.imageFile association
       }
@@ -205,12 +216,12 @@ exports.createItem = async (req, res) => {
           req.files.model3d[0].buffer,
           req.files.model3d[0].originalname,
           'item_models',
-          item.id,
+          item.id
         );
         // Note: model URL is now stored in File table, accessed via item.modelFile association
       }
     }
-    
+
     // Reload item with file associations
     await item.reload({
       include: [
@@ -239,13 +250,13 @@ exports.createItem = async (req, res) => {
 exports.updateItem = async (req, res) => {
   try {
     const { id } = req.params;
-    const { 
-      name, 
-      description, 
-      type, 
+    const {
+      name,
+      description,
+      type,
       slot,
-      rarity, 
-      price, 
+      rarity,
+      price,
       isAvailableInShop,
       isLimited,
       totalAvailable,
@@ -266,20 +277,20 @@ exports.updateItem = async (req, res) => {
         await File.destroy({
           where: { ownerType: 'item', ownerId: item.id, category: 'item_images' },
         });
-        
+
         // Remove old local file if exists (backward compatibility)
         const oldImagePath = path.join(__dirname, '../uploads', item.image);
         if (fs.existsSync(oldImagePath)) {
           fs.unlinkSync(oldImagePath);
         }
       }
-      
+
       // Upload new image to S3
       await uploadToS3(
         req.files.image[0].buffer,
         req.files.image[0].originalname,
         'item_images',
-        item.id,
+        item.id
       );
       // Note: image URL is now stored in File table, accessed via item.imageFile association
     }
@@ -291,20 +302,20 @@ exports.updateItem = async (req, res) => {
         await File.destroy({
           where: { ownerType: 'item', ownerId: item.id, category: 'item_models' },
         });
-        
+
         // Remove old local file if exists (backward compatibility)
         const oldModelPath = path.join(__dirname, '../uploads', item.model3d);
         if (fs.existsSync(oldModelPath)) {
           fs.unlinkSync(oldModelPath);
         }
       }
-      
+
       // Upload new model to S3
       await uploadToS3(
         req.files.model3d[0].buffer,
         req.files.model3d[0].originalname,
         'item_models',
-        item.id,
+        item.id
       );
       // Note: model URL is now stored in File table, accessed via item.modelFile association
     }
@@ -318,7 +329,7 @@ exports.updateItem = async (req, res) => {
     if (price !== undefined) item.price = price;
     if (isAvailableInShop !== undefined) item.isAvailableInShop = Boolean(isAvailableInShop);
     if (isLimited !== undefined) item.isLimited = Boolean(isLimited);
-    
+
     if (isLimited) {
       if (totalAvailable !== undefined) item.totalAvailable = totalAvailable;
       if (remainingStock !== undefined) item.remainingStock = remainingStock;
@@ -326,7 +337,7 @@ exports.updateItem = async (req, res) => {
       item.totalAvailable = null;
       item.remainingStock = null;
     }
-    
+
     if (stats) {
       item.stats = typeof stats === 'string' ? JSON.parse(stats) : stats;
     }
@@ -407,7 +418,7 @@ exports.buyItem = async (req, res) => {
       where: { itemId },
       include: [{ model: Item, as: 'item' }],
     });
-    
+
     if (!shopItem) {
       return res.status(404).json({ message: 'Предмет не найден в магазине' });
     }
@@ -423,7 +434,7 @@ exports.buyItem = async (req, res) => {
     }
 
     // Проверка ограниченной доступности
-    if (item.isLimited && (item.remainingStock < quantity)) {
+    if (item.isLimited && item.remainingStock < quantity) {
       return res.status(400).json({ message: 'Недостаточно товара в наличии' });
     }
 
@@ -436,7 +447,7 @@ exports.buyItem = async (req, res) => {
     // Проверка достаточности средств в зависимости от валюты
     const totalCost = shopItem.price * quantity;
     let currencyField, currencyName;
-    
+
     if (currency === 'donate_coins') {
       currencyField = 'donate_coins';
       currencyName = 'сапфиров';
@@ -480,35 +491,44 @@ exports.buyItem = async (req, res) => {
         await userItem.save({ transaction: t });
       } else {
         // Иначе создаем новую запись
-        userItem = await UserItem.create({
-          userId,
-          itemId,
-          quantity,
-        }, { transaction: t });
+        userItem = await UserItem.create(
+          {
+            userId,
+            itemId,
+            quantity,
+          },
+          { transaction: t }
+        );
       }
 
       // Создание записи о транзакции
-      const transaction = await Transaction.create({
-        userId,
-        type: 'purchase',
-        amount: totalCost,
-        itemId,
-        description: `Покупка предмета "${item.name}" (${quantity} шт.) за ${totalCost} ${currencyName}`,
-      }, { transaction: t });
+      const transaction = await Transaction.create(
+        {
+          userId,
+          type: 'purchase',
+          amount: totalCost,
+          itemId,
+          description: `Покупка предмета "${item.name}" (${quantity} шт.) за ${totalCost} ${currencyName}`,
+        },
+        { transaction: t }
+      );
 
       // Логирование действия
-      await ItemHistory.create({
-        itemId,
-        userId,
-        action: 'buy',
-        quantity,
-        details: `Покупка в магазине за ${totalCost} ${currencyName}`,
-        transactionId: transaction.id,
-      }, { transaction: t });
+      await ItemHistory.create(
+        {
+          itemId,
+          userId,
+          action: 'buy',
+          quantity,
+          details: `Покупка в магазине за ${totalCost} ${currencyName}`,
+          transactionId: transaction.id,
+        },
+        { transaction: t }
+      );
 
       // Подтверждение транзакции
       await t.commit();
-      
+
       // Начисляем реферальный доход (1% от потраченной суммы)
       await calculateReferralEarnings(userId, totalCost);
 
@@ -536,7 +556,7 @@ exports.getUserItems = async (req, res) => {
     const { type, slot, equipped } = req.query;
 
     const where = { userId };
-    
+
     if (equipped !== undefined) {
       where.isEquipped = equipped === 'true';
     }
@@ -568,21 +588,23 @@ exports.getUserItems = async (req, res) => {
     });
 
     // Преобразование результатов для более удобного использования на клиенте с pre-signed URLs
-    const formattedItems = await Promise.all(userItems.map(async (userItem) => {
-      let itemData = userItem.Item;
-      if (userItem.Item) {
-        itemData = await formatItemWithUrls(userItem.Item);
-      }
-      
-      return {
-        id: userItem.id,
-        itemId: userItem.itemId,
-        isEquipped: userItem.isEquipped,
-        quantity: userItem.quantity,
-        acquiredAt: userItem.acquiredAt,
-        item: itemData,
-      };
-    }));
+    const formattedItems = await Promise.all(
+      userItems.map(async (userItem) => {
+        let itemData = userItem.Item;
+        if (userItem.Item) {
+          itemData = await formatItemWithUrls(userItem.Item);
+        }
+
+        return {
+          id: userItem.id,
+          itemId: userItem.itemId,
+          isEquipped: userItem.isEquipped,
+          quantity: userItem.quantity,
+          acquiredAt: userItem.acquiredAt,
+          item: itemData,
+        };
+      })
+    );
 
     res.status(200).json(formattedItems);
   } catch (error) {
@@ -633,7 +655,7 @@ exports.toggleEquipItem = async (req, res) => {
       for (const item of equippedItems) {
         item.isEquipped = false;
         await item.save();
-        
+
         // Логируем снятие предмета
         await ItemHistory.create({
           itemId: item.itemId,
@@ -701,7 +723,7 @@ exports.getEquippedItems = async (req, res) => {
 
     // Группировка предметов по слотам для удобства использования на клиенте
     const itemsBySlot = {};
-    equippedItems.forEach(userItem => {
+    equippedItems.forEach((userItem) => {
       const slot = userItem.Item.slot;
       if (!itemsBySlot[slot]) {
         itemsBySlot[slot] = [];
@@ -761,28 +783,28 @@ exports.getItemHistory = async (req, res) => {
 // Выдача предмета пользователю (admin)
 exports.giveItemToUser = async (req, res) => {
   const t = await sequelize.transaction();
-  
+
   try {
     const { itemId, username, quantity = 1 } = req.body;
-    
+
     // Находим пользователя по нику
-    const user = await User.findOne({ 
+    const user = await User.findOne({
       where: { username },
       transaction: t,
     });
-    
+
     if (!user) {
       await t.rollback();
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
-    
+
     // Находим предмет
     const item = await Item.findByPk(itemId, { transaction: t });
     if (!item) {
       await t.rollback();
       return res.status(404).json({ message: 'Предмет не найден' });
     }
-    
+
     // Проверяем, есть ли у пользователя уже такой предмет
     let userItem = await UserItem.findOne({
       where: {
@@ -791,32 +813,38 @@ exports.giveItemToUser = async (req, res) => {
       },
       transaction: t,
     });
-    
+
     // Если предмет уже есть, увеличиваем количество
     if (userItem) {
       userItem.quantity += parseInt(quantity, 10);
       await userItem.save({ transaction: t });
     } else {
       // Если предмета нет, создаем новую запись
-      userItem = await UserItem.create({
-        userId: user.id,
-        itemId,
-        quantity: parseInt(quantity, 10),
-        isEquipped: false,
-      }, { transaction: t });
+      userItem = await UserItem.create(
+        {
+          userId: user.id,
+          itemId,
+          quantity: parseInt(quantity, 10),
+          isEquipped: false,
+        },
+        { transaction: t }
+      );
     }
-    
+
     // Создаем запись в истории предметов
-    await ItemHistory.create({
-      itemId,
-      userId: user.id,
-      action: 'acquire',
-      quantity: parseInt(quantity, 10),
-      details: `Предмет выдан администратором (${req.user.username})`,
-    }, { transaction: t });
-    
+    await ItemHistory.create(
+      {
+        itemId,
+        userId: user.id,
+        action: 'acquire',
+        quantity: parseInt(quantity, 10),
+        details: `Предмет выдан администратором (${req.user.username})`,
+      },
+      { transaction: t }
+    );
+
     await t.commit();
-    
+
     res.status(200).json({
       message: `Предмет успешно выдан пользователю ${username}`,
       userItem,

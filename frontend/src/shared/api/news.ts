@@ -52,16 +52,16 @@ class NewsApi {
       limit: limit.toString(),
       offset: offset.toString(),
     });
-    
+
     if (brandId) {
       params.append('brand_id', brandId.toString());
     }
-    
-    const response = await apiClient.get<{ 
-      news: NewsItem[]; 
-      total: number 
+
+    const response = await apiClient.get<{
+      news: NewsItem[];
+      total: number;
     }>(`/news?${params}`);
-    
+
     return response;
   }
 
@@ -76,39 +76,39 @@ class NewsApi {
     const formData = new FormData();
     formData.append('title', data.title);
     formData.append('content', data.content);
-    
+
     if (data.brand_id) {
       formData.append('brand_id', data.brand_id.toString());
     }
-    
+
     if (data.image) {
       formData.append('image', data.image);
     }
-    
+
     const response = await apiClient.post<NewsItem>('/news', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
-    
+
     return response;
   }
 
   // Обновить новость
   async updateNews(newsId: number, data: Partial<CreateNewsData>) {
     const formData = new FormData();
-    
+
     if (data.title) formData.append('title', data.title);
     if (data.content) formData.append('content', data.content);
     if (data.brand_id) formData.append('brand_id', data.brand_id.toString());
     if (data.image) formData.append('image', data.image);
-    
+
     const response = await apiClient.put<NewsItem>(`/news/${newsId}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
-    
+
     return response;
   }
 
@@ -119,11 +119,11 @@ class NewsApi {
 
   // Лайкнуть/снять лайк с новости
   async toggleLikeNews(newsId: number) {
-    const response = await apiClient.post<{ 
-      liked: boolean; 
-      likes_count: number 
+    const response = await apiClient.post<{
+      liked: boolean;
+      likes_count: number;
     }>(`/news/${newsId}/like`);
-    
+
     return response;
   }
 
@@ -135,20 +135,17 @@ class NewsApi {
 
   // Получить комментарии к новости
   async getComments(newsId: number) {
-    const response = await apiClient.get<{ 
-      comments: NewsComment[] 
+    const response = await apiClient.get<{
+      comments: NewsComment[];
     }>(`/news/${newsId}/comments`);
-    
+
     return response;
   }
 
   // Создать комментарий
   async createComment(newsId: number, data: CreateCommentData) {
-    const response = await apiClient.post<NewsComment>(
-      `/news/${newsId}/comments`,
-      data
-    );
-    
+    const response = await apiClient.post<NewsComment>(`/news/${newsId}/comments`, data);
+
     return response;
   }
 
@@ -169,12 +166,12 @@ class NewsApi {
       limit: limit.toString(),
       offset: offset.toString(),
     });
-    
-    const response = await apiClient.get<{ 
-      news: NewsItem[]; 
-      total: number 
+
+    const response = await apiClient.get<{
+      news: NewsItem[];
+      total: number;
     }>(`/news/search?${params}`);
-    
+
     return response;
   }
 }

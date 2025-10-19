@@ -6,18 +6,13 @@
 const { Brand, BrandMember, BrandInvite, User, sequelize } = require('../../database');
 const { BrandErrors, brandUtils } = require('../../shared').utils;
 const logger = require('../../../config/winston').createModuleLogger({ module: 'brand' });
-const { 
-  BrandNotFoundError, 
+const {
+  BrandNotFoundError,
   BrandAlreadyExistsError,
   InsufficientPermissionsError,
   ValidationError,
 } = BrandErrors;
-const { 
-  createBrandResponse, 
-  handleFileUpload, 
-  deleteLogo,
-  calculateBrandLevel, 
-} = brandUtils;
+const { createBrandResponse, handleFileUpload, deleteLogo, calculateBrandLevel } = brandUtils;
 
 class BrandService {
   /**
@@ -32,7 +27,7 @@ class BrandService {
         },
       ],
     });
-    return await Promise.all(brands.map(brand => createBrandResponse(brand)));
+    return await Promise.all(brands.map((brand) => createBrandResponse(brand)));
   }
 
   /**
@@ -40,7 +35,7 @@ class BrandService {
    */
   static async getBrandById(brandId, options = {}) {
     const { includeMembers = true } = options;
-    
+
     const queryOptions = {
       include: [
         {
@@ -49,16 +44,16 @@ class BrandService {
         },
       ],
     };
-    
+
     if (includeMembers) {
-      queryOptions.include.push({ 
+      queryOptions.include.push({
         model: BrandMember,
-        include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }], 
+        include: [{ model: User, attributes: ['id', 'username', 'avatar', 'level'] }],
       });
     }
 
     const brand = await Brand.findByPk(brandId, queryOptions);
-    
+
     if (!brand) {
       throw new BrandNotFoundError();
     }
@@ -91,38 +86,44 @@ class BrandService {
 
     const t = await sequelize.transaction();
     let brand;
-    
+
     try {
       // Cancel all pending invites/requests for this user
       await BrandInvite.update(
         { status: 'cancelled' },
-        { 
-          where: { 
-            userId, 
-            status: 'pending', 
+        {
+          where: {
+            userId,
+            status: 'pending',
           },
-          transaction: t, 
-        },
+          transaction: t,
+        }
       );
 
       // Create brand first to get ID
-      brand = await Brand.create({
-        name,
-        description,
-        logo: '/logos/default.png', // Temporary, will update if file provided
-        creatorId: userId,
-        reputation: 0,
-        profitability: 0,
-        innovation: 0,
-      }, { transaction: t });
+      brand = await Brand.create(
+        {
+          name,
+          description,
+          logo: '/logos/default.png', // Temporary, will update if file provided
+          creatorId: userId,
+          reputation: 0,
+          profitability: 0,
+          innovation: 0,
+        },
+        { transaction: t }
+      );
 
       // Add creator as leader
-      await BrandMember.create({
-        userId,
-        brandId: brand.id,
-        role: 'руководитель',
-        joinedAt: new Date(),
-      }, { transaction: t });
+      await BrandMember.create(
+        {
+          userId,
+          brandId: brand.id,
+          role: 'руководитель',
+          joinedAt: new Date(),
+        },
+        { transaction: t }
+      );
 
       await t.commit();
     } catch (error) {
@@ -138,7 +139,7 @@ class BrandService {
         const s3Key = await handleFileUpload({ file }, brand.logo, brand.id);
         await brand.update({ logo: s3Key });
       }
-      
+
       // Reload brand with logoFile association
       await brand.reload({
         include: [
@@ -148,7 +149,7 @@ class BrandService {
           },
         ],
       });
-      
+
       return await createBrandResponse(brand);
     } catch (error) {
       // Log the error but still return the brand
@@ -164,15 +165,15 @@ class BrandService {
   static async updateBrand(brandId, userId, data, file = null) {
     // Get raw Sequelize instance (not formatted response)
     const brand = await Brand.findByPk(brandId);
-    
+
     if (!brand) {
       throw new BrandNotFoundError();
     }
 
     // Check permissions
     const member = await BrandMember.findOne({
-      where: { 
-        userId, 
+      where: {
+        userId,
         brandId,
         role: { [require('sequelize').Op.in]: ['руководитель', 'admin'] },
       },
@@ -184,7 +185,7 @@ class BrandService {
 
     const { name, description, reputation, profitability, innovation } = data;
     const updateData = {};
-    
+
     if (name) updateData.name = name;
     if (description !== undefined) updateData.description = description;
     if (reputation !== undefined) updateData.reputation = reputation;
@@ -218,7 +219,7 @@ class BrandService {
         ],
       });
     }
-    
+
     return await createBrandResponse(brand);
   }
 
@@ -228,7 +229,7 @@ class BrandService {
   static async deleteBrand(brandId, userId) {
     // Get raw Sequelize instance (not formatted response)
     const brand = await Brand.findByPk(brandId);
-    
+
     if (!brand) {
       throw new BrandNotFoundError();
     }
@@ -262,24 +263,38 @@ class BrandService {
   static async getUserBrands(userId) {
     const brandMembers = await BrandMember.findAll({
       where: { userId },
-      include: [{ 
-        model: Brand, 
-        attributes: ['id', 'name', 'description', 'logo', 'creatorId', 'level', 'experience', 'reputation', 'profitability', 'innovation', 'maxMembers'],
-        include: [
-          {
-            association: 'logoFile',
-            required: false,
-          },
-        ],
-      }],
+      include: [
+        {
+          model: Brand,
+          attributes: [
+            'id',
+            'name',
+            'description',
+            'logo',
+            'creatorId',
+            'level',
+            'experience',
+            'reputation',
+            'profitability',
+            'innovation',
+            'maxMembers',
+          ],
+          include: [
+            {
+              association: 'logoFile',
+              required: false,
+            },
+          ],
+        },
+      ],
     });
 
     const brands = await Promise.all(
-      brandMembers.map(member => createBrandResponse(member.Brand, member.role)),
+      brandMembers.map((member) => createBrandResponse(member.Brand, member.role))
     );
-    
+
     // Filter out null values (in case of errors)
-    return brands.filter(brand => brand !== null);
+    return brands.filter((brand) => brand !== null);
   }
 
   /**
@@ -288,7 +303,7 @@ class BrandService {
   static async getBrandStats(brandId) {
     // Get raw Sequelize instance (not formatted response)
     const brand = await Brand.findByPk(brandId);
-    
+
     if (!brand) {
       throw new BrandNotFoundError();
     }
@@ -310,4 +325,3 @@ class BrandService {
 }
 
 module.exports = BrandService;
-

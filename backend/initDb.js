@@ -28,9 +28,9 @@ async function initializeDatabase() {
     // force: true - удалит все таблицы и создаст их заново
     await sequelize.sync({ force: false });
     console.log('База данных успешно синхронизирована.');
-    
+
     // Здесь можно добавить создание начальных данных
-    
+
     console.log('Инициализация базы данных завершена.');
   } catch (error) {
     console.error('Ошибка при инициализации базы данных:', error);
@@ -38,4 +38,4 @@ async function initializeDatabase() {
 }
 
 syncModels();
-initializeDatabase(); 
+initializeDatabase();

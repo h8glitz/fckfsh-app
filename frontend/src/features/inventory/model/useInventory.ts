@@ -17,11 +17,11 @@ export const useInventory = () => {
   // Загрузка инвентаря
   const loadInventory = useCallback(async () => {
     try {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      
+      setState((prev) => ({ ...prev, loading: true, error: null }));
+
       const [items, equipped] = await Promise.all([
         itemApi.getUserItems(),
-        itemApi.getEquippedItems()
+        itemApi.getEquippedItems(),
       ]);
 
       // Преобразуем экипированные предметы в нужный формат
@@ -32,17 +32,17 @@ export const useInventory = () => {
         }
       });
 
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         items,
         equippedItems,
         loading: false,
       }));
     } catch (error) {
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         loading: false,
-        error: error instanceof Error ? error.message : 'Ошибка загрузки инвентаря'
+        error: error instanceof Error ? error.message : 'Ошибка загрузки инвентаря',
       }));
     }
   }, []);
@@ -50,11 +50,11 @@ export const useInventory = () => {
   // Экипировать предмет
   const equipItem = useCallback(async (userItem: UserItem) => {
     try {
-      setState(prev => ({ ...prev, loading: true }));
-      
+      setState((prev) => ({ ...prev, loading: true }));
+
       const equipped = await itemApi.equip({
         userItemId: userItem.id,
-        slot: userItem.item.type
+        slot: userItem.item.type,
       });
 
       // Обновляем состояние
@@ -65,23 +65,23 @@ export const useInventory = () => {
         }
       });
 
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         equippedItems,
-        items: prev.items.map(item => 
-          item.id === userItem.id 
+        items: prev.items.map((item) =>
+          item.id === userItem.id
             ? { ...item, isEquipped: true, equippedAt: new Date().toISOString() }
-            : item.item.type === userItem.item.type 
+            : item.item.type === userItem.item.type
               ? { ...item, isEquipped: false, equippedAt: undefined }
               : item
         ),
         loading: false,
       }));
     } catch (error) {
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         loading: false,
-        error: error instanceof Error ? error.message : 'Ошибка экипировки'
+        error: error instanceof Error ? error.message : 'Ошибка экипировки',
       }));
     }
   }, []);
@@ -89,8 +89,8 @@ export const useInventory = () => {
   // Снять предмет
   const unequipItem = useCallback(async (slot: ItemType) => {
     try {
-      setState(prev => ({ ...prev, loading: true }));
-      
+      setState((prev) => ({ ...prev, loading: true }));
+
       const equipped = await itemApi.unequip(slot);
 
       // Обновляем состояние
@@ -101,33 +101,31 @@ export const useInventory = () => {
         }
       });
 
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         equippedItems,
-        items: prev.items.map(item => 
-          item.item.type === slot 
-            ? { ...item, isEquipped: false, equippedAt: undefined }
-            : item
+        items: prev.items.map((item) =>
+          item.item.type === slot ? { ...item, isEquipped: false, equippedAt: undefined } : item
         ),
         loading: false,
       }));
     } catch (error) {
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         loading: false,
-        error: error instanceof Error ? error.message : 'Ошибка снятия предмета'
+        error: error instanceof Error ? error.message : 'Ошибка снятия предмета',
       }));
     }
   }, []);
 
   // Применить фильтры
   const setFilters = useCallback((filters: InventoryFilters) => {
-    setState(prev => ({ ...prev, filters }));
+    setState((prev) => ({ ...prev, filters }));
   }, []);
 
   // Установить сортировку
   const setSortBy = useCallback((sortBy: InventorySortOption) => {
-    setState(prev => ({ ...prev, sortBy }));
+    setState((prev) => ({ ...prev, sortBy }));
   }, []);
 
   // Отфильтрованные и отсортированные предметы
@@ -136,32 +134,37 @@ export const useInventory = () => {
 
     // Применяем фильтры
     if (state.filters.type) {
-      filtered = filtered.filter(item => item.item.type === state.filters.type);
+      filtered = filtered.filter((item) => item.item.type === state.filters.type);
     }
     if (state.filters.category) {
-      filtered = filtered.filter(item => item.item.category === state.filters.category);
+      filtered = filtered.filter((item) => item.item.category === state.filters.category);
     }
     if (state.filters.rarity) {
-      filtered = filtered.filter(item => item.item.rarity === state.filters.rarity);
+      filtered = filtered.filter((item) => item.item.rarity === state.filters.rarity);
     }
     if (state.filters.equipped !== undefined) {
-      filtered = filtered.filter(item => item.isEquipped === state.filters.equipped);
+      filtered = filtered.filter((item) => item.isEquipped === state.filters.equipped);
     }
     if (state.filters.search) {
       const searchLower = state.filters.search.toLowerCase();
-      filtered = filtered.filter(item => 
-        item.item.name.toLowerCase().includes(searchLower) ||
-        item.item.description?.toLowerCase().includes(searchLower)
+      filtered = filtered.filter(
+        (item) =>
+          item.item.name.toLowerCase().includes(searchLower) ||
+          item.item.description?.toLowerCase().includes(searchLower)
       );
     }
 
     // Применяем сортировку
     switch (state.sortBy) {
       case InventorySortOption.NEWEST:
-        filtered.sort((a, b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime());
+        filtered.sort(
+          (a, b) => new Date(b.purchasedAt).getTime() - new Date(a.purchasedAt).getTime()
+        );
         break;
       case InventorySortOption.OLDEST:
-        filtered.sort((a, b) => new Date(a.purchasedAt).getTime() - new Date(b.purchasedAt).getTime());
+        filtered.sort(
+          (a, b) => new Date(a.purchasedAt).getTime() - new Date(b.purchasedAt).getTime()
+        );
         break;
       case InventorySortOption.NAME_ASC:
         filtered.sort((a, b) => a.item.name.localeCompare(b.item.name));
@@ -170,12 +173,22 @@ export const useInventory = () => {
         filtered.sort((a, b) => b.item.name.localeCompare(a.item.name));
         break;
       case InventorySortOption.RARITY_ASC:
-        filtered = itemModel.sortItems(filtered.map(ui => ui.item), 'rarity', 'asc')
-          .map((item) => filtered.find(ui => ui.item.id === item.id)!);
+        filtered = itemModel
+          .sortItems(
+            filtered.map((ui) => ui.item),
+            'rarity',
+            'asc'
+          )
+          .map((item) => filtered.find((ui) => ui.item.id === item.id)!);
         break;
       case InventorySortOption.RARITY_DESC:
-        filtered = itemModel.sortItems(filtered.map(ui => ui.item), 'rarity', 'desc')
-          .map((item) => filtered.find(ui => ui.item.id === item.id)!);
+        filtered = itemModel
+          .sortItems(
+            filtered.map((ui) => ui.item),
+            'rarity',
+            'desc'
+          )
+          .map((item) => filtered.find((ui) => ui.item.id === item.id)!);
         break;
     }
 
@@ -189,18 +202,18 @@ export const useInventory = () => {
     let totalValue = 0;
     let equippedCount = 0;
 
-    state.items.forEach(userItem => {
+    state.items.forEach((userItem) => {
       const { item } = userItem;
-      
+
       // По типу
       byType[item.type] = (byType[item.type] || 0) + 1;
-      
+
       // По редкости
       byRarity[item.rarity] = (byRarity[item.rarity] || 0) + 1;
-      
+
       // Общая стоимость
       totalValue += item.price;
-      
+
       // Экипированные
       if (userItem.isEquipped) equippedCount++;
     });
@@ -210,7 +223,7 @@ export const useInventory = () => {
       equippedItems: equippedCount,
       byType,
       byRarity: byRarity as Record<ItemRarity, number>,
-      totalValue
+      totalValue,
     };
   }, [state.items]);
 
@@ -227,7 +240,7 @@ export const useInventory = () => {
     loading: state.loading,
     error: state.error,
     stats,
-    
+
     // Методы
     loadInventory,
     equipItem,

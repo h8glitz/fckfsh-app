@@ -82,7 +82,7 @@ export interface CreateItemPayload {
 }
 
 // Admin actions
-export type AdminAction = 
+export type AdminAction =
   | 'player_management'
   | 'item_management'
   | 'brand_management'
@@ -174,4 +174,3 @@ export interface AdminTabConfig {
   moderator: AdminTab[];
   editor: AdminTab[];
 }
-

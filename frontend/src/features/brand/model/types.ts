@@ -1,6 +1,6 @@
 /**
  * Brand Feature Types
- * 
+ *
  * Based on data-model.md Brand entity
  */
 
@@ -96,4 +96,3 @@ export interface BrandStats {
   totalEarnings: number;
   rating: number;
 }
-

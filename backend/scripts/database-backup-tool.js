@@ -29,15 +29,19 @@ console.log(`Файл: ${fileName}`);
 
 // Команда для создания бэкапа
 const env = { ...process.env, PGPASSWORD: dbConfig.password };
-const pg_dump = spawn('pg_dump', [
-  `-h${dbConfig.host}`,
-  `-p${dbConfig.port}`,
-  `-U${dbConfig.user}`,
-  '-Fc',  // Используем кастомный формат (сжатый)
-  '-v',   // Подробный режим
-  `-f${fileName}`, // Имя файла
-  dbConfig.database,
-], { env });
+const pg_dump = spawn(
+  'pg_dump',
+  [
+    `-h${dbConfig.host}`,
+    `-p${dbConfig.port}`,
+    `-U${dbConfig.user}`,
+    '-Fc', // Используем кастомный формат (сжатый)
+    '-v', // Подробный режим
+    `-f${fileName}`, // Имя файла
+    dbConfig.database,
+  ],
+  { env }
+);
 
 pg_dump.stdout.on('data', (data) => {
   console.log(`stdout: ${data}`);
@@ -53,4 +57,4 @@ pg_dump.on('close', (code) => {
   } else {
     console.error(`Ошибка при создании резервной копии, код выхода: ${code}`);
   }
-}); 
+});

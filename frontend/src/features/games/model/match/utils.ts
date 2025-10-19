@@ -13,17 +13,20 @@ export const shuffleArray = <T>(arr: T[]): T[] => {
 
 export const generateLevels = (count: number): TilePosition[][] => {
   const levels: TilePosition[][] = [];
-  
+
   for (let levelIndex = 0; levelIndex < count; levelIndex++) {
     const tilesSet = new Set<string>();
     const tiles: TilePosition[] = [];
     const baseSize = 3 + Math.floor((levelIndex + 3) / 2);
     const layers = Math.min(2, Math.floor(levelIndex / 2));
-    const minTiles = Math.max(GAME_CONFIG.INITIAL_TILES, GAME_CONFIG.INITIAL_TILES + levelIndex * 3);
-    
+    const minTiles = Math.max(
+      GAME_CONFIG.INITIAL_TILES,
+      GAME_CONFIG.INITIAL_TILES + levelIndex * 3
+    );
+
     // Убедимся, что minTiles кратно 6 для лучшего баланса
     let targetMinTiles = Math.ceil(minTiles / 6) * 6;
-    
+
     if (targetMinTiles < 12) {
       targetMinTiles = 12;
     }
@@ -50,13 +53,13 @@ export const generateLevels = (count: number): TilePosition[][] => {
       let attempts = 0;
       const maxAttempts = 1000;
       let addedUnique = false;
-      
+
       while (!addedUnique && attempts < maxAttempts) {
         const newX = getRandomInt(baseSize);
         const newY = getRandomInt(baseSize);
         const newZ = 0;
         const key = `${newX},${newY},${newZ}`;
-        
+
         if (!tilesSet.has(key)) {
           tiles.push({ x: newX, y: newY, z: newZ });
           tilesSet.add(key);
@@ -64,14 +67,14 @@ export const generateLevels = (count: number): TilePosition[][] => {
         }
         attempts++;
       }
-      
+
       if (!addedUnique) {
         const expandedSize = baseSize + 1;
         const newX = getRandomInt(expandedSize);
         const newY = getRandomInt(expandedSize);
         const newZ = 0;
         const key = `${newX},${newY},${newZ}`;
-        
+
         if (!tilesSet.has(key)) {
           tiles.push({ x: newX, y: newY, z: newZ });
           tilesSet.add(key);
@@ -83,14 +86,11 @@ export const generateLevels = (count: number): TilePosition[][] => {
     }
 
     // Удаляем лишние тайлы, сохраняя кратность 6
-    while (tiles.length > targetMinTiles && (tiles.length - 6) >= targetMinTiles) {
-      const sorted = [...tiles].sort((a, b) => 
-        b.z - a.z ||
-        (b.x + b.y) - (a.x + a.y) ||
-        b.y - a.y || 
-        b.x - a.x
+    while (tiles.length > targetMinTiles && tiles.length - 6 >= targetMinTiles) {
+      const sorted = [...tiles].sort(
+        (a, b) => b.z - a.z || b.x + b.y - (a.x + a.y) || b.y - a.y || b.x - a.x
       );
-      
+
       for (let i = 0; i < 6 && tiles.length > targetMinTiles; i++) {
         const removable = sorted[i];
         const idx = tiles.findIndex(
@@ -112,7 +112,7 @@ export const generateLevels = (count: number): TilePosition[][] => {
           const newY = getRandomInt(baseSize + 2);
           const newZ = 0;
           const key = `${newX},${newY},${newZ}`;
-          
+
           if (!tilesSet.has(key)) {
             tiles.push({ x: newX, y: newY, z: newZ });
             tilesSet.add(key);
@@ -127,7 +127,7 @@ export const generateLevels = (count: number): TilePosition[][] => {
         const newY = getRandomInt(baseSize + 2);
         const newZ = 0;
         const key = `${newX},${newY},${newZ}`;
-        
+
         if (!tilesSet.has(key)) {
           tiles.push({ x: newX, y: newY, z: newZ });
           tilesSet.add(key);
@@ -148,14 +148,14 @@ export const generateLevels = (count: number): TilePosition[][] => {
 
     levels.push(tiles);
   }
-  
+
   return levels;
 };
 
 export const annotateTiles = (tiles: Tile[]): Tile[] => {
   if (!tiles.length) return [];
 
-  return tiles.map(tile => {
+  return tiles.map((tile) => {
     // Если плитка уже скрыта, она остается скрытой и заблокированной
     if (tile.visible === false) {
       return { ...tile, isLocked: true };

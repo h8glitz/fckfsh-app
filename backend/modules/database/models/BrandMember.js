@@ -17,12 +17,12 @@ const BrandMember = sequelize.define('BrandMember', {
   },
   role: {
     type: DataTypes.ENUM(
-      'руководитель', 
-      'креативный директор', 
-      'дизайнер', 
-      'менеджер', 
-      'admin', 
-      'member',
+      'руководитель',
+      'креативный директор',
+      'дизайнер',
+      'менеджер',
+      'admin',
+      'member'
     ),
     defaultValue: 'member',
   },
@@ -36,4 +36,4 @@ const BrandMember = sequelize.define('BrandMember', {
   },
 });
 
-module.exports = BrandMember; 
+module.exports = BrandMember;

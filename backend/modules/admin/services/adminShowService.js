@@ -125,9 +125,7 @@ class AdminShowService {
 
     const avgScore = await ShowParticipation.findOne({
       where: { showId },
-      attributes: [
-        [Show.sequelize.fn('AVG', Show.sequelize.col('score')), 'avgScore'],
-      ],
+      attributes: [[Show.sequelize.fn('AVG', Show.sequelize.col('score')), 'avgScore']],
     });
 
     return {
@@ -140,4 +138,3 @@ class AdminShowService {
 }
 
 module.exports = AdminShowService;
-

@@ -5,39 +5,42 @@ import { ModelData, ModelLoadOptions } from './types';
 
 export function useModels() {
   const store = useStore(modelsStore);
-  
+
   // Обертка для загрузки модели с опциями
-  const loadModelWithOptions = useCallback(async (
-    modelPath: string,
-    loadFunction: () => Promise<ModelData>,
-    options?: ModelLoadOptions
-  ) => {
-    return loadModel(modelPath, loadFunction, options);
-  }, []);
-  
+  const loadModelWithOptions = useCallback(
+    async (
+      modelPath: string,
+      loadFunction: () => Promise<ModelData>,
+      options?: ModelLoadOptions
+    ) => {
+      return loadModel(modelPath, loadFunction, options);
+    },
+    []
+  );
+
   return {
     // Данные
     loadedModels: store.loadedModels,
     avatarData: store.avatarData,
     initialLoadComplete: store.initialLoadComplete,
-    
+
     // Методы для работы с моделями
     addLoadedModel: store.addLoadedModel,
     hasLoadedModel: store.hasLoadedModel,
     getLoadedModel: store.getLoadedModel,
     loadModel: loadModelWithOptions,
-    
+
     // Методы для работы с аватаром
     setAvatarModelData: store.setAvatarModelData,
     clearAvatarData: store.clearAvatarData,
-    
+
     // Управление состоянием загрузки
     completeInitialLoad: store.completeInitialLoad,
     isModelLoading: store.isModelLoading,
-    
+
     // Очистка данных
     clearModel: store.clearModel,
     clearAllModels: store.clearAllModels,
-    reset: store.reset
+    reset: store.reset,
   };
 }

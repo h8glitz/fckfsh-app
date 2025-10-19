@@ -23,7 +23,9 @@ const Timer = ({ updateText, endTime, onTimerEnd }: any) => {
         const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-        setTimeLeft(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
+        setTimeLeft(
+          `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+        );
       }
     }, 1000);
 
@@ -91,7 +93,11 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
             onClick={onPurchase}
             className="flex items-center bg-[#555] text-white hover:bg-[#424242] px-3 py-1 rounded-full font-bold transition-transform duration-200 hover:scale-105"
           >
-            <img src={getCurrencyIcon()} alt={currency === 'donate_coins' ? 'Сапфиры' : 'Глэмы'} className="w-5 h-5 mr-1" />
+            <img
+              src={getCurrencyIcon()}
+              alt={currency === 'donate_coins' ? 'Сапфиры' : 'Глэмы'}
+              className="w-5 h-5 mr-1"
+            />
             {price}
           </button>
         </div>
@@ -102,7 +108,11 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
 
 const SapphireCard = ({ id, image, amount, price }: any) => (
   <div className="bg-white rounded-xl shadow-md px-[20px] py-[20px] flex flex-col items-center justify-between relative pb-6 w-full h-full">
-    <img src={image || `/icons/sapphire/x${amount || 0}.svg`} alt={`${amount || 0} сапфиров`} className="w-16 h-16 object-contain mb-1" />
+    <img
+      src={image || `/icons/sapphire/x${amount || 0}.svg`}
+      alt={`${amount || 0} сапфиров`}
+      className="w-16 h-16 object-contain mb-1"
+    />
     <p className="text-sm font-semibold text-gray-800">x{amount || 0}</p>
     <button className="absolute -bottom-3 left-0 right-0 w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-1.5 px-3 rounded-2xl leading-4 flex items-center justify-center">
       {price}
@@ -116,7 +126,9 @@ const HeaderShop = () => {
   return (
     <header className="sticky top-0 z-50 flex bg-[#525252] items-center justify-between w-full py-4 px-4 backdrop-blur-md backdrop-saturate-150">
       <div className="w-10 h-10"></div>
-      <h1 className="text-[28px] font-gill-bold text-white flex-grow text-center pt-[50px]">{t('shop.title')}</h1>
+      <h1 className="text-[28px] font-gill-bold text-white flex-grow text-center pt-[50px]">
+        {t('shop.title')}
+      </h1>
       <div className="w-10"></div>
     </header>
   );
@@ -144,7 +156,10 @@ export const ShopPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [nextUpdateTime, setNextUpdateTime] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [userBalance, setUserBalance] = useState<{ coins: number; donate_coins: number }>({ coins: 0, donate_coins: 0 });
+  const [userBalance, setUserBalance] = useState<{ coins: number; donate_coins: number }>({
+    coins: 0,
+    donate_coins: 0,
+  });
   const { t } = useTranslation();
 
   const fetchShopItems = async () => {
@@ -152,7 +167,7 @@ export const ShopPage: React.FC = () => {
       setLoading(true);
       const items = await shopService.getShopItems();
       const shopStatus = await shopService.getShopStatus();
-      
+
       if (shopStatus && shopStatus.nextUpdateTime) {
         setNextUpdateTime(shopStatus.nextUpdateTime);
       }
@@ -167,7 +182,7 @@ export const ShopPage: React.FC = () => {
 
           // Use pre-signed URL from S3 or fallback to local path
           let imageUrl = itemData.image || (itemData.images && itemData.images[0]);
-          
+
           // Don't modify if it's already a full URL (pre-signed S3 URL)
           if (imageUrl && !imageUrl.startsWith('http') && !imageUrl.startsWith('/icons/')) {
             imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
@@ -277,18 +292,29 @@ export const ShopPage: React.FC = () => {
 
         // Update local balance state
         if (currencyType === 'coins') {
-          setUserBalance(prev => ({ ...prev, coins: result.newBalance || prev.coins - itemPrice }));
+          setUserBalance((prev) => ({
+            ...prev,
+            coins: result.newBalance || prev.coins - itemPrice,
+          }));
         } else {
-          setUserBalance(prev => ({ ...prev, donate_coins: result.newBalance || prev.donate_coins - itemPrice }));
+          setUserBalance((prev) => ({
+            ...prev,
+            donate_coins: result.newBalance || prev.donate_coins - itemPrice,
+          }));
         }
 
         // Refresh balance from server
-        getUserBalance(true).then(balance => {
-          if (balance) {
-            setUserBalance({ coins: balance.coins || 0, donate_coins: balance.donate_coins || 0 });
-          }
-        }).catch((err) => console.warn('Ошибка обновления баланса:', err));
-        
+        getUserBalance(true)
+          .then((balance) => {
+            if (balance) {
+              setUserBalance({
+                coins: balance.coins || 0,
+                donate_coins: balance.donate_coins || 0,
+              });
+            }
+          })
+          .catch((err) => console.warn('Ошибка обновления баланса:', err));
+
         fetchShopItems();
       } else {
         alert(result.message || 'Произошла ошибка при покупке товара');
@@ -387,7 +413,9 @@ export const ShopPage: React.FC = () => {
 
         {/* Сапфиры */}
         <div className="mt-16 px-[20px] pb-8">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">{t('shop.sapphires')}</h2>
+          <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">
+            {t('shop.sapphires')}
+          </h2>
           <div className="grid grid-cols-3" style={{ gap: '1.75rem 0.75rem' }}>
             {sapphirePacks.map((pack) => (
               <SapphireCard key={pack.id} {...pack} />
@@ -396,7 +424,9 @@ export const ShopPage: React.FC = () => {
         </div>
 
         {error && (
-          <div className="my-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">{error}</div>
+          <div className="my-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+            {error}
+          </div>
         )}
       </div>
     </div>

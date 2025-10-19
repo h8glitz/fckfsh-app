@@ -48,7 +48,7 @@ export const ShowStagePage: React.FC = () => {
 
   const handleCompleteStage = async () => {
     if (!canComplete) return;
-    
+
     if (showCaptcha && !captchaCompleted) {
       alert('Сначала пройдите капчу!');
       return;
@@ -56,7 +56,7 @@ export const ShowStagePage: React.FC = () => {
 
     try {
       const result: any = await completeStage(captchaCompleted);
-      
+
       if (result?.reward) {
         // Show completed - navigate to results
         navigate('/show-results', {
@@ -125,7 +125,7 @@ export const ShowStagePage: React.FC = () => {
           />
           <div className="absolute inset-0 bg-black bg-opacity-30 rounded-t-3xl"></div>
         </div>
-        
+
         <div className="flex items-center justify-between px-6 pt-4 pb-2 bg-[#e2e2e2] rounded-b-3xl -mt-8 z-10 relative">
           <div>
             <h1 className="text-2xl font-bold text-black leading-tight">
@@ -135,11 +135,7 @@ export const ShowStagePage: React.FC = () => {
               {participation.Show?.description}
             </p>
           </div>
-          <img 
-            src={participation.Show?.brandIcon} 
-            alt="logo" 
-            className="h-12 w-12" 
-          />
+          <img src={participation.Show?.brandIcon} alt="logo" className="h-12 w-12" />
         </div>
 
         {/* Vertical Progress */}
@@ -150,36 +146,44 @@ export const ShowStagePage: React.FC = () => {
               const isCompleted = participation.completedStages.includes(stageNumber);
               const isCurrent = stageNumber === participation.currentStage;
               const isLocked = stageNumber > participation.currentStage;
-              
+
               return (
-                <div 
-                  key={i} 
+                <div
+                  key={i}
                   className={`bg-white p-4 rounded-3xl ${isCurrent ? 'ring-2 ring-blue-500' : ''}`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold text-[#222]">
-                        Этап {stageNumber}: {participation.Show?.ShowStages?.[i]?.title || `Этап ${stageNumber}`}
+                        Этап {stageNumber}:{' '}
+                        {participation.Show?.ShowStages?.[i]?.title || `Этап ${stageNumber}`}
                       </h3>
                       {isCurrent && (
                         <p className="text-sm text-[#494949] mt-1">
                           {isWaiting && `До завершения этапа осталось ${formatTime(timeRemaining)}`}
-                          {isCompletionWindow && `Завершите этап за ${formatTime(completionTimeRemaining)}`}
-                          {!isWaiting && !isCompletionWindow && `Время этапа: ${formatTime(timeRemaining)}`}
+                          {isCompletionWindow &&
+                            `Завершите этап за ${formatTime(completionTimeRemaining)}`}
+                          {!isWaiting &&
+                            !isCompletionWindow &&
+                            `Время этапа: ${formatTime(timeRemaining)}`}
                         </p>
                       )}
                       {!isCurrent && (
                         <p className="text-sm text-[#494949] mt-1">
-                          {isCompleted ? 'Этап завершен' : 'Доступ будет открыт по завершению предыдущего этапа.'}
+                          {isCompleted
+                            ? 'Этап завершен'
+                            : 'Доступ будет открыт по завершению предыдущего этапа.'}
                         </p>
                       )}
                     </div>
-                    
+
                     {isCurrent && !isCompleted && (
                       <button
                         disabled={isWaiting}
                         className={`px-6 py-2 rounded-2xl font-bold text-base ${
-                          !isWaiting ? 'bg-[#424242] text-white' : 'bg-[#bdbdbd] text-white opacity-70 cursor-not-allowed'
+                          !isWaiting
+                            ? 'bg-[#424242] text-white'
+                            : 'bg-[#bdbdbd] text-white opacity-70 cursor-not-allowed'
                         }`}
                       >
                         {isWaiting ? 'Ожидание...' : 'Активен'}
@@ -204,7 +208,10 @@ export const ShowStagePage: React.FC = () => {
               {(isWaiting || isCompletionWindow) && (
                 <div className="flex items-center justify-center mb-4">
                   <span className="text-lg font-bold text-[#222]">
-                    ⏰ {isCompletionWindow ? formatTime(completionTimeRemaining) : formatTime(timeRemaining)}
+                    ⏰{' '}
+                    {isCompletionWindow
+                      ? formatTime(completionTimeRemaining)
+                      : formatTime(timeRemaining)}
                   </span>
                 </div>
               )}
@@ -212,7 +219,7 @@ export const ShowStagePage: React.FC = () => {
               {/* Captcha */}
               {showCaptcha && !captchaCompleted && currentStageData?.hasCaptcha && (
                 <CaptchaChallenge
-                  captchaType={currentStageData.captchaType || 'button_color' as any}
+                  captchaType={currentStageData.captchaType || ('button_color' as any)}
                   onSolve={handleCaptchaSolved}
                 />
               )}
@@ -230,7 +237,7 @@ export const ShowStagePage: React.FC = () => {
                 >
                   {isWaiting ? 'Ожидание...' : 'Завершить этап'}
                 </button>
-                
+
                 <button
                   onClick={handleAbandonShow}
                   className="px-6 py-3 rounded-2xl font-bold text-base bg-red-500 text-white"
@@ -245,4 +252,3 @@ export const ShowStagePage: React.FC = () => {
     </div>
   );
 };
-

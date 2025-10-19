@@ -1,6 +1,6 @@
 /**
  * useBrandInvites Hook
- * 
+ *
  * Hook for managing brand invites (sending and receiving)
  */
 
@@ -42,18 +42,15 @@ export const useBrandInvites = (): UseBrandInvitesResult => {
     loadInvites();
   }, [loadInvites]);
 
-  const sendInvite = useCallback(
-    async (brandId: number, userId: number, message?: string) => {
-      try {
-        const newInvite = await brandApi.inviteMember(brandId, userId, message);
-        setInvites((prev) => [newInvite, ...prev]);
-      } catch (err) {
-        console.error('Error sending invite:', err);
-        throw err;
-      }
-    },
-    []
-  );
+  const sendInvite = useCallback(async (brandId: number, userId: number, message?: string) => {
+    try {
+      const newInvite = await brandApi.inviteMember(brandId, userId, message);
+      setInvites((prev) => [newInvite, ...prev]);
+    } catch (err) {
+      console.error('Error sending invite:', err);
+      throw err;
+    }
+  }, []);
 
   const acceptInvite = useCallback(async (inviteId: number) => {
     try {
@@ -89,4 +86,3 @@ export const useBrandInvites = (): UseBrandInvitesResult => {
     refetch,
   };
 };
-

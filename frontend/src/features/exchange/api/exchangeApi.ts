@@ -11,36 +11,36 @@ const getAuthToken = (): string | null => {
 // Helper function for authenticated fetch
 const authFetch = async (url: string, options: RequestInit = {}) => {
   const token = getAuthToken();
-  
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-  
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  
+
   // Merge with existing headers
   if (options.headers) {
     Object.assign(headers, options.headers);
   }
-  
+
   const response = await fetch(`${API_BASE_URL}${url}`, {
     ...options,
     headers,
   });
-  
+
   if (!response.ok) {
     const error = await response.json().catch(() => ({
-      message: `Request error: ${response.status} ${response.statusText}`
+      message: `Request error: ${response.status} ${response.statusText}`,
     }));
     throw new Error(error.message || `Request error: ${response.status}`);
   }
-  
+
   if (response.status === 204) {
     return null;
   }
-  
+
   return response.json();
 };
 
@@ -50,16 +50,16 @@ export const exchangeApi = {
    */
   getAll: async (filters?: ExchangeFilters): Promise<ExchangeOffer[]> => {
     const queryParams = new URLSearchParams();
-    
+
     if (filters?.rarity) queryParams.append('rarity', filters.rarity);
     if (filters?.priceMin) queryParams.append('priceMin', filters.priceMin.toString());
     if (filters?.priceMax) queryParams.append('priceMax', filters.priceMax.toString());
     if (filters?.category) queryParams.append('category', filters.category);
     if (filters?.search) queryParams.append('search', filters.search);
-    
+
     const queryString = queryParams.toString();
     const url = `/trades${queryString ? `?${queryString}` : ''}`;
-    
+
     return authFetch(url);
   },
 
@@ -76,11 +76,11 @@ export const exchangeApi = {
   createListing: async (data: CreateOfferData): Promise<ExchangeOffer> => {
     // Генерируем уникальный idempotency key для предотвращения дублирования
     const idempotencyKey = `trade-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    
+
     return await authFetch('/trades', {
       method: 'POST',
       headers: {
-        'X-Idempotency-Key': idempotencyKey
+        'X-Idempotency-Key': idempotencyKey,
       },
       body: JSON.stringify(data),
     });
@@ -118,17 +118,17 @@ export const exchangeApi = {
    */
   getSentTrades: async (userId: number): Promise<ExchangeOffer[]> => {
     const trades = await authFetch('/trades');
-    
-    // Filter trades where current user is initiator  
+
+    // Filter trades where current user is initiator
     const sentTrades = trades
       .filter((trade: any) => trade.initiatorId === userId)
       .map((trade: any) => mapTradeToOffer(trade));
-    
+
     // Remove duplicates by id
     const uniqueTrades = Array.from(
       new Map(sentTrades.map((trade: ExchangeOffer) => [trade.id, trade])).values()
     ) as ExchangeOffer[];
-    
+
     return uniqueTrades;
   },
 
@@ -137,17 +137,17 @@ export const exchangeApi = {
    */
   getReceivedTrades: async (userId: number): Promise<ExchangeOffer[]> => {
     const trades = await authFetch('/trades');
-    
+
     // Filter trades where current user is receiver
     const receivedTrades = trades
       .filter((trade: any) => trade.receiverId === userId)
       .map((trade: any) => mapTradeToOffer(trade));
-    
+
     // Remove duplicates by id
     const uniqueTrades = Array.from(
       new Map(receivedTrades.map((trade: ExchangeOffer) => [trade.id, trade])).values()
     ) as ExchangeOffer[];
-    
+
     return uniqueTrades;
   },
 };
@@ -157,12 +157,12 @@ function mapTradeToOffer(trade: any): ExchangeOffer {
   // Map TradeItems to initiator and receiver items
   const initiatorItems: any[] = [];
   const receiverItems: any[] = [];
-  
+
   if (trade.TradeItems && Array.isArray(trade.TradeItems)) {
     trade.TradeItems.forEach((tradeItem: any) => {
       const item = tradeItem.UserItem?.Item;
       if (!item) return;
-      
+
       const mappedItem = {
         id: item.id,
         userItemId: tradeItem.userItemId,
@@ -174,7 +174,7 @@ function mapTradeToOffer(trade: any): ExchangeOffer {
         type: item.type,
         slot: item.slot,
       };
-      
+
       if (tradeItem.userId === trade.initiatorId) {
         initiatorItems.push(mappedItem);
       } else {
@@ -182,7 +182,7 @@ function mapTradeToOffer(trade: any): ExchangeOffer {
       }
     });
   }
-  
+
   const mapped = {
     id: trade.id,
     initiatorId: trade.initiatorId,
@@ -195,7 +195,6 @@ function mapTradeToOffer(trade: any): ExchangeOffer {
     createdAt: trade.createdAt,
     message: trade.message || '',
   };
-  
+
   return mapped;
 }
-

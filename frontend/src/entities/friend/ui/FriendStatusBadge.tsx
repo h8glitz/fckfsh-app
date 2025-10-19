@@ -9,12 +9,12 @@ interface FriendStatusBadgeProps {
   className?: string;
 }
 
-export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({ 
+export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
   status,
   size = 'md',
   showLabel = false,
   animated = true,
-  className = '' 
+  className = '',
 }) => {
   const statusConfig = {
     [FriendOnlineStatus.ONLINE]: {
@@ -72,7 +72,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
   if (!showLabel) {
     return (
       <div className={`relative ${className}`}>
-        <div 
+        <div
           className={`
             ${styles.dot} 
             ${config.bgColor} 
@@ -83,7 +83,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
           `}
         />
         {shouldAnimate && (
-          <div 
+          <div
             className={`
               absolute inset-0 
               ${styles.dot} 
@@ -98,7 +98,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
   }
 
   return (
-    <div 
+    <div
       className={`
         inline-flex items-center 
         ${styles.spacing} 
@@ -111,7 +111,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
       `}
     >
       <div className="relative">
-        <div 
+        <div
           className={`
             ${styles.dot} 
             ${config.bgColor} 
@@ -120,7 +120,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
           `}
         />
         {shouldAnimate && (
-          <div 
+          <div
             className={`
               absolute inset-0 
               ${styles.dot} 
@@ -131,9 +131,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
           />
         )}
       </div>
-      <span className={`font-medium ${config.textColor}`}>
-        {config.label}
-      </span>
+      <span className={`font-medium ${config.textColor}`}>{config.label}</span>
     </div>
   );
 };

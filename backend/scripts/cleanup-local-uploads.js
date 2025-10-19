@@ -18,15 +18,13 @@ const FOLDERS_TO_CLEAN = [
 ];
 
 // Папки, которые НЕ трогаем
-const PROTECTED_FOLDERS = [
-  'uploads/icons',
-];
+const PROTECTED_FOLDERS = ['uploads/icons'];
 
 async function cleanupLocalUploads() {
   console.log('🧹 Начинаем очистку локальных uploads...\n');
   console.log('⚠️  ВНИМАНИЕ: Этот скрипт удалит локальные файлы после миграции в S3!');
   console.log('⚠️  Защищённые папки (НЕ будут удалены):');
-  PROTECTED_FOLDERS.forEach(folder => console.log(`   - ${folder}`));
+  PROTECTED_FOLDERS.forEach((folder) => console.log(`   - ${folder}`));
   console.log('\n');
 
   try {
@@ -35,7 +33,7 @@ async function cleanupLocalUploads() {
 
     // 1. Проверяем статус миграции
     console.log('📊 Шаг 1: Проверка статуса миграции...\n');
-    
+
     const [[stats]] = await sequelize.query(`
       SELECT 
         COUNT(*) as total,
@@ -43,7 +41,7 @@ async function cleanupLocalUploads() {
         COUNT(CASE WHEN "s3Key" IS NULL THEN 1 END) as local_only
       FROM files;
     `);
-    
+
     console.log('Статистика файлов:');
     console.log(`  Всего: ${stats.total}`);
     console.log(`  В S3: ${stats.in_s3}`);
@@ -52,7 +50,7 @@ async function cleanupLocalUploads() {
     if (parseInt(stats.local_only) > 0) {
       console.log('⚠️  ПРЕДУПРЕЖДЕНИЕ: Есть файлы, которые еще не в S3!');
       console.log('⚠️  Рекомендуется сначала завершить миграцию.\n');
-      
+
       // Показываем файлы, которые еще не в S3
       const [localFiles] = await sequelize.query(`
         SELECT id, category, "originalName", "localPath"
@@ -60,7 +58,7 @@ async function cleanupLocalUploads() {
         WHERE "s3Key" IS NULL
         LIMIT 10;
       `);
-      
+
       console.log('Файлы без S3:');
       console.table(localFiles);
       console.log('\n');
@@ -82,14 +80,14 @@ async function cleanupLocalUploads() {
 
     for (const folder of FOLDERS_TO_CLEAN) {
       const folderPath = path.join(__dirname, '..', folder);
-      
+
       if (!fs.existsSync(folderPath)) {
         console.log(`⏭️  Папка не существует: ${folder}`);
         continue;
       }
 
       console.log(`🗂️  Обрабатываем: ${folder}`);
-      
+
       try {
         const files = fs.readdirSync(folderPath);
         let folderDeleted = 0;
@@ -98,7 +96,7 @@ async function cleanupLocalUploads() {
         for (const file of files) {
           const filePath = path.join(folderPath, file);
           const stats = fs.statSync(filePath);
-          
+
           if (stats.isFile()) {
             folderSize += stats.size;
             fs.unlinkSync(filePath);
@@ -109,7 +107,9 @@ async function cleanupLocalUploads() {
         totalDeleted += folderDeleted;
         totalSize += folderSize;
 
-        console.log(`   ✅ Удалено: ${folderDeleted} файлов (${(folderSize / 1024 / 1024).toFixed(2)} MB)\n`);
+        console.log(
+          `   ✅ Удалено: ${folderDeleted} файлов (${(folderSize / 1024 / 1024).toFixed(2)} MB)\n`
+        );
       } catch (error) {
         console.error(`   ❌ Ошибка при очистке ${folder}:`, error.message);
       }
@@ -119,14 +119,13 @@ async function cleanupLocalUploads() {
     console.log('Итого:');
     console.log(`  Удалено файлов: ${totalDeleted}`);
     console.log(`  Освобождено места: ${(totalSize / 1024 / 1024).toFixed(2)} MB\n`);
-    
+
     console.log('📁 Защищённые папки сохранены:');
-    PROTECTED_FOLDERS.forEach(folder => console.log(`   ✅ ${folder}`));
+    PROTECTED_FOLDERS.forEach((folder) => console.log(`   ✅ ${folder}`));
     console.log('\n');
 
     console.log('ℹ️  Пустые папки можно удалить вручную, если они больше не нужны.');
     console.log('ℹ️  Все файлы теперь доступны через S3 с pre-signed URLs.\n');
-
   } catch (error) {
     console.error('\n❌ ОШИБКА:', error);
     process.exit(1);
@@ -141,9 +140,8 @@ if (require.main === module) {
   console.log('\n' + '='.repeat(60));
   console.log('  СКРИПТ ОЧИСТКИ ЛОКАЛЬНЫХ UPLOADS');
   console.log('='.repeat(60) + '\n');
-  
+
   cleanupLocalUploads();
 }
 
 module.exports = cleanupLocalUploads;
-

@@ -1,9 +1,9 @@
 /**
  * Shared Module
- * 
+ *
  * Contains shared utilities, middleware, and constants used across all modules.
  * NO business logic - only reusable infrastructure code.
- * 
+ *
  * Public Interface: Exports middleware, utils, and constants.
  */
 
@@ -42,7 +42,7 @@ module.exports = {
     uploadMiddleware,
     validationMiddleware,
   },
-  
+
   // Utils
   utils: {
     brandUtils,
@@ -54,12 +54,12 @@ module.exports = {
     BrandErrors,
     errorHandler: errorHandlerUtil,
   },
-  
+
   // Constants
   constants: {
     brandConstants,
   },
-  
+
   // Direct exports for convenience
   authMiddleware,
   auth,
@@ -78,4 +78,3 @@ module.exports = {
   BrandErrors,
   brandConstants,
 };
-

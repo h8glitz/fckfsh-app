@@ -1,12 +1,12 @@
 import { httpClient } from './base';
-import { 
-  Brand, 
-  BrandMember, 
-  BrandStats, 
-  CreateBrandInput, 
+import {
+  Brand,
+  BrandMember,
+  BrandStats,
+  CreateBrandInput,
   UpdateBrandInput,
   JoinBrandInput,
-  BrandInvite 
+  BrandInvite,
 } from '@/entities/brand';
 
 export const brandApi = {
@@ -35,9 +35,9 @@ export const brandApi = {
     if (input.settings) formData.append('settings', JSON.stringify(input.settings));
 
     return await httpClient.post('/brands', formData, {
-      headers: { 
-        'Content-Type': 'multipart/form-data'
-      }
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     });
   },
 
@@ -50,7 +50,7 @@ export const brandApi = {
     if (input.settings) formData.append('settings', JSON.stringify(input.settings));
 
     return await httpClient.put(`/brands/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
 
@@ -108,5 +108,5 @@ export const brandApi = {
   async getUserBrands(userId?: number): Promise<Brand[]> {
     const endpoint = userId ? `/users/${userId}/brands` : '/brands/user';
     return await httpClient.get(endpoint);
-  }
+  },
 };

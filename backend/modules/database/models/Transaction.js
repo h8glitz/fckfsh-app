@@ -12,7 +12,16 @@ const Transaction = sequelize.define('Transaction', {
     allowNull: false,
   },
   type: {
-    type: DataTypes.ENUM('purchase', 'sale', 'reward', 'transfer', 'show_reward', 'referral_bonus', 'donate_coins_purchase', 'game_reward'),
+    type: DataTypes.ENUM(
+      'purchase',
+      'sale',
+      'reward',
+      'transfer',
+      'show_reward',
+      'referral_bonus',
+      'donate_coins_purchase',
+      'game_reward'
+    ),
     allowNull: false,
   },
   amount: {

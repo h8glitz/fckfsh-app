@@ -38,7 +38,9 @@ describe('GET /api/admin/migration/status - Contract Test', () => {
       expect(data).toHaveProperty('progressPercent');
 
       // Verify data types and constraints
-      expect(['not_started', 'in_progress', 'completed', 'failed', 'paused']).toContain(data.status);
+      expect(['not_started', 'in_progress', 'completed', 'failed', 'paused']).toContain(
+        data.status
+      );
       expect(typeof data.totalFiles).toBe('number');
       expect(typeof data.migratedFiles).toBe('number');
       expect(typeof data.failedFiles).toBe('number');
@@ -53,7 +55,10 @@ describe('GET /api/admin/migration/status - Contract Test', () => {
         .set('Authorization', `Bearer ${adminToken}`)
         .expect('Content-Type', /json/);
 
-      if (response.status === 200 && ['in_progress', 'completed', 'paused', 'failed'].includes(response.body.data.status)) {
+      if (
+        response.status === 200 &&
+        ['in_progress', 'completed', 'paused', 'failed'].includes(response.body.data.status)
+      ) {
         expect(response.body.data).toHaveProperty('batchId');
         expect(typeof response.body.data.batchId).toBe('string');
       }
@@ -163,7 +168,7 @@ describe('GET /api/admin/migration/logs - Contract Test', () => {
         expect(response.body).toHaveProperty('pagination');
 
         expect(Array.isArray(response.body.data)).toBe(true);
-        
+
         if (response.body.data.length > 0) {
           const log = response.body.data[0];
           expect(log).toHaveProperty('timestamp');
@@ -197,7 +202,7 @@ describe('GET /api/admin/migration/logs - Contract Test', () => {
         .expect('Content-Type', /json/);
 
       if (response.status === 200 && response.body.data.length > 0) {
-        response.body.data.forEach(log => {
+        response.body.data.forEach((log) => {
           expect(log.status).toBe('failed');
         });
       }
@@ -227,4 +232,3 @@ describe('GET /api/admin/migration/logs - Contract Test', () => {
     });
   });
 });
-

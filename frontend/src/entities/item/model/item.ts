@@ -112,7 +112,7 @@ export const itemModel = {
 
   // Фильтровать предметы
   filterItems(items: Item[], filters: any): Item[] {
-    return items.filter(item => {
+    return items.filter((item) => {
       if (filters.type && item.type !== filters.type) return false;
       if (filters.category && item.category !== filters.category) return false;
       if (filters.rarity && item.rarity !== filters.rarity) return false;
@@ -130,12 +130,16 @@ export const itemModel = {
   },
 
   // Сортировать предметы
-  sortItems(items: Item[], sortBy: 'price' | 'rarity' | 'name', order: 'asc' | 'desc' = 'asc'): Item[] {
+  sortItems(
+    items: Item[],
+    sortBy: 'price' | 'rarity' | 'name',
+    order: 'asc' | 'desc' = 'asc'
+  ): Item[] {
     const sorted = [...items];
-    
+
     sorted.sort((a, b) => {
       let result = 0;
-      
+
       switch (sortBy) {
         case 'price':
           result = a.price - b.price;
@@ -146,7 +150,7 @@ export const itemModel = {
             ItemRarity.UNCOMMON,
             ItemRarity.RARE,
             ItemRarity.EPIC,
-            ItemRarity.LEGENDARY
+            ItemRarity.LEGENDARY,
           ];
           result = rarityOrder.indexOf(a.rarity) - rarityOrder.indexOf(b.rarity);
           break;
@@ -154,10 +158,10 @@ export const itemModel = {
           result = a.name.localeCompare(b.name);
           break;
       }
-      
+
       return order === 'desc' ? -result : result;
     });
-    
+
     return sorted;
-  }
+  },
 };

@@ -43,11 +43,7 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
 
   return (
     <div className="w-[92%] max-w-[300px] mb-4">
-      <img 
-        src={show.backgroundImage} 
-        alt={show.brand} 
-        className="w-full rounded-t-[30px] -mb-6" 
-      />
+      <img src={show.backgroundImage} alt={show.brand} className="w-full rounded-t-[30px] -mb-6" />
       <div className="bg-white rounded-b-[30px] overflow-hidden shadow-sm px-4 pt-8 pb-4">
         <div className="flex justify-between items-center text-lg font-bold text-black">
           <span className="leading-tight">{show.brand}</span>
@@ -56,22 +52,21 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
         <p className="text-sm font-semibold text-[#494949] my-1">
           {translateShowDescription(show.description, t)}
         </p>
-        
+
         <div className="flex flex-col items-center text-sm text-[#494949] space-y-2 my-2">
           <div className="flex items-center gap-2 w-[80%]">
-            <img 
-              src={show.isUnlocked ? '/shows/unlock.svg' : '/shows/lock.svg'} 
-              alt="icon" 
-              className="h-6" 
+            <img
+              src={show.isUnlocked ? '/shows/unlock.svg' : '/shows/lock.svg'}
+              alt="icon"
+              className="h-6"
             />
             <span>
               {show.isUnlocked
                 ? `${t('show.reward')}: ${show.rewardCoins} глэмов`
-                : `${t('show.requiredLevel')} ${show.requiredLevel}`
-              }
+                : `${t('show.requiredLevel')} ${show.requiredLevel}`}
             </span>
           </div>
-          
+
           {isActive && show.currentParticipation && (
             <div className="flex items-center gap-2 w-[80%]">
               <img src="/shows/game_clock.svg" alt="active" className="h-6" />
@@ -80,11 +75,13 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
               </span>
             </div>
           )}
-          
+
           {!show.canParticipate && show.cooldownRemaining && show.cooldownRemaining > 0 && (
             <div className="flex items-center gap-2 w-[80%]">
               <img src="/shows/clock.svg" alt="cooldown" className="h-6" />
-              <span>{t('show.cooldown')}: {formatCooldown(show.cooldownRemaining)}</span>
+              <span>
+                {t('show.cooldown')}: {formatCooldown(show.cooldownRemaining)}
+              </span>
             </div>
           )}
         </div>
@@ -115,4 +112,3 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
     </div>
   );
 };
-

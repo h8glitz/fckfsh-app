@@ -52,7 +52,7 @@ class AdminUserService {
     const totalUsers = await User.count();
     const bannedUsers = await User.count({ where: { banned: true } });
     const adminUsers = await User.count({ where: { role: 'admin' } });
-    
+
     const activeUsers = await User.count({
       where: {
         lastLogin: {
@@ -144,7 +144,7 @@ class AdminUserService {
     }
 
     await user.increment('balance', { by: amount });
-    
+
     // Log the adjustment
     return {
       userId,
@@ -156,4 +156,3 @@ class AdminUserService {
 }
 
 module.exports = AdminUserService;
-

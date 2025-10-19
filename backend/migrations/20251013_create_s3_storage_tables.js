@@ -257,4 +257,3 @@ module.exports = {
     await queryInterface.dropTable('files');
   },
 };
-

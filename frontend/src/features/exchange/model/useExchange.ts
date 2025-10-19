@@ -25,14 +25,14 @@ export const useExchange = () => {
   // Загрузка моих предметов
   const loadMyItems = useCallback(async () => {
     try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      setState((prev) => ({ ...prev, isLoading: true, error: null }));
       // TODO: Интеграция с API
       // const items = await tradeService.getMyItems();
       // setState(prev => ({ ...prev, myItems: items }));
     } catch (error) {
       console.error('Ошибка загрузки предметов:', error);
-      setState(prev => ({ 
-        ...prev, 
+      setState((prev) => ({
+        ...prev,
         error: 'Не удалось загрузить предметы',
         isLoading: false,
       }));
@@ -40,146 +40,164 @@ export const useExchange = () => {
   }, []);
 
   // Загрузка доступных предметов другого пользователя
-  const loadAvailableItems = useCallback(async (userId?: number) => {
-    if (!userId && !state.selectedUser) return;
-    
-    try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
-      // TODO: Интеграция с API
-      // const items = await tradeService.getUserItems(userId || state.selectedUser!.id);
-      // setState(prev => ({ ...prev, availableItems: items }));
-    } catch (error) {
-      console.error('Ошибка загрузки предметов пользователя:', error);
-      setState(prev => ({ 
-        ...prev, 
-        error: 'Не удалось загрузить предметы пользователя',
-        isLoading: false,
-      }));
-    }
-  }, [state.selectedUser]);
+  const loadAvailableItems = useCallback(
+    async (userId?: number) => {
+      if (!userId && !state.selectedUser) return;
 
-  // Загрузка предложений обмена
-  const loadOffers = useCallback(async (silent = false) => {
-    if (!user?.id) {
-      return;
-    }
-
-    try {
-      // Не показываем индикатор загрузки при фоновом обновлении
-      if (!silent) {
-        setState(prev => ({ ...prev, isLoading: true, error: null }));
-      }
-      
-      const [active, incoming] = await Promise.all([
-        exchangeApi.getSentTrades(user.id),
-        exchangeApi.getReceivedTrades(user.id),
-      ]);
-      
-      // Обновляем только если данные изменились
-      setState(prev => {
-        const hasChanges = 
-          JSON.stringify(prev.activeOffers) !== JSON.stringify(active) ||
-          JSON.stringify(prev.incomingOffers) !== JSON.stringify(incoming);
-        
-        return {
+      try {
+        setState((prev) => ({ ...prev, isLoading: true, error: null }));
+        // TODO: Интеграция с API
+        // const items = await tradeService.getUserItems(userId || state.selectedUser!.id);
+        // setState(prev => ({ ...prev, availableItems: items }));
+      } catch (error) {
+        console.error('Ошибка загрузки предметов пользователя:', error);
+        setState((prev) => ({
           ...prev,
-          activeOffers: active || [],
-          incomingOffers: incoming || [],
-          isLoading: false,
-        };
-      });
-    } catch (error) {
-      if (!silent) {
-        console.error('Ошибка загрузки предложений:', error);
-        setState(prev => ({ 
-          ...prev, 
-          error: 'Не удалось загрузить предложения',
+          error: 'Не удалось загрузить предметы пользователя',
           isLoading: false,
         }));
       }
-    }
-  }, [user?.id]);
+    },
+    [state.selectedUser]
+  );
+
+  // Загрузка предложений обмена
+  const loadOffers = useCallback(
+    async (silent = false) => {
+      if (!user?.id) {
+        return;
+      }
+
+      try {
+        // Не показываем индикатор загрузки при фоновом обновлении
+        if (!silent) {
+          setState((prev) => ({ ...prev, isLoading: true, error: null }));
+        }
+
+        const [active, incoming] = await Promise.all([
+          exchangeApi.getSentTrades(user.id),
+          exchangeApi.getReceivedTrades(user.id),
+        ]);
+
+        // Обновляем только если данные изменились
+        setState((prev) => {
+          const hasChanges =
+            JSON.stringify(prev.activeOffers) !== JSON.stringify(active) ||
+            JSON.stringify(prev.incomingOffers) !== JSON.stringify(incoming);
+
+          return {
+            ...prev,
+            activeOffers: active || [],
+            incomingOffers: incoming || [],
+            isLoading: false,
+          };
+        });
+      } catch (error) {
+        if (!silent) {
+          console.error('Ошибка загрузки предложений:', error);
+          setState((prev) => ({
+            ...prev,
+            error: 'Не удалось загрузить предложения',
+            isLoading: false,
+          }));
+        }
+      }
+    },
+    [user?.id]
+  );
 
   // Создание предложения обмена
-  const createOffer = useCallback(async (data: CreateOfferData) => {
-    try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
-      
-      const result = await exchangeApi.createListing(data);
-      
-      // Очищаем выбранные предметы
-      setState(prev => ({
-        ...prev,
-        selectedMyItems: [],
-        selectedRequestedItems: [],
-        isLoading: false,
-      }));
-      
-      // Перезагружаем предложения
-      await loadOffers();
-      
-      // Переключаемся на вкладку активных предложений
-      setState(prev => ({ ...prev, activeTab: 'active' }));
-    } catch (error) {
-      console.error('Ошибка создания предложения:', error);
-      setState(prev => ({ 
-        ...prev, 
-        error: 'Не удалось создать предложение',
-        isLoading: false,
-      }));
-    }
-  }, [loadOffers]);
+  const createOffer = useCallback(
+    async (data: CreateOfferData) => {
+      try {
+        setState((prev) => ({ ...prev, isLoading: true, error: null }));
+
+        const result = await exchangeApi.createListing(data);
+
+        // Очищаем выбранные предметы
+        setState((prev) => ({
+          ...prev,
+          selectedMyItems: [],
+          selectedRequestedItems: [],
+          isLoading: false,
+        }));
+
+        // Перезагружаем предложения
+        await loadOffers();
+
+        // Переключаемся на вкладку активных предложений
+        setState((prev) => ({ ...prev, activeTab: 'active' }));
+      } catch (error) {
+        console.error('Ошибка создания предложения:', error);
+        setState((prev) => ({
+          ...prev,
+          error: 'Не удалось создать предложение',
+          isLoading: false,
+        }));
+      }
+    },
+    [loadOffers]
+  );
 
   // Принятие предложения
-  const acceptOffer = useCallback(async (offerId: number) => {
-    try {
-      await exchangeApi.acceptOffer(offerId);
-      await loadOffers();
-    } catch (error) {
-      console.error('Ошибка принятия предложения:', error);
-      setState(prev => ({ 
-        ...prev, 
-        error: 'Не удалось принять предложение',
-      }));
-    }
-  }, [loadOffers]);
+  const acceptOffer = useCallback(
+    async (offerId: number) => {
+      try {
+        await exchangeApi.acceptOffer(offerId);
+        await loadOffers();
+      } catch (error) {
+        console.error('Ошибка принятия предложения:', error);
+        setState((prev) => ({
+          ...prev,
+          error: 'Не удалось принять предложение',
+        }));
+      }
+    },
+    [loadOffers]
+  );
 
   // Отклонение предложения
-  const rejectOffer = useCallback(async (offerId: number) => {
-    try {
-      await exchangeApi.rejectOffer(offerId);
-      await loadOffers();
-    } catch (error) {
-      console.error('Ошибка отклонения предложения:', error);
-      setState(prev => ({ 
-        ...prev, 
-        error: 'Не удалось отклонить предложение',
-      }));
-    }
-  }, [loadOffers]);
+  const rejectOffer = useCallback(
+    async (offerId: number) => {
+      try {
+        await exchangeApi.rejectOffer(offerId);
+        await loadOffers();
+      } catch (error) {
+        console.error('Ошибка отклонения предложения:', error);
+        setState((prev) => ({
+          ...prev,
+          error: 'Не удалось отклонить предложение',
+        }));
+      }
+    },
+    [loadOffers]
+  );
 
   // Отмена предложения
-  const cancelOffer = useCallback(async (offerId: number) => {
-    try {
-      await exchangeApi.cancelListing(offerId);
-      await loadOffers();
-    } catch (error) {
-      console.error('Ошибка отмены предложения:', error);
-      setState(prev => ({ 
-        ...prev, 
-        error: 'Не удалось отменить предложение',
-      }));
-    }
-  }, [loadOffers]);
+  const cancelOffer = useCallback(
+    async (offerId: number) => {
+      try {
+        await exchangeApi.cancelListing(offerId);
+        await loadOffers();
+      } catch (error) {
+        console.error('Ошибка отмены предложения:', error);
+        setState((prev) => ({
+          ...prev,
+          error: 'Не удалось отменить предложение',
+        }));
+      }
+    },
+    [loadOffers]
+  );
 
   // Выбор моего предмета
   const selectMyItem = useCallback((item: ExchangeItem) => {
-    setState(prev => {
-      const isSelected = prev.selectedMyItems.some(i => i.id === item.id);
+    setState((prev) => {
+      const isSelected = prev.selectedMyItems.some((i) => i.id === item.id);
       return {
         ...prev,
         selectedMyItems: isSelected
-          ? prev.selectedMyItems.filter(i => i.id !== item.id)
+          ? prev.selectedMyItems.filter((i) => i.id !== item.id)
           : [...prev.selectedMyItems, item],
       };
     });
@@ -187,12 +205,12 @@ export const useExchange = () => {
 
   // Выбор запрашиваемого предмета
   const selectRequestedItem = useCallback((item: ExchangeItem) => {
-    setState(prev => {
-      const isSelected = prev.selectedRequestedItems.some(i => i.id === item.id);
+    setState((prev) => {
+      const isSelected = prev.selectedRequestedItems.some((i) => i.id === item.id);
       return {
         ...prev,
         selectedRequestedItems: isSelected
-          ? prev.selectedRequestedItems.filter(i => i.id !== item.id)
+          ? prev.selectedRequestedItems.filter((i) => i.id !== item.id)
           : [...prev.selectedRequestedItems, item],
       };
     });
@@ -200,18 +218,18 @@ export const useExchange = () => {
 
   // Установка активной вкладки
   const setActiveTab = useCallback((tab: 'create' | 'active' | 'incoming') => {
-    setState(prev => ({ ...prev, activeTab: tab }));
+    setState((prev) => ({ ...prev, activeTab: tab }));
   }, []);
 
   // Установка поискового запроса
   const setSearchTerm = useCallback((term: string) => {
-    setState(prev => ({ ...prev, searchTerm: term }));
+    setState((prev) => ({ ...prev, searchTerm: term }));
   }, []);
 
   // Выбор пользователя
   const selectUser = useCallback((user: { id: number; name: string } | null) => {
-    setState(prev => ({ 
-      ...prev, 
+    setState((prev) => ({
+      ...prev,
       selectedUser: user,
       selectedRequestedItems: [],
       availableItems: [],
@@ -268,7 +286,7 @@ export const useExchange = () => {
 
   return {
     ...state,
-    
+
     // Actions
     loadMyItems,
     loadAvailableItems,

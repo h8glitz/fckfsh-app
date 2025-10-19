@@ -7,7 +7,7 @@ let io;
 // Инициализация WebSocket сервера
 const initializeTradeSocket = (httpServer) => {
   const socketIO = require('socket.io');
-  
+
   // Разрешаем подключения с localhost и production
   const allowedOrigins = [
     'http://localhost:5173',
@@ -23,9 +23,11 @@ const initializeTradeSocket = (httpServer) => {
       origin: (origin, callback) => {
         // Разрешаем запросы без origin (например, с мобильных приложений)
         if (!origin) return callback(null, true);
-        
+
         // Проверяем origin в списке разрешенных
-        if (allowedOrigins.some(allowed => origin.includes(allowed) || allowed.includes(origin))) {
+        if (
+          allowedOrigins.some((allowed) => origin.includes(allowed) || allowed.includes(origin))
+        ) {
           callback(null, true);
         } else {
           logger.info('[WebSocket] Blocked origin:', origin);
@@ -48,10 +50,10 @@ const initializeTradeSocket = (httpServer) => {
   // Middleware для аутентификации
   io.use((socket, next) => {
     const token = socket.handshake.auth.token;
-    
+
     // Логирование для отладки (можно убрать в production)
     // logger.info('[WebSocket] Connection from:', socket.handshake.address);
-    
+
     if (!token) {
       logger.error('[WebSocket] No token provided');
       return next(new Error('Authentication error: No token provided'));
@@ -72,7 +74,7 @@ const initializeTradeSocket = (httpServer) => {
   // Обработка подключений
   io.on('connection', (socket) => {
     const userId = socket.userId;
-    
+
     // Присоединяем пользователя к персональной комнате
     socket.join(`user:${userId}`);
 
@@ -158,5 +160,3 @@ module.exports = {
   notifyNewTrade,
   notifyTradeStatusUpdate,
 };
-
-

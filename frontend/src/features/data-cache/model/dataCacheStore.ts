@@ -1,53 +1,49 @@
 import { create } from 'zustand';
 import { devtools, subscribeWithSelector } from 'zustand/middleware';
-import { 
-  DataCacheState, 
-  CacheKey, 
-  CacheEntry, 
+import {
+  DataCacheState,
+  CacheKey,
+  CacheEntry,
   CacheEntryWithIds,
   CacheOptions,
   FetchFunction,
-  FetchFunctionWithId
+  FetchFunctionWithId,
 } from './types';
 import { CACHE_CONFIG, DEFAULT_CACHE_CONFIG } from './config';
-import { 
-  authApi, 
-  brandApi, 
-  newsApi 
-} from '@/shared/api';
+import { authApi, brandApi, newsApi } from '@/shared/api';
 
 interface DataCacheStore extends DataCacheState {
   // Интервалы для фоновых обновлений
   intervals: Map<string, number>;
-  
+
   // Методы для работы с кэшем
   fetchWithCache: <T>(
-    key: CacheKey, 
-    fetchFn: FetchFunction<T>, 
+    key: CacheKey,
+    fetchFn: FetchFunction<T>,
     options?: CacheOptions
   ) => Promise<T>;
-  
+
   fetchWithCacheById: <T>(
     key: CacheKey,
     id: string,
     fetchFn: FetchFunctionWithId<T>,
     options?: CacheOptions
   ) => Promise<T>;
-  
+
   invalidateCache: (key: CacheKey, id?: string) => void;
   invalidateAllCaches: () => void;
-  
+
   updateCache: <T>(key: CacheKey, data: T, id?: string) => void;
-  
+
   isLoading: (key: CacheKey, id?: string) => boolean;
   getCachedData: <T>(key: CacheKey, id?: string) => T | null;
   isCacheValid: (key: CacheKey, id?: string) => boolean;
-  
+
   // Управление фоновыми обновлениями
   startBackgroundRefresh: (key: CacheKey) => void;
   stopBackgroundRefresh: (key: CacheKey) => void;
   stopAllBackgroundRefresh: () => void;
-  
+
   // Сброс состояния
   reset: () => void;
 }
@@ -61,11 +57,11 @@ const initialState: DataCacheState = {
   referralLink: { data: null, timestamp: null, loading: false },
   brandDetails: { data: {}, timestamp: {}, loading: {} },
   news: { data: null, timestamp: null, loading: false },
-  newsDetails: { data: {}, timestamp: {}, loading: {} }
+  newsDetails: { data: {}, timestamp: {}, loading: {} },
 };
 
 // Убедимся, что все ключи инициализированы
-Object.keys(initialState).forEach(key => {
+Object.keys(initialState).forEach((key) => {
   if (!initialState[key as keyof DataCacheState]) {
     console.warn(`Missing initial state for cache key: ${key}`);
   }
@@ -80,17 +76,17 @@ export const dataCacheStore = create<DataCacheStore>()(
       fetchWithCache: async (key, fetchFn, options = {}) => {
         const state = get();
         const cacheEntry = state[key] as CacheEntry;
-        
+
         // Проверяем валидность кэша
         if (!options.forceRefresh && get().isCacheValid(key)) {
           return cacheEntry.data;
         }
-        
+
         // Если уже идет загрузка, ждем её завершения
         if (cacheEntry.loading) {
           return new Promise((resolve, reject) => {
             const unsubscribe = dataCacheStore.subscribe(
-              state => state[key],
+              (state) => state[key],
               (entry) => {
                 const typedEntry = entry as CacheEntry;
                 if (!typedEntry.loading) {
@@ -105,42 +101,42 @@ export const dataCacheStore = create<DataCacheStore>()(
             );
           });
         }
-        
+
         // Начинаем загрузку
-        set(state => ({
-          [key]: { ...state[key], loading: true, error: null }
+        set((state) => ({
+          [key]: { ...state[key], loading: true, error: null },
         }));
-        
+
         try {
           const data = await fetchFn(options.params);
-          
-          set(state => ({
+
+          set((state) => ({
             [key]: {
               data,
               timestamp: Date.now(),
               loading: false,
-              error: null
-            }
+              error: null,
+            },
           }));
-          
+
           return data;
         } catch (error) {
           console.error(`Ошибка загрузки ${key}:`, error);
-          
-          set(state => ({
-            [key]: { 
-              ...state[key], 
-              loading: false, 
-              error: error as Error 
-            }
+
+          set((state) => ({
+            [key]: {
+              ...state[key],
+              loading: false,
+              error: error as Error,
+            },
           }));
-          
+
           // Возвращаем кэшированные данные если есть
           if (cacheEntry.data) {
             console.warn(`Используем устаревшие данные для ${key}`);
             return cacheEntry.data;
           }
-          
+
           throw error;
         }
       },
@@ -148,17 +144,17 @@ export const dataCacheStore = create<DataCacheStore>()(
       fetchWithCacheById: async (key, id, fetchFn, options = {}) => {
         const state = get();
         const cacheEntry = state[key] as CacheEntryWithIds;
-        
+
         // Проверяем валидность кэша
         if (!options.forceRefresh && get().isCacheValid(key, id)) {
           return cacheEntry.data[id];
         }
-        
+
         // Если уже идет загрузка, ждем её завершения
         if (cacheEntry.loading?.[id]) {
           return new Promise((resolve, reject) => {
             const unsubscribe = dataCacheStore.subscribe(
-              state => (state[key] as CacheEntryWithIds).loading[id],
+              (state) => (state[key] as CacheEntryWithIds).loading[id],
               (loading) => {
                 if (!loading) {
                   unsubscribe();
@@ -173,46 +169,46 @@ export const dataCacheStore = create<DataCacheStore>()(
             );
           });
         }
-        
+
         // Начинаем загрузку
-        set(state => ({
+        set((state) => ({
           [key]: {
             ...state[key],
             loading: { ...(state[key] as CacheEntryWithIds).loading, [id]: true },
-            error: { ...(state[key] as CacheEntryWithIds).error, [id]: null }
-          }
+            error: { ...(state[key] as CacheEntryWithIds).error, [id]: null },
+          },
         }));
-        
+
         try {
           const data = await fetchFn(id, options.params);
-          
-          set(state => ({
+
+          set((state) => ({
             [key]: {
               data: { ...(state[key] as CacheEntryWithIds).data, [id]: data },
               timestamp: { ...(state[key] as CacheEntryWithIds).timestamp, [id]: Date.now() },
               loading: { ...(state[key] as CacheEntryWithIds).loading, [id]: false },
-              error: { ...(state[key] as CacheEntryWithIds).error, [id]: null }
-            }
+              error: { ...(state[key] as CacheEntryWithIds).error, [id]: null },
+            },
           }));
-          
+
           return data;
         } catch (error) {
           console.error(`Ошибка загрузки ${key} для ID ${id}:`, error);
-          
-          set(state => ({
+
+          set((state) => ({
             [key]: {
               ...state[key],
               loading: { ...(state[key] as CacheEntryWithIds).loading, [id]: false },
-              error: { ...(state[key] as CacheEntryWithIds).error, [id]: error as Error }
-            }
+              error: { ...(state[key] as CacheEntryWithIds).error, [id]: error as Error },
+            },
           }));
-          
+
           // Возвращаем кэшированные данные если есть
           if (cacheEntry.data?.[id]) {
             console.warn(`Используем устаревшие данные для ${key} ID ${id}`);
             return cacheEntry.data[id];
           }
-          
+
           throw error;
         }
       },
@@ -223,18 +219,18 @@ export const dataCacheStore = create<DataCacheStore>()(
           const { [id]: _, ...restData } = entry.data;
           const { [id]: __, ...restTimestamp } = entry.timestamp;
           const { [id]: ___, ...restLoading } = entry.loading;
-          
+
           set({
             [key]: {
               data: restData,
               timestamp: restTimestamp,
               loading: restLoading,
-              error: entry.error
-            }
+              error: entry.error,
+            },
           });
         } else {
           set({
-            [key]: { data: null, timestamp: null, loading: false, error: null }
+            [key]: { data: null, timestamp: null, loading: false, error: null },
           });
         }
       },
@@ -246,12 +242,12 @@ export const dataCacheStore = create<DataCacheStore>()(
 
       updateCache: (key, data, id) => {
         if (id) {
-          set(state => ({
+          set((state) => ({
             [key]: {
               ...state[key],
               data: { ...(state[key] as CacheEntryWithIds).data, [id]: data },
-              timestamp: { ...(state[key] as CacheEntryWithIds).timestamp, [id]: Date.now() }
-            }
+              timestamp: { ...(state[key] as CacheEntryWithIds).timestamp, [id]: Date.now() },
+            },
           }));
         } else {
           set({
@@ -259,8 +255,8 @@ export const dataCacheStore = create<DataCacheStore>()(
               data,
               timestamp: Date.now(),
               loading: false,
-              error: null
-            }
+              error: null,
+            },
           });
         }
       },
@@ -269,7 +265,7 @@ export const dataCacheStore = create<DataCacheStore>()(
         const state = get();
         const entry = state[key];
         if (!entry) return false;
-        
+
         if (id) {
           return (entry as CacheEntryWithIds).loading?.[id] || false;
         }
@@ -280,7 +276,7 @@ export const dataCacheStore = create<DataCacheStore>()(
         const state = get();
         const entry = state[key];
         if (!entry) return null;
-        
+
         if (id) {
           return (entry as CacheEntryWithIds).data?.[id] || null;
         }
@@ -291,47 +287,47 @@ export const dataCacheStore = create<DataCacheStore>()(
         const state = get();
         const config = CACHE_CONFIG[key] || DEFAULT_CACHE_CONFIG;
         const now = Date.now();
-        
+
         if (id) {
           const entry = state[key] as CacheEntryWithIds;
           if (!entry.data?.[id] || !entry.timestamp?.[id]) return false;
-          return (now - entry.timestamp[id]) < config.ttl;
+          return now - entry.timestamp[id] < config.ttl;
         } else {
           const entry = state[key] as CacheEntry;
           if (!entry.data || !entry.timestamp) return false;
-          return (now - entry.timestamp) < config.ttl;
+          return now - entry.timestamp < config.ttl;
         }
       },
 
       startBackgroundRefresh: (key) => {
         const config = CACHE_CONFIG[key];
         if (!config?.backgroundRefresh || !config.refreshInterval) return;
-        
+
         // Останавливаем предыдущий интервал если есть
         get().stopBackgroundRefresh(key);
-        
+
         const interval = setInterval(() => {
           const fetchFunctions: Record<string, () => Promise<any>> = {
             friends: () => get().fetchWithCache('friends', () => authApi.getFriends()),
-            referralStats: () => get().fetchWithCache('referralStats', () => authApi.getReferralStats()),
+            referralStats: () =>
+              get().fetchWithCache('referralStats', () => authApi.getReferralStats()),
             userBrands: () => get().fetchWithCache('userBrands', () => brandApi.getUserBrands()),
-            userBalance: () => get().fetchWithCache('userBalance', async () => {
-              const profile = await authApi.getProfile();
-              return {
-                coins: profile.coins,
-                donate_coins: profile.donate_coins
-              };
-            })
+            userBalance: () =>
+              get().fetchWithCache('userBalance', async () => {
+                const profile = await authApi.getProfile();
+                return {
+                  coins: profile.coins,
+                  donate_coins: profile.donate_coins,
+                };
+              }),
           };
-          
+
           const fetchFn = fetchFunctions[key];
           if (fetchFn) {
-            fetchFn().catch(err => 
-              console.warn(`Ошибка фонового обновления ${key}:`, err)
-            );
+            fetchFn().catch((err) => console.warn(`Ошибка фонового обновления ${key}:`, err));
           }
         }, config.refreshInterval);
-        
+
         get().intervals.set(key, interval);
       },
 
@@ -344,17 +340,17 @@ export const dataCacheStore = create<DataCacheStore>()(
       },
 
       stopAllBackgroundRefresh: () => {
-        get().intervals.forEach(interval => clearInterval(interval));
+        get().intervals.forEach((interval) => clearInterval(interval));
         get().intervals.clear();
       },
 
       reset: () => {
         get().stopAllBackgroundRefresh();
         set({ ...initialState, intervals: new Map() });
-      }
+      },
     })),
     {
-      name: 'data-cache'
+      name: 'data-cache',
     }
   )
 );
@@ -363,7 +359,7 @@ export const dataCacheStore = create<DataCacheStore>()(
 if (typeof window !== 'undefined') {
   import('@/features/auth').then(({ authStore }) => {
     authStore.subscribe(
-      state => state.isAuthenticated,
+      (state) => state.isAuthenticated,
       (isAuthenticated: boolean) => {
         if (isAuthenticated) {
           // Запускаем фоновые обновления для важных данных

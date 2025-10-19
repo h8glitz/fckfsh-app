@@ -21,10 +21,7 @@ export const AdminButton: React.FC<AdminButtonProps> = ({ role, onClick }) => {
 
   return (
     <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10">
-      <div
-        className="flex flex-col items-center cursor-pointer"
-        onClick={onClick}
-      >
+      <div className="flex flex-col items-center cursor-pointer" onClick={onClick}>
         <div className="w-12 h-12 bg-red-600 rounded-full flex justify-center items-center shadow-md">
           <img src="/icons/brand-invite.svg" alt="Admin" className="w-6 h-6 text-white" />
         </div>

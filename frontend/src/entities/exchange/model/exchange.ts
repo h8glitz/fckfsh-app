@@ -21,8 +21,7 @@ class ExchangeModel {
 
   // Получить предложения по статусу
   getOffersByStatus(status: TradeStatus): TradeOffer[] {
-    return Array.from(this.offers.values())
-      .filter(offer => offer.status === status);
+    return Array.from(this.offers.values()).filter((offer) => offer.status === status);
   }
 
   // Получить активные предложения для пользователя
@@ -30,12 +29,13 @@ class ExchangeModel {
     incoming: TradeOffer[];
     outgoing: TradeOffer[];
   } {
-    const allOffers = Array.from(this.offers.values())
-      .filter(offer => offer.status === 'pending');
+    const allOffers = Array.from(this.offers.values()).filter(
+      (offer) => offer.status === 'pending'
+    );
 
     return {
-      incoming: allOffers.filter(offer => offer.toUserId === userId),
-      outgoing: allOffers.filter(offer => offer.fromUserId === userId),
+      incoming: allOffers.filter((offer) => offer.toUserId === userId),
+      outgoing: allOffers.filter((offer) => offer.fromUserId === userId),
     };
   }
 
@@ -72,12 +72,8 @@ class ExchangeModel {
   // Проверить истекшие предложения
   checkExpiredOffers(): void {
     const now = new Date();
-    Array.from(this.offers.values()).forEach(offer => {
-      if (
-        offer.status === 'pending' &&
-        offer.expiresAt &&
-        new Date(offer.expiresAt) < now
-      ) {
+    Array.from(this.offers.values()).forEach((offer) => {
+      if (offer.status === 'pending' && offer.expiresAt && new Date(offer.expiresAt) < now) {
         this.updateOfferStatus(offer.id, 'expired');
       }
     });
@@ -86,21 +82,20 @@ class ExchangeModel {
   // Получить историю сделок
   getTradeHistory(userId?: number): Trade[] {
     const allTrades = Array.from(this.trades.values());
-    
+
     if (userId) {
-      return allTrades.filter(trade => 
-        trade.offer.fromUserId === userId || 
-        trade.offer.toUserId === userId
+      return allTrades.filter(
+        (trade) => trade.offer.fromUserId === userId || trade.offer.toUserId === userId
       );
     }
-    
+
     return allTrades;
   }
 
   // Рассчитать статистику
   calculateStats(userId: number): TradeStats {
     const userTrades = this.getTradeHistory(userId);
-    
+
     const stats: TradeStats = {
       totalTrades: userTrades.length,
       successfulTrades: 0,
@@ -111,19 +106,17 @@ class ExchangeModel {
 
     const partnersMap = new Map<number, number>();
 
-    userTrades.forEach(trade => {
+    userTrades.forEach((trade) => {
       if (trade.completedAt) stats.successfulTrades++;
       if (trade.rejectedAt) stats.rejectedTrades++;
       if (trade.cancelledAt) stats.cancelledTrades++;
 
       // Подсчет партнеров по торговле
-      const partnerId = trade.offer.fromUserId === userId 
-        ? trade.offer.toUserId 
-        : trade.offer.fromUserId;
-      
-      const partnerName = trade.offer.fromUserId === userId
-        ? trade.offer.toUserName
-        : trade.offer.fromUserName;
+      const partnerId =
+        trade.offer.fromUserId === userId ? trade.offer.toUserId : trade.offer.fromUserId;
+
+      const partnerName =
+        trade.offer.fromUserId === userId ? trade.offer.toUserName : trade.offer.fromUserName;
 
       partnersMap.set(partnerId, (partnersMap.get(partnerId) || 0) + 1);
     });
@@ -132,20 +125,21 @@ class ExchangeModel {
 
     // Найти самого частого партнера
     if (partnersMap.size > 0) {
-      const [mostTradedId, tradeCount] = Array.from(partnersMap.entries())
-        .sort(([, a], [, b]) => b - a)[0];
+      const [mostTradedId, tradeCount] = Array.from(partnersMap.entries()).sort(
+        ([, a], [, b]) => b - a
+      )[0];
 
-      const mostTradedTrade = userTrades.find(trade => 
-        trade.offer.fromUserId === mostTradedId || 
-        trade.offer.toUserId === mostTradedId
+      const mostTradedTrade = userTrades.find(
+        (trade) => trade.offer.fromUserId === mostTradedId || trade.offer.toUserId === mostTradedId
       );
 
       if (mostTradedTrade) {
         stats.mostTradedWith = {
           userId: mostTradedId,
-          userName: mostTradedTrade.offer.fromUserId === mostTradedId
-            ? mostTradedTrade.offer.fromUserName
-            : mostTradedTrade.offer.toUserName,
+          userName:
+            mostTradedTrade.offer.fromUserId === mostTradedId
+              ? mostTradedTrade.offer.fromUserName
+              : mostTradedTrade.offer.toUserName,
           tradeCount,
         };
       }
@@ -155,17 +149,20 @@ class ExchangeModel {
   }
 
   // Проверить, можно ли создать предложение
-  canCreateOffer(fromUserId: number, toUserId: number): {
+  canCreateOffer(
+    fromUserId: number,
+    toUserId: number
+  ): {
     canCreate: boolean;
     reason?: string;
   } {
     // Проверка на активные предложения между пользователями
-    const existingOffers = Array.from(this.offers.values())
-      .filter(offer => 
+    const existingOffers = Array.from(this.offers.values()).filter(
+      (offer) =>
         offer.status === 'pending' &&
         ((offer.fromUserId === fromUserId && offer.toUserId === toUserId) ||
-         (offer.fromUserId === toUserId && offer.toUserId === fromUserId))
-      );
+          (offer.fromUserId === toUserId && offer.toUserId === fromUserId))
+    );
 
     if (existingOffers.length > 0) {
       return {

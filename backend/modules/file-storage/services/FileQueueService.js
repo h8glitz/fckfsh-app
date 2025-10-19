@@ -35,7 +35,9 @@ class FileQueueService {
 
     this.queue.push(queueItem);
 
-    logger.info(`[FileQueue] File enqueued: ${metadata.fileName} (queue size: ${this.queue.length})`);
+    logger.info(
+      `[FileQueue] File enqueued: ${metadata.fileName} (queue size: ${this.queue.length})`
+    );
 
     // Start processing queue if not already running
     if (!this.isProcessing) {
@@ -97,7 +99,7 @@ class FileQueueService {
       try {
         // Test S3 connection first
         const s3Available = await s3StorageService.testConnection();
-        
+
         if (!s3Available) {
           logger.info('[FileQueue] S3 unavailable, skipping queue processing');
           break; // Don't process more items if S3 is down
@@ -109,11 +111,10 @@ class FileQueueService {
         logger.info(`[FileQueue] Successfully uploaded ${item.metadata.fileName} from queue`);
 
         // Remove from queue on success
-        this.queue = this.queue.filter(q => q.id !== item.id);
+        this.queue = this.queue.filter((q) => q.id !== item.id);
 
         // Optionally: Save File record to DB here if needed
         // await this.saveFileRecord(item.metadata, result);
-
       } catch (error) {
         logger.error(`[FileQueue] Failed to upload ${item.metadata.fileName}:`, error.message);
 
@@ -124,9 +125,11 @@ class FileQueueService {
 
         // Move to dead letter queue if max retries exceeded
         if (item.retries >= this.maxRetries) {
-          logger.error(`[FileQueue] Max retries exceeded for ${item.metadata.fileName}, moving to DLQ`);
+          logger.error(
+            `[FileQueue] Max retries exceeded for ${item.metadata.fileName}, moving to DLQ`
+          );
           await this.moveToDLQ(item);
-          this.queue = this.queue.filter(q => q.id !== item.id);
+          this.queue = this.queue.filter((q) => q.id !== item.id);
         }
       }
     }
@@ -161,7 +164,7 @@ class FileQueueService {
     return {
       queueSize: this.queue.length,
       isProcessing: this.isProcessing,
-      items: this.queue.map(item => ({
+      items: this.queue.map((item) => ({
         id: item.id,
         fileName: item.metadata.fileName,
         retries: item.retries,
@@ -191,5 +194,3 @@ class FileQueueService {
 
 // Singleton instance
 module.exports = new FileQueueService();
-
-

@@ -54,7 +54,7 @@ class ItemService {
    */
   static async getUserItems(userId, category = null) {
     const where = { userId };
-    
+
     return await UserItem.findAll({
       where,
       include: [
@@ -79,4 +79,3 @@ class ItemService {
 }
 
 module.exports = ItemService;
-

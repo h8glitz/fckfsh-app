@@ -10,9 +10,7 @@ export const newsModel = {
   // Получить URL изображения
   getImageUrl(news: News): string {
     if (news.image) {
-      return news.image.startsWith('http') 
-        ? news.image 
-        : `/uploads/news/${news.image}`;
+      return news.image.startsWith('http') ? news.image : `/uploads/news/${news.image}`;
     }
     return '/default-news.jpg';
   },
@@ -43,10 +41,10 @@ export const newsModel = {
   // Получить короткое содержание
   getExcerpt(news: News, maxLength: number = 150): string {
     if (!news.content) return '';
-    
+
     const plainText = news.content.replace(/<[^>]*>/g, '');
     if (plainText.length <= maxLength) return plainText;
-    
+
     return plainText.substring(0, maxLength).trim() + '...';
   },
 
@@ -131,5 +129,5 @@ export const newsModel = {
   // Получить мета-описание для SEO
   getMetaDescription(news: News): string {
     return this.getExcerpt(news, 160);
-  }
+  },
 };

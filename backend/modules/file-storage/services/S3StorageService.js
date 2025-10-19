@@ -1,10 +1,10 @@
 const { s3Client, bucketName } = require('../config/s3Config');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'file-storage' });
-const { 
-  PutObjectCommand, 
-  GetObjectCommand, 
-  DeleteObjectCommand, 
-  HeadObjectCommand, 
+const {
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
+  HeadObjectCommand,
 } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const crypto = require('crypto');
@@ -162,13 +162,13 @@ class S3StorageService {
   async verifyChecksum(s3Key, localBuffer) {
     try {
       const metadata = await this.getMetadata(s3Key);
-      
+
       // Calculate local MD5
       const localMD5 = crypto.createHash('md5').update(localBuffer).digest('hex');
-      
+
       // S3 ETag is MD5 for simple uploads (wrapped in quotes)
       const s3ETag = metadata.etag.replace(/"/g, '');
-      
+
       return localMD5 === s3ETag;
     } catch (error) {
       logger.error('Checksum verification failed:', error.message);
@@ -185,14 +185,14 @@ class S3StorageService {
   generateUniqueKey(category, filename) {
     const timestamp = Date.now();
     const randomSuffix = crypto.randomBytes(4).toString('hex');
-    
+
     // Extract extension
     const ext = filename.split('.').pop();
     const nameWithoutExt = filename.replace(`.${ext}`, '');
-    
+
     // Sanitize filename (remove special characters)
     const safeName = nameWithoutExt.replace(/[^a-zA-Z0-9-_]/g, '-').toLowerCase();
-    
+
     // Private bucket - no public prefix needed
     return `${category}/${safeName}-${timestamp}-${randomSuffix}.${ext}`;
   }
@@ -243,7 +243,7 @@ class S3StorageService {
       });
 
       const results = await Promise.all(urlPromises);
-      
+
       // Convert to map
       return results.reduce((acc, { s3Key, url }) => {
         acc[s3Key] = url;
@@ -272,5 +272,3 @@ class S3StorageService {
 }
 
 module.exports = new S3StorageService();
-
-

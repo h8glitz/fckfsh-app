@@ -28,8 +28,8 @@ export const TradeOfferCard: React.FC<TradeOfferCardProps> = ({
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
-          <img 
-            src={offer.fromUserAvatar || '/icons/avatar.svg'} 
+          <img
+            src={offer.fromUserAvatar || '/icons/avatar.svg'}
             alt={offer.fromUserName}
             className="w-10 h-10 rounded-full"
           />
@@ -42,7 +42,7 @@ export const TradeOfferCard: React.FC<TradeOfferCardProps> = ({
             </div>
           </div>
         </div>
-        
+
         <TradeStatusBadge status={offer.status} />
       </div>
 
@@ -56,11 +56,7 @@ export const TradeOfferCard: React.FC<TradeOfferCardProps> = ({
           <div className="space-y-2">
             {offer.offeredItems.map((item) => (
               <div key={item.id} className="flex items-center gap-2">
-                <img 
-                  src={item.image} 
-                  alt={item.name}
-                  className="w-8 h-8 rounded"
-                />
+                <img src={item.image} alt={item.name} className="w-8 h-8 rounded" />
                 <div className="flex-1">
                   <div className="text-sm">{item.name}</div>
                   {item.quantity > 1 && (
@@ -80,11 +76,7 @@ export const TradeOfferCard: React.FC<TradeOfferCardProps> = ({
           <div className="space-y-2">
             {offer.requestedItems.map((item) => (
               <div key={item.id} className="flex items-center gap-2">
-                <img 
-                  src={item.image} 
-                  alt={item.name}
-                  className="w-8 h-8 rounded"
-                />
+                <img src={item.image} alt={item.name} className="w-8 h-8 rounded" />
                 <div className="flex-1">
                   <div className="text-sm">{item.name}</div>
                   {item.quantity > 1 && (
@@ -98,11 +90,7 @@ export const TradeOfferCard: React.FC<TradeOfferCardProps> = ({
       </div>
 
       {/* Message */}
-      {offer.message && (
-        <div className="mb-4 p-3 bg-gray-100 rounded text-sm">
-          {offer.message}
-        </div>
-      )}
+      {offer.message && <div className="mb-4 p-3 bg-gray-100 rounded text-sm">{offer.message}</div>}
 
       {/* Actions */}
       {(canRespond || canCancel) && (

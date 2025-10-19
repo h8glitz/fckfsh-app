@@ -9,7 +9,7 @@ interface AvatarEditorProps {
 
 export const AvatarEditor: React.FC<AvatarEditorProps> = ({ onClose, lightingControl, t }) => {
   const [activeTool, setActiveTool] = useState<string | null>(null);
-  
+
   const closeLightingPanel = () => {
     setActiveTool(null);
   };
@@ -17,22 +17,24 @@ export const AvatarEditor: React.FC<AvatarEditorProps> = ({ onClose, lightingCon
   return (
     <div className="min-h-screen w-full flex flex-col bg-transparent">
       <div className="relative text-center w-full py-4 text-lg font-bold pt-[80px]">
-        <span className="text-black text-[28px] font-gill-bold">{t("avatar")}</span>
+        <span className="text-black text-[28px] font-gill-bold">{t('avatar')}</span>
       </div>
 
       {/* Кнопки управления аватаром (только "Освещение" справа) */}
       <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
-        <div 
+        <div
           className="flex flex-col items-center text-black text-sm cursor-pointer"
           onClick={() => setActiveTool(activeTool === 'light' ? null : 'light')}
         >
-          <div className={`w-14 h-14 bg-black rounded-full flex justify-center items-center shadow-md ${activeTool === 'light' ? 'ring-2 ring-white' : ''}`}>
-            <img src="/icons/light.svg" alt={t("lighting")} className="w-10 h-10" />
+          <div
+            className={`w-14 h-14 bg-black rounded-full flex justify-center items-center shadow-md ${activeTool === 'light' ? 'ring-2 ring-white' : ''}`}
+          >
+            <img src="/icons/light.svg" alt={t('lighting')} className="w-10 h-10" />
           </div>
-          <span className="mt-1 text-white text-xs">{t("lighting")}</span>
+          <span className="mt-1 text-white text-xs">{t('lighting')}</span>
         </div>
       </div>
-      
+
       {/* Панель управления освещением */}
       {activeTool === 'light' && lightingControl && (
         <div className="absolute z-30" style={{ top: '80px', right: '80px' }}>

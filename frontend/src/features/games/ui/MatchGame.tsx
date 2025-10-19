@@ -37,7 +37,7 @@ const resolveTriples = (slot: number[]) => {
       changed = true;
       removedTriples += toRemove / 3;
       let remaining = toRemove;
-      updatedSlot = updatedSlot.filter(value => {
+      updatedSlot = updatedSlot.filter((value) => {
         if (value === symbol && remaining > 0) {
           remaining -= 1;
           return false;
@@ -60,7 +60,10 @@ export const MatchGame: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const levels = useMemo(() => generateLevels(GAME_CONFIG.LEVELS_TO_GENERATE), []);
-  const symbols = useMemo(() => Array.from({ length: GAME_CONFIG.ICON_COUNT }, (_, index) => index), []);
+  const symbols = useMemo(
+    () => Array.from({ length: GAME_CONFIG.ICON_COUNT }, (_, index) => index),
+    []
+  );
 
   const [level, setLevel] = useState(1);
   const [score, setScore] = useState(0);
@@ -96,25 +99,29 @@ export const MatchGame: React.FC = () => {
     }
 
     const symbolsList: number[] = [];
-    pool.forEach(symbol => {
+    pool.forEach((symbol) => {
       symbolsList.push(symbol, symbol, symbol);
     });
 
     const shuffledSymbols = [...symbolsList];
     for (let index = shuffledSymbols.length - 1; index > 0; index--) {
       const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffledSymbols[index], shuffledSymbols[swapIndex]] = [shuffledSymbols[swapIndex], shuffledSymbols[index]];
+      [shuffledSymbols[index], shuffledSymbols[swapIndex]] = [
+        shuffledSymbols[swapIndex],
+        shuffledSymbols[index],
+      ];
     }
 
-    const maxX = Math.max(...positions.map(tile => tile.x));
-    const maxY = Math.max(...positions.map(tile => tile.y));
-    const maxZ = Math.max(...positions.map(tile => tile.z));
+    const maxX = Math.max(...positions.map((tile) => tile.x));
+    const maxY = Math.max(...positions.map((tile) => tile.y));
+    const maxZ = Math.max(...positions.map((tile) => tile.z));
 
-    const tileSize = Math.min(
-      (containerWidth - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxX + 1.5),
-      (containerHeight - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxY + 1.5),
-      60,
-    ) || 40;
+    const tileSize =
+      Math.min(
+        (containerWidth - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxX + 1.5),
+        (containerHeight - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxY + 1.5),
+        60
+      ) || 40;
 
     const gridWidth = (maxX + 1) * tileSize;
     const gridHeight = (maxY + 1) * tileSize;
@@ -153,27 +160,28 @@ export const MatchGame: React.FC = () => {
       }
 
       const bounds = container.getBoundingClientRect();
-      setLayout(current => {
+      setLayout((current) => {
         if (!current.length) {
           return current;
         }
 
-        const maxX = Math.max(...current.map(tile => tile.x));
-        const maxY = Math.max(...current.map(tile => tile.y));
-        const maxZ = Math.max(...current.map(tile => tile.z));
+        const maxX = Math.max(...current.map((tile) => tile.x));
+        const maxY = Math.max(...current.map((tile) => tile.y));
+        const maxZ = Math.max(...current.map((tile) => tile.z));
 
-        const tileSize = Math.min(
-          (bounds.width - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxX + 1.5),
-          (bounds.height - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxY + 1.5),
-          60,
-        ) || 40;
+        const tileSize =
+          Math.min(
+            (bounds.width - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxX + 1.5),
+            (bounds.height - GAME_CONFIG.STACK_OFFSET * maxZ) / (maxY + 1.5),
+            60
+          ) || 40;
 
         const gridWidth = (maxX + 1) * tileSize;
         const gridHeight = (maxY + 1) * tileSize;
         const shiftX = (bounds.width - gridWidth) / 2;
         const shiftY = (bounds.height - gridHeight) / 2 + (GAME_CONFIG.STACK_OFFSET * maxZ) / 2;
 
-        return current.map(tile => ({
+        return current.map((tile) => ({
           ...tile,
           width: tileSize,
           height: tileSize,
@@ -192,7 +200,7 @@ export const MatchGame: React.FC = () => {
 
     if (changed) {
       triggerHapticFeedback('medium');
-      setScore(prev => prev + removedTriples * 10);
+      setScore((prev) => prev + removedTriples * 10);
       setSlot(updatedSlot);
     } else {
       setSlot(updatedSlot);
@@ -205,7 +213,7 @@ export const MatchGame: React.FC = () => {
         return;
       }
 
-      const tile = layout.find(item => item.id === tileId);
+      const tile = layout.find((item) => item.id === tileId);
       if (!tile || !tile.visible || tile.isLocked) {
         return;
       }
@@ -216,9 +224,9 @@ export const MatchGame: React.FC = () => {
         return;
       }
 
-      setLayout(prev => annotateTiles(
-        prev.map(item => (item.id === tileId ? { ...item, visible: false } : item))
-      ));
+      setLayout((prev) =>
+        annotateTiles(prev.map((item) => (item.id === tileId ? { ...item, visible: false } : item)))
+      );
 
       const nextSlot = [...slot, tile.symbol];
       handleSlotUpdate(nextSlot);
@@ -231,7 +239,7 @@ export const MatchGame: React.FC = () => {
       return;
     }
 
-    const visibleTiles = layout.filter(tile => tile.visible);
+    const visibleTiles = layout.filter((tile) => tile.visible);
 
     if (visibleTiles.length === 0) {
       if (level === GAME_CONFIG.LEVELS_TO_GENERATE) {
@@ -239,14 +247,15 @@ export const MatchGame: React.FC = () => {
         setIsGameOver(true);
       } else {
         setSlot([]);
-        setLevel(prev => prev + 1);
-        setLevelsCompleted(prev => prev + 1);
+        setLevel((prev) => prev + 1);
+        setLevelsCompleted((prev) => prev + 1);
       }
       return;
     }
 
-    const unblocked = visibleTiles.filter(tile => !tile.isLocked);
-    const noValidMoves = slot.length >= GAME_CONFIG.MAX_SLOT || (unblocked.length === 0 && visibleTiles.length > 0);
+    const unblocked = visibleTiles.filter((tile) => !tile.isLocked);
+    const noValidMoves =
+      slot.length >= GAME_CONFIG.MAX_SLOT || (unblocked.length === 0 && visibleTiles.length > 0);
 
     if (noValidMoves) {
       setModal('lose');
@@ -286,39 +295,45 @@ export const MatchGame: React.FC = () => {
         onClose={() => navigate('/games')}
       />
 
-      <div className="mb-4 text-lg font-semibold">{t('score') || 'Счёт'}: {score}</div>
+      <div className="mb-4 text-lg font-semibold">
+        {t('score') || 'Счёт'}: {score}
+      </div>
 
       <div
         ref={containerRef}
         className="relative h-[500px] w-full max-w-[600px] overflow-hidden rounded-2xl bg-[#cecfd1] shadow-md"
       >
-        {layout.map(tile =>
-          tile.visible && (
-            <div
-              key={tile.id}
-              className={`absolute flex select-none items-center justify-center rounded-md bg-white shadow-md transition-transform ${tile.isLocked ? 'pointer-events-none opacity-50' : 'cursor-pointer hover:scale-105'}`}
-              style={{
-                left: tile.left,
-                top: tile.top,
-                width: tile.width,
-                height: tile.height,
-                zIndex: tile.zIndex,
-              }}
-              onClick={() => handleTileClick(tile.id)}
-            >
-              <img
-                src={`/icons/match/${tile.symbol}.svg`}
-                alt={`tile-${tile.symbol}`}
-                style={{ width: tile.width * 0.66, height: tile.height * 0.66 }}
-              />
-            </div>
-          ),
+        {layout.map(
+          (tile) =>
+            tile.visible && (
+              <div
+                key={tile.id}
+                className={`absolute flex select-none items-center justify-center rounded-md bg-white shadow-md transition-transform ${tile.isLocked ? 'pointer-events-none opacity-50' : 'cursor-pointer hover:scale-105'}`}
+                style={{
+                  left: tile.left,
+                  top: tile.top,
+                  width: tile.width,
+                  height: tile.height,
+                  zIndex: tile.zIndex,
+                }}
+                onClick={() => handleTileClick(tile.id)}
+              >
+                <img
+                  src={`/icons/match/${tile.symbol}.svg`}
+                  alt={`tile-${tile.symbol}`}
+                  style={{ width: tile.width * 0.66, height: tile.height * 0.66 }}
+                />
+              </div>
+            )
         )}
       </div>
 
       <div className="mt-12 flex h-[80px] w-full max-w-[540px] gap-1 overflow-x-auto rounded-2xl bg-[#b9b7ba] p-2">
         {slot.map((symbol, index) => (
-          <div key={`${symbol}-${index}`} className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-md bg-white">
+          <div
+            key={`${symbol}-${index}`}
+            className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-md bg-white"
+          >
             <img src={`/icons/match/${symbol}.svg`} alt={`slot-${symbol}`} className="h-10 w-10" />
           </div>
         ))}

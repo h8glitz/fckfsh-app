@@ -45,7 +45,7 @@ export class UserModel {
   subscribe(callback: (user: User | null) => void): () => void {
     this.subscribers.push(callback);
     return () => {
-      this.subscribers = this.subscribers.filter(sub => sub !== callback);
+      this.subscribers = this.subscribers.filter((sub) => sub !== callback);
     };
   }
 
@@ -68,10 +68,10 @@ export class UserModel {
 
   getBanInfo(): { reason: string; expiresAt: Date | null } | null {
     if (!this.isBanned() || !this.user) return null;
-    
+
     return {
       reason: this.user.banReason || 'Нарушение правил сообщества',
-      expiresAt: this.user.banUntil ? new Date(this.user.banUntil) : null
+      expiresAt: this.user.banUntil ? new Date(this.user.banUntil) : null,
     };
   }
 
@@ -117,7 +117,7 @@ export class UserModel {
   }
 
   private notifySubscribers(user: User | null): void {
-    this.subscribers.forEach(callback => callback(user));
+    this.subscribers.forEach((callback) => callback(user));
   }
 }
 

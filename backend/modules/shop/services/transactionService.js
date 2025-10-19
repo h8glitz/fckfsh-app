@@ -45,16 +45,15 @@ class TransactionService {
   static async canAfford(userId, amount, currencyType = 'coins') {
     const user = await User.findByPk(userId);
     if (!user) return false;
-    
+
     if (currencyType === 'coins') {
       return user.balance >= amount;
     } else if (currencyType === 'donate_coins') {
       return user.donateCoins >= amount;
     }
-    
+
     return false;
   }
 }
 
 module.exports = TransactionService;
-

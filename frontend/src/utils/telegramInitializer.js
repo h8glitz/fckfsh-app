@@ -24,7 +24,7 @@ const isMobileDevice = () => {
   const isMobile = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
   const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   const isSmallScreen = window.innerWidth <= 768;
-  
+
   return isMobile || (hasTouch && isSmallScreen);
 };
 
@@ -52,29 +52,32 @@ const preventSwipeClose = () => {
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
     // Проверяем, находимся ли мы на странице с оптимизированным скроллом
-    const isOptimizedScrollPage = window.location.pathname.includes('/shop') || 
-                                 window.location.pathname.includes('/news') ||
-                                 window.location.pathname === '/' ||
-                                 window.location.pathname.includes('/menu') ||
-                                 document.querySelector('.shop-container') !== null || 
-                                 document.querySelector('.news-container') !== null ||
-                                 document.querySelector('.menu-container') !== null ||
-                                 document.querySelector('[data-page="shop"]') !== null ||
-                                 document.querySelector('[data-page="news"]') !== null ||
-                                 document.querySelector('[data-page="menu"]') !== null;
+    const isOptimizedScrollPage =
+      window.location.pathname.includes('/shop') ||
+      window.location.pathname.includes('/news') ||
+      window.location.pathname === '/' ||
+      window.location.pathname.includes('/menu') ||
+      document.querySelector('.shop-container') !== null ||
+      document.querySelector('.news-container') !== null ||
+      document.querySelector('.menu-container') !== null ||
+      document.querySelector('[data-page="shop"]') !== null ||
+      document.querySelector('[data-page="news"]') !== null ||
+      document.querySelector('[data-page="menu"]') !== null;
 
     // Проверяем, происходит ли touch внутри скроллируемого контейнера
     const target = e.target;
-    const scrollableContainer = target.closest('[style*="overflow-y: auto"], [style*="overflow-y:auto"], .overflow-y-auto');
+    const scrollableContainer = target.closest(
+      '[style*="overflow-y: auto"], [style*="overflow-y:auto"], .overflow-y-auto'
+    );
 
     if (Math.abs(deltaY) > Math.abs(deltaX)) {
       isScrolling = true;
-      
+
       // Не блокируем скролл на страницах с оптимизированным скроллом или внутри скроллируемых контейнеров
       if (isOptimizedScrollPage || scrollableContainer) {
         return true; // Разрешаем любой скролл
       }
-      
+
       // Обычная логика для других страниц
       if (currentScrollTop === 0 && deltaY > 0) {
         e.preventDefault();
@@ -102,52 +105,56 @@ const preventSwipeClose = () => {
 
   const handleTouchEnd = () => {
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    
+
     // Проверяем, находимся ли мы на странице с оптимизированным скроллом
-    const isOptimizedScrollPage = window.location.pathname.includes('/shop') || 
-                                 window.location.pathname.includes('/news') ||
-                                 window.location.pathname === '/' ||
-                                 window.location.pathname.includes('/menu') ||
-                                 document.querySelector('.shop-container') !== null || 
-                                 document.querySelector('.news-container') !== null ||
-                                 document.querySelector('.menu-container') !== null ||
-                                 document.querySelector('[data-page="shop"]') !== null ||
-                                 document.querySelector('[data-page="news"]') !== null ||
-                                 document.querySelector('[data-page="menu"]') !== null;
-    
+    const isOptimizedScrollPage =
+      window.location.pathname.includes('/shop') ||
+      window.location.pathname.includes('/news') ||
+      window.location.pathname === '/' ||
+      window.location.pathname.includes('/menu') ||
+      document.querySelector('.shop-container') !== null ||
+      document.querySelector('.news-container') !== null ||
+      document.querySelector('.menu-container') !== null ||
+      document.querySelector('[data-page="shop"]') !== null ||
+      document.querySelector('[data-page="news"]') !== null ||
+      document.querySelector('[data-page="menu"]') !== null;
+
     // Не сбрасываем скролл автоматически на страницах с оптимизированным скроллом
     if (!isOptimizedScrollPage && currentScrollTop > 0 && currentScrollTop < 30) {
       setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
     }
-    
+
     isScrolling = false;
     preventNextScroll = false;
   };
 
   const handleScroll = (e) => {
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    
+
     // Проверяем, находимся ли мы на странице с оптимизированным скроллом
-    const isOptimizedScrollPage = window.location.pathname.includes('/shop') || 
-                                 window.location.pathname.includes('/news') ||
-                                 window.location.pathname === '/' ||
-                                 window.location.pathname.includes('/menu') ||
-                                 document.querySelector('.shop-container') !== null || 
-                                 document.querySelector('.news-container') !== null ||
-                                 document.querySelector('.menu-container') !== null ||
-                                 document.querySelector('[data-page="shop"]') !== null ||
-                                 document.querySelector('[data-page="news"]') !== null ||
-                                 document.querySelector('[data-page="menu"]') !== null;
-    
+    const isOptimizedScrollPage =
+      window.location.pathname.includes('/shop') ||
+      window.location.pathname.includes('/news') ||
+      window.location.pathname === '/' ||
+      window.location.pathname.includes('/menu') ||
+      document.querySelector('.shop-container') !== null ||
+      document.querySelector('.news-container') !== null ||
+      document.querySelector('.menu-container') !== null ||
+      document.querySelector('[data-page="shop"]') !== null ||
+      document.querySelector('[data-page="news"]') !== null ||
+      document.querySelector('[data-page="menu"]') !== null;
+
     // Проверяем, происходит ли скролл внутри скроллируемого контейнера
     const target = e.target;
-    const scrollableContainer = target.closest && target.closest('[style*="overflow-y: auto"], [style*="overflow-y:auto"], .overflow-y-auto');
-    
+    const scrollableContainer =
+      target.closest &&
+      target.closest('[style*="overflow-y: auto"], [style*="overflow-y:auto"], .overflow-y-auto');
+
     // Не блокируем скролл на страницах с оптимизированным скроллом или внутри скроллируемых контейнеров
     if (isOptimizedScrollPage || scrollableContainer) {
       return true;
     }
-    
+
     if (currentScrollTop < 0) {
       e.preventDefault();
       e.stopPropagation();
@@ -186,18 +193,18 @@ const removeCloseButton = () => {
       '[class*="close"]',
       '[id*="close"]',
       '[class*="Close"]',
-      '[id*="Close"]'
+      '[id*="Close"]',
     ];
-    
-    selectors.forEach(selector => {
+
+    selectors.forEach((selector) => {
       const elements = document.querySelectorAll(selector);
-      elements.forEach(el => {
+      elements.forEach((el) => {
         // Сначала делаем невидимым
         el.style.display = 'none';
         el.style.opacity = '0';
         el.style.visibility = 'hidden';
         el.style.pointerEvents = 'none';
-        
+
         // Затем удаляем из DOM, если это возможно
         try {
           if (el.parentNode) {
@@ -223,12 +230,12 @@ const setupSwipeProtection = () => {
 
     // Отключаем подтверждение закрытия
     tg.disableClosingConfirmation();
-    
+
     // Расширяем приложение только на мобильных устройствах
     if (isMobileDevice()) {
       tg.expand();
     }
-    
+
     preventSwipeClose();
 
     // Дополнительная защита через CSS, включая скрытие стандартной кнопки закрытия
@@ -275,12 +282,12 @@ const setupSwipeProtection = () => {
 
     // Поддерживаем развернутое состояние только на мобильных устройствах
     if (isMobileDevice()) {
-      const keepExpanded = () => { 
+      const keepExpanded = () => {
         if (tg && !tg.isExpanded) tg.expand();
         removeCloseButton();
       };
       setInterval(keepExpanded, 500);
-      tg.onEvent('viewportChanged', () => { 
+      tg.onEvent('viewportChanged', () => {
         if (!tg.isExpanded) tg.expand();
         removeCloseButton();
       });
@@ -300,42 +307,43 @@ const setupShopPageScrollFix = () => {
     // Проверяем текущий URL и устанавливаем соответствующие атрибуты
     const checkAndSetAttributes = () => {
       const isShopPage = window.location.pathname.includes('/shop');
-      
+
       if (isShopPage) {
         document.body.setAttribute('data-page', 'shop');
-        const shopContainers = document.querySelectorAll('.shop-container, .shop-page, #shop, [data-page="shop"]');
+        const shopContainers = document.querySelectorAll(
+          '.shop-container, .shop-page, #shop, [data-page="shop"]'
+        );
         if (shopContainers.length === 0) {
           // Если контейнер магазина еще не найден, добавляем класс к body
           document.body.classList.add('shop-container');
         }
-        
+
         // Разрешаем скролл для тела страницы
         document.body.style.overscrollBehavior = 'auto';
         document.body.style.touchAction = 'auto';
         document.documentElement.style.overscrollBehavior = 'auto';
         document.documentElement.style.touchAction = 'auto';
-        
+
         console.log('Применены специальные настройки скролла для страницы магазина');
       } else {
         document.body.removeAttribute('data-page');
         document.body.classList.remove('shop-container');
       }
     };
-    
+
     // Выполняем проверку при загрузке
     checkAndSetAttributes();
-    
+
     // Наблюдаем за изменениями URL
     const originalPushState = window.history.pushState;
-    window.history.pushState = function() {
+    window.history.pushState = function () {
       originalPushState.apply(this, arguments);
       setTimeout(checkAndSetAttributes, 100);
     };
-    
+
     window.addEventListener('popstate', () => {
       setTimeout(checkAndSetAttributes, 100);
     });
-    
   } catch (error) {
     console.error('Ошибка при настройке специальных правил для страницы магазина:', error);
   }
@@ -348,30 +356,30 @@ const ensureBackButtonVisible = () => {
   try {
     const tg = window.Telegram?.WebApp;
     if (!tg) return;
-    
+
     // Очищаем предыдущие таймеры, если они есть
     if (backButtonTimerId) clearInterval(backButtonTimerId);
     if (closeButtonTimerId) clearInterval(closeButtonTimerId);
-    
+
     // Сначала удаляем все возможные кнопки закрытия
     removeCloseButton();
-    
+
     // Показываем кнопку "назад"
     if (tg.BackButton) {
       tg.BackButton.show();
       tg.BackButton.onClick(() => window.history.back());
     }
-    
+
     // Запускаем периодическую проверку и удаление кнопок закрытия
     closeButtonTimerId = setInterval(removeCloseButton, 300);
-    
+
     // Запускаем периодическую проверку и показ кнопки назад
     backButtonTimerId = setInterval(() => {
       if (tg.BackButton && !tg.BackButton.isVisible) {
         tg.BackButton.show();
       }
     }, 300);
-    
+
     // Обработка событий видимости/активности страницы
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -381,7 +389,7 @@ const ensureBackButtonVisible = () => {
         }, 100);
       }
     });
-    
+
     // Дополнительно по событию фокуса окна
     window.addEventListener('focus', () => {
       setTimeout(() => {
@@ -389,17 +397,17 @@ const ensureBackButtonVisible = () => {
         removeCloseButton();
       }, 100);
     });
-    
+
     // MutationObserver для отслеживания изменений в DOM
-    const observer = new MutationObserver(mutations => {
+    const observer = new MutationObserver((mutations) => {
       let shouldRemove = false;
-      
-      mutations.forEach(mutation => {
+
+      mutations.forEach((mutation) => {
         if (mutation.addedNodes && mutation.addedNodes.length) {
           shouldRemove = true;
         }
       });
-      
+
       if (shouldRemove) {
         removeCloseButton();
         if (tg.BackButton && !tg.BackButton.isVisible) {
@@ -407,13 +415,13 @@ const ensureBackButtonVisible = () => {
         }
       }
     });
-    
+
     observer.observe(document.body, {
       childList: true,
       subtree: true,
-      attributes: true
+      attributes: true,
     });
-    
+
     console.log('Настроено постоянное отображение кнопки "назад"');
   } catch (error) {
     console.error('Ошибка при настройке кнопки назад:', error);
@@ -431,13 +439,13 @@ export const requestFullscreenMode = () => {
       console.warn('Telegram WebApp не найден');
       return false;
     }
-    
+
     // Применяем полноэкранный режим только на мобильных устройствах
     if (isMobileDevice()) {
       tg.expand();
       if (!tg.isFullscreen) tg.requestFullscreen();
     }
-    
+
     setupSwipeProtection();
     setupShopPageScrollFix(); // Добавляем специальные настройки для магазина
     ensureBackButtonVisible();
@@ -456,7 +464,7 @@ export const initTelegramWebApp = () => {
   try {
     // Удаляем кнопку закрытия в любом случае
     removeCloseButton();
-    
+
     if (isInitialized) {
       console.log('Telegram WebApp уже инициализирован');
       ensureBackButtonVisible(); // Повторно настраиваем кнопку назад даже если уже инициализирован
@@ -472,18 +480,18 @@ export const initTelegramWebApp = () => {
 
     tg.ready();
     tg.disableClosingConfirmation();
-    
+
     // Расширяем приложение только на мобильных устройствах
     if (isMobileDevice()) {
       tg.expand();
     }
-    
+
     requestFullscreenMode();
     setupShopPageScrollFix(); // Добавляем специальные настройки для магазина
-    
+
     // Настройка кнопки "назад" вместо крестика
     ensureBackButtonVisible();
-    
+
     // Также скрываем другие элементы при переходе между страницами и загрузке компонентов
     window.addEventListener('popstate', () => {
       setTimeout(ensureBackButtonVisible, 50);
@@ -492,10 +500,10 @@ export const initTelegramWebApp = () => {
       setTimeout(removeCloseButton, 500);
       setTimeout(setupShopPageScrollFix, 100); // Проверяем настройки скролла при навигации
     });
-    
+
     // Дополнительная обработка событий роутинга для React
     const originalPushState = window.history.pushState;
-    window.history.pushState = function() {
+    window.history.pushState = function () {
       originalPushState.apply(this, arguments);
       setTimeout(ensureBackButtonVisible, 50);
       setTimeout(removeCloseButton, 100);
@@ -503,7 +511,7 @@ export const initTelegramWebApp = () => {
       setTimeout(removeCloseButton, 500);
       setTimeout(setupShopPageScrollFix, 100); // Проверяем настройки скролла при навигации
     };
-    
+
     // Обработка событий загрузки страницы
     window.addEventListener('load', () => {
       setTimeout(ensureBackButtonVisible, 50);
@@ -517,11 +525,16 @@ export const initTelegramWebApp = () => {
 
     // Обработка реферального кода
     let referralCode = null;
-    const param = tg.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('tgWebAppStartParam');
+    const param =
+      tg.initDataUnsafe?.start_param ||
+      new URLSearchParams(window.location.search).get('tgWebAppStartParam');
     console.log('Обработка реферального кода - param:', param);
     console.log('URL search params:', window.location.search);
-    console.log('tgWebAppStartParam:', new URLSearchParams(window.location.search).get('tgWebAppStartParam'));
-    
+    console.log(
+      'tgWebAppStartParam:',
+      new URLSearchParams(window.location.search).get('tgWebAppStartParam')
+    );
+
     if (param?.startsWith('ref_')) {
       referralCode = param.substring(4);
       sessionStorage.setItem('referral_code', referralCode);
@@ -556,10 +569,11 @@ export const getTelegramUserData = () => {
         photoUrl: tg.initDataUnsafe.user.photo_url || null,
         firstName: tg.initDataUnsafe.user.first_name || null,
         lastName: tg.initDataUnsafe.user.last_name || null,
-        source: 'telegram_webapp'
+        source: 'telegram_webapp',
       };
     }
-    const stored = sessionStorage.getItem('telegram_user') || localStorage.getItem('telegram_user_backup');
+    const stored =
+      sessionStorage.getItem('telegram_user') || localStorage.getItem('telegram_user_backup');
     return stored ? JSON.parse(stored) : null;
   } catch (e) {
     console.error('Ошибка при получении данных пользователя:', e);
@@ -584,13 +598,21 @@ export const isMobile = isMobileDevice;
  * @returns {string|null}
  */
 export const getReferralCode = () => {
-  try { return sessionStorage.getItem('referral_code'); } catch { return null; }
+  try {
+    return sessionStorage.getItem('referral_code');
+  } catch {
+    return null;
+  }
 };
 
 /**
  * Очищает сохраненный реферальный код
  */
-export const clearReferralCode = () => { try { sessionStorage.removeItem('referral_code'); } catch {} };
+export const clearReferralCode = () => {
+  try {
+    sessionStorage.removeItem('referral_code');
+  } catch {}
+};
 
 /**
  * Принудительно включает защиту от свайпа
@@ -631,8 +653,8 @@ export const setMinimumHeight = () => {
     }
     // Обработчик изменения размера только для мобильных устройств
     if (isMobileDevice()) {
-      const resizeHandler = () => { 
-        if (!tg.isExpanded) setTimeout(() => tg.expand(), 50); 
+      const resizeHandler = () => {
+        if (!tg.isExpanded) setTimeout(() => tg.expand(), 50);
         ensureBackButtonVisible(); // Также обеспечиваем видимость кнопки назад при изменении размеров
         removeCloseButton(); // Удаляем кнопку закрытия
         setupShopPageScrollFix(); // Проверяем настройки скролла
@@ -653,28 +675,30 @@ export const forceExpandedState = () => {
   try {
     const tg = window.Telegram?.WebApp;
     if (!tg) return null;
-    
+
     // Принудительное расширение только на мобильных устройствах
     if (!isMobileDevice()) {
       console.log('Принудительное расширение отключено для ПК');
       return null;
     }
-    
+
     tg.expand();
-    const intervalId = setInterval(() => { 
-      if (!tg.isExpanded) tg.expand(); 
+    const intervalId = setInterval(() => {
+      if (!tg.isExpanded) tg.expand();
       ensureBackButtonVisible(); // Постоянно проверяем и настраиваем кнопку назад
       removeCloseButton(); // Удаляем кнопку закрытия
     }, 200);
-    
+
     if (typeof tg.onEvent === 'function') {
-      tg.onEvent('viewportChanged', () => setTimeout(() => { 
-        if (!tg.isExpanded) tg.expand(); 
-        ensureBackButtonVisible(); // При изменении вьюпорта также настраиваем кнопку
-        removeCloseButton(); // Удаляем кнопку закрытия
-      }, 10));
+      tg.onEvent('viewportChanged', () =>
+        setTimeout(() => {
+          if (!tg.isExpanded) tg.expand();
+          ensureBackButtonVisible(); // При изменении вьюпорта также настраиваем кнопку
+          removeCloseButton(); // Удаляем кнопку закрытия
+        }, 10)
+      );
     }
-    
+
     console.log('Принудительное поддержание развернутого состояния активировано');
     return intervalId;
   } catch (error) {

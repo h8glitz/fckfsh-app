@@ -2,7 +2,7 @@
 export enum ShowStatus {
   UPCOMING = 'upcoming',
   ACTIVE = 'active',
-  ENDED = 'ended'
+  ENDED = 'ended',
 }
 
 // Базовая модель Show

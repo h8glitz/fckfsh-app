@@ -6,7 +6,7 @@ import { FEATURE_GAMES } from '../config/gameConstants';
 import type { FeatureGame, GamesState } from './gameTypes';
 
 const createInitialState = (): GamesState => ({
-  games: FEATURE_GAMES.map(game => ({ ...game })),
+  games: FEATURE_GAMES.map((game) => ({ ...game })),
   cooldowns: {} as Record<GameType, number>,
   isLoading: false,
   error: null,
@@ -16,22 +16,31 @@ const createInitialState = (): GamesState => ({
 export const useGames = () => {
   const [state, setState] = useState<GamesState>(() => {
     gameModel.initGames(
-      FEATURE_GAMES.map(({ apiId: _apiId, apiKey: _apiKey, route: _route, isAvailable: _available, nextAvailableAt: _next, ...game }) => game)
+      FEATURE_GAMES.map(
+        ({
+          apiId: _apiId,
+          apiKey: _apiKey,
+          route: _route,
+          isAvailable: _available,
+          nextAvailableAt: _next,
+          ...game
+        }) => game
+      )
     );
     return createInitialState();
   });
 
   const loadCooldowns = useCallback(async () => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
     try {
       const response = await getGameCooldowns();
       const payload = response?.data ?? {};
 
-      setState(prev => {
+      setState((prev) => {
         const updatedCooldowns: Record<GameType, number> = {};
 
-        const updatedGames = prev.games.map(game => {
+        const updatedGames = prev.games.map((game) => {
           const apiData = payload?.[game.apiKey];
           if (!apiData) {
             return { ...game, isAvailable: true, nextAvailableAt: undefined };
@@ -49,7 +58,8 @@ export const useGames = () => {
           return {
             ...game,
             isAvailable: seconds <= 0,
-            nextAvailableAt: seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : undefined,
+            nextAvailableAt:
+              seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : undefined,
           };
         });
 
@@ -62,7 +72,7 @@ export const useGames = () => {
       });
     } catch (error) {
       console.error('Не удалось получить статусы мини-игр', error);
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         isLoading: false,
         error: 'Не удалось загрузить статусы мини-игр',
@@ -72,7 +82,7 @@ export const useGames = () => {
 
   const startGame = useCallback(
     async (gameType: GameType): Promise<boolean> => {
-      const targetGame = state.games.find(game => game.id === gameType);
+      const targetGame = state.games.find((game) => game.id === gameType);
       if (!targetGame) {
         console.warn('Игра не найдена:', gameType);
         return false;
@@ -82,11 +92,11 @@ export const useGames = () => {
         return false;
       }
 
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
       try {
         await startMiniGame(targetGame.apiId);
-        setState(prev => ({
+        setState((prev) => ({
           ...prev,
           isLoading: false,
           selectedGame: gameType,
@@ -98,7 +108,7 @@ export const useGames = () => {
         const remainingMs = error?.response?.data?.remainingTimeInMs;
         const message = error?.response?.data?.message || 'Не удалось запустить игру';
 
-        setState(prev => {
+        setState((prev) => {
           const nextState: GamesState = {
             ...prev,
             isLoading: false,
@@ -112,15 +122,16 @@ export const useGames = () => {
               [gameType]: seconds,
             };
 
-            const updatedGames = prev.games.map(game => (
+            const updatedGames = prev.games.map((game) =>
               game.id === gameType
                 ? {
                     ...game,
                     isAvailable: false,
-                    nextAvailableAt: seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : undefined,
+                    nextAvailableAt:
+                      seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : undefined,
                   }
                 : game
-            ));
+            );
 
             nextState.cooldowns = updatedCooldowns;
             nextState.games = updatedGames;
@@ -128,7 +139,7 @@ export const useGames = () => {
 
           return nextState;
         });
-        
+
         return false;
       }
     },
@@ -136,12 +147,12 @@ export const useGames = () => {
   );
 
   const selectGame = useCallback((gameType: GameType | null) => {
-    setState(prev => ({ ...prev, selectedGame: gameType }));
+    setState((prev) => ({ ...prev, selectedGame: gameType }));
   }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setState(prev => {
+      setState((prev) => {
         if (!Object.keys(prev.cooldowns).length) {
           return prev;
         }
@@ -156,7 +167,7 @@ export const useGames = () => {
           }
         }
 
-        const updatedGames: FeatureGame[] = prev.games.map(game => {
+        const updatedGames: FeatureGame[] = prev.games.map((game) => {
           const wasTracked = prev.cooldowns[game.id] !== undefined;
           const remaining = updatedCooldowns[game.id];
 

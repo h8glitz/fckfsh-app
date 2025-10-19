@@ -22,7 +22,7 @@ describe('POST /api/files/upload - Contract Test', () => {
     it('should upload avatar file and return 201 with fileId, url, size', async () => {
       // Create test file buffer
       const testFilePath = path.join(__dirname, '../fixtures/test-avatar.jpg');
-      
+
       const response = await request(app)
         .post('/api/files/upload')
         .set('Authorization', `Bearer ${authToken}`)
@@ -51,10 +51,10 @@ describe('POST /api/files/upload - Contract Test', () => {
     it('should queue file and return success if S3 unavailable', async () => {
       // This test simulates S3 outage scenario
       // Expected: 201 with queued:true flag
-      
+
       // TODO: Mock S3 service to throw error
       // For now, this test structure is defined for future implementation
-      
+
       const response = await request(app)
         .post('/api/files/upload')
         .set('Authorization', `Bearer ${authToken}`)
@@ -152,7 +152,7 @@ describe('POST /api/files/upload - Contract Test', () => {
   describe('Edge Cases', () => {
     it('should handle all supported file categories', async () => {
       const categories = ['avatars', 'logos', 'news', 'item_models', 'item_images'];
-      
+
       for (const category of categories) {
         const response = await request(app)
           .post('/api/files/upload')
@@ -189,4 +189,3 @@ describe('POST /api/files/upload - Contract Test', () => {
     });
   });
 });
-

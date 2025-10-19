@@ -87,7 +87,9 @@ export const ShopManagementPanel: React.FC = () => {
           onClick={handleForceRefresh}
           disabled={refreshing}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            refreshing ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white'
+            refreshing
+              ? 'bg-gray-400 cursor-not-allowed'
+              : 'bg-blue-500 hover:bg-blue-600 text-white'
           }`}
         >
           {refreshing ? (
@@ -102,7 +104,9 @@ export const ShopManagementPanel: React.FC = () => {
       </div>
 
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          {error}
+        </div>
       )}
 
       {/* Shop status */}
@@ -160,7 +164,9 @@ export const ShopManagementPanel: React.FC = () => {
                 </div>
 
                 {shopItem.item?.description && (
-                  <p className="text-sm text-gray-600 mt-2 line-clamp-2">{shopItem.item.description}</p>
+                  <p className="text-sm text-gray-600 mt-2 line-clamp-2">
+                    {shopItem.item.description}
+                  </p>
                 )}
               </div>
             ))}
@@ -181,4 +187,3 @@ export const ShopManagementPanel: React.FC = () => {
     </div>
   );
 };
-

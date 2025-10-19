@@ -10,7 +10,7 @@ module.exports = async (req, res, next) => {
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split(' ')[1];
-    
+
     try {
       const decoded = jwt.verify(token, getJwtSecret());
       const user = await User.findByPk(decoded.id, {
@@ -28,5 +28,4 @@ module.exports = async (req, res, next) => {
   }
 
   next(); // Всегда переходим к следующему middleware/обработчику
-}; 
-
+};

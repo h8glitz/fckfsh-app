@@ -14,10 +14,7 @@ const statusConfig: Record<TradeStatus, { label: string; bgColor: string; textCo
   expired: { label: 'Истекло', bgColor: 'bg-orange-100', textColor: 'text-orange-800' },
 };
 
-export const TradeStatusBadge: React.FC<TradeStatusBadgeProps> = ({
-  status,
-  className = '',
-}) => {
+export const TradeStatusBadge: React.FC<TradeStatusBadgeProps> = ({ status, className = '' }) => {
   const config = statusConfig[status];
 
   return (

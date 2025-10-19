@@ -15,7 +15,7 @@ const LOADING_MESSAGES = {
   MODELS: 'Загрузка 3D моделей...',
   TEXTURES: 'Загрузка текстур...',
   ITEMS: 'Загрузка предметов гардероба...',
-  COMPLETE: 'Загрузка завершена!'
+  COMPLETE: 'Загрузка завершена!',
 };
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
@@ -32,7 +32,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     // Проверяем, не десктоп ли это
     if (showDesktopRedirect && user?.role === 'user') {
       const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-      if (!/android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase())) {
+      if (
+        !/android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase())
+      ) {
         setIsDesktop(true);
         return;
       }
@@ -54,7 +56,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         const step = loadingSteps[currentStep];
         setProgress(step.progress);
         setMessage(step.message);
-        
+
         if (step.progress === 100) {
           setTimeout(() => {
             onLoadingComplete?.();
@@ -77,7 +79,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     if ((window as any).Telegram?.WebApp) {
       (window as any).Telegram.WebApp.ready();
       (window as any).Telegram.WebApp.expand();
-      
+
       if ((window as any).Telegram.WebApp.BackButton) {
         (window as any).Telegram.WebApp.BackButton.hide();
       }
@@ -97,9 +99,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       <div className="mb-6">
         <Logo size="large" animated />
       </div>
-      
+
       <p className="text-xl mb-4 font-gill-light">{message}</p>
-      
+
       <div className="w-[250px] h-[10px] bg-[#333] rounded-md overflow-hidden mb-4">
         <div
           className="h-full bg-white transition-all duration-300 ease-in-out"
@@ -115,7 +117,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
 // Хук для управления загрузкой
 export const useLoadingState = () => {
   const [isLoading, setIsLoading] = useState(true);
-  
+
   const completeLoading = () => {
     setIsLoading(false);
   };

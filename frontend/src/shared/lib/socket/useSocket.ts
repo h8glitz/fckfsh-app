@@ -39,7 +39,7 @@ export const useSocket = (): SocketHookReturn => {
     const socket = io(SOCKET_URL, {
       path: '/socket.io/',
       auth: {
-        token: token
+        token: token,
       },
       transports: isProduction ? ['polling'] : ['websocket', 'polling'],
       reconnection: true,
@@ -49,7 +49,7 @@ export const useSocket = (): SocketHookReturn => {
       timeout: 10000,
       autoConnect: true,
       forceNew: false,
-      upgrade: false
+      upgrade: false,
     });
 
     socketRef.current = socket;
@@ -57,13 +57,13 @@ export const useSocket = (): SocketHookReturn => {
     // Обработчики событий подключения
     // Счетчик ошибок
     let errorCount = 0;
-    
+
     socket.on('connect', () => {
       setIsConnected(true);
       setError(null);
       errorCount = 0;
     });
-    
+
     socket.on('connect_error', (error) => {
       errorCount++;
       if (errorCount === 1) {
@@ -71,7 +71,7 @@ export const useSocket = (): SocketHookReturn => {
       }
       setError(error.message);
       setIsConnected(false);
-      
+
       if (errorCount >= 3) {
         socket.disconnect();
       }
@@ -103,7 +103,6 @@ export const useSocket = (): SocketHookReturn => {
   return {
     socket: socketRef.current,
     isConnected,
-    error
+    error,
   };
 };
-

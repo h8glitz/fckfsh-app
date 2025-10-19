@@ -33,23 +33,26 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
     switch (captchaType) {
       case CaptchaType.ButtonColor:
         setButtonColor('red');
-        setTimeout(() => {
-          setButtonColor('green');
-        }, Math.random() * 3000 + 2000);
+        setTimeout(
+          () => {
+            setButtonColor('green');
+          },
+          Math.random() * 3000 + 2000
+        );
         break;
-      
+
       case CaptchaType.Text:
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
         setCaptchaCode(code);
         break;
-      
+
       case CaptchaType.Math:
         const a = Math.floor(Math.random() * 20) + 1;
         const b = Math.floor(Math.random() * 20) + 1;
         setMathQuestion(`${a} + ${b} = ?`);
         setMathAnswer((a + b).toString());
         break;
-      
+
       case CaptchaType.Memory:
         const number = Math.floor(Math.random() * 9000) + 1000;
         setMemoryNumber(number.toString());
@@ -72,7 +75,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
 
   const handleSubmit = () => {
     let isCorrect = false;
-    
+
     if (captchaCode && captchaInput.toUpperCase() === captchaCode) {
       isCorrect = true;
     } else if (mathAnswer && captchaInput === mathAnswer) {
@@ -80,7 +83,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
     } else if (showMemoryInput && captchaInput === memoryNumber) {
       isCorrect = true;
     }
-    
+
     if (isCorrect) {
       onSolve(captchaInput);
       setCaptchaInput('');
@@ -106,7 +109,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           </button>
         </>
       )}
-      
+
       {captchaType === CaptchaType.Text && captchaCode && (
         <>
           <p className="text-lg font-semibold mb-3">Введите только заглавные буквы:</p>
@@ -126,7 +129,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           </button>
         </>
       )}
-      
+
       {captchaType === CaptchaType.Math && mathQuestion && (
         <>
           <p className="text-lg font-semibold mb-3">Введите правильный ответ:</p>
@@ -146,7 +149,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           </button>
         </>
       )}
-      
+
       {captchaType === CaptchaType.Memory && (
         <>
           <p className="text-lg font-semibold mb-3">Запомни следующее число:</p>
@@ -171,7 +174,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           )}
         </>
       )}
-      
+
       {onCancel && (
         <button
           onClick={onCancel}
@@ -183,4 +186,3 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
     </div>
   );
 };
-

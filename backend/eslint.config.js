@@ -1,4 +1,6 @@
 const nodePlugin = require('eslint-plugin-node');
+const prettierPlugin = require('eslint-plugin-prettier');
+const prettierConfig = require('eslint-config-prettier');
 
 module.exports = [
   {
@@ -27,6 +29,7 @@ module.exports = [
     },
     plugins: {
       node: nodePlugin,
+      prettier: prettierPlugin,
     },
     rules: {
       // Common rules
@@ -35,28 +38,25 @@ module.exports = [
       'no-var': 'error',
       'prefer-const': 'warn',
 
-      // Code style
-      semi: ['error', 'always'],
-      quotes: ['error', 'single', { avoidEscape: true }],
-      'comma-dangle': ['error', 'always-multiline'],
-      indent: ['error', 2, { SwitchCase: 1 }],
-      'eol-last': ['error', 'always'],
+      // Code style (disabled - handled by Prettier)
+      // semi: ['error', 'always'],
+      // quotes: ['error', 'single', { avoidEscape: true }],
+      // comma-dangle: ['error', 'always-multiline'],
+      // indent: ['error', 2, { SwitchCase: 1 }],
+      // 'eol-last': ['error', 'always'],
 
       // Best practices
       eqeqeq: ['error', 'always'],
       'no-throw-literal': 'error',
       'prefer-promise-reject-errors': 'error',
+
+      // Prettier integration
+      'prettier/prettier': 'error',
     },
   },
+  // Disable ESLint style rules that conflict with Prettier
+  prettierConfig,
   {
-    ignores: [
-      'node_modules/**',
-      'coverage/**',
-      'dist/**',
-      'build/**',
-      '*.min.js',
-      'uploads/**',
-    ],
+    ignores: ['node_modules/**', 'coverage/**', 'dist/**', 'build/**', '*.min.js', 'uploads/**'],
   },
 ];
-

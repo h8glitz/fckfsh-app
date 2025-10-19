@@ -1,4 +1,12 @@
-import { Show, ShowStage, ShowParticipant, ShowStatus, StageResult, ShowLeaderboard, ShowExtended } from './types';
+import {
+  Show,
+  ShowStage,
+  ShowParticipant,
+  ShowStatus,
+  StageResult,
+  ShowLeaderboard,
+  ShowExtended,
+} from './types';
 
 class ShowModel {
   private shows: Map<number, Show> = new Map();
@@ -8,7 +16,7 @@ class ShowModel {
 
   // Инициализация показов
   initShows(shows: Show[]): void {
-    shows.forEach(show => {
+    shows.forEach((show) => {
       this.shows.set(show.id, show);
     });
   }
@@ -30,19 +38,17 @@ class ShowModel {
 
   // Получить показы по статусу
   getShowsByStatus(status: ShowStatus): Show[] {
-    return Array.from(this.shows.values())
-      .filter(show => show.status === status);
+    return Array.from(this.shows.values()).filter((show) => show.status === status);
   }
 
   // Получить активные показы
   getActiveShows(): Show[] {
     const now = new Date();
-    return Array.from(this.shows.values())
-      .filter(show => {
-        const startDate = new Date(show.startDate);
-        const endDate = new Date(show.endDate);
-        return startDate <= now && now <= endDate;
-      });
+    return Array.from(this.shows.values()).filter((show) => {
+      const startDate = new Date(show.startDate);
+      const endDate = new Date(show.endDate);
+      return startDate <= now && now <= endDate;
+    });
   }
 
   // Получить этапы показа
@@ -54,8 +60,8 @@ class ShowModel {
   getCurrentStage(showId: number): ShowStage | undefined {
     const stages = this.getShowStages(showId);
     const now = new Date();
-    
-    return stages.find(stage => {
+
+    return stages.find((stage) => {
       const startDate = new Date(stage.startDate);
       const endDate = new Date(stage.endDate);
       return startDate <= now && now <= endDate;
@@ -67,7 +73,7 @@ class ShowModel {
     const showParticipants = this.participants.get(participant.showId) || [];
     showParticipants.push(participant);
     this.participants.set(participant.showId, showParticipants);
-    
+
     // Обновить количество участников в показе
     const show = this.shows.get(participant.showId);
     if (show) {
@@ -83,26 +89,26 @@ class ShowModel {
   // Проверить, является ли пользователь участником
   isParticipant(showId: number, userId: number): boolean {
     const participants = this.getShowParticipants(showId);
-    return participants.some(p => p.userId === userId);
+    return participants.some((p) => p.userId === userId);
   }
 
   // Добавить результат этапа
   addStageResult(result: StageResult): void {
     const key = `${result.participantId}_${result.stageId}`;
     this.stageResults.set(key, result);
-    
+
     // Обновить данные участника
     const allParticipants = Array.from(this.participants.values()).flat();
-    const participant = allParticipants.find(p => p.id === result.participantId);
-    
+    const participant = allParticipants.find((p) => p.id === result.participantId);
+
     if (participant) {
       participant.totalScore += result.score;
       participant.completedStages++;
       // participant.lastActivityAt = result.completedAt; // Закомментировано, так как поле отсутствует в базовом типе
-      
+
       // Переход на следующий этап
       const stages = this.getShowStages(participant.showId);
-      const currentStageIndex = stages.findIndex(s => s.id === result.stageId);
+      const currentStageIndex = stages.findIndex((s) => s.id === result.stageId);
       if (currentStageIndex < stages.length - 1) {
         participant.currentStage = stages[currentStageIndex + 1].stageNumber;
       }
@@ -142,7 +148,11 @@ class ShowModel {
   }
 
   // Проверить, может ли пользователь участвовать
-  canJoinShow(show: ShowExtended, userId: number, userBalance?: number): {
+  canJoinShow(
+    show: ShowExtended,
+    userId: number,
+    userBalance?: number
+  ): {
     canJoin: boolean;
     reason?: string;
   } {
@@ -162,7 +172,11 @@ class ShowModel {
     }
 
     // Проверка максимального количества участников
-    if (show.maxParticipants && show.participantsCount !== undefined && show.participantsCount >= show.maxParticipants) {
+    if (
+      show.maxParticipants &&
+      show.participantsCount !== undefined &&
+      show.participantsCount >= show.maxParticipants
+    ) {
       return { canJoin: false, reason: 'Достигнуто максимальное количество участников' };
     }
 

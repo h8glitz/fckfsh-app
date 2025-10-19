@@ -11,6 +11,4 @@ import './styles/fonts.css';
 import { initSentry } from './shared/lib/sentry';
 initSentry();
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <App />
-);
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);

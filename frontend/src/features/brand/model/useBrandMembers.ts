@@ -1,6 +1,6 @@
 /**
  * useBrandMembers Hook
- * 
+ *
  * Hook for managing brand members
  */
 
@@ -99,4 +99,3 @@ export const useBrandMembers = ({
     refetch,
   };
 };
-

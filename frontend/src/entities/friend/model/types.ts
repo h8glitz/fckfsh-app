@@ -4,14 +4,14 @@ export enum FriendRequestStatus {
   PENDING = 'pending',
   ACCEPTED = 'accepted',
   DECLINED = 'declined',
-  CANCELLED = 'cancelled'
+  CANCELLED = 'cancelled',
 }
 
 export enum FriendOnlineStatus {
   ONLINE = 'online',
   OFFLINE = 'offline',
   AWAY = 'away',
-  BUSY = 'busy'
+  BUSY = 'busy',
 }
 
 // Базовая модель друга

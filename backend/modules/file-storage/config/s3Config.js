@@ -1,6 +1,6 @@
 /**
  * S3 Storage Configuration
- * 
+ *
  * Configuration for S3-compatible object storage (Cloud.ru S3).
  */
 
@@ -23,18 +23,18 @@ const bucketName = process.env.S3_BUCKET_NAME || process.env.S3_BUCKET || 'fckfs
 module.exports = {
   s3Client,
   bucketName,
-  
+
   // S3 credentials
   accessKeyId: process.env.S3_ACCESS_KEY_ID,
   secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
-  
+
   // S3 endpoint and region
   endpoint: process.env.S3_ENDPOINT,
   region: process.env.S3_REGION || 'ru-central1',
-  
+
   // Bucket configuration
   bucket: bucketName,
-  
+
   // Upload settings
   maxFileSize: 50 * 1024 * 1024, // 50MB
   allowedMimeTypes: [
@@ -44,20 +44,20 @@ module.exports = {
     'image/png',
     'image/gif',
     'image/webp',
-    
+
     // 3D models
     'model/gltf-binary',
     'model/gltf+json',
     'application/octet-stream', // .glb files
-    
+
     // Videos
     'video/mp4',
     'video/webm',
   ],
-  
+
   // Pre-signed URL settings
   presignedUrlExpiration: 3600, // 1 hour in seconds
-  
+
   // Storage folders
   folders: {
     avatars: 'avatars',
@@ -79,4 +79,3 @@ module.exports = {
     },
   },
 };
-

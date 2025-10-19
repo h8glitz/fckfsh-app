@@ -8,9 +8,5 @@ interface SettingsProviderProps {
 export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) => {
   const settingsStore = useSettingsStore();
 
-  return (
-    <SettingsContext.Provider value={settingsStore}>
-      {children}
-    </SettingsContext.Provider>
-  );
+  return <SettingsContext.Provider value={settingsStore}>{children}</SettingsContext.Provider>;
 };

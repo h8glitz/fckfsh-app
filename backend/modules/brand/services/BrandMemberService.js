@@ -5,7 +5,7 @@
 
 const { Brand, BrandMember, User } = require('../../database');
 const { BrandErrors, brandUtils } = require('../../shared').utils;
-const { 
+const {
   MemberNotFoundError,
   InsufficientPermissionsError,
   InvalidRoleError,
@@ -15,7 +15,14 @@ const {
 const { validateBrandAccess } = brandUtils;
 const { Op } = require('sequelize');
 
-const VALID_ROLES = ['member', 'дизайнер', 'менеджер', 'креативный директор', 'руководитель', 'admin'];
+const VALID_ROLES = [
+  'member',
+  'дизайнер',
+  'менеджер',
+  'креативный директор',
+  'руководитель',
+  'admin',
+];
 
 class BrandMemberService {
   /**
@@ -24,24 +31,28 @@ class BrandMemberService {
   static async getBrandMembers(brandId) {
     const members = await BrandMember.findAll({
       where: { brandId },
-      include: [{
-        model: User,
-        attributes: ['id', 'username', 'avatar', 'level'],
-      }],
+      include: [
+        {
+          model: User,
+          attributes: ['id', 'username', 'avatar', 'level'],
+        },
+      ],
     });
 
-    return members.map(member => ({
+    return members.map((member) => ({
       id: member.id,
       userId: member.userId,
       brandId: member.brandId,
       role: member.role,
       joinedAt: member.joinedAt,
-      user: member.User ? {
-        id: member.User.id,
-        username: member.User.username,
-        avatar: member.User.avatar,
-        level: member.User.level,
-      } : null,
+      user: member.User
+        ? {
+            id: member.User.id,
+            username: member.User.username,
+            avatar: member.User.avatar,
+            level: member.User.level,
+          }
+        : null,
     }));
   }
 
@@ -64,7 +75,10 @@ class BrandMemberService {
     }
 
     // Check requester permissions
-    const requester = await validateBrandAccess(requesterId, member.brandId, ['руководитель', 'admin']);
+    const requester = await validateBrandAccess(requesterId, member.brandId, [
+      'руководитель',
+      'admin',
+    ]);
     if (!requester) {
       throw new InsufficientPermissionsError('У вас нет прав для изменения ролей участников');
     }
@@ -100,7 +114,10 @@ class BrandMemberService {
     }
 
     // Check requester permissions
-    const requester = await validateBrandAccess(requesterId, member.brandId, ['руководитель', 'admin']);
+    const requester = await validateBrandAccess(requesterId, member.brandId, [
+      'руководитель',
+      'admin',
+    ]);
     if (!requester) {
       throw new InsufficientPermissionsError('У вас нет прав для удаления участника');
     }
@@ -127,4 +144,3 @@ class BrandMemberService {
 }
 
 module.exports = BrandMemberService;
-

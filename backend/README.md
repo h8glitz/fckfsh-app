@@ -692,13 +692,79 @@ Track migration via:
 
 ---
 
+## 🎨 Code Formatting
+
+This project uses **Prettier** for consistent code formatting across the entire codebase.
+
+### Configuration
+
+Prettier is configured in `.prettierrc` at repository root:
+
+```json
+{
+  "semi": true,
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "trailingComma": "es5"
+}
+```
+
+### Commands
+
+```bash
+# Check if code is formatted correctly
+npm run prettier:check
+
+# Auto-format all code
+npm run prettier:fix
+```
+
+### CI/CD Integration
+
+Prettier runs automatically in CI/CD pipeline:
+- ❌ PR blocked if code is unformatted
+- ✅ PR passes when code follows Prettier rules
+
+### Editor Integration
+
+**VS Code** (recommended):
+1. Install extension: `esbenp.prettier-vscode`
+2. Enable format on save:
+   ```json
+   {
+     "editor.formatOnSave": true,
+     "editor.defaultFormatter": "esbenp.prettier-vscode"
+   }
+   ```
+
+**WebStorm/IntelliJ**:
+1. Settings → Languages & Frameworks → JavaScript → Prettier
+2. Enable "Run on save for files"
+3. Set glob pattern: `**/*.{js,ts,tsx,jsx,json,md}`
+
+### Best Practices
+
+✅ **DO**:
+- Run `npm run prettier:fix` before committing
+- Enable format-on-save in your editor
+- Let Prettier handle all code style
+
+❌ **DON'T**:
+- Fight with Prettier (it's always right)
+- Mix formatted/unformatted code
+- Disable Prettier for large blocks
+
+---
+
 ## 🤝 Contributing
 
 1. Follow FSD architecture for frontend
 2. Follow Modular Monolith architecture for backend (12 modules, see `modules/` directory)
 3. Write tests before implementation (TDD)
-4. Document API changes in contracts/
-5. Update module README for module-specific changes
+4. **Format code with Prettier** (`npm run prettier:fix`)
+5. Document API changes in contracts/
+6. Update module README for module-specific changes
 
 ---
 

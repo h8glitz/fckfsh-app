@@ -16,7 +16,7 @@ async function listAllFiles(prefix) {
     });
 
     const response = await s3Client.send(command);
-    
+
     if (response.Contents) {
       files.push(...response.Contents);
     }
@@ -40,7 +40,7 @@ async function main() {
 
     // Группируем по базовому имени (без timestamp)
     const modelGroups = {};
-    itemModels.forEach(file => {
+    itemModels.forEach((file) => {
       const match = file.Key.match(/item_models\/(\d+)-[a-f0-9]+-\d+-[a-f0-9]+\.glb/);
       if (match) {
         const baseId = match[1];
@@ -50,7 +50,7 @@ async function main() {
     });
 
     const imageGroups = {};
-    itemImages.forEach(file => {
+    itemImages.forEach((file) => {
       const match = file.Key.match(/item_images\/(\d+)-[a-f0-9]+-\d+-[a-f0-9]+\.(png|webp)/);
       if (match) {
         const baseId = match[1];
@@ -60,9 +60,9 @@ async function main() {
     });
 
     console.log('\n=== DUBLIKATY ===\n');
-    
+
     let modelDuplicates = 0;
-    Object.keys(modelGroups).forEach(baseId => {
+    Object.keys(modelGroups).forEach((baseId) => {
       if (modelGroups[baseId].length > 1) {
         console.log(`Model ${baseId}: ${modelGroups[baseId].length} kopiy`);
         modelDuplicates += modelGroups[baseId].length - 1;
@@ -70,7 +70,7 @@ async function main() {
     });
 
     let imageDuplicates = 0;
-    Object.keys(imageGroups).forEach(baseId => {
+    Object.keys(imageGroups).forEach((baseId) => {
       if (imageGroups[baseId].length > 1) {
         console.log(`Image ${baseId}: ${imageGroups[baseId].length} kopiy`);
         imageDuplicates += imageGroups[baseId].length - 1;
@@ -80,7 +80,6 @@ async function main() {
     console.log(`\nDublikatov modeley: ${modelDuplicates}`);
     console.log(`Dublikatov izobrazheniy: ${imageDuplicates}`);
     console.log(`Vsego dublikatov: ${modelDuplicates + imageDuplicates}`);
-
   } catch (error) {
     console.error('Error:', error.message);
     process.exit(1);
@@ -88,4 +87,3 @@ async function main() {
 }
 
 main();
-

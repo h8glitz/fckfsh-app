@@ -7,7 +7,10 @@ export const FriendsListSkeleton = () => {
       <div className="h-6 bg-gray-300 rounded mb-3 w-20 mx-auto animate-pulse"></div>
       <div className="rounded-lg p-4">
         {[...Array(3)].map((_, index) => (
-          <div key={index} className="flex items-center justify-between mb-3 pb-3 border-b last:border-0 bg-white rounded-full p-3">
+          <div
+            key={index}
+            className="flex items-center justify-between mb-3 pb-3 border-b last:border-0 bg-white rounded-full p-3"
+          >
             <div className="flex items-center">
               <div className="w-10 h-10 bg-gray-300 rounded-full animate-pulse"></div>
               <div className="ml-3">
@@ -39,17 +42,12 @@ export const ShopItemSkeleton = () => {
 };
 
 // Универсальный компонент скелетона
-export const GenericSkeleton: React.FC<{ 
-  lines?: number; 
-  showAvatar?: boolean; 
+export const GenericSkeleton: React.FC<{
+  lines?: number;
+  showAvatar?: boolean;
   showButton?: boolean;
   className?: string;
-}> = ({ 
-  lines = 3, 
-  showAvatar = false, 
-  showButton = false,
-  className = "" 
-}) => {
+}> = ({ lines = 3, showAvatar = false, showButton = false, className = '' }) => {
   return (
     <div className={`animate-pulse ${className}`}>
       {showAvatar && (
@@ -61,16 +59,16 @@ export const GenericSkeleton: React.FC<{
           </div>
         </div>
       )}
-      
+
       {[...Array(lines)].map((_, index) => (
         <div key={index} className="mb-3">
-          <div 
-            className="h-4 bg-gray-300 rounded" 
+          <div
+            className="h-4 bg-gray-300 rounded"
             style={{ width: `${Math.random() * 40 + 60}%` }}
           ></div>
         </div>
       ))}
-      
+
       {showButton && (
         <div className="mt-4">
           <div className="h-10 bg-gray-300 rounded w-32"></div>
@@ -81,35 +79,37 @@ export const GenericSkeleton: React.FC<{
 };
 
 // Компонент для отображения состояния загрузки с анимацией
-export const LoadingSpinner: React.FC<{ 
-  size?: "small" | "medium" | "large"; 
+export const LoadingSpinner: React.FC<{
+  size?: 'small' | 'medium' | 'large';
   text?: string;
-}> = ({ size = "medium", text = "" }) => {
+}> = ({ size = 'medium', text = '' }) => {
   const sizeClasses = {
-    small: "w-4 h-4",
-    medium: "w-8 h-8", 
-    large: "w-12 h-12"
+    small: 'w-4 h-4',
+    medium: 'w-8 h-8',
+    large: 'w-12 h-12',
   };
 
   return (
     <div className="flex flex-col items-center justify-center p-4">
-      <div className={`${sizeClasses[size]} border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin`}></div>
+      <div
+        className={`${sizeClasses[size]} border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin`}
+      ></div>
       {text && <p className="mt-2 text-gray-600 text-sm">{text}</p>}
     </div>
   );
 };
 
 // Компонент для плавного появления контента
-export const FadeInWrapper: React.FC<{ 
-  children: React.ReactNode; 
+export const FadeInWrapper: React.FC<{
+  children: React.ReactNode;
   delay?: number;
 }> = ({ children, delay = 0 }) => {
   return (
-    <div 
+    <div
       className="animate-fadeIn"
-      style={{ 
+      style={{
         animationDelay: `${delay}ms`,
-        animationFillMode: 'both'
+        animationFillMode: 'both',
       }}
     >
       {children}
@@ -122,5 +122,5 @@ export const SkeletonLoader = {
   ShopItemSkeleton,
   GenericSkeleton,
   LoadingSpinner,
-  FadeInWrapper
+  FadeInWrapper,
 };

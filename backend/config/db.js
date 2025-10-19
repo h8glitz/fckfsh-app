@@ -16,7 +16,7 @@ const sequelize = new Sequelize(
       acquire: 30000,
       idle: 10000,
     },
-  },
+  }
 );
 
 const testConnection = async () => {
@@ -30,4 +30,4 @@ const testConnection = async () => {
 
 testConnection();
 
-module.exports = sequelize; 
+module.exports = sequelize;

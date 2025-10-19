@@ -99,7 +99,10 @@ exports.uploadFile = async (req, res) => {
       });
 
       // Generate pre-signed URL for immediate use
-      const presignedUrl = await S3StorageService.getPresignedUrl(s3Key, DEFAULT_PRESIGNED_URL_EXPIRATION);
+      const presignedUrl = await S3StorageService.getPresignedUrl(
+        s3Key,
+        DEFAULT_PRESIGNED_URL_EXPIRATION
+      );
 
       // Return success response
       return res.status(201).json({
@@ -114,7 +117,6 @@ exports.uploadFile = async (req, res) => {
           urlExpiresIn: DEFAULT_PRESIGNED_URL_EXPIRATION,
         },
       });
-
     } catch (s3Error) {
       logger.error('S3 upload failed, queueing file:', s3Error);
 
@@ -132,10 +134,14 @@ exports.uploadFile = async (req, res) => {
       });
 
       // Enqueue file for retry
-      await FileQueueService.enqueue('upload', {
-        fileBuffer: req.file.buffer.toString('base64'),
-        metadata,
-      }, fileRecord);
+      await FileQueueService.enqueue(
+        'upload',
+        {
+          fileBuffer: req.file.buffer.toString('base64'),
+          metadata,
+        },
+        fileRecord
+      );
 
       // Return success with queued flag
       return res.status(500).json({
@@ -147,7 +153,6 @@ exports.uploadFile = async (req, res) => {
         },
       });
     }
-
   } catch (error) {
     logger.error('Error uploading file:', error);
     return res.status(500).json({
@@ -207,7 +212,6 @@ exports.getFileById = async (req, res) => {
         urlExpiresIn: file.s3Key ? DEFAULT_PRESIGNED_URL_EXPIRATION : null,
       },
     });
-
   } catch (error) {
     logger.error('Error fetching file:', error);
     return res.status(500).json({
@@ -245,17 +249,20 @@ exports.listFiles = async (req, res) => {
     });
 
     // Generate pre-signed URLs for all files in batch
-    const s3Files = files.filter(f => f.s3Key);
-    const s3Keys = s3Files.map(f => f.s3Key);
-    
+    const s3Files = files.filter((f) => f.s3Key);
+    const s3Keys = s3Files.map((f) => f.s3Key);
+
     let presignedUrls = {};
     if (s3Keys.length > 0) {
-      presignedUrls = await S3StorageService.getPresignedUrls(s3Keys, DEFAULT_PRESIGNED_URL_EXPIRATION);
+      presignedUrls = await S3StorageService.getPresignedUrls(
+        s3Keys,
+        DEFAULT_PRESIGNED_URL_EXPIRATION
+      );
     }
 
     return res.json({
       success: true,
-      data: files.map(file => ({
+      data: files.map((file) => ({
         id: file.id,
         category: file.category,
         s3Key: file.s3Key,
@@ -274,7 +281,6 @@ exports.listFiles = async (req, res) => {
         totalPages: Math.ceil(total / parseInt(limit)),
       },
     });
-
   } catch (error) {
     logger.error('Error listing files:', error);
     return res.status(500).json({
@@ -315,7 +321,10 @@ exports.getSystemFile = async (req, res) => {
     }
 
     // Generate pre-signed URL
-    const presignedUrl = await S3StorageService.getPresignedUrl(file.s3Key, DEFAULT_PRESIGNED_URL_EXPIRATION);
+    const presignedUrl = await S3StorageService.getPresignedUrl(
+      file.s3Key,
+      DEFAULT_PRESIGNED_URL_EXPIRATION
+    );
 
     res.json({
       success: true,
@@ -360,7 +369,7 @@ exports.getPresignedUrl = async (req, res) => {
 
     // Verify file exists in database (optional security check)
     const file = await File.findOne({ where: { s3Key } });
-    
+
     if (!file) {
       return res.status(404).json({
         success: false,
@@ -414,12 +423,12 @@ exports.getPresignedUrls = async (req, res) => {
     }
 
     // Verify files exist in database (optional security check)
-    const files = await File.findAll({ 
-      where: { s3Key: { [Op.in]: s3Keys } }, 
+    const files = await File.findAll({
+      where: { s3Key: { [Op.in]: s3Keys } },
     });
-    
-    const foundKeys = files.map(f => f.s3Key);
-    const missingKeys = s3Keys.filter(key => !foundKeys.includes(key));
+
+    const foundKeys = files.map((f) => f.s3Key);
+    const missingKeys = s3Keys.filter((key) => !foundKeys.includes(key));
 
     if (missingKeys.length > 0) {
       logger.warn(`Some files not found in DB: ${missingKeys.join(', ')}`);
@@ -448,5 +457,3 @@ exports.getPresignedUrls = async (req, res) => {
     });
   }
 };
-
-

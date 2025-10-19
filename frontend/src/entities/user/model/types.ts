@@ -3,7 +3,7 @@ export enum UserRole {
   USER = 'user',
   ADMIN = 'admin',
   MODERATOR = 'moderator',
-  BRAND = 'brand'
+  BRAND = 'brand',
 }
 
 // Статус пользователя
@@ -11,7 +11,7 @@ export enum UserStatus {
   ACTIVE = 'active',
   BANNED = 'banned',
   SUSPENDED = 'suspended',
-  INACTIVE = 'inactive'
+  INACTIVE = 'inactive',
 }
 
 // Базовая модель пользователя

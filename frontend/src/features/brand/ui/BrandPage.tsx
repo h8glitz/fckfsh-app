@@ -1,6 +1,6 @@
 /**
  * BrandPage Component
- * 
+ *
  * Main brand page showing brand details, stats, and members
  * Restored from original with full functionality
  */
@@ -14,13 +14,7 @@ import { BrandFooter } from './BrandFooter';
 import type { Brand } from '../model/types';
 
 // Порядок ролей от низшей к высшей
-const ROLE_ORDER = [
-  'member',
-  'дизайнер',
-  'менеджер',
-  'креативный директор',
-  'руководитель'
-];
+const ROLE_ORDER = ['member', 'дизайнер', 'менеджер', 'креативный директор', 'руководитель'];
 
 interface BrandMember {
   id: number;
@@ -55,11 +49,11 @@ export const BrandPage: React.FC = () => {
   const navigate = useNavigate();
   const { brandId: urlBrandId } = useParams<{ brandId: string }>();
   const { t } = useTranslation();
-  
+
   const [showEditButtons, setShowEditButtons] = useState(false);
   const [brandData, setBrandData] = useState<BrandWithMembers | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
   const [isCurrentUserLeader, setIsCurrentUserLeader] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
@@ -69,48 +63,47 @@ export const BrandPage: React.FC = () => {
   useEffect(() => {
     const fetchBrandData = async () => {
       if (!brandId) {
-        setError("Не указан ID бренда");
+        setError('Не указан ID бренда');
         setLoading(false);
         return;
       }
-      
+
       try {
         setLoading(true);
-        
+
         const [brandDetails, brandStats, profile] = await Promise.all([
           brandApi.getById(parseInt(brandId)),
           brandApi.getStats?.(parseInt(brandId)).catch(() => ({})),
-          authApi.getProfile()
+          authApi.getProfile(),
         ]);
-        
+
         setCurrentUserId(profile.id);
-        
+
         // Получаем участников
         const members = await brandApi.getMembers(parseInt(brandId));
-        
+
         setBrandData({
           ...brandDetails,
           BrandMembers: members,
-          stats: brandStats
+          stats: brandStats,
         });
-        
+
         // Проверяем, является ли текущий пользователь руководителем бренда
-        const currentUserMember = members?.find(
-          (member: any) => {
-            const user = member.user || member.User;
-            return user && user.id === profile.id;
-          }
-        );
-        
-        const isLeader = currentUserMember && 
-                        (currentUserMember.role === 'руководитель' || 
-                         currentUserMember.role === 'Руководитель' || 
-                         currentUserMember.role === 'admin');
-        
+        const currentUserMember = members?.find((member: any) => {
+          const user = member.user || member.User;
+          return user && user.id === profile.id;
+        });
+
+        const isLeader =
+          currentUserMember &&
+          (currentUserMember.role === 'руководитель' ||
+            currentUserMember.role === 'Руководитель' ||
+            currentUserMember.role === 'admin');
+
         setIsCurrentUserLeader(isLeader);
       } catch (err) {
-        console.error("Ошибка при загрузке данных бренда:", err);
-        setError("Не удалось загрузить данные бренда");
+        console.error('Ошибка при загрузке данных бренда:', err);
+        setError('Не удалось загрузить данные бренда');
       } finally {
         setLoading(false);
       }
@@ -120,14 +113,21 @@ export const BrandPage: React.FC = () => {
   }, [brandId]);
 
   const roleToDisplay = (role: string) => {
-    switch(role.toLowerCase()) {
-      case 'member': return t("member") || "Участник";
-      case 'дизайнер': return t("designer") || "Дизайнер";
-      case 'менеджер': return t("manager") || "Менеджер";
-      case 'креативный директор': return t("creativeDirector") || "Креативный директор";
-      case 'руководитель': return t("leader") || "Руководитель";
-      case 'admin': return "Админ";
-      default: return role;
+    switch (role.toLowerCase()) {
+      case 'member':
+        return t('member') || 'Участник';
+      case 'дизайнер':
+        return t('designer') || 'Дизайнер';
+      case 'менеджер':
+        return t('manager') || 'Менеджер';
+      case 'креативный директор':
+        return t('creativeDirector') || 'Креативный директор';
+      case 'руководитель':
+        return t('leader') || 'Руководитель';
+      case 'admin':
+        return 'Админ';
+      default:
+        return role;
     }
   };
 
@@ -140,7 +140,7 @@ export const BrandPage: React.FC = () => {
   };
 
   const handleDisbandBrand = async () => {
-    if (confirm(t("disbandBrandConfirm") || "Вы уверены, что хотите распустить бренд?")) {
+    if (confirm(t('disbandBrandConfirm') || 'Вы уверены, что хотите распустить бренд?')) {
       try {
         setLoading(true);
         await brandApi.delete(parseInt(brandId!));
@@ -157,16 +157,20 @@ export const BrandPage: React.FC = () => {
   const handleRemoveMember = async (memberId: number) => {
     try {
       if (!confirm('Вы уверены, что хотите удалить этого участника из бренда?')) return;
-      
+
       await brandApi.removeMember(memberId);
-      
+
       // Обновляем список участников
       const members = await brandApi.getMembers(parseInt(brandId!));
-      setBrandData(prevData => prevData ? {
-        ...prevData,
-        BrandMembers: members
-      } : null);
-      
+      setBrandData((prevData) =>
+        prevData
+          ? {
+              ...prevData,
+              BrandMembers: members,
+            }
+          : null
+      );
+
       setSelectedMemberId(null);
     } catch (error) {
       console.error('Ошибка при удалении участника:', error);
@@ -176,33 +180,38 @@ export const BrandPage: React.FC = () => {
 
   const handlePromoteMember = async (memberId: number) => {
     try {
-      const member = brandData?.BrandMembers?.find(m => m.id === memberId);
+      const member = brandData?.BrandMembers?.find((m) => m.id === memberId);
       if (!member) return;
-      
+
       let currentRoleIndex = ROLE_ORDER.indexOf(member.role.toLowerCase());
-      
+
       if (currentRoleIndex === -1) {
         currentRoleIndex = 0;
       }
-      
+
       if (currentRoleIndex >= ROLE_ORDER.length - 1) {
         alert('Этот участник уже имеет максимальную роль');
         return;
       }
-      
+
       const newRole = ROLE_ORDER[currentRoleIndex + 1];
       const displayRole = roleToDisplay(newRole);
-      
-      if (!confirm(`Вы уверены, что хотите повысить этого участника до роли "${displayRole}"?`)) return;
-      
+
+      if (!confirm(`Вы уверены, что хотите повысить этого участника до роли "${displayRole}"?`))
+        return;
+
       await brandApi.updateMemberRole(member.id, newRole);
-      
+
       const members = await brandApi.getMembers(parseInt(brandId!));
-      setBrandData(prevData => prevData ? {
-        ...prevData,
-        BrandMembers: members
-      } : null);
-      
+      setBrandData((prevData) =>
+        prevData
+          ? {
+              ...prevData,
+              BrandMembers: members,
+            }
+          : null
+      );
+
       setSelectedMemberId(null);
       const user = member.user || member.User;
       alert(`Участник ${user?.username} успешно повышен до роли "${displayRole}"!`);
@@ -214,33 +223,38 @@ export const BrandPage: React.FC = () => {
 
   const handleDemoteMember = async (memberId: number) => {
     try {
-      const member = brandData?.BrandMembers?.find(m => m.id === memberId);
+      const member = brandData?.BrandMembers?.find((m) => m.id === memberId);
       if (!member) return;
-      
+
       let currentRoleIndex = ROLE_ORDER.indexOf(member.role.toLowerCase());
-      
+
       if (currentRoleIndex === -1) {
         currentRoleIndex = 0;
       }
-      
+
       if (currentRoleIndex <= 0) {
         alert('Невозможно понизить этого участника - достигнута базовая роль');
         return;
       }
-      
+
       const newRole = ROLE_ORDER[currentRoleIndex - 1];
       const displayRole = roleToDisplay(newRole);
-      
-      if (!confirm(`Вы уверены, что хотите понизить этого участника до роли "${displayRole}"?`)) return;
-      
+
+      if (!confirm(`Вы уверены, что хотите понизить этого участника до роли "${displayRole}"?`))
+        return;
+
       await brandApi.updateMemberRole(member.id, newRole);
-      
+
       const members = await brandApi.getMembers(parseInt(brandId!));
-      setBrandData(prevData => prevData ? {
-        ...prevData,
-        BrandMembers: members
-      } : null);
-      
+      setBrandData((prevData) =>
+        prevData
+          ? {
+              ...prevData,
+              BrandMembers: members,
+            }
+          : null
+      );
+
       setSelectedMemberId(null);
       const user = member.user || member.User;
       alert(`Участник ${user?.username} понижен до роли "${displayRole}"`);
@@ -263,9 +277,11 @@ export const BrandPage: React.FC = () => {
       <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-20">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 font-bold mb-2">{error || "Не удалось загрузить данные бренда"}</p>
-            <button 
-              onClick={() => navigate("/brand-selection")}
+            <p className="text-red-600 font-bold mb-2">
+              {error || 'Не удалось загрузить данные бренда'}
+            </p>
+            <button
+              onClick={() => navigate('/brand-selection')}
               className="bg-white text-[#4a4a4a] px-4 py-2 rounded-full"
             >
               К списку брендов
@@ -282,7 +298,7 @@ export const BrandPage: React.FC = () => {
   const innovation = brandData.stats?.innovation || brandData.innovation || 0;
   const level = brandData.stats?.level || brandData.level || 1;
   const experience = brandData.stats?.experience || brandData.experience || 0;
-  
+
   // Рассчитываем проценты для отображения в графиках (максимум 100%)
   const reputationPercent = Math.min(reputation, 100);
   const profitabilityPercent = Math.min(profitability, 100);
@@ -294,18 +310,18 @@ export const BrandPage: React.FC = () => {
       <div className="flex flex-col items-center mt-12 mb-4 relative">
         <div className="w-20 h-20 rounded-full border-2 border-black bg-white flex items-center justify-center text-2xl font-semibold text-gray-500 overflow-hidden">
           {brandData.logo ? (
-            <img 
+            <img
               src={
                 // S3 URL (starts with https://)
-                brandData.logo.startsWith('https://') || brandData.logo.startsWith('http://') 
+                brandData.logo.startsWith('https://') || brandData.logo.startsWith('http://')
                   ? brandData.logo
-                  // Local file (legacy support)
-                  : brandData.logo.startsWith('/uploads/') || brandData.logo.startsWith('uploads/')
+                  : // Local file (legacy support)
+                    brandData.logo.startsWith('/uploads/') || brandData.logo.startsWith('uploads/')
                     ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || ''}/${brandData.logo.replace(/^\/+/, '')}`
-                    // Other (direct path)
-                    : brandData.logo
-              } 
-              alt="Логотип бренда" 
+                    : // Other (direct path)
+                      brandData.logo
+              }
+              alt="Логотип бренда"
               className="w-full h-full object-cover"
             />
           ) : (
@@ -314,24 +330,32 @@ export const BrandPage: React.FC = () => {
         </div>
         {showEditButtons && (
           <span className="absolute bottom-[-13px] left-16 right-0 mx-auto bg-gray-300 px-2 py-1 rounded-full text-xs font-gill-bold text-[#4a4a4a] w-fit">
-            {t("edit") || "Редактировать"}
+            {t('edit') || 'Редактировать'}
           </span>
         )}
       </div>
 
       {/* Brand Name */}
-      <div className={`flex justify-center items-center mb-1 text-3xl font-gill-bold text-[#000000] ${showEditButtons ? 'ml-16' : ''}`}>
+      <div
+        className={`flex justify-center items-center mb-1 text-3xl font-gill-bold text-[#000000] ${showEditButtons ? 'ml-16' : ''}`}
+      >
         {brandData.name}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">{t("edit") || "Редактировать"}</span>
+          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">
+            {t('edit') || 'Редактировать'}
+          </span>
         )}
       </div>
 
       {/* Description */}
-      <div className={`flex justify-center items-center text-3xl font-gill-light text-[#000000] mb-4 ${showEditButtons ? 'ml-16' : ''}`}>
-        {brandData.description || "Нет описания"}
+      <div
+        className={`flex justify-center items-center text-3xl font-gill-light text-[#000000] mb-4 ${showEditButtons ? 'ml-16' : ''}`}
+      >
+        {brandData.description || 'Нет описания'}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">{t("edit") || "Редактировать"}</span>
+          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">
+            {t('edit') || 'Редактировать'}
+          </span>
         )}
       </div>
 
@@ -341,10 +365,10 @@ export const BrandPage: React.FC = () => {
           {level}
         </div>
         <div className="flex-grow h-6 bg-[#cbcbcb] rounded-full relative max-w-[180px] -ml-4 shadow-none">
-          <div 
-            className="h-full bg-white rounded-full" 
-            style={{ 
-              width: `${Math.min((experience / 100) * 100, 100)}%` 
+          <div
+            className="h-full bg-white rounded-full"
+            style={{
+              width: `${Math.min((experience / 100) * 100, 100)}%`,
             }}
           ></div>
         </div>
@@ -355,27 +379,37 @@ export const BrandPage: React.FC = () => {
         <div className="flex flex-col gap-1 text-sm font-gill-bold text-[#5f5f5f] mr-6">
           <span className="flex items-center">
             <div className="w-3 h-3 rounded-full bg-[#81954C] mr-2"></div>
-            {t("reputation") || "Репутация"} - <span className="ml-1">{reputationPercent}%</span>
+            {t('reputation') || 'Репутация'} - <span className="ml-1">{reputationPercent}%</span>
           </span>
           <span className="flex items-center">
             <div className="w-3 h-3 rounded-full bg-[#AA95CC] mr-2"></div>
-            {t("profitability") || "Прибыльность"} - <span className="ml-1">{profitabilityPercent}%</span>
+            {t('profitability') || 'Прибыльность'} -{' '}
+            <span className="ml-1">{profitabilityPercent}%</span>
           </span>
           <span className="flex items-center">
             <div className="w-3 h-3 rounded-full bg-[#D2B66E] mr-2"></div>
-            {t("innovation") || "Инновации"} - <span className="ml-1">{innovationPercent}%</span>
+            {t('innovation') || 'Инновации'} - <span className="ml-1">{innovationPercent}%</span>
           </span>
         </div>
 
         <div className="flex gap-4">
           <div className="w-5 h-20 bg-gray-300 rounded-lg relative">
-            <div className="absolute bottom-0 w-full bg-[#81954C] rounded-lg" style={{ height: `${reputationPercent}%` }}></div>
+            <div
+              className="absolute bottom-0 w-full bg-[#81954C] rounded-lg"
+              style={{ height: `${reputationPercent}%` }}
+            ></div>
           </div>
           <div className="w-5 h-20 bg-gray-300 rounded-lg relative">
-            <div className="absolute bottom-0 w-full bg-[#AA95CC] rounded-lg" style={{ height: `${profitabilityPercent}%` }}></div>
+            <div
+              className="absolute bottom-0 w-full bg-[#AA95CC] rounded-lg"
+              style={{ height: `${profitabilityPercent}%` }}
+            ></div>
           </div>
           <div className="w-5 h-20 bg-gray-300 rounded-lg relative">
-            <div className="absolute bottom-0 w-full bg-[#D2B66E] rounded-lg" style={{ height: `${innovationPercent}%` }}></div>
+            <div
+              className="absolute bottom-0 w-full bg-[#D2B66E] rounded-lg"
+              style={{ height: `${innovationPercent}%` }}
+            ></div>
           </div>
         </div>
       </div>
@@ -388,112 +422,131 @@ export const BrandPage: React.FC = () => {
               brandData.BrandMembers.map((member) => {
                 const user = member.user || member.User;
                 return (
-                <div key={member.id} className="flex justify-between items-center bg-white p-3 rounded-full relative">
-                  <div className="flex items-center w-full">
-                    <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-hidden">
-                      {user?.avatar ? (
-                        <img 
-                          src={
-                            // S3 URL (starts with https://)
-                            user.avatar.startsWith('https://') || user.avatar.startsWith('http://') 
-                              ? user.avatar
-                              // Local file (legacy support)
-                              : user.avatar.startsWith('/avatars/') || user.avatar.startsWith('/uploads/') || user.avatar.startsWith('avatars/') || user.avatar.startsWith('uploads/')
-                                ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || ''}/${user.avatar.replace(/^\/+/, '')}`
-                                // Other (direct path)
-                                : user.avatar
-                          } 
-                          alt={user.username} 
-                          className="w-full h-full object-cover" 
-                        />
-                      ) : (
-                        user?.username?.charAt(0).toUpperCase() || "👤"
-                      )}
+                  <div
+                    key={member.id}
+                    className="flex justify-between items-center bg-white p-3 rounded-full relative"
+                  >
+                    <div className="flex items-center w-full">
+                      <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-hidden">
+                        {user?.avatar ? (
+                          <img
+                            src={
+                              // S3 URL (starts with https://)
+                              user.avatar.startsWith('https://') ||
+                              user.avatar.startsWith('http://')
+                                ? user.avatar
+                                : // Local file (legacy support)
+                                  user.avatar.startsWith('/avatars/') ||
+                                    user.avatar.startsWith('/uploads/') ||
+                                    user.avatar.startsWith('avatars/') ||
+                                    user.avatar.startsWith('uploads/')
+                                  ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || ''}/${user.avatar.replace(/^\/+/, '')}`
+                                  : // Other (direct path)
+                                    user.avatar
+                            }
+                            alt={user.username}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          user?.username?.charAt(0).toUpperCase() || '👤'
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="font-gill-bold text-[20px] text-[#4a4a4a]">
+                          {user?.username || 'Пользователь'}
+                        </h3>
+                        <p className="text-[14px] font-gill-bold text-[#8e8e8e]">
+                          {roleToDisplay(member.role)}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-gill-bold text-[20px] text-[#4a4a4a]">{user?.username || "Пользователь"}</h3>
-                      <p className="text-[14px] font-gill-bold text-[#8e8e8e]">{roleToDisplay(member.role)}</p>
-                    </div>
-                  </div>
-                  {showEditButtons && (
-                    <div className="relative flex-shrink-0 ml-2">
-                      <button 
-                        onClick={() => handleMemberClick(member.id)} 
-                        className="flex items-center justify-center"
-                      >
-                        <img src="/icons/edit_role.svg" alt="edit" className="w-7 h-7" />
-                      </button>
-                      
-                      {/* Кнопки управления участником */}
-                      {selectedMemberId === member.id && (
-                        <div className="absolute top-full mt-2 right-0 bg-[#2a2a2a] rounded-lg shadow-xl z-50 min-w-[150px]">
-                          <div className="flex flex-col items-center gap-2 p-2">
-                            {user?.id === currentUserId && (member.role === 'руководитель' || member.role === 'admin') ? (
-                              <button 
+                    {showEditButtons && (
+                      <div className="relative flex-shrink-0 ml-2">
+                        <button
+                          onClick={() => handleMemberClick(member.id)}
+                          className="flex items-center justify-center"
+                        >
+                          <img src="/icons/edit_role.svg" alt="edit" className="w-7 h-7" />
+                        </button>
+
+                        {/* Кнопки управления участником */}
+                        {selectedMemberId === member.id && (
+                          <div className="absolute top-full mt-2 right-0 bg-[#2a2a2a] rounded-lg shadow-xl z-50 min-w-[150px]">
+                            <div className="flex flex-col items-center gap-2 p-2">
+                              {user?.id === currentUserId &&
+                              (member.role === 'руководитель' || member.role === 'admin') ? (
+                                <button
                                   onClick={handleDisbandBrand}
                                   disabled={loading}
                                   className="bg-[#8b0000] hover:bg-[#6b0000] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
-                              >
-                                  {t("disbandBrand") || "Распустить"}
-                              </button>
-                            ) : (
-                              <>
-                                {member.role !== 'руководитель' && member.role !== 'admin' && (
-                                  <button 
-                                    onClick={() => handleRemoveMember(member.id)}
-                                    disabled={loading}
-                                    className="bg-[#3a3a3a] hover:bg-[#2a2a2a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
-                                  >
-                                    Уволить
-                                  </button>
-                                )}
-                                
-                                {member.role !== 'руководитель' && member.role !== 'admin' && ROLE_ORDER.indexOf(member.role.toLowerCase()) > 0 && (
-                                  <button 
-                                    onClick={() => handleDemoteMember(member.id)}
-                                    disabled={loading}
-                                    className="bg-[#5a5a5a] hover:bg-[#4a4a4a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
-                                  >
-                                    Понизить
-                                  </button>
-                                )}
-                                
-                                {member.role !== 'руководитель' && member.role !== 'admin' && ROLE_ORDER.indexOf(member.role.toLowerCase()) < ROLE_ORDER.indexOf('креативный директор') && (
-                                  <button 
-                                    onClick={() => handlePromoteMember(member.id)}
-                                    disabled={loading}
-                                    className="bg-[#6a6a6a] hover:bg-[#5a5a5a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
-                                  >
-                                    Повысить
-                                  </button>
-                                )}
-                              </>
-                            )}
+                                >
+                                  {t('disbandBrand') || 'Распустить'}
+                                </button>
+                              ) : (
+                                <>
+                                  {member.role !== 'руководитель' && member.role !== 'admin' && (
+                                    <button
+                                      onClick={() => handleRemoveMember(member.id)}
+                                      disabled={loading}
+                                      className="bg-[#3a3a3a] hover:bg-[#2a2a2a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                    >
+                                      Уволить
+                                    </button>
+                                  )}
+
+                                  {member.role !== 'руководитель' &&
+                                    member.role !== 'admin' &&
+                                    ROLE_ORDER.indexOf(member.role.toLowerCase()) > 0 && (
+                                      <button
+                                        onClick={() => handleDemoteMember(member.id)}
+                                        disabled={loading}
+                                        className="bg-[#5a5a5a] hover:bg-[#4a4a4a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                      >
+                                        Понизить
+                                      </button>
+                                    )}
+
+                                  {member.role !== 'руководитель' &&
+                                    member.role !== 'admin' &&
+                                    ROLE_ORDER.indexOf(member.role.toLowerCase()) <
+                                      ROLE_ORDER.indexOf('креативный директор') && (
+                                      <button
+                                        onClick={() => handlePromoteMember(member.id)}
+                                        disabled={loading}
+                                        className="bg-[#6a6a6a] hover:bg-[#5a5a5a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                      >
+                                        Повысить
+                                      </button>
+                                    )}
+                                </>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
               })
             ) : (
-              <div className="text-center text-gray-500">{t("noMembers") || "Нет участников"}</div>
+              <div className="text-center text-gray-500">{t('noMembers') || 'Нет участников'}</div>
             )}
           </div>
         </div>
       </div>
 
       {/* Brand Footer - показываем всем участникам бренда */}
-      {brandData.BrandMembers && brandData.BrandMembers.some(m => {
-        const user = m.user || m.User;
-        return user && user.id === currentUserId;
-      }) && brandId && (
-        <BrandFooter 
-          brandId={parseInt(brandId)} 
-          onSettingsClick={() => setShowEditButtons(!showEditButtons)} 
-        />
-      )}
+      {brandData.BrandMembers &&
+        brandData.BrandMembers.some((m) => {
+          const user = m.user || m.User;
+          return user && user.id === currentUserId;
+        }) &&
+        brandId && (
+          <BrandFooter
+            brandId={parseInt(brandId)}
+            onSettingsClick={() => setShowEditButtons(!showEditButtons)}
+          />
+        )}
     </div>
   );
 };

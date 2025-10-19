@@ -1,12 +1,12 @@
 /**
  * Sentry Configuration for Backend
- * 
+ *
  * Error tracking and performance monitoring
- * 
+ *
  * Environment Variables Required:
  * - SENTRY_DSN: Sentry project DSN (from sentry.io)
  * - NODE_ENV: development | staging | production
- * 
+ *
  * Sampling:
  * - Traces: 10% in production (performance overhead consideration)
  * - Errors: 100% capture (all errors reported)
@@ -29,7 +29,7 @@ try {
  */
 function initSentry() {
   const sentryDsn = process.env.SENTRY_DSN;
-  
+
   if (!sentryDsn) {
     console.warn('⚠️  SENTRY_DSN not configured - error tracking disabled');
     return false;
@@ -41,14 +41,14 @@ function initSentry() {
   Sentry.init({
     dsn: sentryDsn,
     environment,
-    
+
     // Performance Monitoring
     tracesSampleRate: isProduction ? 0.1 : 1.0, // 10% in prod, 100% in dev
     profilesSampleRate: nodeProfilingIntegration ? (isProduction ? 0.1 : 1.0) : 0,
-    
+
     // Integrations (profiling optional)
     integrations: nodeProfilingIntegration ? [nodeProfilingIntegration()] : [],
-    
+
     // Filter sensitive data before sending to Sentry
     beforeSend(event, hint) {
       // Remove sensitive data from request headers
@@ -72,23 +72,23 @@ function initSentry() {
       // Filter out known non-critical errors
       if (event.exception && event.exception.values) {
         const errorMessage = event.exception.values[0].value || '';
-        
+
         // Don't send network timeout errors
-        if (errorMessage.includes('ECONNRESET') || 
-            errorMessage.includes('ETIMEDOUT') ||
-            errorMessage.includes('ENOTFOUND')) {
+        if (
+          errorMessage.includes('ECONNRESET') ||
+          errorMessage.includes('ETIMEDOUT') ||
+          errorMessage.includes('ENOTFOUND')
+        ) {
           return null;
         }
 
         // Don't send rate limit errors (expected behavior)
-        if (errorMessage.includes('Too many requests') || 
-            errorMessage.includes('Rate limit')) {
+        if (errorMessage.includes('Too many requests') || errorMessage.includes('Rate limit')) {
           return null;
         }
 
         // Don't send validation errors (user input errors)
-        if (errorMessage.includes('Validation error') ||
-            errorMessage.includes('Invalid input')) {
+        if (errorMessage.includes('Validation error') || errorMessage.includes('Invalid input')) {
           return null;
         }
       }
@@ -99,9 +99,9 @@ function initSentry() {
     // Additional options
     maxBreadcrumbs: 50,
     attachStacktrace: true,
-    
+
     // Release tracking (optional - for deployment tracking)
-    release: process.env.npm_package_version 
+    release: process.env.npm_package_version
       ? `fckfsh-backend@${process.env.npm_package_version}`
       : undefined,
   });
@@ -119,7 +119,7 @@ function setSentryUser(user) {
   if (!process.env.SENTRY_DSN) {
     return;
   }
-  
+
   if (!user) {
     Sentry.setUser(null);
     return;
@@ -174,4 +174,3 @@ module.exports = {
   captureMessage,
   addBreadcrumb,
 };
-

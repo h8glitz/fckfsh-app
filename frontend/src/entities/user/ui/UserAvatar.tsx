@@ -16,7 +16,7 @@ const sizeClasses = {
 
 const levelSizeClasses = {
   small: 'w-4 h-4 text-xs',
-  medium: 'w-6 h-6 text-sm', 
+  medium: 'w-6 h-6 text-sm',
   large: 'w-7 h-7 text-xs',
 };
 
@@ -26,8 +26,8 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   showLevel = false,
   className = '',
 }) => {
-  const displayAvatar = user.photoUrl || "/icons/avatar.svg";
-  
+  const displayAvatar = user.photoUrl || '/icons/avatar.svg';
+
   return (
     <div className={`relative inline-block ${className}`}>
       <img
@@ -36,14 +36,16 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         className={`${sizeClasses[size]} rounded-full border-2 border-[#111] shadow-lg`}
       />
       {showLevel && (
-        <div className={`
+        <div
+          className={`
           ${levelSizeClasses[size]}
           absolute -bottom-1 -right-1
           bg-black rounded-full 
           flex items-center justify-center 
           text-white font-bold
           border border-gray-300
-        `}>
+        `}
+        >
           {user.level}
         </div>
       )}

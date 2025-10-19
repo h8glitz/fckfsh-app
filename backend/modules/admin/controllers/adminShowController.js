@@ -126,8 +126,8 @@ const deleteShow = async (req, res) => {
     });
 
     if (activeParticipations > 0) {
-      return res.status(400).json({ 
-        error: 'Нельзя удалить показ с активными участиями', 
+      return res.status(400).json({
+        error: 'Нельзя удалить показ с активными участиями',
       });
     }
 
@@ -145,11 +145,38 @@ const getShowsStats = async (req, res) => {
     const stats = await ShowParticipation.findAll({
       attributes: [
         'showId',
-        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.col('id')), 'totalParticipations'],
-        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'completed' THEN 1 END")), 'completedParticipations'],
-        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'active' THEN 1 END")), 'activeParticipations'],
-        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'failed' THEN 1 END")), 'failedParticipations'],
-        [ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.literal("CASE WHEN status = 'abandoned' THEN 1 END")), 'abandonedParticipations'],
+        [
+          ShowParticipation.sequelize.fn('COUNT', ShowParticipation.sequelize.col('id')),
+          'totalParticipations',
+        ],
+        [
+          ShowParticipation.sequelize.fn(
+            'COUNT',
+            ShowParticipation.sequelize.literal("CASE WHEN status = 'completed' THEN 1 END")
+          ),
+          'completedParticipations',
+        ],
+        [
+          ShowParticipation.sequelize.fn(
+            'COUNT',
+            ShowParticipation.sequelize.literal("CASE WHEN status = 'active' THEN 1 END")
+          ),
+          'activeParticipations',
+        ],
+        [
+          ShowParticipation.sequelize.fn(
+            'COUNT',
+            ShowParticipation.sequelize.literal("CASE WHEN status = 'failed' THEN 1 END")
+          ),
+          'failedParticipations',
+        ],
+        [
+          ShowParticipation.sequelize.fn(
+            'COUNT',
+            ShowParticipation.sequelize.literal("CASE WHEN status = 'abandoned' THEN 1 END")
+          ),
+          'abandonedParticipations',
+        ],
       ],
       include: [
         {

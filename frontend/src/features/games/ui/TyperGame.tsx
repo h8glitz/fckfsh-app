@@ -38,8 +38,10 @@ const FallingObject: React.FC<FallingObjectProps> = React.memo(({ obj, paused, o
   const { id, type, x, duration, delay } = obj;
   const [clicked, setClicked] = useState(false);
 
-  const handleInteraction = useCallback<React.MouseEventHandler<HTMLDivElement> & React.TouchEventHandler<HTMLDivElement>>(
-    event => {
+  const handleInteraction = useCallback<
+    React.MouseEventHandler<HTMLDivElement> & React.TouchEventHandler<HTMLDivElement>
+  >(
+    (event) => {
       event.preventDefault();
       event.stopPropagation();
 
@@ -57,14 +59,20 @@ const FallingObject: React.FC<FallingObjectProps> = React.memo(({ obj, paused, o
   return (
     <div
       className={`absolute animate-drop ${paused ? '[animation-play-state:paused]' : ''} ${clicked ? 'opacity-50' : ''}`}
-      style={{ left: `${x}%`, animationDuration: `${duration}s`, animationDelay: `${delay}s`, top: '-20vw', zIndex: 5 }}
+      style={{
+        left: `${x}%`,
+        animationDuration: `${duration}s`,
+        animationDelay: `${delay}s`,
+        top: '-20vw',
+        zIndex: 5,
+      }}
       onAnimationEnd={() => !clicked && onClick(id, 'miss')}
     >
       <div
         className="relative h-[18vw] w-[18vw] max-h-[90px] max-w-[90px] cursor-pointer touch-manipulation select-none"
         onMouseDown={handleInteraction}
         onTouchStart={handleInteraction}
-        onContextMenu={event => event.preventDefault()}
+        onContextMenu={(event) => event.preventDefault()}
       >
         <div className="absolute inset-0 -m-3 rounded-full bg-transparent" />
         <img
@@ -104,7 +112,7 @@ export const TyperGame: React.FC = () => {
         return;
       }
 
-      setTimeLeft(prev => {
+      setTimeLeft((prev) => {
         if (prev <= 1) {
           if (timerRef.current) {
             clearInterval(timerRef.current);
@@ -137,7 +145,7 @@ export const TyperGame: React.FC = () => {
         return;
       }
 
-      setObjects(prev => {
+      setObjects((prev) => {
         if (prev.length >= MAX_OBJECTS) {
           return prev;
         }
@@ -172,29 +180,32 @@ export const TyperGame: React.FC = () => {
     };
   }, [isFrozen]);
 
-  useEffect(() => () => {
-    if (freezeTimeoutRef.current) {
-      clearTimeout(freezeTimeoutRef.current);
-    }
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    if (spawnRef.current) {
-      clearInterval(spawnRef.current);
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (freezeTimeoutRef.current) {
+        clearTimeout(freezeTimeoutRef.current);
+      }
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+      if (spawnRef.current) {
+        clearInterval(spawnRef.current);
+      }
+    },
+    []
+  );
 
   const handleObjectEvent = useCallback(
     (id: number, action: SpawnType) => {
-      setObjects(prev => prev.filter(object => object.id !== id));
+      setObjects((prev) => prev.filter((object) => object.id !== id));
 
       switch (action) {
         case 'coin':
-          setScore(prev => prev + COIN_SCORE);
+          setScore((prev) => prev + COIN_SCORE);
           triggerHapticFeedback('light');
           break;
         case 'bomb':
-          setScore(prev => Math.max(0, prev - BOMB_PENALTY));
+          setScore((prev) => Math.max(0, prev - BOMB_PENALTY));
           triggerHapticFeedback('error');
           setShowDamageEffect(true);
           break;
@@ -255,20 +266,28 @@ export const TyperGame: React.FC = () => {
       className={`relative h-screen w-full select-none overflow-hidden bg-[#ededed] touch-manipulation ${isFrozen ? '[&>*]:[animation-play-state:paused!important]' : ''}`}
     >
       {(showDamageEffect || showFreezeEffect) && (
-        <div className={`pointer-events-none absolute inset-0 overflow-hidden ${showDamageEffect ? 'animate-screen-shake' : ''}`}>
+        <div
+          className={`pointer-events-none absolute inset-0 overflow-hidden ${showDamageEffect ? 'animate-screen-shake' : ''}`}
+        >
           <div
             className={`absolute inset-0 animate-fade-in-out ${showDamageEffect ? 'bg-red-500/20 backdrop-blur-sm' : 'bg-blue-500/20'}`}
           />
-          <div className={`absolute inset-0 ${showDamageEffect ? 'bg-gray-400/30 backdrop-blur-md' : 'bg-blue-400/30'}`} />
+          <div
+            className={`absolute inset-0 ${showDamageEffect ? 'bg-gray-400/30 backdrop-blur-md' : 'bg-blue-400/30'}`}
+          />
         </div>
       )}
 
       <div className="pointer-events-none absolute left-0 right-0 top-4 z-10 flex items-center justify-between px-4 pt-24 text-xl font-semibold">
         <div className="flex flex-col items-start text-black">
-          <span>{t('time') || 'Время'}: {timeLeft}</span>
+          <span>
+            {t('time') || 'Время'}: {timeLeft}
+          </span>
         </div>
         <div className="flex flex-col items-end text-black">
-          <span>{t('score') || 'Счёт'}: {score}</span>
+          <span>
+            {t('score') || 'Счёт'}: {score}
+          </span>
         </div>
         {isFrozen && (
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded bg-blue-500 px-3 py-1 text-white">
@@ -277,7 +296,7 @@ export const TyperGame: React.FC = () => {
         )}
       </div>
 
-      {objects.map(object => (
+      {objects.map((object) => (
         <FallingObject key={object.id} obj={object} paused={isFrozen} onClick={handleObjectEvent} />
       ))}
 

@@ -28,7 +28,7 @@ export const HomePage: React.FC = () => {
   const { user: authUser } = useAuth();
   const user = authUser as ExtendedUser | null;
   const { getUserBalance, getCachedData, isLoading } = useDataCache();
-  
+
   // Используем хуки для управления сценой и UI
   const {
     sceneRefs,
@@ -38,7 +38,7 @@ export const HomePage: React.FC = () => {
     updateLightSettings,
     handleEquipItem,
   } = useHomeScene(canvasRef);
-  
+
   const {
     uiState,
     rewardState,
@@ -79,28 +79,28 @@ export const HomePage: React.FC = () => {
     if (!user?.id) return;
 
     try {
-      setUserCurrency(prev => ({ ...prev, isLoading: true }));
-      
+      setUserCurrency((prev) => ({ ...prev, isLoading: true }));
+
       const cachedBalance = getCachedData('userBalance');
       if (cachedBalance) {
         setUserCurrency({
           coins: cachedBalance.coins || 0,
           donateCoins: cachedBalance.donate_coins || 0,
-          isLoading: false
+          isLoading: false,
         });
       }
-      
+
       const balance = await getUserBalance(true);
       if (balance) {
         setUserCurrency({
           coins: balance.coins || 0,
           donateCoins: balance.donate_coins || 0,
-          isLoading: false
+          isLoading: false,
         });
       }
     } catch (err) {
       console.error('Ошибка при загрузке баланса:', err);
-      setUserCurrency(prev => ({ ...prev, isLoading: false }));
+      setUserCurrency((prev) => ({ ...prev, isLoading: false }));
     }
   };
 
@@ -109,10 +109,24 @@ export const HomePage: React.FC = () => {
     return <BanScreen />;
   }
 
-  const showAdminButton = !(uiState.showWardrobe || uiState.showAvatar || uiState.showInventory || uiState.showSettings || uiState.showOverlay)
-    && user && isAdminOrModerator(user);
+  const showAdminButton =
+    !(
+      uiState.showWardrobe ||
+      uiState.showAvatar ||
+      uiState.showInventory ||
+      uiState.showSettings ||
+      uiState.showOverlay
+    ) &&
+    user &&
+    isAdminOrModerator(user);
 
-  const showClaimButton = !(uiState.showWardrobe || uiState.showAvatar || uiState.showInventory || uiState.showSettings || uiState.showOverlay);
+  const showClaimButton = !(
+    uiState.showWardrobe ||
+    uiState.showAvatar ||
+    uiState.showInventory ||
+    uiState.showSettings ||
+    uiState.showOverlay
+  );
 
   return (
     <div
@@ -130,10 +144,7 @@ export const HomePage: React.FC = () => {
 
       {/* Кнопка админа */}
       {showAdminButton && (
-        <AdminButton
-          role={user?.role || 'user'}
-          onClick={() => navigate('/admin')}
-        />
+        <AdminButton role={user?.role || 'user'} onClick={() => navigate('/admin')} />
       )}
 
       {/* Кнопка "Забрать!" */}
@@ -152,10 +163,10 @@ export const HomePage: React.FC = () => {
         <>
           {uiState.showInventory ? (
             <div className="absolute inset-0 z-50">
-              <Inventory 
-                onClose={() => toggleUI('showInventory', false)} 
-                onEquip={handleEquipItem} 
-                title={t('inventory')} 
+              <Inventory
+                onClose={() => toggleUI('showInventory', false)}
+                onEquip={handleEquipItem}
+                title={t('inventory')}
               />
             </div>
           ) : (
@@ -176,29 +187,29 @@ export const HomePage: React.FC = () => {
                 <>
                   <div className="absolute top-1/2 left-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
                     <IconWithLabel
-                      label={t("wardrobe")}
+                      label={t('wardrobe')}
                       icon="/icons/wardrobe.svg"
                       onClick={handleOpenWardrobe}
                     />
                     <IconWithLabel
-                      label={t("inventory")}
+                      label={t('inventory')}
                       icon="/icons/inventory.svg"
                       onClick={handleOpenInventory}
                     />
                     <IconWithLabel
-                      label={t("background")}
+                      label={t('background')}
                       icon="/icons/background.svg"
                       onClick={handleOpenBackground}
                     />
                   </div>
                   <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
-                    <IconWithLabel 
-                      label={t("hide")} 
-                      icon="/icons/hide.svg" 
-                      onClick={() => toggleUI('showOverlay', false)} 
+                    <IconWithLabel
+                      label={t('hide')}
+                      icon="/icons/hide.svg"
+                      onClick={() => toggleUI('showOverlay', false)}
                     />
                     <IconWithLabel
-                      label={t("avatar")}
+                      label={t('avatar')}
                       icon="/icons/avatar.svg"
                       onClick={handleOpenAvatar}
                     />
@@ -211,12 +222,12 @@ export const HomePage: React.FC = () => {
               )}
             </>
           )}
-          
+
           {/* Футер рендерится только когда не показан инвентарь */}
           {!uiState.showInventory && <Footer />}
         </>
       )}
-      
+
       {/* Гардероб */}
       {uiState.showWardrobe && (
         <div className="absolute inset-0 z-50">
@@ -242,10 +253,7 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Модальное окно при первом посещении */}
-      <WelcomeModal
-        isOpen={uiState.showModalWindow}
-        onClose={handleCloseModalWindow}
-      />
+      <WelcomeModal isOpen={uiState.showModalWindow} onClose={handleCloseModalWindow} />
     </div>
   );
 };

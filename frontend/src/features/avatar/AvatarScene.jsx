@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import * as BABYLON from "@babylonjs/core";
+import { useEffect, useRef } from 'react';
+import * as BABYLON from '@babylonjs/core';
 
 export default function AvatarScene() {
   const canvasRef = useRef(null);
@@ -9,7 +9,7 @@ export default function AvatarScene() {
     const scene = new BABYLON.Scene(engine);
 
     const camera = new BABYLON.ArcRotateCamera(
-      "Camera",
+      'Camera',
       Math.PI / 2,
       Math.PI / 3,
       3,
@@ -18,14 +18,14 @@ export default function AvatarScene() {
     );
     camera.attachControl(canvasRef.current, true);
 
-    const light = new BABYLON.HemisphericLight("light", new BABYLON.Vector3(0, 1, 0), scene);
-    const sphere = BABYLON.MeshBuilder.CreateSphere("sphere", { diameter: 1 }, scene);
+    const light = new BABYLON.HemisphericLight('light', new BABYLON.Vector3(0, 1, 0), scene);
+    const sphere = BABYLON.MeshBuilder.CreateSphere('sphere', { diameter: 1 }, scene);
 
     engine.runRenderLoop(() => {
       scene.render();
     });
 
-    window.addEventListener("resize", () => {
+    window.addEventListener('resize', () => {
       engine.resize();
     });
 

@@ -29,4 +29,4 @@ const UserItem = sequelize.define('UserItem', {
   },
 });
 
-module.exports = UserItem; 
+module.exports = UserItem;

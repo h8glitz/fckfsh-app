@@ -1,12 +1,12 @@
 /**
  * File Storage Module Integration Tests
- * 
+ *
  * Tests P0 security requirements:
  * - File upload validation (MIME types, size limits)
  * - Rate limiting (20 uploads per 15 minutes)
  * - Pre-signed URL generation validation
  * - S3 integration
- * 
+ *
  * Related: T028 (Phase 3.4 - P0 Integration Tests)
  */
 
@@ -38,14 +38,12 @@ describe('File Storage Module Integration Tests', () => {
     console.log('✅ File storage test database connected');
 
     // Create test user
-    const loginResponse = await request(app)
-      .post('/api/auth/telegram-login')
-      .send({
-        telegramId: 333444555,
-        firstName: 'File',
-        lastName: 'Uploader',
-        username: 'file_uploader_test',
-      });
+    const loginResponse = await request(app).post('/api/auth/telegram-login').send({
+      telegramId: 333444555,
+      firstName: 'File',
+      lastName: 'Uploader',
+      username: 'file_uploader_test',
+    });
 
     testUser = loginResponse.body.user;
     authToken = loginResponse.body.token;
@@ -59,15 +57,73 @@ describe('File Storage Module Integration Tests', () => {
     // Create a simple 1x1 PNG test image
     if (!fs.existsSync(validImagePath)) {
       const pngBuffer = Buffer.from([
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, // PNG signature
-        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, // IHDR chunk
-        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, // 1x1 dimensions
-        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, // Color type & CRC
-        0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41, // IDAT chunk
-        0x54, 0x78, 0x9C, 0x62, 0x00, 0x01, 0x00, 0x00, // Compressed data
-        0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, // More data
-        0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, // IEND chunk
-        0x42, 0x60, 0x82, // PNG end
+        0x89,
+        0x50,
+        0x4e,
+        0x47,
+        0x0d,
+        0x0a,
+        0x1a,
+        0x0a, // PNG signature
+        0x00,
+        0x00,
+        0x00,
+        0x0d,
+        0x49,
+        0x48,
+        0x44,
+        0x52, // IHDR chunk
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x01, // 1x1 dimensions
+        0x08,
+        0x06,
+        0x00,
+        0x00,
+        0x00,
+        0x1f,
+        0x15,
+        0xc4, // Color type & CRC
+        0x89,
+        0x00,
+        0x00,
+        0x00,
+        0x0a,
+        0x49,
+        0x44,
+        0x41, // IDAT chunk
+        0x54,
+        0x78,
+        0x9c,
+        0x62,
+        0x00,
+        0x01,
+        0x00,
+        0x00, // Compressed data
+        0x05,
+        0x00,
+        0x01,
+        0x0d,
+        0x0a,
+        0x2d,
+        0xb4,
+        0x00, // More data
+        0x00,
+        0x00,
+        0x00,
+        0x49,
+        0x45,
+        0x4e,
+        0x44,
+        0xae, // IEND chunk
+        0x42,
+        0x60,
+        0x82, // PNG end
       ]);
       fs.writeFileSync(validImagePath, pngBuffer);
     }
@@ -84,7 +140,7 @@ describe('File Storage Module Integration Tests', () => {
       const { User } = require('../../modules/database/models');
       await User.destroy({ where: { id: testUser.id } });
     }
-    
+
     // Clean up test fixtures
     try {
       if (fs.existsSync(validImagePath)) fs.unlinkSync(validImagePath);
@@ -98,9 +154,7 @@ describe('File Storage Module Integration Tests', () => {
 
   describe('GET /api/files/system/:filename', () => {
     it('should return 400 for invalid filename with special chars', async () => {
-      const response = await request(app)
-        .get('/api/files/system/../../etc/passwd')
-        .expect(400);
+      const response = await request(app).get('/api/files/system/../../etc/passwd').expect(400);
 
       expect(response.body.message).toBe('Validation failed');
       expect(response.body.errors).toEqual(
@@ -109,24 +163,20 @@ describe('File Storage Module Integration Tests', () => {
             field: 'filename',
             message: expect.stringContaining('invalid characters'),
           }),
-        ]),
+        ])
       );
     });
 
     it('should return 400 for filename exceeding max length', async () => {
       const longFilename = 'a'.repeat(101) + '.png'; // Max 100 chars
 
-      const response = await request(app)
-        .get(`/api/files/system/${longFilename}`)
-        .expect(400);
+      const response = await request(app).get(`/api/files/system/${longFilename}`).expect(400);
 
       expect(response.body.message).toBe('Validation failed');
     });
 
     it('should return 404 for non-existent system file', async () => {
-      const response = await request(app)
-        .get('/api/files/system/nonexistent.glb')
-        .expect(404);
+      const response = await request(app).get('/api/files/system/nonexistent.glb').expect(404);
 
       expect(response.body.message).toMatch(/not found/i);
     });
@@ -174,7 +224,7 @@ describe('File Storage Module Integration Tests', () => {
             field: 'category',
             message: expect.stringContaining('Invalid file category'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -248,7 +298,7 @@ describe('File Storage Module Integration Tests', () => {
             field: 'key',
             message: expect.stringContaining('required'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -266,7 +316,7 @@ describe('File Storage Module Integration Tests', () => {
             field: 'key',
             message: expect.stringContaining('invalid characters'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -387,7 +437,7 @@ describe('File Storage Module Integration Tests', () => {
 
       expect(Array.isArray(response.body)).toBe(true);
       expect(response.body.length).toBe(validMultipleKeysRequest.keys.length);
-      response.body.forEach(item => {
+      response.body.forEach((item) => {
         expect(item).toHaveProperty('key');
         expect(item).toHaveProperty('url');
         expect(item.url).toMatch(/^https?:\/\//);
@@ -397,9 +447,7 @@ describe('File Storage Module Integration Tests', () => {
 
   describe('GET /api/files/:id', () => {
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .get('/api/files/1')
-        .expect(401);
+      const response = await request(app).get('/api/files/1').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized/i);
     });
@@ -440,9 +488,7 @@ describe('File Storage Module Integration Tests', () => {
 
   describe('GET /api/files', () => {
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .get('/api/files')
-        .expect(401);
+      const response = await request(app).get('/api/files').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized/i);
     });
@@ -457,4 +503,3 @@ describe('File Storage Module Integration Tests', () => {
     });
   });
 });
-

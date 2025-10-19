@@ -6,7 +6,7 @@ class GameModel {
 
   // Инициализация игр
   initGames(games: Game[]): void {
-    games.forEach(game => {
+    games.forEach((game) => {
       this.games.set(game.id, game);
     });
   }
@@ -23,8 +23,7 @@ class GameModel {
 
   // Получить игры по категории
   getGamesByCategory(category: string): Game[] {
-    return Array.from(this.games.values())
-      .filter(game => game.category === category);
+    return Array.from(this.games.values()).filter((game) => game.category === category);
   }
 
   // Обновить статистику игры
@@ -39,7 +38,7 @@ class GameModel {
 
     const newTotalPlayed = currentStats.totalPlayed + 1;
     const newTotalEarned = currentStats.totalEarned + result.reward;
-    const newAverageScore = 
+    const newAverageScore =
       (currentStats.averageScore * currentStats.totalPlayed + result.score) / newTotalPlayed;
 
     this.stats.set(gameId, {
@@ -69,20 +68,16 @@ class GameModel {
     favoriteGame?: GameType;
   } {
     const allStats = this.getAllStats();
-    
-    const totalGamesPlayed = allStats.reduce(
-      (sum, stat) => sum + stat.totalPlayed, 0
-    );
-    
-    const totalRewardsEarned = allStats.reduce(
-      (sum, stat) => sum + stat.totalEarned, 0
-    );
-    
-    const favoriteGame = allStats.length > 0
-      ? allStats.reduce((prev, curr) => 
-          curr.totalPlayed > prev.totalPlayed ? curr : prev
-        ).gameId
-      : undefined;
+
+    const totalGamesPlayed = allStats.reduce((sum, stat) => sum + stat.totalPlayed, 0);
+
+    const totalRewardsEarned = allStats.reduce((sum, stat) => sum + stat.totalEarned, 0);
+
+    const favoriteGame =
+      allStats.length > 0
+        ? allStats.reduce((prev, curr) => (curr.totalPlayed > prev.totalPlayed ? curr : prev))
+            .gameId
+        : undefined;
 
     return {
       totalGamesPlayed,

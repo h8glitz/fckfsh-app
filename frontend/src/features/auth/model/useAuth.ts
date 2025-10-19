@@ -11,10 +11,10 @@ export function useAuth(): AuthContextValue {
   useEffect(() => {
     // Подписываемся на изменения состояния
     const unsubscribe = authStore.subscribe(setState);
-    
+
     // Подписываемся на изменения токена
     const unsubscribeToken = subscribeToTokenChanges(setToken);
-    
+
     // Инициализируем состояние
     setState(authStore.getState());
     setToken(getToken());

@@ -1,6 +1,6 @@
 /**
  * InviteModal Component
- * 
+ *
  * Modal for inviting users to brand
  */
 
@@ -74,4 +74,3 @@ export const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInv
     </div>
   );
 };
-

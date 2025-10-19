@@ -9,12 +9,12 @@ interface FriendCardProps {
   className?: string;
 }
 
-export const FriendCard: React.FC<FriendCardProps> = ({ 
-  friend, 
+export const FriendCard: React.FC<FriendCardProps> = ({
+  friend,
   onClick,
   onRemove,
   showActions = false,
-  className = '' 
+  className = '',
 }) => {
   const getOnlineStatusIndicator = () => {
     const statusConfig = {
@@ -40,14 +40,16 @@ export const FriendCard: React.FC<FriendCardProps> = ({
 
     return (
       <div className="relative">
-        <div className={`absolute bottom-0 right-0 w-3 h-3 ${config.color} rounded-full border-2 border-white`} />
+        <div
+          className={`absolute bottom-0 right-0 w-3 h-3 ${config.color} rounded-full border-2 border-white`}
+        />
       </div>
     );
   };
 
   const formatLastOnline = (dateString?: string) => {
     if (!dateString || friend.onlineStatus === FriendOnlineStatus.ONLINE) return null;
-    
+
     const date = new Date(dateString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
@@ -59,12 +61,12 @@ export const FriendCard: React.FC<FriendCardProps> = ({
     if (diffMins < 60) return `${diffMins} мин. назад`;
     if (diffHours < 24) return `${diffHours} ч. назад`;
     if (diffDays < 7) return `${diffDays} дн. назад`;
-    
+
     return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   };
 
   return (
-    <div 
+    <div
       className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-4 ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={() => onClick?.(friend)}
     >
@@ -90,23 +92,21 @@ export const FriendCard: React.FC<FriendCardProps> = ({
         {/* Информация о друге */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center space-x-2">
-            <h4 className="text-base font-semibold text-gray-900 truncate">
-              {friend.friendName}
-            </h4>
+            <h4 className="text-base font-semibold text-gray-900 truncate">{friend.friendName}</h4>
             {friend.friendLevel && (
               <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                 Ур. {friend.friendLevel}
               </span>
             )}
           </div>
-          
+
           {friend.friendUsername && (
             <p className="text-sm text-gray-500 truncate">@{friend.friendUsername}</p>
           )}
-          
+
           <p className="text-xs text-gray-400 mt-1">
-            {friend.onlineStatus === FriendOnlineStatus.ONLINE 
-              ? 'В сети' 
+            {friend.onlineStatus === FriendOnlineStatus.ONLINE
+              ? 'В сети'
               : formatLastOnline(friend.lastOnline)}
           </p>
         </div>

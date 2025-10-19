@@ -38,15 +38,18 @@ export interface TelegramWebApp {
     notificationOccurred(type: 'error' | 'success' | 'warning'): void;
     selectionChanged(): void;
   };
-  showPopup(params: {
-    title?: string;
-    message: string;
-    buttons?: Array<{
-      id?: string;
-      type?: 'default' | 'ok' | 'close' | 'cancel' | 'destructive';
-      text?: string;
-    }>;
-  }, callback?: (buttonId: string) => void): void;
+  showPopup(
+    params: {
+      title?: string;
+      message: string;
+      buttons?: Array<{
+        id?: string;
+        type?: 'default' | 'ok' | 'close' | 'cancel' | 'destructive';
+        text?: string;
+      }>;
+    },
+    callback?: (buttonId: string) => void
+  ): void;
   showAlert(message: string, callback?: () => void): void;
   showConfirm(message: string, callback?: (confirmed: boolean) => void): void;
   showScanQrPopup(params?: { text?: string }, callback?: (text: string) => void): void;
@@ -119,7 +122,6 @@ export interface TelegramWebApp {
   enableClosingConfirmation(): void;
   disableClosingConfirmation(): void;
 }
-
 
 // Хелпер для получения Telegram WebApp
 export const getTelegramWebApp = (): any => {

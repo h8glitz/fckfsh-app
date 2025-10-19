@@ -1,12 +1,12 @@
 /**
  * Auth Module Integration Tests
- * 
+ *
  * Tests P0 security requirements:
  * - Rate limiting (5 attempts per 15 minutes)
  * - Input validation (express-validator)
  * - Authentication flow
  * - Token management
- * 
+ *
  * Related: T024 (Phase 3.4 - P0 Integration Tests)
  */
 
@@ -63,7 +63,7 @@ describe('Auth Module Integration Tests', () => {
       expect(response.body).toHaveProperty('token');
       expect(response.body).toHaveProperty('user');
       expect(response.body.user.telegramId).toBe(validTelegramData.telegramId);
-      
+
       // Save for cleanup
       testUser = response.body.user;
       authToken = response.body.token;
@@ -83,7 +83,7 @@ describe('Auth Module Integration Tests', () => {
             field: 'telegramId',
             message: expect.stringContaining('required'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -98,13 +98,10 @@ describe('Auth Module Integration Tests', () => {
 
     it('should enforce rate limiting after 5 failed attempts', async () => {
       const invalidData = { telegramId: -1 }; // Invalid ID
-      
+
       // Make 5 requests (should all fail validation but not hit rate limit yet)
       for (let i = 0; i < 5; i++) {
-        await request(app)
-          .post('/api/auth/telegram-login')
-          .send(invalidData)
-          .expect(400);
+        await request(app).post('/api/auth/telegram-login').send(invalidData).expect(400);
       }
 
       // 6th request should hit rate limit
@@ -129,10 +126,7 @@ describe('Auth Module Integration Tests', () => {
     });
 
     it('should return 400 for missing telegramId', async () => {
-      const response = await request(app)
-        .post('/api/auth/check-user')
-        .send({})
-        .expect(400);
+      const response = await request(app).post('/api/auth/check-user').send({}).expect(400);
 
       expect(response.body.message).toBe('Validation failed');
     });
@@ -149,9 +143,7 @@ describe('Auth Module Integration Tests', () => {
 
   describe('GET /api/auth/profile', () => {
     it('should return 401 without authentication token', async () => {
-      const response = await request(app)
-        .get('/api/auth/profile')
-        .expect(401);
+      const response = await request(app).get('/api/auth/profile').expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized|authentication/i);
     });
@@ -237,20 +229,17 @@ describe('Auth Module Integration Tests', () => {
             field: 'username',
             message: expect.stringContaining('letters, numbers, and underscores'),
           }),
-        ]),
+        ])
       );
     });
   });
 
   describe('POST /api/auth/logout', () => {
     it('should successfully logout', async () => {
-      const response = await request(app)
-        .post('/api/auth/logout')
-        .expect(200);
+      const response = await request(app).post('/api/auth/logout').expect(200);
 
       expect(response.body).toHaveProperty('message');
       expect(response.body.message).toMatch(/logout|success/i);
     });
   });
 });
-

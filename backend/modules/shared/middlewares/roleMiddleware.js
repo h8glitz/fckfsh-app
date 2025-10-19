@@ -4,11 +4,11 @@ const roleMiddleware = {
     if (!req.user) {
       return res.status(401).json({ message: 'Требуется авторизация' });
     }
-    
+
     if (req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Доступ запрещён: требуются права администратора' });
     }
-    
+
     next();
   },
 
@@ -17,12 +17,14 @@ const roleMiddleware = {
     if (!req.user) {
       return res.status(401).json({ message: 'Требуется авторизация' });
     }
-    
+
     const allowedRoles = ['admin', 'moderator'];
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: 'Доступ запрещён: требуются права модератора или администратора' });
+      return res
+        .status(403)
+        .json({ message: 'Доступ запрещён: требуются права модератора или администратора' });
     }
-    
+
     next();
   },
 
@@ -31,12 +33,16 @@ const roleMiddleware = {
     if (!req.user) {
       return res.status(401).json({ message: 'Требуется авторизация' });
     }
-    
+
     const allowedRoles = ['admin', 'moderator', 'editor'];
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: 'Доступ запрещён: требуются права редактора, модератора или администратора' });
+      return res
+        .status(403)
+        .json({
+          message: 'Доступ запрещён: требуются права редактора, модератора или администратора',
+        });
     }
-    
+
     next();
   },
 
@@ -46,15 +52,15 @@ const roleMiddleware = {
       if (!req.user) {
         return res.status(401).json({ message: 'Требуется авторизация' });
       }
-      
+
       const rolesArray = Array.isArray(roles) ? roles : [roles];
-      
+
       if (!rolesArray.includes(req.user.role)) {
-        return res.status(403).json({ 
-          message: `Доступ запрещён: требуется одна из ролей: ${rolesArray.join(', ')}`, 
+        return res.status(403).json({
+          message: `Доступ запрещён: требуется одна из ролей: ${rolesArray.join(', ')}`,
         });
       }
-      
+
       next();
     };
   },

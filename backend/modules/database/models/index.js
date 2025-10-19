@@ -45,8 +45,6 @@ BrandInvite.belongsTo(User, { foreignKey: 'userId', as: 'invitedUser' });
 User.hasMany(BrandInvite, { foreignKey: 'inviterId', as: 'sentInvites' });
 BrandInvite.belongsTo(User, { foreignKey: 'inviterId', as: 'inviter' });
 
-
-
 // Связи для News
 User.hasMany(News, { foreignKey: 'createdBy' });
 News.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
@@ -87,8 +85,6 @@ UserItem.belongsTo(User, { foreignKey: 'userId' });
 Item.hasMany(UserItem, { foreignKey: 'itemId' });
 UserItem.belongsTo(Item, { foreignKey: 'itemId' });
 
-
-
 // Связи для реферальной системы
 User.hasMany(User, { as: 'referrals', foreignKey: 'referredBy' });
 User.belongsTo(User, { as: 'referrer', foreignKey: 'referredBy' });
@@ -114,7 +110,6 @@ Item.hasMany(Transaction, { foreignKey: 'itemId' });
 Transaction.belongsTo(Item, { foreignKey: 'itemId' });
 Brand.hasMany(Transaction, { foreignKey: 'brandId' });
 Transaction.belongsTo(Brand, { foreignKey: 'brandId' });
-
 
 // Связи для ItemHistory
 Item.hasMany(ItemHistory, { foreignKey: 'itemId' });
@@ -158,10 +153,30 @@ Item.hasMany(Shop, { foreignKey: 'itemId' });
 
 // S3 File associations (call associate methods)
 const models = {
-  User, Brand, News, Item, File, MigrationCheckpoint, FileQueue,
-  BrandMember, BrandInvite, NewsNoApprove, UserItem, Exchange, Transaction,
-  ItemHistory, Trade, TradeItem, Comment, NewsLike, Show, ShowParticipation,
-  ShowStage, NewsView, Referral, Shop,
+  User,
+  Brand,
+  News,
+  Item,
+  File,
+  MigrationCheckpoint,
+  FileQueue,
+  BrandMember,
+  BrandInvite,
+  NewsNoApprove,
+  UserItem,
+  Exchange,
+  Transaction,
+  ItemHistory,
+  Trade,
+  TradeItem,
+  Comment,
+  NewsLike,
+  Show,
+  ShowParticipation,
+  ShowStage,
+  NewsView,
+  Referral,
+  Shop,
 };
 
 // Initialize S3 file associations
@@ -197,11 +212,11 @@ module.exports = {
   NewsView,
   Referral,
   Shop,
-  
+
   // S3 Storage models
   File,
   MigrationCheckpoint,
   FileQueue,
-  
+
   sequelize,
 };

@@ -12,18 +12,21 @@ class TradeService {
    */
   static async createTrade(senderId, receiverId, senderItems, receiverItems) {
     const t = await sequelize.transaction();
-    
+
     try {
       // Create trade
-      const trade = await Trade.create({
-        senderId,
-        receiverId,
-        status: 'pending',
-      }, { transaction: t });
+      const trade = await Trade.create(
+        {
+          senderId,
+          receiverId,
+          status: 'pending',
+        },
+        { transaction: t }
+      );
 
       // Add sender items
       if (senderItems && senderItems.length > 0) {
-        const senderTradeItems = senderItems.map(itemId => ({
+        const senderTradeItems = senderItems.map((itemId) => ({
           tradeId: trade.id,
           userItemId: itemId,
           fromUserId: senderId,
@@ -33,7 +36,7 @@ class TradeService {
 
       // Add receiver items
       if (receiverItems && receiverItems.length > 0) {
-        const receiverTradeItems = receiverItems.map(itemId => ({
+        const receiverTradeItems = receiverItems.map((itemId) => ({
           tradeId: trade.id,
           userItemId: itemId,
           fromUserId: receiverId,
@@ -54,7 +57,7 @@ class TradeService {
    */
   static async acceptTrade(tradeId, userId) {
     const t = await sequelize.transaction();
-    
+
     try {
       const trade = await Trade.findByPk(tradeId, {
         include: [
@@ -81,25 +84,29 @@ class TradeService {
 
       // Transfer items
       for (const tradeItem of trade.items) {
-        const newOwnerId = tradeItem.fromUserId === trade.senderId ? trade.receiverId : trade.senderId;
-        
+        const newOwnerId =
+          tradeItem.fromUserId === trade.senderId ? trade.receiverId : trade.senderId;
+
         await UserItem.update(
           { userId: newOwnerId },
-          { where: { id: tradeItem.userItemId }, transaction: t },
+          { where: { id: tradeItem.userItemId }, transaction: t }
         );
 
         // Log item history
-        await ItemHistory.create({
-          userItemId: tradeItem.userItemId,
-          userId: tradeItem.fromUserId,
-          itemId: tradeItem.userItem.itemId,
-          action: 'transferred',
-          source: 'trade',
-          details: {
-            tradeId: trade.id,
-            toUserId: newOwnerId,
+        await ItemHistory.create(
+          {
+            userItemId: tradeItem.userItemId,
+            userId: tradeItem.fromUserId,
+            itemId: tradeItem.userItem.itemId,
+            action: 'transferred',
+            source: 'trade',
+            details: {
+              tradeId: trade.id,
+              toUserId: newOwnerId,
+            },
           },
-        }, { transaction: t });
+          { transaction: t }
+        );
       }
 
       // Update trade status
@@ -162,10 +169,7 @@ class TradeService {
    */
   static async getUserTrades(userId, status = null) {
     const where = {
-      [Op.or]: [
-        { senderId: userId },
-        { receiverId: userId },
-      ],
+      [Op.or]: [{ senderId: userId }, { receiverId: userId }],
     };
 
     if (status) {
@@ -214,4 +218,3 @@ class TradeService {
 }
 
 module.exports = TradeService;
-

@@ -14,11 +14,11 @@ export interface CacheEntryWithIds<T = any> {
   error?: Record<string, Error | null>;
 }
 
-export type CacheKey = 
-  | 'friends' 
-  | 'referralStats' 
-  | 'allBrands' 
-  | 'userBrands' 
+export type CacheKey =
+  | 'friends'
+  | 'referralStats'
+  | 'allBrands'
+  | 'userBrands'
   | 'brandDetails'
   | 'userBalance'
   | 'referralLink'
@@ -39,7 +39,7 @@ export interface DataCacheState {
   userBrands: CacheEntry;
   userBalance: CacheEntry;
   referralLink: CacheEntry;
-  
+
   // Кэши с ID
   brandDetails: CacheEntryWithIds;
   news: CacheEntry;
@@ -60,12 +60,12 @@ export interface DataCacheManager {
   // Получение данных
   get<T>(key: CacheKey, options?: CacheOptions): Promise<T>;
   getById<T>(key: CacheKey, id: string, options?: CacheOptions): Promise<T>;
-  
+
   // Управление кэшем
   invalidate(key: CacheKey, id?: string): void;
   invalidateAll(): void;
   update<T>(key: CacheKey, data: T, id?: string): void;
-  
+
   // Состояние
   isLoading(key: CacheKey, id?: string): boolean;
   getCached<T>(key: CacheKey, id?: string): T | null;

@@ -10,7 +10,9 @@ export interface ExtendedUser extends Omit<User, 'role'> {
 
 // Утилитарные функции для работы с User
 export const isAdminOrModerator = (user: ExtendedUser | null): boolean => {
-  return user?.role === UserRole.ADMIN || user?.role === UserRole.MODERATOR || user?.role === 'editor';
+  return (
+    user?.role === UserRole.ADMIN || user?.role === UserRole.MODERATOR || user?.role === 'editor'
+  );
 };
 
 // Типы для утилит

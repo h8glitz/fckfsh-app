@@ -12,7 +12,7 @@ class NewsService {
    */
   static async getAllNews(limit = 20, offset = 0, includeUnapproved = false) {
     const where = includeUnapproved ? {} : { approved: true };
-    
+
     return await News.findAll({
       where,
       include: [
@@ -68,12 +68,12 @@ class NewsService {
     const [like, created] = await NewsLike.findOrCreate({
       where: { newsId, userId },
     });
-    
+
     if (created) {
       // Increment like count
       await News.increment('likes', { where: { id: newsId } });
     }
-    
+
     return created;
   }
 
@@ -84,12 +84,12 @@ class NewsService {
     const deleted = await NewsLike.destroy({
       where: { newsId, userId },
     });
-    
+
     if (deleted > 0) {
       // Decrement like count
       await News.decrement('likes', { where: { id: newsId } });
     }
-    
+
     return deleted > 0;
   }
 
@@ -100,12 +100,12 @@ class NewsService {
     const [view, created] = await NewsView.findOrCreate({
       where: { newsId, userId },
     });
-    
+
     if (created) {
       // Increment view count
       await News.increment('views', { where: { id: newsId } });
     }
-    
+
     return created;
   }
 
@@ -113,10 +113,7 @@ class NewsService {
    * Approve news
    */
   static async approveNews(newsId) {
-    return await News.update(
-      { approved: true },
-      { where: { id: newsId } },
-    );
+    return await News.update({ approved: true }, { where: { id: newsId } });
   }
 
   /**
@@ -130,4 +127,3 @@ class NewsService {
 }
 
 module.exports = NewsService;
-

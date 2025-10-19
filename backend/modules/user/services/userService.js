@@ -1,6 +1,6 @@
 /**
  * User Service
- * 
+ *
  * Business logic for user management operations.
  */
 
@@ -16,7 +16,7 @@ async function searchUsers(search) {
   if (!search || search.length < 2) {
     return [];
   }
-  
+
   const users = await User.findAll({
     where: {
       username: {
@@ -26,7 +26,7 @@ async function searchUsers(search) {
     attributes: ['id', 'username', 'avatar', 'coins', 'level'],
     limit: 10,
   });
-  
+
   return users;
 }
 
@@ -39,11 +39,11 @@ async function getUser(userId) {
   const user = await User.findByPk(userId, {
     attributes: ['id', 'username', 'avatar', 'coins', 'level', 'telegramId', 'role'],
   });
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   return user;
 }
 
@@ -55,21 +55,21 @@ async function getUser(userId) {
  */
 async function updateUser(userId, updateData) {
   const user = await User.findByPk(userId);
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   // Only allow certain fields to be updated
   const allowedFields = ['username', 'language', 'avatar'];
   const filteredData = {};
-  
-  allowedFields.forEach(field => {
+
+  allowedFields.forEach((field) => {
     if (updateData[field] !== undefined) {
       filteredData[field] = updateData[field];
     }
   });
-  
+
   await user.update(filteredData);
   return user;
 }
@@ -83,18 +83,18 @@ async function updateUser(userId, updateData) {
  */
 async function banUser(userId, reason, expiresAt = null) {
   const user = await User.findByPk(userId);
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   await user.update({
     isBanned: true,
     banReason: reason,
     bannedAt: new Date(),
     banExpiresAt: expiresAt,
   });
-  
+
   return user;
 }
 
@@ -105,18 +105,18 @@ async function banUser(userId, reason, expiresAt = null) {
  */
 async function unbanUser(userId) {
   const user = await User.findByPk(userId);
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   await user.update({
     isBanned: false,
     banReason: null,
     bannedAt: null,
     banExpiresAt: null,
   });
-  
+
   return user;
 }
 
@@ -126,11 +126,11 @@ async function unbanUser(userId) {
  */
 async function deleteUser(userId) {
   const user = await User.findByPk(userId);
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   await user.destroy();
 }
 
@@ -142,17 +142,17 @@ async function deleteUser(userId) {
  */
 async function changeUserRole(userId, role) {
   const validRoles = ['user', 'admin', 'moderator', 'editor'];
-  
+
   if (!validRoles.includes(role)) {
     throw new Error('Invalid role');
   }
-  
+
   const user = await User.findByPk(userId);
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   await user.update({ role });
   return user;
 }
@@ -166,18 +166,20 @@ async function getUserStats(userId) {
   const user = await User.findByPk(userId, {
     attributes: ['id', 'username', 'coins', 'level', 'experience', 'createdAt'],
   });
-  
+
   if (!user) {
     throw new Error('User not found');
   }
-  
+
   // Can be extended with more stats (items count, trades, etc.)
   return {
     user,
     totalCoins: user.coins || 0,
     level: user.level || 1,
     experience: user.experience || 0,
-    accountAge: Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)),
+    accountAge: Math.floor(
+      (Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+    ),
   };
 }
 
@@ -191,4 +193,3 @@ module.exports = {
   changeUserRole,
   getUserStats,
 };
-

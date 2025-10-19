@@ -2,7 +2,7 @@
 
 /**
  * S3 Migration Script
- * 
+ *
  * This script migrates existing local files to S3 object storage.
  * Features:
  * - Populates File table from existing records (User, Brand, News, Item)
@@ -38,7 +38,7 @@ console.log('='.repeat(60) + '\n');
  */
 async function populateFileTable() {
   console.log(colors.info('📋 Step 1: Populating File table from existing records...'));
-  
+
   let totalCreated = 0;
 
   try {
@@ -46,9 +46,12 @@ async function populateFileTable() {
     const users = await User.findAll({ where: { avatar: { [require('sequelize').Op.ne]: null } } });
     for (const user of users) {
       if (!user.avatar) continue;
-      
+
       // Remove '/uploads/' or 'uploads/' prefix if present to avoid duplication
-      const cleanPath = user.avatar.replace(/^\/uploads\//, '').replace(/^uploads\//, '').replace(/^\//, '');
+      const cleanPath = user.avatar
+        .replace(/^\/uploads\//, '')
+        .replace(/^uploads\//, '')
+        .replace(/^\//, '');
       const localPath = path.join(UPLOADS_DIR, cleanPath);
       let fileSize = 0;
       try {
@@ -82,9 +85,12 @@ async function populateFileTable() {
     let brandCount = 0;
     for (const brand of brands) {
       if (!brand.logo) continue;
-      
+
       // Remove '/uploads/' or 'uploads/' prefix if present to avoid duplication
-      const cleanPath = brand.logo.replace(/^\/uploads\//, '').replace(/^uploads\//, '').replace(/^\//, '');
+      const cleanPath = brand.logo
+        .replace(/^\/uploads\//, '')
+        .replace(/^uploads\//, '')
+        .replace(/^\//, '');
       const localPath = path.join(UPLOADS_DIR, cleanPath);
       let fileSize = 0;
       try {
@@ -119,9 +125,12 @@ async function populateFileTable() {
     let newsCount = 0;
     for (const newsItem of news) {
       if (!newsItem.image) continue;
-      
+
       // Remove '/uploads/' or 'uploads/' prefix if present to avoid duplication
-      const cleanPath = newsItem.image.replace(/^\/uploads\//, '').replace(/^uploads\//, '').replace(/^\//, '');
+      const cleanPath = newsItem.image
+        .replace(/^\/uploads\//, '')
+        .replace(/^uploads\//, '')
+        .replace(/^\//, '');
       const localPath = path.join(UPLOADS_DIR, cleanPath);
       let fileSize = 0;
       try {
@@ -158,7 +167,10 @@ async function populateFileTable() {
       // Item 3D model
       if (item.model3d) {
         // Remove '/uploads/' or 'uploads/' prefix if present to avoid duplication
-        const cleanPath = item.model3d.replace(/^\/uploads\//, '').replace(/^uploads\//, '').replace(/^\//, '');
+        const cleanPath = item.model3d
+          .replace(/^\/uploads\//, '')
+          .replace(/^uploads\//, '')
+          .replace(/^\//, '');
         const localPath = path.join(UPLOADS_DIR, cleanPath);
         let fileSize = 0;
         try {
@@ -190,7 +202,10 @@ async function populateFileTable() {
       // Item preview image
       if (item.image) {
         // Remove '/uploads/' or 'uploads/' prefix if present to avoid duplication
-        const cleanPath = item.image.replace(/^\/uploads\//, '').replace(/^uploads\//, '').replace(/^\//, '');
+        const cleanPath = item.image
+          .replace(/^\/uploads\//, '')
+          .replace(/^uploads\//, '')
+          .replace(/^\//, '');
         const localPath = path.join(UPLOADS_DIR, cleanPath);
         let fileSize = 0;
         try {
@@ -280,7 +295,11 @@ async function startS3Migration() {
         const fileBuffer = await fs.readFile(localPath);
 
         // Upload to S3
-        const { url: s3Url, s3Key, size } = await S3StorageService.upload(fileBuffer, {
+        const {
+          url: s3Url,
+          s3Key,
+          size,
+        } = await S3StorageService.upload(fileBuffer, {
           category: file.category,
           fileName: file.originalName,
           mimeType: file.mimeType,
@@ -307,12 +326,15 @@ async function startS3Migration() {
             timestamp: new Date(),
           });
 
-          const progress = ((i + 1) / filesToMigrate.length * 100).toFixed(1);
-          console.log(colors.info(`  Progress: ${progress}% (${i + 1}/${filesToMigrate.length} files)`));
+          const progress = (((i + 1) / filesToMigrate.length) * 100).toFixed(1);
+          console.log(
+            colors.info(`  Progress: ${progress}% (${i + 1}/${filesToMigrate.length} files)`)
+          );
         }
-
       } catch (error) {
-        console.error(colors.error(`  ❌ Failed to migrate ${file.originalName}: ${error.message}`));
+        console.error(
+          colors.error(`  ❌ Failed to migrate ${file.originalName}: ${error.message}`)
+        );
         failedCount++;
         await checkpoint.update({
           failedFiles: failedCount,
@@ -339,7 +361,6 @@ async function startS3Migration() {
     if (skippedCount > 0) {
       console.log(colors.warn(`  Skipped: ${skippedCount}`));
     }
-
   } catch (error) {
     console.error(colors.error(`\n❌ Migration failed: ${error.message}`));
     throw error;

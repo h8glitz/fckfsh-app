@@ -78,7 +78,7 @@ Brand.associate = (models) => {
 
 // Helper method to get logo URL (S3 or legacy)
 // @deprecated Use getLogoS3Key() and generate pre-signed URL separately
-Brand.prototype.getLogoUrl = function() {
+Brand.prototype.getLogoUrl = function () {
   // Prefer S3 logo if available
   if (this.logoFile && this.logoFile.s3Url) {
     return this.logoFile.s3Url;
@@ -88,7 +88,7 @@ Brand.prototype.getLogoUrl = function() {
 };
 
 // Get logo S3 key for pre-signed URL generation
-Brand.prototype.getLogoS3Key = function() {
+Brand.prototype.getLogoS3Key = function () {
   if (this.logoFile && this.logoFile.s3Key) {
     return this.logoFile.s3Key;
   }
@@ -96,16 +96,16 @@ Brand.prototype.getLogoS3Key = function() {
 };
 
 // Get pre-signed logo URL (async)
-Brand.prototype.getLogoPresignedUrl = async function(expiresIn = 3600) {
+Brand.prototype.getLogoPresignedUrl = async function (expiresIn = 3600) {
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getLogoS3Key();
-  
+
   if (s3Key) {
     return await S3StorageService.getPresignedUrl(s3Key, expiresIn);
   }
-  
+
   // Fallback to legacy logo
   return this.logo || '/logos/default.png';
 };
 
-module.exports = Brand; 
+module.exports = Brand;

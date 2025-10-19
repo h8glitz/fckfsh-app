@@ -1,6 +1,6 @@
 /**
  * Brand Feature - Public API
- * 
+ *
  * FSD barrel export for brand feature
  */
 
@@ -35,4 +35,3 @@ export { BrandRole, InviteStatus } from './model/types';
 
 // API
 export { brandApi } from './api/brandApi';
-

@@ -23,10 +23,8 @@ export const useCart = (): UseCartResult => {
 
   // Расчет общей стоимости
   const totalPrice = cartItems.reduce((sum, item) => {
-    const itemPrice = item.discount 
-      ? item.price * (1 - item.discount / 100)
-      : item.price;
-    return sum + (itemPrice * item.quantity);
+    const itemPrice = item.discount ? item.price * (1 - item.discount / 100) : item.price;
+    return sum + itemPrice * item.quantity;
   }, 0);
 
   // Общее количество товаров
@@ -34,12 +32,12 @@ export const useCart = (): UseCartResult => {
 
   // Добавить товар в корзину
   const addToCart = useCallback((item: ShopItem, quantity: number = 1) => {
-    setCartItems(prev => {
-      const existingItem = prev.find(cartItem => cartItem.id === item.id);
-      
+    setCartItems((prev) => {
+      const existingItem = prev.find((cartItem) => cartItem.id === item.id);
+
       if (existingItem) {
         // Увеличиваем количество существующего товара
-        return prev.map(cartItem =>
+        return prev.map((cartItem) =>
           cartItem.id === item.id
             ? { ...cartItem, quantity: cartItem.quantity + quantity }
             : cartItem
@@ -53,21 +51,22 @@ export const useCart = (): UseCartResult => {
 
   // Удалить товар из корзины
   const removeFromCart = useCallback((itemId: number) => {
-    setCartItems(prev => prev.filter(item => item.id !== itemId));
+    setCartItems((prev) => prev.filter((item) => item.id !== itemId));
   }, []);
 
   // Обновить количество товара
-  const updateQuantity = useCallback((itemId: number, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(itemId);
-    } else {
-      setCartItems(prev =>
-        prev.map(item =>
-          item.id === itemId ? { ...item, quantity } : item
-        )
-      );
-    }
-  }, [removeFromCart]);
+  const updateQuantity = useCallback(
+    (itemId: number, quantity: number) => {
+      if (quantity <= 0) {
+        removeFromCart(itemId);
+      } else {
+        setCartItems((prev) =>
+          prev.map((item) => (item.id === itemId ? { ...item, quantity } : item))
+        );
+      }
+    },
+    [removeFromCart]
+  );
 
   // Очистить корзину
   const clearCart = useCallback(() => {
@@ -86,10 +85,10 @@ export const useCart = (): UseCartResult => {
       // })));
 
       console.log('Покупка:', cartItems);
-      
+
       // Очищаем корзину после успешной покупки
       clearCart();
-      
+
       // Показываем уведомление
       if (window.Telegram?.WebApp?.showAlert) {
         window.Telegram.WebApp.showAlert('Покупка успешно совершена!');

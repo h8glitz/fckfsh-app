@@ -11,7 +11,7 @@ const LOADING_MESSAGES = {
   MODELS: 'Загрузка 3D моделей...',
   TEXTURES: 'Загрузка текстур...',
   ITEMS: 'Загрузка предметов гардероба...',
-  COMPLETE: 'Загрузка завершена!'
+  COMPLETE: 'Загрузка завершена!',
 };
 
 export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoadingComplete }) => {
@@ -21,7 +21,7 @@ export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoading
   const loadedModels = useRef(new Map());
   const { user, loading: authLoading } = useAuth();
   const loadingComplete = useRef(false);
-  
+
   // Получаем доступ к контексту моделей
   const { addLoadedModel, setAvatarModelData, completeInitialLoad } = useModels();
 
@@ -67,44 +67,46 @@ export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoading
   const initializeLoading = async () => {
     try {
       setMessage(LOADING_MESSAGES.MODELS);
-      
+
       // Упрощаем список моделей для предварительной загрузки
       // Get Scene.glb URL from S3
       // @ts-ignore - getSceneUrl is a new method
       const sceneUrl = await preloadService.getSceneUrl();
       const modelsList = [sceneUrl]; // Базовая модель из S3 или fallback
-      
+
       // Запускаем предварительную загрузку через сервис
-      await preloadService.preloadModels(
-        modelsList,
-        // Обработчик прогресса
-        (progressPercent: number) => {
-          setProgress(Math.min(10 + Math.floor(progressPercent * 0.9), 100));
-          saveState(progressPercent, loadedModels.current);
-        },
-        // Обработчик завершения
-        () => {
+      await preloadService
+        .preloadModels(
+          modelsList,
+          // Обработчик прогресса
+          (progressPercent: number) => {
+            setProgress(Math.min(10 + Math.floor(progressPercent * 0.9), 100));
+            saveState(progressPercent, loadedModels.current);
+          },
+          // Обработчик завершения
+          () => {
+            setProgress(100);
+            setMessage(LOADING_MESSAGES.COMPLETE);
+            saveState(100, loadedModels.current);
+
+            // Завершаем загрузку даже если что-то не загрузилось
+            handleLoadingComplete();
+          }
+        )
+        .catch((error: any) => {
+          console.warn('Ошибка загрузки моделей, но продолжаем работу:', error);
+
+          // При любой ошибке все равно продолжаем
           setProgress(100);
           setMessage(LOADING_MESSAGES.COMPLETE);
-          saveState(100, loadedModels.current);
-          
-          // Завершаем загрузку даже если что-то не загрузилось
+
+          // Небольшая задержка перед завершением
           handleLoadingComplete();
-        }
-      ).catch((error: any) => {
-        console.warn('Ошибка загрузки моделей, но продолжаем работу:', error);
-        
-        // При любой ошибке все равно продолжаем
-        setProgress(100);
-        setMessage(LOADING_MESSAGES.COMPLETE);
-        
-        // Небольшая задержка перед завершением
-        handleLoadingComplete();
-      });
+        });
     } catch (error) {
       console.error('Ошибка инициализации загрузки:', error);
       setMessage('Критическая ошибка загрузки!');
-      
+
       // При критической ошибке все равно пытаемся продолжить через 3 секунды
       handleLoadingComplete();
     }
@@ -149,12 +151,12 @@ export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoading
         }, 500);
       }
     });
-    
+
     // Интеграция с Telegram
     if ((window as any).Telegram?.WebApp) {
       (window as any).Telegram.WebApp.ready();
       (window as any).Telegram.WebApp.expand();
-      
+
       // Отключаем кнопку "Назад" на время загрузки
       if ((window as any).Telegram.WebApp.BackButton) {
         (window as any).Telegram.WebApp.BackButton.hide();
@@ -174,7 +176,7 @@ export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoading
     if ((window as any).Telegram?.WebApp?.MainButton) {
       // Всегда скрываем кнопку во время загрузки
       (window as any).Telegram.WebApp.MainButton.hide();
-      
+
       // Автоматически продолжаем после завершения загрузки
       if (progress >= 100) {
         if (!loadingComplete.current) {
@@ -191,11 +193,7 @@ export const Loading: React.FC<LoadingProps> = ({ initialProgress = 0, onLoading
   return (
     <div className="flex flex-col items-center justify-center h-screen w-full bg-[#121212] text-white fixed top-0 left-0 z-[9999]">
       <div className="mb-6">
-        <img
-          src="/icons/LoadingLogo.svg"
-          alt="FCK FSH"
-          className="w-[250px] animate-pulse"
-        />
+        <img src="/icons/LoadingLogo.svg" alt="FCK FSH" className="w-[250px] animate-pulse" />
       </div>
       <p className="text-xl mb-2 font-gill-light">{message}</p>
       <div className="w-[250px] h-[10px] bg-[#333] rounded-md overflow-hidden">

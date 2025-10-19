@@ -67,16 +67,16 @@ function UserProfileNew() {
 
   const loadBalance = async () => {
     try {
-      setBalance(prev => ({ ...prev, isLoading: true }));
+      setBalance((prev) => ({ ...prev, isLoading: true }));
       const profile = await userApi.getProfile();
-      setBalance({ 
-        coins: profile.coins, 
-        donate_coins: profile.donate_coins, 
-        isLoading: false 
+      setBalance({
+        coins: profile.coins,
+        donate_coins: profile.donate_coins,
+        isLoading: false,
       });
     } catch (error) {
       console.error('Ошибка загрузки баланса:', error);
-      setBalance(prev => ({ ...prev, isLoading: false }));
+      setBalance((prev) => ({ ...prev, isLoading: false }));
     }
   };
 
@@ -97,18 +97,13 @@ function UserProfileNew() {
     <div className="user-profile">
       {/* Используем компонент из entities/user */}
       <UserAvatar user={user} size="large" showLevel />
-      
+
       <span>{user.username}</span>
-      
+
       {/* Используем компонент баланса */}
-      <UserBalanceComponent 
-        balance={balance}
-        onRefresh={loadBalance}
-      />
-      
-      <button onClick={() => handleUpdateProfile({firstName: 'New Name'})}>
-        Update Profile
-      </button>
+      <UserBalanceComponent balance={balance} onRefresh={loadBalance} />
+
+      <button onClick={() => handleUpdateProfile({ firstName: 'New Name' })}>Update Profile</button>
     </div>
   );
 }

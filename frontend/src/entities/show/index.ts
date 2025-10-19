@@ -10,7 +10,7 @@ export {
   type ShowFilters,
   type LeaderboardEntry,
   type Leaderboard,
-  ShowStatus
+  ShowStatus,
 } from './model/types';
 
 export { showApi } from './api/showApi';

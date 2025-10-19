@@ -28,7 +28,12 @@ function startBot() {
     const options = {
       reply_markup: {
         inline_keyboard: [
-          [{ text: 'Запустить Mini App', web_app: { url: refCode ? `${webAppUrl}?startapp=ref_${refCode}` : webAppUrl } }],
+          [
+            {
+              text: 'Запустить Mini App',
+              web_app: { url: refCode ? `${webAppUrl}?startapp=ref_${refCode}` : webAppUrl },
+            },
+          ],
         ],
       },
     };
@@ -41,21 +46,25 @@ function startBot() {
     try {
       const payment = ctx.message.successful_payment;
       const userTelegramId = ctx.from.id;
-      
+
       logger.info('Получен успешный платеж от пользователя', userTelegramId, ':', payment);
       logger.info('Payload платежа:', payment.invoice_payload);
       logger.info('ID транзакции:', payment.telegram_payment_charge_id);
       logger.info('Валюта:', payment.currency);
       logger.info('Сумма:', payment.total_amount);
-      
+
       // Проверяем формат payload для Stars платежей
       const payloadParts = payment.invoice_payload.split('_');
-      
-      if (payloadParts.length >= 4 && payloadParts[0] === 'stars' && payloadParts[1] === 'purchase') {
+
+      if (
+        payloadParts.length >= 4 &&
+        payloadParts[0] === 'stars' &&
+        payloadParts[1] === 'purchase'
+      ) {
         const userId = parseInt(payloadParts[2]);
         const packageType = payloadParts[3];
         logger.info('Обработка Stars платежа для пользователя:', userId, 'пакет:', packageType);
-        
+
         try {
           // Отправляем webhook на наш сервер для обработки
           const webhookData = {
@@ -64,10 +73,10 @@ function startBot() {
               from: { id: userTelegramId },
             },
           };
-          
+
           const apiUrl = process.env.API_URL || 'http://localhost:5000';
           const response = await axios.post(`${apiUrl}/api/shop/stars/webhook`, webhookData);
-          
+
           if (response.data.success) {
             // Определяем количество сапфиров по типу пакета
             const packages = {
@@ -81,9 +90,11 @@ function startBot() {
               s8: 1000,
               s9: 3000,
             };
-            
+
             const sapphires = packages[packageType] || 0;
-            ctx.reply(`🎉 Спасибо за покупку! Вам начислено ${sapphires} сапфиров через Telegram Stars!`);
+            ctx.reply(
+              `🎉 Спасибо за покупку! Вам начислено ${sapphires} сапфиров через Telegram Stars!`
+            );
           } else {
             ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
           }
@@ -91,7 +102,11 @@ function startBot() {
           logger.error('Ошибка при вызове API webhook:', apiError.message);
           ctx.reply('❌ Произошла ошибка при обработке платежа. Обратитесь в поддержку.');
         }
-      } else if (payloadParts.length >= 4 && payloadParts[0] === 'donate_coins' && payloadParts[1] === 'purchase') {
+      } else if (
+        payloadParts.length >= 4 &&
+        payloadParts[0] === 'donate_coins' &&
+        payloadParts[1] === 'purchase'
+      ) {
         // Обработка старых платежей (для совместимости)
         const userId = parseInt(payloadParts[2]);
         logger.info('Извлечен ID пользователя из payload (старый формат):', userId);
@@ -115,23 +130,28 @@ function startBot() {
   });
 
   // Запуск бота асинхронно чтобы не блокировать сервер
-  bot.launch().then(() => {
-    logger.info('Telegram бот успешно запущен.');
-  }).catch(error => {
-    logger.error('Ошибка при запуске Telegram бота', { error: error.message });
-  });
+  bot
+    .launch()
+    .then(() => {
+      logger.info('Telegram бот успешно запущен.');
+    })
+    .catch((error) => {
+      logger.error('Ошибка при запуске Telegram бота', { error: error.message });
+    });
 
   // Graceful stop
   process.once('SIGINT', () => bot.stop('SIGINT'));
   process.once('SIGTERM', () => bot.stop('SIGTERM'));
-  
+
   // Для отладки: проверка, что бот настроен на прием платежей
   // Запрос к BotFather для получения информации о платежах
   (async () => {
     try {
       const response = await axios.get(`https://api.telegram.org/bot${token}/getMe`);
       logger.info('Информация о боте:', response.data.result);
-      logger.info('Бот проверен и готов к работе. Убедитесь, что настройки платежей включены в BotFather.');
+      logger.info(
+        'Бот проверен и готов к работе. Убедитесь, что настройки платежей включены в BotFather.'
+      );
     } catch (error) {
       logger.error('Не удалось получить информацию о боте:', error.message);
     }
@@ -150,22 +170,25 @@ async function createInvoiceLink(title, description, payload, prices) {
   if (!token) {
     throw new Error('TELEGRAM_BOT_TOKEN не настроен');
   }
-  
+
   try {
     logger.info('Создаем инвойс-ссылку с параметрами:', {
-      title, description, payload, prices,
+      title,
+      description,
+      payload,
+      prices,
     });
-    
+
     // Используем прямой запрос к Bot API для создания инвойс-ссылки
     const response = await axios.post(`https://api.telegram.org/bot${token}/createInvoiceLink`, {
       title,
       description,
       payload,
       provider_token: '', // Для Stars используем пустую строку
-      currency: 'XTR',    // XTR - валюта для Telegram Stars
+      currency: 'XTR', // XTR - валюта для Telegram Stars
       prices: prices,
     });
-    
+
     if (response.data && response.data.ok && response.data.result) {
       logger.info('Создана инвойс-ссылка:', response.data.result);
       return response.data.result; // Возвращаем инвойс-URL
@@ -174,9 +197,12 @@ async function createInvoiceLink(title, description, payload, prices) {
       throw new Error(`Ошибка создания инвойс-ссылки: ${JSON.stringify(response.data)}`);
     }
   } catch (error) {
-    logger.error('Ошибка при вызове createInvoiceLink:', 
+    logger.error(
+      'Ошибка при вызове createInvoiceLink:',
       error.response?.data || error.message,
-      'Статус:', error.response?.status);
+      'Статус:',
+      error.response?.status
+    );
     throw error;
   }
 }
@@ -195,22 +221,31 @@ async function createInvoice(chatId, title, description, payload, prices) {
   if (!bot) {
     throw new Error('Telegram бот не инициализирован');
   }
-  
+
   try {
-    const response = await bot.telegram.sendInvoice(chatId, title, description, payload, '', 'XTR', prices, {
-      is_flexible: false,
-      need_name: false,
-      need_phone_number: false,
-      need_email: false,
-      need_shipping_address: false,
-      send_phone_number_to_provider: false,
-      send_email_to_provider: false,
-      disable_notification: true,
-    });
-    
+    const response = await bot.telegram.sendInvoice(
+      chatId,
+      title,
+      description,
+      payload,
+      '',
+      'XTR',
+      prices,
+      {
+        is_flexible: false,
+        need_name: false,
+        need_phone_number: false,
+        need_email: false,
+        need_shipping_address: false,
+        send_phone_number_to_provider: false,
+        send_email_to_provider: false,
+        disable_notification: true,
+      }
+    );
+
     // Извлекаем URL инвойса из ответа
     const invoiceUrl = response.payment_url;
-    
+
     return {
       invoiceUrl,
       messageId: response.message_id,
@@ -221,10 +256,9 @@ async function createInvoice(chatId, title, description, payload, prices) {
   }
 }
 
-module.exports = { 
+module.exports = {
   startBot,
   createInvoice,
   createInvoiceLink,
   getBot: () => bot,
 };
-

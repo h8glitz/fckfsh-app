@@ -25,20 +25,20 @@ export const SCENE_CONFIG = {
     alpha: 1.53,
     beta: 1.59,
     radius: 4.28,
-    target: { x: 0, y: 1, z: 0 }
+    target: { x: 0, y: 1, z: 0 },
   },
   LIGHT_SETTINGS: {
     hemisphericIntensity: 0.7,
     pointIntensity: 0.5,
     pointPositionY: 5,
-    ambientColor: '#ffffff'
-  }
+    ambientColor: '#ffffff',
+  },
 } as const;
 
-// Game configuration  
+// Game configuration
 export const GAME_CONFIG = {
   COOLDOWN_CHECK_INTERVAL: 1000, // 1 second
   REWARD_CHECK_INTERVAL: 15000, // 15 seconds
 } as const;
 
-export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number];
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];

@@ -12,7 +12,10 @@ interface NewsModerationPanelProps {
   currentUserRole: 'admin' | 'moderator' | 'editor' | 'user';
 }
 
-export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands, currentUserRole }) => {
+export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
+  brands,
+  currentUserRole,
+}) => {
   const [pendingNews, setPendingNews] = useState<NewsNoApprove[]>([]);
   const [approvedNews, setApprovedNews] = useState<AdminNews[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,7 +70,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
     fetchApprovedNews();
   }, [fetchPendingNews, fetchApprovedNews]);
 
-  const handleNewNewsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleNewNewsChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setNewNews({ ...newNews, [name]: value });
   };
@@ -152,7 +157,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
     setNewsPreviewImage(null);
   };
 
-  const handleEditPendingNewsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleEditPendingNewsChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     if (!editingPendingNews) return;
     const { name, value } = e.target;
     setEditingPendingNews({ ...editingPendingNews, [name]: value });
@@ -188,7 +195,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
 
   const approveNewsWithEdit = async (id: number) => {
     if (!editingPendingNews) return;
-    
+
     if (window.confirm('Are you sure you want to approve this news with the changes?')) {
       setIsLoading(true);
       try {
@@ -226,7 +233,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
     setNewsPreviewImage(null);
   };
 
-  const handleEditNewsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleEditNewsChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     if (!editingNews) return;
     const { name, value } = e.target;
     setEditingNews({ ...editingNews, [name]: value });
@@ -319,7 +328,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Brand (optional)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Brand (optional)
+              </label>
               <select
                 name="brandId"
                 value={newNews.brandId}
@@ -336,7 +347,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Publication Date</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Publication Date
+              </label>
               <input
                 type="date"
                 name="publicationDate"
@@ -356,7 +369,11 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
               />
               {newsPreviewImage && (
                 <div className="mt-2">
-                  <img src={newsPreviewImage} alt="Preview" className="h-20 w-auto object-cover rounded" />
+                  <img
+                    src={newsPreviewImage}
+                    alt="Preview"
+                    className="h-20 w-auto object-cover rounded"
+                  />
                 </div>
               )}
             </div>
@@ -403,7 +420,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Brand (optional)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Brand (optional)
+              </label>
               <select
                 name="brandId"
                 value={editingPendingNews.brandId || ''}
@@ -429,21 +448,29 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
               />
               {newsPreviewImage ? (
                 <div className="mt-2">
-                  <img src={newsPreviewImage} alt="Preview" className="h-20 w-auto object-cover rounded" />
-                </div>
-              ) : editingPendingNews.image && (
-                <div className="mt-2">
                   <img
-                    src={
-                      editingPendingNews.image.startsWith('http')
-                        ? editingPendingNews.image
-                        : `/uploads${editingPendingNews.image}`
-                    }
-                    alt="Current"
+                    src={newsPreviewImage}
+                    alt="Preview"
                     className="h-20 w-auto object-cover rounded"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Current image (leave empty to keep)</p>
                 </div>
+              ) : (
+                editingPendingNews.image && (
+                  <div className="mt-2">
+                    <img
+                      src={
+                        editingPendingNews.image.startsWith('http')
+                          ? editingPendingNews.image
+                          : `/uploads${editingPendingNews.image}`
+                      }
+                      alt="Current"
+                      className="h-20 w-auto object-cover rounded"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Current image (leave empty to keep)
+                    </p>
+                  </div>
+                )
               )}
             </div>
 
@@ -472,7 +499,10 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
               >
                 Cancel
               </button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded">
+              <button
+                type="submit"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
+              >
                 Save Changes
               </button>
               <button
@@ -505,7 +535,9 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Brand (optional)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Brand (optional)
+              </label>
               <select
                 name="brandId"
                 value={editingNews.brandId || ''}
@@ -531,21 +563,29 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
               />
               {newsPreviewImage ? (
                 <div className="mt-2">
-                  <img src={newsPreviewImage} alt="Preview" className="h-20 w-auto object-cover rounded" />
-                </div>
-              ) : editingNews.image && (
-                <div className="mt-2">
                   <img
-                    src={
-                      editingNews.image.startsWith('http')
-                        ? editingNews.image
-                        : `/uploads${editingNews.image}`
-                    }
-                    alt="Current"
+                    src={newsPreviewImage}
+                    alt="Preview"
                     className="h-20 w-auto object-cover rounded"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Current image (leave empty to keep)</p>
                 </div>
+              ) : (
+                editingNews.image && (
+                  <div className="mt-2">
+                    <img
+                      src={
+                        editingNews.image.startsWith('http')
+                          ? editingNews.image
+                          : `/uploads${editingNews.image}`
+                      }
+                      alt="Current"
+                      className="h-20 w-auto object-cover rounded"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Current image (leave empty to keep)
+                    </p>
+                  </div>
+                )
               )}
             </div>
 
@@ -574,7 +614,10 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
               >
                 Cancel
               </button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded">
+              <button
+                type="submit"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
+              >
                 Save Changes
               </button>
             </div>
@@ -688,4 +731,3 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({ brands
     </div>
   );
 };
-

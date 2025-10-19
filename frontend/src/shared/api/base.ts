@@ -23,17 +23,14 @@ export class HttpClient {
     this.baseUrl = baseUrl;
   }
 
-  private async request<T>(
-    endpoint: string, 
-    config: RequestConfig = {}
-  ): Promise<T> {
+  private async request<T>(endpoint: string, config: RequestConfig = {}): Promise<T> {
     const { skipAuthCheck = false, ...requestConfig } = config;
-    
+
     // Получаем токен из localStorage
     const token = this.getToken();
-    
+
     const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-    
+
     const headers: Record<string, string> = {
       ...(config.headers as Record<string, string>),
     };
@@ -42,25 +39,25 @@ export class HttpClient {
     if (!(requestConfig.body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
     }
-    
+
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     } else if (!skipAuthCheck && !endpoint.includes('auth/telegram-login')) {
       throw new ApiClientError('Требуется авторизация: токен отсутствует', 'AUTH_REQUIRED', 401);
     }
-    
+
     try {
       console.log(`Fetching: ${url}`);
-      
+
       const response = await fetch(url, {
         ...requestConfig,
         headers,
       });
-      
+
       if (!response.ok) {
         await this.handleError(response);
       }
-      
+
       if (response.status === 204) {
         return null as T;
       }
@@ -69,11 +66,11 @@ export class HttpClient {
       return data;
     } catch (error) {
       console.error(`Ошибка при запросе к ${endpoint}:`, error);
-      
+
       if (error instanceof ApiClientError) {
         throw error;
       }
-      
+
       throw new ApiClientError(
         error instanceof Error ? error.message : 'Неизвестная ошибка',
         'NETWORK_ERROR'
@@ -83,15 +80,15 @@ export class HttpClient {
 
   private async handleError(response: Response): Promise<never> {
     let errorData: any;
-    
+
     try {
       errorData = await response.json();
     } catch {
       errorData = {
-        message: `Ошибка запроса: ${response.status} ${response.statusText}`
+        message: `Ошибка запроса: ${response.status} ${response.statusText}`,
       };
     }
-    
+
     // Если ошибка авторизации, автоматически удаляем токен
     if (response.status === 401) {
       console.warn('Ошибка авторизации 401, удаляем токен');
@@ -99,7 +96,7 @@ export class HttpClient {
       // Генерируем событие для обновления состояния в AuthContext
       window.dispatchEvent(new Event('tokenRemoved'));
     }
-    
+
     throw new ApiClientError(
       errorData.message || `Ошибка запроса: ${response.status}`,
       errorData.code,

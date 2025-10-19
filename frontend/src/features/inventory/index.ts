@@ -10,7 +10,7 @@ export type {
   InventoryState,
   InventoryFilters as InventoryFiltersType,
   InventoryStats,
-  InventoryEvents
+  InventoryEvents,
 } from './model/types';
 
 export { InventorySortOption } from './model/types';

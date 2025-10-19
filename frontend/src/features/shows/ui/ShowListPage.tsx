@@ -44,21 +44,13 @@ export const ShowListPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#e2e2e2] flex flex-col items-center pt-[20px]">
       <div className="w-full relative mb-4">
-        <h1 className="text-[28px] font-gill-bold text-center pt-[50px]">
-          {t('show.title')}
-        </h1>
+        <h1 className="text-[28px] font-gill-bold text-center pt-[50px]">{t('show.title')}</h1>
       </div>
-      
+
       {shows.length === 0 ? (
         <div className="text-center text-gray-500 mt-8">{t('show.noShows')}</div>
       ) : (
-        shows.map((show) => (
-          <ShowCard
-            key={show.id}
-            show={show}
-            onStartShow={handleStartShow}
-          />
-        ))
+        shows.map((show) => <ShowCard key={show.id} show={show} onStartShow={handleStartShow} />)
       )}
     </div>
   );

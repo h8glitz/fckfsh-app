@@ -1,9 +1,9 @@
 /**
  * News Module
- * 
+ *
  * Handles news/blog functionality including CRUD, likes, views, comments, and approval workflow.
  * Business domain module for content management features.
- * 
+ *
  * Public Interface: Exports news and comment service functions and routes.
  */
 
@@ -24,14 +24,13 @@ module.exports = {
   recordView: NewsService.recordView,
   approveNews: NewsService.approveNews,
   deleteNews: NewsService.deleteNews,
-  
+
   // Comment operations
   getCommentsByNewsId: CommentService.getCommentsByNewsId,
   createComment: CommentService.createComment,
   deleteComment: CommentService.deleteComment,
   deleteCommentAdmin: CommentService.deleteCommentAdmin,
-  
+
   // Routes for server.js registration
   routes: newsRoutes,
 };
-

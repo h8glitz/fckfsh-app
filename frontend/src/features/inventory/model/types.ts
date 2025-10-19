@@ -53,7 +53,7 @@ export enum InventorySortOption {
   NAME_ASC = 'name_asc',
   NAME_DESC = 'name_desc',
   RARITY_ASC = 'rarity_asc',
-  RARITY_DESC = 'rarity_desc'
+  RARITY_DESC = 'rarity_desc',
 }
 
 export interface InventoryStats {

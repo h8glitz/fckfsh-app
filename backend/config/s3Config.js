@@ -7,7 +7,7 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 /**
  * S3 Client Configuration for Cloud.ru S3-compatible storage
- * 
+ *
  * Environment variables required:
  * - S3_ENDPOINT: S3 endpoint URL (e.g., https://s3.cloud.ru)
  * - S3_REGION: S3 region (e.g., ru-central-1)
@@ -38,4 +38,3 @@ module.exports = {
   bucketName: process.env.S3_BUCKET_NAME || 'project-files',
   tenantId: process.env.S3_TENANT_ID || '6d985bc5-939e-4fc6-99e9-0c2a92c6a0f4',
 };
-

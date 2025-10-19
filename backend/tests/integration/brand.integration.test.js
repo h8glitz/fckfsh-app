@@ -1,12 +1,12 @@
 /**
  * Brand Module Integration Tests
- * 
+ *
  * Tests P0 security requirements:
  * - Input validation for brand creation/updates
  * - Authorization checks
  * - Member management
  * - Invitation system
- * 
+ *
  * Related: T025 (Phase 3.4 - P0 Integration Tests)
  */
 
@@ -37,27 +37,23 @@ describe('Brand Module Integration Tests', () => {
     console.log('✅ Brand test database connected');
 
     // Create test user and get auth token
-    const loginResponse = await request(app)
-      .post('/api/auth/telegram-login')
-      .send({
-        telegramId: 111222333,
-        firstName: 'Brand',
-        lastName: 'Owner',
-        username: 'brand_owner_test',
-      });
+    const loginResponse = await request(app).post('/api/auth/telegram-login').send({
+      telegramId: 111222333,
+      firstName: 'Brand',
+      lastName: 'Owner',
+      username: 'brand_owner_test',
+    });
 
     testUser = loginResponse.body.user;
     authToken = loginResponse.body.token;
 
     // Create second user for invite tests
-    const secondLoginResponse = await request(app)
-      .post('/api/auth/telegram-login')
-      .send({
-        telegramId: 444555666,
-        firstName: 'Brand',
-        lastName: 'Member',
-        username: 'brand_member_test',
-      });
+    const secondLoginResponse = await request(app).post('/api/auth/telegram-login').send({
+      telegramId: 444555666,
+      firstName: 'Brand',
+      lastName: 'Member',
+      username: 'brand_member_test',
+    });
 
     secondUser = secondLoginResponse.body.user;
     secondUserToken = secondLoginResponse.body.token;
@@ -105,10 +101,7 @@ describe('Brand Module Integration Tests', () => {
     });
 
     it('should return 401 without authentication', async () => {
-      const response = await request(app)
-        .post('/api/brands')
-        .send(validBrandData)
-        .expect(401);
+      const response = await request(app).post('/api/brands').send(validBrandData).expect(401);
 
       expect(response.body.message).toMatch(/token|unauthorized|authentication/i);
     });
@@ -127,7 +120,7 @@ describe('Brand Module Integration Tests', () => {
             field: 'name',
             message: expect.stringContaining('required'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -165,7 +158,7 @@ describe('Brand Module Integration Tests', () => {
             field: 'website',
             message: expect.stringContaining('URL'),
           }),
-        ]),
+        ])
       );
     });
 
@@ -203,26 +196,20 @@ describe('Brand Module Integration Tests', () => {
         return;
       }
 
-      const response = await request(app)
-        .get(`/api/brands/${testBrand.id}`)
-        .expect(200);
+      const response = await request(app).get(`/api/brands/${testBrand.id}`).expect(200);
 
       expect(response.body).toHaveProperty('id', testBrand.id);
       expect(response.body).toHaveProperty('name', testBrand.name);
     });
 
     it('should return 400 for invalid brand ID', async () => {
-      const response = await request(app)
-        .get('/api/brands/invalid-id')
-        .expect(400);
+      const response = await request(app).get('/api/brands/invalid-id').expect(400);
 
       expect(response.body.message).toBe('Validation failed');
     });
 
     it('should return 404 for non-existent brand', async () => {
-      const response = await request(app)
-        .get('/api/brands/999999')
-        .expect(404);
+      const response = await request(app).get('/api/brands/999999').expect(404);
 
       expect(response.body.message).toMatch(/not found/i);
     });
@@ -340,9 +327,7 @@ describe('Brand Module Integration Tests', () => {
         return;
       }
 
-      const response = await request(app)
-        .get(`/api/brands/${testBrand.id}/members`)
-        .expect(200);
+      const response = await request(app).get(`/api/brands/${testBrand.id}/members`).expect(200);
 
       expect(Array.isArray(response.body)).toBe(true);
       expect(response.body.length).toBeGreaterThan(0);
@@ -387,4 +372,3 @@ describe('Brand Module Integration Tests', () => {
     });
   });
 });
-

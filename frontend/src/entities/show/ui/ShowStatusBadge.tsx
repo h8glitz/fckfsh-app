@@ -7,10 +7,10 @@ interface ShowStatusBadgeProps {
   className?: string;
 }
 
-export const ShowStatusBadge: React.FC<ShowStatusBadgeProps> = ({ 
-  status, 
+export const ShowStatusBadge: React.FC<ShowStatusBadgeProps> = ({
+  status,
   size = 'md',
-  className = '' 
+  className = '',
 }) => {
   const statusConfig = {
     [ShowStatus.UPCOMING]: {
@@ -48,7 +48,7 @@ export const ShowStatusBadge: React.FC<ShowStatusBadgeProps> = ({
   const config = statusConfig[status];
 
   return (
-    <span 
+    <span
       className={`
         inline-flex items-center font-medium rounded-full
         ${config.bgColor} ${config.textColor}
@@ -57,7 +57,9 @@ export const ShowStatusBadge: React.FC<ShowStatusBadgeProps> = ({
       `}
     >
       {status === ShowStatus.ACTIVE && (
-        <span className={`${dotSizes[size]} ${config.dotColor} rounded-full mr-1.5 animate-pulse`} />
+        <span
+          className={`${dotSizes[size]} ${config.dotColor} rounded-full mr-1.5 animate-pulse`}
+        />
       )}
       {config.label}
     </span>

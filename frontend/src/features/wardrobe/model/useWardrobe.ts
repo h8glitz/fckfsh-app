@@ -12,10 +12,10 @@ export const categories: WardrobeCategory[] = [
 
 // Одежда для карусели
 const clothingItems: WardrobeItem[] = [
-  { id: 1, img: "/icons/wardrobe/shirt.svg", category: "tops" },
-  { id: 2, img: "/icons/wardrobe/pants.svg", category: "bottoms" },
-  { id: 3, img: "/icons/wardrobe/pants.svg", category: "bottoms" },
-  { id: 4, img: "/icons/wardrobe/pants.svg", category: "bottoms" },
+  { id: 1, img: '/icons/wardrobe/shirt.svg', category: 'tops' },
+  { id: 2, img: '/icons/wardrobe/pants.svg', category: 'bottoms' },
+  { id: 3, img: '/icons/wardrobe/pants.svg', category: 'bottoms' },
+  { id: 4, img: '/icons/wardrobe/pants.svg', category: 'bottoms' },
 ];
 
 export const useWardrobe = () => {
@@ -29,7 +29,7 @@ export const useWardrobe = () => {
   const touchEndX = useRef(0);
 
   const handleCategoryClick = (categoryId: string) => {
-    setState(prev => ({
+    setState((prev) => ({
       ...prev,
       activeCategory: categoryId,
       centerIndex: 0,
@@ -37,7 +37,7 @@ export const useWardrobe = () => {
   };
 
   const handleItemSelect = (item: WardrobeItem, index: number) => {
-    setState(prev => ({
+    setState((prev) => ({
       ...prev,
       selectedItems: {
         ...prev.selectedItems,
@@ -47,13 +47,11 @@ export const useWardrobe = () => {
     }));
   };
 
-  const filteredItems = clothingItems.filter(
-    item => item.category === state.activeCategory
-  );
+  const filteredItems = clothingItems.filter((item) => item.category === state.activeCategory);
 
   const nextSlide = () => {
     if (state.centerIndex < filteredItems.length - 1) {
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         centerIndex: prev.centerIndex + 1,
       }));
@@ -62,7 +60,7 @@ export const useWardrobe = () => {
 
   const prevSlide = () => {
     if (state.centerIndex > 0) {
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         centerIndex: prev.centerIndex - 1,
       }));
@@ -80,7 +78,7 @@ export const useWardrobe = () => {
   const handleTouchEnd = () => {
     const threshold = 50;
     const diff = touchStartX.current - touchEndX.current;
-    
+
     if (Math.abs(diff) > threshold) {
       if (diff > 0) {
         nextSlide();
@@ -95,7 +93,7 @@ export const useWardrobe = () => {
     filteredItems,
     leftCategories: categories.slice(0, 3),
     rightCategories: categories.slice(3),
-    
+
     // Actions
     handleCategoryClick,
     handleItemSelect,

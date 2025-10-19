@@ -14,19 +14,19 @@ export const brandModel = {
 
   // Проверить, является ли пользователь членом бренда
   isMember(members: BrandMember[], userId: number): boolean {
-    return members.some(member => member.userId === userId);
+    return members.some((member) => member.userId === userId);
   },
 
   // Получить роль пользователя в бренде
   getUserRole(members: BrandMember[], userId: number): BrandRole | null {
-    const member = members.find(m => m.userId === userId);
+    const member = members.find((m) => m.userId === userId);
     return member ? member.role : null;
   },
 
   // Проверить, может ли пользователь управлять брендом
   canManage(brand: Brand, members: BrandMember[], userId: number): boolean {
     if (this.isOwner(brand, userId)) return true;
-    
+
     const role = this.getUserRole(members, userId);
     return role === BrandRole.ADMIN || role === BrandRole.OWNER;
   },
@@ -34,9 +34,7 @@ export const brandModel = {
   // Получить URL логотипа бренда
   getLogoUrl(brand: Brand): string {
     if (brand.logo) {
-      return brand.logo.startsWith('http') 
-        ? brand.logo 
-        : `/uploads/logos/${brand.logo}`;
+      return brand.logo.startsWith('http') ? brand.logo : `/uploads/logos/${brand.logo}`;
     }
     return '/default-brand-logo.png';
   },
@@ -64,7 +62,7 @@ export const brandModel = {
     if (count === 1) return '1 участник';
     if (count < 5) return `${count} участника`;
     return `${count} участников`;
-  }
+  },
 };
 
 // Утилиты для работы с ролями
@@ -97,5 +95,5 @@ export const roleUtils = {
 
   canEditBrand(role: BrandRole): boolean {
     return role === BrandRole.OWNER || role === BrandRole.ADMIN;
-  }
+  },
 };

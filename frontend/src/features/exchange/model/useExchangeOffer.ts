@@ -17,33 +17,36 @@ export function useExchangeOffer(): UseExchangeOfferReturn {
   const [error, setError] = useState<string | null>(null);
   const [userListings, setUserListings] = useState<ExchangeOffer[]>([]);
 
-  const createListing = useCallback(async (data: CreateOfferData): Promise<ExchangeOffer | null> => {
-    try {
-      setCreating(true);
-      setError(null);
+  const createListing = useCallback(
+    async (data: CreateOfferData): Promise<ExchangeOffer | null> => {
+      try {
+        setCreating(true);
+        setError(null);
 
-      const newListing = await exchangeApi.createListing(data);
-      
-      // Add to user listings
-      setUserListings((prev) => [newListing, ...prev]);
-      
-      return newListing;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create listing';
-      setError(errorMessage);
-      console.error('Error creating listing:', err);
-      return null;
-    } finally {
-      setCreating(false);
-    }
-  }, []);
+        const newListing = await exchangeApi.createListing(data);
+
+        // Add to user listings
+        setUserListings((prev) => [newListing, ...prev]);
+
+        return newListing;
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to create listing';
+        setError(errorMessage);
+        console.error('Error creating listing:', err);
+        return null;
+      } finally {
+        setCreating(false);
+      }
+    },
+    []
+  );
 
   const cancelListing = useCallback(async (listingId: number): Promise<void> => {
     try {
       setError(null);
-      
+
       await exchangeApi.cancelListing(listingId);
-      
+
       // Remove from user listings
       setUserListings((prev) => prev.filter((listing) => listing.id !== listingId));
     } catch (err) {
@@ -57,7 +60,7 @@ export function useExchangeOffer(): UseExchangeOfferReturn {
   const refetchUserListings = useCallback(async (): Promise<void> => {
     try {
       setError(null);
-      
+
       const listings = await exchangeApi.getSentTrades();
       setUserListings(listings);
     } catch (err) {
@@ -76,4 +79,3 @@ export function useExchangeOffer(): UseExchangeOfferReturn {
     refetchUserListings,
   };
 }
-

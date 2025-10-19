@@ -1,6 +1,6 @@
 /**
  * MemberRequestPage Component
- * 
+ *
  * Page to view and manage brand member requests (for brand leaders)
  */
 
@@ -114,7 +114,7 @@ export const MemberRequestPage: React.FC = () => {
 
   const handleApprove = async (inviteId: number) => {
     if (processingId) return; // Защита от двойного клика
-    
+
     try {
       setProcessingId(inviteId);
       await brandApi.approveMemberRequest(inviteId);
@@ -130,7 +130,7 @@ export const MemberRequestPage: React.FC = () => {
 
   const handleReject = async (inviteId: number) => {
     if (processingId) return; // Защита от двойного клика
-    
+
     try {
       setProcessingId(inviteId);
       await brandApi.rejectMemberRequest(inviteId);
@@ -158,9 +158,7 @@ export const MemberRequestPage: React.FC = () => {
         <h1 className="text-2xl font-bold mb-6 text-center">Заявки</h1>
 
         {error ? (
-          <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
-            {error}
-          </div>
+          <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">{error}</div>
         ) : requests.length > 0 ? (
           <div className="space-y-3">
             {requests.map((request) => (
@@ -217,9 +215,11 @@ export const MemberRequestPage: React.FC = () => {
         )}
       </div>
       {brandId && (
-        <BrandFooter brandId={Number(brandId)} onSettingsClick={() => console.log('Settings clicked')} />
+        <BrandFooter
+          brandId={Number(brandId)}
+          onSettingsClick={() => console.log('Settings clicked')}
+        />
       )}
     </div>
   );
 };
-

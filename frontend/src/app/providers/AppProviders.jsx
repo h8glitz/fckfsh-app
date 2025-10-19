@@ -7,9 +7,7 @@ const AppProviders = ({ children }) => (
   <AuthProvider>
     <AppSettingsProvider>
       <ModelsProvider>
-        <DataCacheProvider>
-          {children}
-        </DataCacheProvider>
+        <DataCacheProvider>{children}</DataCacheProvider>
       </ModelsProvider>
     </AppSettingsProvider>
   </AuthProvider>
