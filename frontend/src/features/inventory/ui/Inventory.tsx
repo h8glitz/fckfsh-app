@@ -81,6 +81,21 @@ export const Inventory: React.FC<InventoryProps> = ({
     fetchUserItems();
   }, [userId]);
 
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton || !onClose) return;
+
+    // Показываем кнопку "назад" и настраиваем ее на закрытие инвентаря
+    tg.BackButton.show();
+    tg.BackButton.onClick(onClose);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(onClose);
+    };
+  }, [onClose]);
+
   // Get default icon for category
   const getDefaultIconForCategory = (category: string): string => {
     const categoryObj = categories.find((cat) => cat.id === category);

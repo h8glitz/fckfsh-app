@@ -8,13 +8,34 @@
   src: url('/fonts/gillsansc.woff');
 }
 
+/* Убираем отступы по умолчанию */
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
 body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
   font-family: 'GillSansC', sans-serif;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  background-color: #e2e2e2;
+  background-color: var(--tg-theme-bg-color, #e2e2e2);
+}
+
+/* Убираем отступы у root элемента */
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
 }
 
 .telegram-app {

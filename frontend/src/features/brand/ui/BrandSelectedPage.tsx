@@ -158,9 +158,9 @@ export const BrandSelectedPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-20">
+      <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
         <div className="flex items-center justify-center h-full">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#555]"></div>
+          <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
         </div>
       </div>
     );
@@ -168,15 +168,15 @@ export const BrandSelectedPage: React.FC = () => {
 
   if (error || !brand) {
     return (
-      <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-20">
+      <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 font-bold mb-2">
+            <p className="text-brand-error font-semibold mb-sm">
               {error || 'Не удалось загрузить данные бренда'}
             </p>
             <button
               onClick={() => navigate('/brand-selection')}
-              className="bg-white text-gray-600 px-4 py-2 rounded-full"
+              className="bg-white text-neutral-600 px-md py-sm rounded-full"
             >
               К списку брендов
             </button>
@@ -192,13 +192,13 @@ export const BrandSelectedPage: React.FC = () => {
     : brand.logo;
 
   return (
-    <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-20">
+    <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
       {/* Уведомление об успехе */}
       {submitSuccess && (
-        <div className="fixed top-10 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center animate-fade-in">
+        <div className="fixed top-10 left-1/2 transform -translate-x-1/2 bg-brand-success text-white px-lg py-[12px] rounded-full shadow-large z-50 flex items-center animate-fade-in">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 mr-2"
+            className="h-[20px] w-[20px] mr-sm"
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -213,8 +213,8 @@ export const BrandSelectedPage: React.FC = () => {
       )}
 
       {/* Профиль бренда */}
-      <div className="flex flex-col items-center mt-[120px] mb-4 relative">
-        <div className="w-20 h-20 rounded-full border-2 border-black bg-white flex items-center justify-center text-2xl font-semibold text-gray-500 overflow-hidden">
+      <div className="flex flex-col items-center mt-[120px] mb-md relative">
+        <div className="w-[80px] h-[80px] rounded-full border-2 border-neutral-900 bg-white flex items-center justify-center text-2xl font-semibold text-neutral-500 overflow-hidden">
           {logoUrl ? (
             <img src={logoUrl} alt="Brand avatar" className="w-full h-full object-cover" />
           ) : (
@@ -224,22 +224,22 @@ export const BrandSelectedPage: React.FC = () => {
       </div>
 
       {/* Название бренда */}
-      <div className="flex justify-center items-center mb-1 text-3xl font-gill-bold">
+      <div className="flex justify-center items-center mb-xs text-3xl font-gill-bold">
         {brand.name}
       </div>
 
       {/* Описание */}
-      <div className="flex justify-center items-center text-xl mb-4">
+      <div className="flex justify-center items-center text-xl mb-md">
         {brand.description || 'Нет описания'}
       </div>
 
       {/* Прогресс и кнопка подачи заявки */}
-      <div className="flex items-center justify-center mb-6 w-full">
+      <div className="flex items-center justify-center mb-lg w-full">
         <div className="flex items-center">
-          <div className="w-[45px] h-[45px] rounded-full bg-white flex items-center justify-center text-xl font-bold text-black border-0 z-10">
+          <div className="w-[44px] h-[44px] rounded-full bg-white flex items-center justify-center text-xl font-bold text-neutral-900 border-0 z-10">
             {level}
           </div>
-          <div className="h-6 bg-gray-300 rounded-full relative w-[80px] -ml-4 shadow-none">
+          <div className="h-6 bg-neutral-300 rounded-full relative w-[80px] -ml-md shadow-none">
             <div
               className="h-full bg-white rounded-full"
               style={{ width: `${((brand.stats?.experience || 0) / 100) * 100}%` }}
@@ -248,10 +248,10 @@ export const BrandSelectedPage: React.FC = () => {
         </div>
 
         {requestSent ? (
-          <div className="ml-4 bg-green-600 text-white rounded-full py-2 px-4 flex items-center">
+          <div className="ml-md bg-brand-success text-white rounded-full py-sm px-md flex items-center">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 mr-2"
+              className="h-[20px] w-[20px] mr-sm"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -267,9 +267,9 @@ export const BrandSelectedPage: React.FC = () => {
           <button
             onClick={handleSubmitRequest}
             disabled={requestSending || requestSent}
-            className="ml-4 bg-[#424242] font-gill-semibold text-white rounded-full py-2 px-4 flex items-center hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ml-md bg-neutral-700 font-gill-semibold text-white rounded-full py-sm px-md flex items-center hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <img src="/icons/CONVERT.svg" alt="Convert" className="h-4 w-5 mr-2" />
+            <img src="/icons/CONVERT.svg" alt="Convert" className="h-[16px] w-[20px] mr-sm" />
             {requestSending ? 'Отправка...' : 'Подать заявку'}
           </button>
         )}
@@ -278,16 +278,16 @@ export const BrandSelectedPage: React.FC = () => {
       {/* Роли */}
       <div className="flex justify-center items-center">
         <div className="flex w-[340px]">
-          <div className="space-y-3 w-full">
+          <div className="flex flex-col gap-[12px] w-full">
             {(brand.members || brand.BrandMembers) &&
             (brand.members || brand.BrandMembers).length > 0 ? (
               (brand.members || brand.BrandMembers).map((member, idx) => (
                 <div
                   key={idx}
-                  className="flex justify-between items-center bg-white p-1.5 rounded-full"
+                  className="flex justify-between items-center bg-white p-[6px] rounded-full"
                 >
                   <div className="flex items-center">
-                    <div className="relative w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-visible">
+                    <div className="relative w-[48px] h-[48px] bg-neutral-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-[12px] overflow-visible">
                       <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
                         {member.User?.avatar || member.user?.avatar ? (
                           <img
@@ -307,15 +307,15 @@ export const BrandSelectedPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">
+                      <div className="absolute -bottom-0.5 -right-0.5 w-[16px] h-[16px] bg-neutral-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">
                         {member?.User?.level ?? member?.user?.level ?? '1'}
                       </div>
                     </div>
-                    <div className="ml-1">
+                    <div className="ml-xs">
                       <h3 className="font-gill-bold text-2xl -mt-0.5 ml-1.4">
                         {member.User?.username || member.user?.username || 'Пользователь'}
                       </h3>
-                      <p className="font-gill-bold text-base -mt-2 ml-1.4 text-gray-500">
+                      <p className="font-gill-bold text-base -mt-2 ml-1.4 text-neutral-500">
                         {member.role}
                       </p>
                     </div>
@@ -323,7 +323,7 @@ export const BrandSelectedPage: React.FC = () => {
                 </div>
               ))
             ) : (
-              <div className="text-center text-gray-500">Нет участников</div>
+              <div className="text-center text-neutral-500">Нет участников</div>
             )}
           </div>
         </div>

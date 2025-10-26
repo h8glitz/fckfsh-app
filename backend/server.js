@@ -96,10 +96,13 @@ console.log('[Server] ✓ Helmet middleware configured');
 // P0 SECURITY: Rate Limiting (T004)
 // ============================================================
 console.log('[Server] Configuring rate limiting...');
-// Global API rate limiter - 100 requests per 15 minutes
+// Global API rate limiter - configurable via environment variables
+const rateLimitWindowMs = parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 900000; // Default: 15 minutes
+const rateLimitMaxRequests = parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100; // Default: 100 requests
+
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  windowMs: rateLimitWindowMs,
+  max: rateLimitMaxRequests,
   standardHeaders: true, // Return rate limit info in RateLimit-* headers
   legacyHeaders: false, // Disable X-RateLimit-* headers
   message: 'Too many requests from this IP, please try again later.',
@@ -108,7 +111,7 @@ const apiLimiter = rateLimit({
     return req.path === '/health';
   },
 });
-console.log('[Server] ✓ Rate limiter configured');
+console.log(`[Server] ✓ Rate limiter configured: ${rateLimitMaxRequests} requests per ${rateLimitWindowMs / 60000} minutes`);
 
 // Настройка CORS - разрешаем все origins для отладки
 console.log('[Server] Configuring CORS...');

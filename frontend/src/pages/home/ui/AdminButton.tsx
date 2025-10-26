@@ -20,12 +20,12 @@ export const AdminButton: React.FC<AdminButtonProps> = ({ role, onClick }) => {
   };
 
   return (
-    <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10">
+    <div className="absolute top-1/2 left-md transform -translate-y-1/2 z-10">
       <div className="flex flex-col items-center cursor-pointer" onClick={onClick}>
-        <div className="w-12 h-12 bg-red-600 rounded-full flex justify-center items-center shadow-md">
-          <img src="/icons/brand-invite.svg" alt="Admin" className="w-6 h-6 text-white" />
+        <div className="w-[48px] h-[48px] bg-brand-error rounded-full flex justify-center items-center shadow-medium">
+          <img src="/icons/brand-invite.svg" alt="Admin" className="w-[24px] h-[24px] text-white" />
         </div>
-        <span className="mt-1 text-[#515151] text-[12px] font-gill-bold px-2 font-bold rounded-full">
+        <span className="mt-xs text-neutral-600 text-xs font-gill-bold px-sm font-bold rounded-full">
           {getRoleLabel()}
         </span>
       </div>

@@ -33,7 +33,7 @@ const Timer = ({ updateText, endTime, onTimerEnd }: any) => {
   }, [endTime, onTimerEnd]);
 
   return (
-    <div className="text-center text-sm text-gray-600 mb-4">
+    <div className="text-center text-sm text-neutral-600 mb-md">
       {updateText}: {timeLeft}
     </div>
   );
@@ -43,15 +43,15 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
   const getRarityClass = (rarity: string) => {
     switch (rarity ? rarity.toUpperCase() : '') {
       case 'COMMON':
-        return 'bg-gradient-to-r from-gray-400 to-gray-600';
+        return 'bg-gradient-to-r from-[#9CA3AF] to-[#4B5563]'; // rarity.common
       case 'RARE':
-        return 'bg-gradient-to-r from-blue-400 to-blue-600';
+        return 'bg-gradient-to-r from-[#60A5FA] to-[#2563EB]'; // rarity.rare
       case 'EPIC':
-        return 'bg-gradient-to-r from-purple-500 to-indigo-800';
+        return 'bg-gradient-to-r from-[#A78BFA] to-[#3730A3]'; // rarity.epic
       case 'MYTHIC':
-        return 'bg-gradient-to-r from-red-500 to-red-700';
+        return 'bg-gradient-to-r from-[#EF4444] to-[#B91C1C]'; // rarity.mythic
       default:
-        return 'bg-gradient-to-r from-gray-400 to-gray-600';
+        return 'bg-gradient-to-r from-[#9CA3AF] to-[#4B5563]'; // rarity.common
     }
   };
 
@@ -63,19 +63,19 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
   };
 
   return (
-    <div className="flex items-stretch justify-between bg-[#f9f9f9] rounded-2xl shadow-md w-[calc(100%-40px)] mx-auto my-3 h-[155px]">
-      <div className="w-1/3 rounded-l-2xl rounded-r-xl bg-[#dededf] overflow-hidden">
+    <div className="flex items-stretch justify-between bg-neutral-50 rounded-2xl shadow-medium w-full mx-auto my-[12px] min-h-[155px]">
+      <div className="w-1/3 min-w-[120px] rounded-l-2xl rounded-r-xl bg-neutral-200 overflow-hidden">
         <img src={image} alt={title} className="w-full h-full object-cover" />
       </div>
 
-      <div className="flex flex-col w-2/3 p-3">
-        <div className="mb-2">
-          <h2 className="flex items-center text-lg font-extrabold text-[#353535]">
+      <div className="flex flex-col w-2/3 p-[12px]">
+        <div className="mb-sm">
+          <h2 className="flex items-center text-lg font-extrabold text-neutral-800">
             {title}
-            <span className={`flex-grow h-1 ml-2 rounded ${getRarityClass(rarity)}`} />
+            <span className={`flex-grow h-1 ml-sm rounded-md ${getRarityClass(rarity)}`} />
           </h2>
           {description && (
-            <p className="text-sm font-light text-gray-600 mt-1 flex-shrink overflow-y-auto">
+            <p className="text-sm font-light text-neutral-600 mt-xs flex-shrink overflow-y-auto">
               {typeof description === 'string'
                 ? description.split('\\n').map((line: string, index: number, array: string[]) => (
                     <Fragment key={index}>
@@ -91,12 +91,12 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
         <div className="flex justify-end mt-auto">
           <button
             onClick={onPurchase}
-            className="flex items-center bg-[#555] text-white hover:bg-[#424242] px-3 py-1 rounded-full font-bold transition-transform duration-200 hover:scale-105"
+            className="flex items-center bg-neutral-700 text-white hover:bg-neutral-800 px-[12px] py-xs rounded-full font-bold transition-transform duration-200 hover:scale-105"
           >
             <img
               src={getCurrencyIcon()}
               alt={currency === 'donate_coins' ? 'Сапфиры' : 'Глэмы'}
-              className="w-5 h-5 mr-1"
+              className="w-[20px] h-[20px] mr-xs"
             />
             {price}
           </button>
@@ -107,16 +107,16 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
 };
 
 const SapphireCard = ({ id, image, amount, price }: any) => (
-  <div className="bg-white rounded-xl shadow-md px-[20px] py-[20px] flex flex-col items-center justify-between relative pb-6 w-full h-full">
+  <div className="bg-white rounded-xl shadow-medium px-md py-md flex flex-col items-center justify-between relative pb-lg w-full h-full">
     <img
       src={image || `/icons/sapphire/x${amount || 0}.svg`}
       alt={`${amount || 0} сапфиров`}
-      className="w-16 h-16 object-contain mb-1"
+      className="w-16 h-16 object-contain mb-xs"
     />
-    <p className="text-sm font-semibold text-gray-800">x{amount || 0}</p>
-    <button className="absolute -bottom-3 left-0 right-0 w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-1.5 px-3 rounded-2xl leading-4 flex items-center justify-center">
+    <p className="text-sm font-semibold text-neutral-800">x{amount || 0}</p>
+    <button className="absolute -bottom-[12px] left-0 right-0 w-full bg-brand-secondary hover:bg-brand-secondary-dark text-white font-bold py-[6px] px-[12px] rounded-2xl leading-4 flex items-center justify-center">
       {price}
-      <img src="/icons/stars.svg" alt="Звезды" className="w-4 h-4 ml-1" />
+      <img src="/icons/stars.svg" alt="Звезды" className="w-[16px] h-[16px] ml-xs" />
     </button>
   </div>
 );
@@ -124,12 +124,10 @@ const SapphireCard = ({ id, image, amount, price }: any) => (
 const HeaderShop = () => {
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-50 flex bg-[#525252] items-center justify-between w-full py-4 px-4 backdrop-blur-md backdrop-saturate-150">
-      <div className="w-10 h-10"></div>
-      <h1 className="text-[28px] font-gill-bold text-white flex-grow text-center pt-[50px]">
+    <header className="sticky top-0 z-50 flex bg-neutral-600 items-center justify-center w-full pt-[60px] pb-md px-md backdrop-blur-md backdrop-saturate-150">
+      <h1 className="text-3xl font-gill-bold text-white text-center">
         {t('shop.title')}
       </h1>
-      <div className="w-10"></div>
     </header>
   );
 };
@@ -161,6 +159,25 @@ export const ShopPage: React.FC = () => {
     donate_coins: 0,
   });
   const { t } = useTranslation();
+
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    const handleBack = () => {
+      window.history.back();
+    };
+
+    // Показываем кнопку "назад" и настраиваем её
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, []);
 
   const fetchShopItems = async () => {
     try {
@@ -330,10 +347,10 @@ export const ShopPage: React.FC = () => {
   }
 
   return (
-    <div className="h-screen w-full bg-[#e6e6e6] flex flex-col items-center">
+    <div className="min-h-screen w-full bg-neutral-200 flex flex-col items-center">
       <HeaderShop />
       <div
-        className="w-full max-w-[600px] flex-1 overflow-y-auto pb-28 pt-4"
+        className="w-full max-w-[600px] flex-1 overflow-y-auto pb-[112px] pt-md px-sm"
         style={{
           WebkitOverflowScrolling: 'touch',
           touchAction: 'pan-y',
@@ -352,15 +369,15 @@ export const ShopPage: React.FC = () => {
               <button
                 onClick={handleAdminRefresh}
                 disabled={isRefreshing}
-                className={`ml-2 p-1 rounded-full ${
-                  isRefreshing ? 'bg-gray-300 cursor-not-allowed' : 'bg-gray-200 hover:bg-gray-300'
+                className={`ml-sm p-xs rounded-full ${
+                  isRefreshing ? 'bg-neutral-300 cursor-not-allowed' : 'bg-neutral-200 hover:bg-neutral-300'
                 }`}
                 title={t('shop.manualUpdate')}
               >
                 <img
                   src="/icons/refresh.svg"
                   alt="Обновить"
-                  className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`}
+                  className={`w-[20px] h-[20px] ${isRefreshing ? 'animate-spin' : ''}`}
                 />
               </button>
             )}
@@ -369,8 +386,8 @@ export const ShopPage: React.FC = () => {
 
         {/* Товары за сапфиры */}
         {sapphireItems.length > 0 && (
-          <div className="mt-8">
-            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">
+          <div className="mt-xl">
+            <h2 className="text-2xl font-bold text-center text-neutral-800 mb-md">
               {t('shop.exclusiveSapphires')}
             </h2>
             {sapphireItems.map((item) => (
@@ -391,8 +408,8 @@ export const ShopPage: React.FC = () => {
 
         {/* Товары за глэмы */}
         {glamItems.length > 0 && (
-          <div className="mt-8">
-            <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">
+          <div className="mt-xl">
+            <h2 className="text-2xl font-bold text-center text-neutral-800 mb-md">
               {t('shop.itemsForGlams')}
             </h2>
             {glamItems.map((item) => (
@@ -412,11 +429,11 @@ export const ShopPage: React.FC = () => {
         )}
 
         {/* Сапфиры */}
-        <div className="mt-16 px-[20px] pb-8">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-4">
+        <div className="mt-[64px] px-md pb-xl">
+          <h2 className="text-2xl font-bold text-center text-neutral-800 mb-md">
             {t('shop.sapphires')}
           </h2>
-          <div className="grid grid-cols-3" style={{ gap: '1.75rem 0.75rem' }}>
+          <div className="grid grid-cols-3 gap-y-[28px] gap-x-[12px]">
             {sapphirePacks.map((pack) => (
               <SapphireCard key={pack.id} {...pack} />
             ))}
@@ -424,7 +441,7 @@ export const ShopPage: React.FC = () => {
         </div>
 
         {error && (
-          <div className="my-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="my-md p-md bg-neutral-100 border-2 border-brand-error text-brand-error-dark rounded-md">
             {error}
           </div>
         )}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 
 export interface NavItemProps {
@@ -11,43 +11,45 @@ export interface NavItemProps {
   className?: string;
 }
 
-export const NavItem: React.FC<NavItemProps> = ({
-  name,
-  icon,
-  activeIcon,
-  page,
-  isActive = false,
-  onClick,
-  className = '',
-}) => {
-  const iconSrc = isActive && activeIcon ? activeIcon : icon;
-  const isNewsItem = name === 'Новости' || name === 'News';
+/**
+ * NavItem для TabBar в стиле Telegram
+ * - Активная вкладка: темная иконка/текст (opacity: 1)
+ * - Неактивные вкладки: серые (opacity: 0.6)
+ */
+export const NavItem = forwardRef<HTMLAnchorElement, NavItemProps>(
+  ({ name, icon, activeIcon, page, isActive = false, onClick, className = '' }, ref) => {
+    const iconSrc = isActive && activeIcon ? activeIcon : icon;
 
-  return (
-    <Link
-      to={`/${page}`}
-      onClick={onClick}
-      className={`relative flex flex-col items-center text-white text-xs ${className}`}
-    >
-      <div
-        className={`icon-container flex justify-center items-center transition-all duration-300 ease-in-out ${
-          isNewsItem
-            ? 'bg-white rounded-full p-1 -mt-2 -translate-y-2 outline outline-black outline-[10px]'
-            : isActive
-              ? 'scale-110 brightness-125'
-              : 'hover:scale-105 hover:brightness-110'
-        }`}
+    return (
+      <Link
+        ref={ref}
+        to={`/${page}`}
+        onClick={onClick}
+        className={`relative flex flex-col items-center flex-1 z-10 ${className}`}
       >
-        <img
-          src={iconSrc}
-          alt={name}
-          className={`${
-            isNewsItem ? 'w-10 h-10 brightness-0' : 'w-8 h-8'
-          } transition-transform duration-300 ease-in-out`}
-          style={isNewsItem ? { filter: 'brightness(0) saturate(100%)' } : {}}
-        />
-      </div>
-      {isNewsItem && <span className="font-bold text-gray-300">{name}</span>}
-    </Link>
-  );
-};
+        <div className="flex flex-col items-center justify-center py-2">
+          <img
+            src={iconSrc}
+            alt={name}
+            className={`w-8 h-8 mb-1 transition-opacity duration-200 ${
+              isActive
+                ? 'opacity-100 invert brightness-0 saturate-100' // Черная иконка для активной
+                : 'opacity-60 invert-[32%] brightness-0 saturate-100' // Серая для неактивных
+            }`}
+          />
+          <span
+            className={`text-[10px] font-bold whitespace-nowrap transition-opacity duration-200 ${
+              isActive
+                ? 'text-[#000000] opacity-100' // Черный текст для активной
+                : 'text-[#535353] opacity-60' // Серый текст для неактивных
+            }`}
+          >
+            {name}
+          </span>
+        </div>
+      </Link>
+    );
+  }
+);
+
+NavItem.displayName = 'NavItem';

@@ -36,45 +36,45 @@ export const StagesShowPage: React.FC = () => {
     }));
 
   return (
-    <div className="bg-[#f5f5f5] min-h-screen w-full">
-      <div className="relative bg-[#e2e2e2] w-full mx-auto rounded-b-3xl shadow-md pb-5 pt-0">
+    <div className="bg-neutral-100 min-h-screen w-full">
+      <div className="relative bg-neutral-200 w-full mx-auto rounded-b-2xl shadow-medium pb-md pt-0">
         {/* Header with background image and brand info */}
-        <div className="relative" style={{ height: '120px' }}>
+        <div className="relative h-[120px]">
           <img src={show.backgroundImage} alt="Header" className="w-full h-full object-cover" />
         </div>
 
-        <div className="flex items-center justify-between px-6 pt-4 pb-2 bg-[#e2e2e2] rounded-b-3xl -mt-8 z-10 relative">
+        <div className="flex items-center justify-between px-lg pt-md pb-sm bg-neutral-200 rounded-b-2xl -mt-xl z-10 relative">
           <div>
-            <h1 className="text-2xl font-bold text-black leading-tight">{show.brand}</h1>
-            <p className="text-base font-semibold text-[#494949] mt-1">
+            <h1 className="text-2xl font-bold text-neutral-900 leading-tight">{show.brand}</h1>
+            <p className="text-base font-semibold text-neutral-700 mt-xs">
               {translateShowDescription(show.description, t)}
             </p>
           </div>
-          <img src={show.brandIcon} alt="logo" className="h-10 w-10" />
+          <img src={show.brandIcon} alt="logo" className="h-[40px] w-[40px]" />
         </div>
 
         {/* Stages */}
-        <div className="mt-2">
+        <div className="mt-sm">
           {stages.map((stage, idx) => (
             <div
               key={idx}
-              className={`w-[90%] mx-auto p-3 rounded-3xl my-3 flex flex-col items-start ${
-                idx === 0 ? 'bg-white' : 'bg-[#cbcbcb]'
+              className={`w-[90%] mx-auto p-[12px] rounded-2xl my-[12px] flex flex-col items-start ${
+                idx === 0 ? 'bg-white' : 'bg-neutral-300'
               }`}
             >
-              <div className="ml-2 font-bold text-[#222] text-lg">{stage.title}</div>
+              <div className="ml-sm font-bold text-neutral-900 text-lg">{stage.title}</div>
               {idx === 0 ? (
                 <>
-                  <p className="text-base text-[#494949] font-bold mt-1 ml-2">Готов к началу</p>
+                  <p className="text-base text-neutral-700 font-bold mt-xs ml-sm">Готов к началу</p>
                   <button
                     onClick={() => navigate('/shows')}
-                    className="block bg-[#424242] text-white text-center font-bold text-base rounded-2xl w-fit mx-auto px-6 py-1 mt-2"
+                    className="block bg-neutral-700 text-white text-center font-bold text-base rounded-2xl w-fit mx-auto px-lg py-xs mt-sm"
                   >
                     {t('play') || 'Начать'}
                   </button>
                 </>
               ) : (
-                <p className="text-base font-light text-black ml-2 mt-1">
+                <p className="text-base font-light text-neutral-900 ml-sm mt-xs">
                   Доступ будет открыт по завершению предыдущего этапа.
                 </p>
               )}

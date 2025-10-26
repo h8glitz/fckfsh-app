@@ -110,6 +110,23 @@ export const GamesPage: React.FC = () => {
     }
   }, [token]);
 
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    const handleBack = () => window.history.back();
+
+    // Показываем кнопку "назад" и настраиваем её
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, []);
+
   // Update cooldowns when returning to the page
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -192,18 +209,18 @@ export const GamesPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#e2e2e2] relative">
-      <div className="w-full min-h-screen pt-5 px-5 pb-28 flex flex-col">
+      <div className="w-full min-h-screen pt-5 px-5 pb-28 flex flex-col items-center">
         <h1 className="text-[28px] font-gill-bold text-center mb-5 pt-[50px]">{t('miniGames')}</h1>
         {loading ? (
           <div className="text-center mt-10">
             {language === 'ru' ? 'Загрузка...' : 'Loading...'}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 max-w-[400px] w-full mx-auto">
             {games.map((game) => (
               <div
                 key={game.id}
-                className="relative rounded-2xl shadow-md w-[160px] h-[150px] overflow-hidden bg-gray-200"
+                className="relative rounded-2xl shadow-md aspect-[160/150] w-full overflow-hidden bg-gray-200"
               >
                 <img src={game.image} alt={game.name} className="w-full h-full object-cover" />
                 <div className="absolute bottom-0 left-0 right-0">

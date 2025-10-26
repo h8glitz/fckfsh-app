@@ -19,7 +19,7 @@ const {
 // Stricter rate limiting for file uploads
 const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // 20 file uploads per 15 minutes
+  max: parseInt(process.env.UPLOAD_RATE_LIMIT_MAX) || 20, // Configurable via .env, default: 20 uploads
   message: 'Too many file uploads, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,

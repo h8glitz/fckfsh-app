@@ -28,32 +28,31 @@ export const BrandCard: React.FC<BrandCardProps> = ({ brand, onClick, disabled =
   return (
     <div
       onClick={!disabled ? onClick : undefined}
-      className={`bg-white p-2 pl-[55px] pr-4 rounded-[2.3rem] w-[100%] max-w-[90%] relative mb-6 cursor-pointer transition-all duration-200 hover:-translate-y-[2px] hover:shadow-md flex items-center ${
+      className={`bg-white p-3 pl-[50px] sm:pl-[60px] pr-3 rounded-[2rem] w-full relative mb-4 cursor-pointer transition-all duration-200 hover:-translate-y-[2px] hover:shadow-md flex items-center gap-2 min-h-[88px] ${
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       }`}
     >
       {/* Аватар */}
-      <div className="w-[80px] h-[80px] rounded-full bg-[#ddd] absolute -left-[18px] overflow-hidden flex items-center justify-center border-2 border-[#333333]">
+      <div className="w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] rounded-full bg-[#ddd] absolute -left-[16px] sm:-left-[20px] overflow-hidden flex items-center justify-center border-2 border-[#333333] flex-shrink-0">
         {logoUrl ? (
           <img src={logoUrl} alt={brand.name} className="w-full h-full object-cover" />
         ) : (
-          <div className="text-[36px] font-bold text-[#555]">{brand.name.charAt(0)}</div>
+          <div className="text-[32px] sm:text-[36px] font-bold text-[#555]">{brand.name.charAt(0)}</div>
         )}
       </div>
 
       {/* Информация о бренде */}
-      <div className="ml-4 flex flex-col justify-center">
-        <div className="text-[20px] font-gill-bold text-[#4a4a4a]">{brand.name}</div>
-        <div className="text-[14px] text-[#666] mt-1">{brand.description}</div>
+      <div className="flex flex-col justify-center flex-1 min-w-0 pr-2">
+        <div className="text-[18px] sm:text-[20px] font-gill-bold text-[#4a4a4a] truncate">{brand.name}</div>
+        <div className="text-[13px] sm:text-[14px] text-[#666] mt-1 line-clamp-2">{brand.description}</div>
       </div>
 
       {/* Участники */}
-      <div className="ml-auto text-right">
-        <span className="text-[#5f5f5f] font-gill-semibold text-[14px]">Участники:</span>
-        <br />
-        <span className="text-[#494949] font-gill-bold text-[18px]">
+      <div className="text-right flex-shrink-0">
+        <div className="text-[#5f5f5f] font-gill-semibold text-[12px] sm:text-[14px] whitespace-nowrap">Участники:</div>
+        <div className="text-[#494949] font-gill-bold text-[16px] sm:text-[18px]">
           {brand.membersCount || 0}/{brand.maxMembers || 10}
-        </span>
+        </div>
       </div>
     </div>
   );

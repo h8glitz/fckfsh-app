@@ -287,23 +287,23 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
 
   if (isLoading && pendingNews.length === 0 && approvedNews.length === 0) {
     return (
-      <div className="mb-8">
-        <div className="flex justify-center items-center py-8">
+      <div className="mb-xl">
+        <div className="flex justify-center items-center py-xl">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
-          <span className="ml-3">Loading news...</span>
+          <span className="ml-sm">Loading news...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mb-8">
-      <div className="flex justify-between items-center mb-4">
+    <div className="mb-xl">
+      <div className="flex justify-between items-center mb-sm">
         <h2 className="text-xl font-semibold">News Management</h2>
         {currentUserRole !== 'moderator' && (
           <button
             onClick={() => setShowNewNewsForm(!showNewNewsForm)}
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md"
+            className="bg-green-500 hover:bg-green-600 text-white px-sm py-xs rounded-md"
           >
             {showNewNewsForm ? 'Cancel' : 'Create News'}
           </button>
@@ -312,30 +312,30 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
 
       {/* Create news form */}
       {showNewNewsForm && (
-        <div className="bg-gray-50 p-6 mb-6 rounded-lg">
-          <h3 className="text-lg font-semibold mb-4">New News</h3>
-          <form onSubmit={createNews} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-neutral-50 p-lg mb-lg rounded-lg">
+          <h3 className="text-lg font-semibold mb-sm">New News</h3>
+          <form onSubmit={createNews} className="grid grid-cols-1 md:grid-cols-2 gap-sm">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Title</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Title</label>
               <input
                 type="text"
                 name="title"
                 value={newNews.title}
                 onChange={handleNewNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-neutral-700 mb-1">
                 Brand (optional)
               </label>
               <select
                 name="brandId"
                 value={newNews.brandId}
                 onChange={handleNewNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               >
                 <option value="">Select brand</option>
                 {brands.map((brand) => (
@@ -347,7 +347,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-neutral-700 mb-1">
                 Publication Date
               </label>
               <input
@@ -355,20 +355,20 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                 name="publicationDate"
                 value={newNews.publicationDate}
                 onChange={handleNewNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Image</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Image</label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleNewsImageChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               />
               {newsPreviewImage && (
-                <div className="mt-2">
+                <div className="mt-xs">
                   <img
                     src={newsPreviewImage}
                     alt="Preview"
@@ -379,13 +379,13 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Content</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Content</label>
               <textarea
                 name="content"
                 value={newNews.content}
                 onChange={handleNewNewsChange}
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                 required
               />
             </div>
@@ -393,7 +393,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-xs px-sm rounded"
               >
                 Publish News
               </button>
@@ -404,30 +404,30 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
 
       {/* Edit pending news form */}
       {showEditPendingNewsForm && editingPendingNews && (
-        <div className="bg-gray-50 p-6 mb-6 rounded-lg">
-          <h3 className="text-lg font-semibold mb-4">Edit News Before Publication</h3>
-          <form onSubmit={saveEditedPendingNews} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-neutral-50 p-lg mb-lg rounded-lg">
+          <h3 className="text-lg font-semibold mb-sm">Edit News Before Publication</h3>
+          <form onSubmit={saveEditedPendingNews} className="grid grid-cols-1 md:grid-cols-2 gap-sm">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Title</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Title</label>
               <input
                 type="text"
                 name="title"
                 value={editingPendingNews.title}
                 onChange={handleEditPendingNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-neutral-700 mb-1">
                 Brand (optional)
               </label>
               <select
                 name="brandId"
                 value={editingPendingNews.brandId || ''}
                 onChange={handleEditPendingNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               >
                 <option value="">Select brand</option>
                 {brands.map((brand) => (
@@ -439,15 +439,15 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Image</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Image</label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleNewsImageChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               />
               {newsPreviewImage ? (
-                <div className="mt-2">
+                <div className="mt-xs">
                   <img
                     src={newsPreviewImage}
                     alt="Preview"
@@ -456,7 +456,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                 </div>
               ) : (
                 editingPendingNews.image && (
-                  <div className="mt-2">
+                  <div className="mt-xs">
                     <img
                       src={
                         editingPendingNews.image.startsWith('http')
@@ -466,7 +466,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                       alt="Current"
                       className="h-20 w-auto object-cover rounded"
                     />
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-neutral-500 mt-1">
                       Current image (leave empty to keep)
                     </p>
                   </div>
@@ -475,18 +475,18 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Content</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Content</label>
               <textarea
                 name="content"
                 value={editingPendingNews.content}
                 onChange={handleEditPendingNewsChange}
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                 required
               />
             </div>
 
-            <div className="md:col-span-2 flex justify-end space-x-2">
+            <div className="md:col-span-2 flex justify-end space-x-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -495,20 +495,20 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                   setNewsImage(null);
                   setNewsPreviewImage(null);
                 }}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
+                className="px-sm py-xs border border-neutral-300 rounded-md text-neutral-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
+                className="px-sm py-xs bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
               >
                 Save Changes
               </button>
               <button
                 type="button"
                 onClick={() => approveNewsWithEdit(editingPendingNews.id)}
-                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded"
+                className="px-sm py-xs bg-green-600 hover:bg-green-700 text-white font-bold rounded"
               >
                 Approve and Publish
               </button>
@@ -519,30 +519,30 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
 
       {/* Edit approved news form */}
       {showEditNewsForm && editingNews && (
-        <div className="bg-gray-50 p-6 mb-6 rounded-lg">
-          <h3 className="text-lg font-semibold mb-4">Edit News</h3>
-          <form onSubmit={saveEditedNews} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-neutral-50 p-lg mb-lg rounded-lg">
+          <h3 className="text-lg font-semibold mb-sm">Edit News</h3>
+          <form onSubmit={saveEditedNews} className="grid grid-cols-1 md:grid-cols-2 gap-sm">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Title</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Title</label>
               <input
                 type="text"
                 name="title"
                 value={editingNews.title}
                 onChange={handleEditNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-neutral-700 mb-1">
                 Brand (optional)
               </label>
               <select
                 name="brandId"
                 value={editingNews.brandId || ''}
                 onChange={handleEditNewsChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               >
                 <option value="">Select brand</option>
                 {brands.map((brand) => (
@@ -554,15 +554,15 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Image</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Image</label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleNewsImageChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
               />
               {newsPreviewImage ? (
-                <div className="mt-2">
+                <div className="mt-xs">
                   <img
                     src={newsPreviewImage}
                     alt="Preview"
@@ -571,7 +571,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                 </div>
               ) : (
                 editingNews.image && (
-                  <div className="mt-2">
+                  <div className="mt-xs">
                     <img
                       src={
                         editingNews.image.startsWith('http')
@@ -581,7 +581,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                       alt="Current"
                       className="h-20 w-auto object-cover rounded"
                     />
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-neutral-500 mt-1">
                       Current image (leave empty to keep)
                     </p>
                   </div>
@@ -590,18 +590,18 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">News Content</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">News Content</label>
               <textarea
                 name="content"
                 value={editingNews.content}
                 onChange={handleEditNewsChange}
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                 required
               />
             </div>
 
-            <div className="md:col-span-2 flex justify-end space-x-2">
+            <div className="md:col-span-2 flex justify-end space-x-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -610,13 +610,13 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                   setNewsImage(null);
                   setNewsPreviewImage(null);
                 }}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
+                className="px-sm py-xs border border-neutral-300 rounded-md text-neutral-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
+                className="px-sm py-xs bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
               >
                 Save Changes
               </button>
@@ -626,47 +626,47 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
       )}
 
       {/* Pending news table */}
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold mb-3">News Pending Moderation</h3>
+      <div className="mb-xl">
+        <h3 className="text-lg font-semibold mb-sm">News Pending Moderation</h3>
         {pendingNews.length === 0 ? (
-          <p className="text-gray-500">No news requiring moderation</p>
+          <p className="text-neutral-500">No news requiring moderation</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white">
               <thead>
-                <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
-                  <th className="py-3 px-6 text-left">ID</th>
-                  <th className="py-3 px-6 text-left">Title</th>
-                  <th className="py-3 px-6 text-left">Creation Date</th>
-                  <th className="py-3 px-6 text-left">Brand</th>
-                  <th className="py-3 px-6 text-center">Actions</th>
+                <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
+                  <th className="py-sm px-lg text-left">ID</th>
+                  <th className="py-sm px-lg text-left">Title</th>
+                  <th className="py-sm px-lg text-left">Creation Date</th>
+                  <th className="py-sm px-lg text-left">Brand</th>
+                  <th className="py-sm px-lg text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="text-gray-600">
+              <tbody className="text-neutral-600">
                 {pendingNews.map((news) => (
-                  <tr key={news.id} className="border-b border-gray-200 hover:bg-gray-50">
-                    <td className="py-3 px-6 text-left">{news.id}</td>
-                    <td className="py-3 px-6 text-left">{news.title}</td>
-                    <td className="py-3 px-6 text-left">
+                  <tr key={news.id} className="border-b border-neutral-200 hover:bg-neutral-50">
+                    <td className="py-sm px-lg text-left">{news.id}</td>
+                    <td className="py-sm px-lg text-left">{news.title}</td>
+                    <td className="py-sm px-lg text-left">
                       {new Date(news.createdAt).toLocaleDateString('en-US')}
                     </td>
-                    <td className="py-3 px-6 text-left">{news.Brand ? news.Brand.name : 'None'}</td>
-                    <td className="py-3 px-6 text-center">
+                    <td className="py-sm px-lg text-left">{news.Brand ? news.Brand.name : 'None'}</td>
+                    <td className="py-sm px-lg text-center">
                       <button
                         onClick={() => startEditingPendingNews(news)}
-                        className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                        className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => approveNews(news.id)}
-                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                       >
                         Approve
                       </button>
                       <button
                         onClick={() => rejectNews(news.id)}
-                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Reject
                       </button>
@@ -681,42 +681,42 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
 
       {/* Published news table */}
       <div>
-        <h3 className="text-lg font-semibold mb-3">Published News</h3>
+        <h3 className="text-lg font-semibold mb-sm">Published News</h3>
         {approvedNews.length === 0 ? (
-          <p className="text-gray-500">No published news</p>
+          <p className="text-neutral-500">No published news</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white">
               <thead>
-                <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
-                  <th className="py-3 px-6 text-left">ID</th>
-                  <th className="py-3 px-6 text-left">Title</th>
-                  <th className="py-3 px-6 text-left">Publication Date</th>
-                  <th className="py-3 px-6 text-left">Views</th>
-                  <th className="py-3 px-6 text-left">Likes</th>
-                  <th className="py-3 px-6 text-center">Actions</th>
+                <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
+                  <th className="py-sm px-lg text-left">ID</th>
+                  <th className="py-sm px-lg text-left">Title</th>
+                  <th className="py-sm px-lg text-left">Publication Date</th>
+                  <th className="py-sm px-lg text-left">Views</th>
+                  <th className="py-sm px-lg text-left">Likes</th>
+                  <th className="py-sm px-lg text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="text-gray-600">
+              <tbody className="text-neutral-600">
                 {approvedNews.map((news) => (
-                  <tr key={news.id} className="border-b border-gray-200 hover:bg-gray-50">
-                    <td className="py-3 px-6 text-left">{news.id}</td>
-                    <td className="py-3 px-6 text-left">{news.title}</td>
-                    <td className="py-3 px-6 text-left">
+                  <tr key={news.id} className="border-b border-neutral-200 hover:bg-neutral-50">
+                    <td className="py-sm px-lg text-left">{news.id}</td>
+                    <td className="py-sm px-lg text-left">{news.title}</td>
+                    <td className="py-sm px-lg text-left">
                       {new Date(news.createdAt).toLocaleDateString('en-US')}
                     </td>
-                    <td className="py-3 px-6 text-left">{news.views || 0}</td>
-                    <td className="py-3 px-6 text-left">{news.likes || 0}</td>
-                    <td className="py-3 px-6 text-center">
+                    <td className="py-sm px-lg text-left">{news.views || 0}</td>
+                    <td className="py-sm px-lg text-left">{news.likes || 0}</td>
+                    <td className="py-sm px-lg text-center">
                       <button
                         onClick={() => startEditingNews(news)}
-                        className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                        className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => deleteNews(news.id)}
-                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Delete
                       </button>

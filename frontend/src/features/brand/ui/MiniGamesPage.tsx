@@ -13,9 +13,6 @@ export const MiniGamesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#e2e2e2] p-4">
       <div className="mb-4">
-        <button onClick={() => navigate(-1)} className="p-2">
-          <img src="/icons/back.svg" alt="Назад" className="w-6 h-6" />
-        </button>
       </div>
       <h1 className="text-2xl font-bold mb-4">Мини-игры бренда</h1>
       <div className="bg-white p-6 rounded-lg text-center">

@@ -112,6 +112,23 @@ export const BrandPage: React.FC = () => {
     fetchBrandData();
   }, [brandId]);
 
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    const handleBack = () => navigate('/brand-selection');
+
+    // Показываем кнопку "назад" и настраиваем её
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, [navigate]);
+
   const roleToDisplay = (role: string) => {
     switch (role.toLowerCase()) {
       case 'member':
@@ -266,23 +283,23 @@ export const BrandPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-[#e2e2e2]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#555]"></div>
+      <div className="flex items-center justify-center h-screen bg-neutral-200">
+        <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
       </div>
     );
   }
 
   if (error || !brandData) {
     return (
-      <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-20">
+      <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <p className="text-red-600 font-bold mb-2">
+            <p className="text-brand-error font-semibold mb-sm">
               {error || 'Не удалось загрузить данные бренда'}
             </p>
             <button
               onClick={() => navigate('/brand-selection')}
-              className="bg-white text-[#4a4a4a] px-4 py-2 rounded-full"
+              className="bg-white text-neutral-700 px-md py-sm rounded-full"
             >
               К списку брендов
             </button>
@@ -305,10 +322,10 @@ export const BrandPage: React.FC = () => {
   const innovationPercent = Math.min(innovation, 100);
 
   return (
-    <div className="screen-brand flex flex-col h-screen bg-[#e2e2e2] p-4 rounded-lg overflow-auto relative pb-24">
+    <div className="screen-brand flex flex-col min-h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[96px]">
       {/* Profile Section */}
-      <div className="flex flex-col items-center mt-12 mb-4 relative">
-        <div className="w-20 h-20 rounded-full border-2 border-black bg-white flex items-center justify-center text-2xl font-semibold text-gray-500 overflow-hidden">
+      <div className="flex flex-col items-center mt-[48px] mb-md relative">
+        <div className="w-[80px] h-[80px] rounded-full border-2 border-neutral-900 bg-white flex items-center justify-center text-2xl font-semibold text-neutral-500 overflow-hidden">
           {brandData.logo ? (
             <img
               src={
@@ -329,7 +346,7 @@ export const BrandPage: React.FC = () => {
           )}
         </div>
         {showEditButtons && (
-          <span className="absolute bottom-[-13px] left-16 right-0 mx-auto bg-gray-300 px-2 py-1 rounded-full text-xs font-gill-bold text-[#4a4a4a] w-fit">
+          <span className="absolute bottom-[-13px] left-16 right-0 mx-auto bg-neutral-300 px-sm py-xs rounded-full text-xs font-gill-bold text-neutral-700 w-fit">
             {t('edit') || 'Редактировать'}
           </span>
         )}
@@ -337,11 +354,11 @@ export const BrandPage: React.FC = () => {
 
       {/* Brand Name */}
       <div
-        className={`flex justify-center items-center mb-1 text-3xl font-gill-bold text-[#000000] ${showEditButtons ? 'ml-16' : ''}`}
+        className={`flex justify-center items-center mb-xs text-3xl font-gill-bold text-neutral-900 ${showEditButtons ? 'ml-16' : ''}`}
       >
         {brandData.name}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">
+          <span className="ml-sm bg-neutral-300 px-sm py-xs rounded-full text-sm font-gill-bold text-neutral-700">
             {t('edit') || 'Редактировать'}
           </span>
         )}
@@ -349,22 +366,22 @@ export const BrandPage: React.FC = () => {
 
       {/* Description */}
       <div
-        className={`flex justify-center items-center text-3xl font-gill-light text-[#000000] mb-4 ${showEditButtons ? 'ml-16' : ''}`}
+        className={`flex justify-center items-center text-3xl font-gill-light text-neutral-900 mb-md ${showEditButtons ? 'ml-16' : ''}`}
       >
         {brandData.description || 'Нет описания'}
         {showEditButtons && (
-          <span className="ml-2 bg-gray-300 px-2 py-1 rounded-full text-sm font-gill-bold text-[#4a4a4a]">
+          <span className="ml-sm bg-neutral-300 px-sm py-xs rounded-full text-sm font-gill-bold text-neutral-700">
             {t('edit') || 'Редактировать'}
           </span>
         )}
       </div>
 
       {/* Progress - Level and Experience Bar */}
-      <div className="flex items-center justify-center mb-6">
-        <div className="w-[45px] h-[45px] rounded-full bg-white flex items-center justify-center text-[26px] font-gill-bold text-[#000000] border-0 z-10">
+      <div className="flex items-center justify-center mb-lg">
+        <div className="w-[44px] h-[44px] rounded-full bg-white flex items-center justify-center text-2xl font-gill-bold text-neutral-900 border-0 z-10">
           {level}
         </div>
-        <div className="flex-grow h-6 bg-[#cbcbcb] rounded-full relative max-w-[180px] -ml-4 shadow-none">
+        <div className="flex-grow h-6 bg-neutral-300 rounded-full relative max-w-[180px] -ml-md shadow-none">
           <div
             className="h-full bg-white rounded-full"
             style={{
@@ -375,39 +392,39 @@ export const BrandPage: React.FC = () => {
       </div>
 
       {/* Stats Block - Three vertical bars */}
-      <div className="flex justify-center items-center mb-8">
-        <div className="flex flex-col gap-1 text-sm font-gill-bold text-[#5f5f5f] mr-6">
+      <div className="flex justify-center items-center mb-xl">
+        <div className="flex flex-col gap-xs text-sm font-gill-bold text-neutral-600 mr-lg">
           <span className="flex items-center">
-            <div className="w-3 h-3 rounded-full bg-[#81954C] mr-2"></div>
-            {t('reputation') || 'Репутация'} - <span className="ml-1">{reputationPercent}%</span>
+            <div className="w-[12px] h-[12px] rounded-full bg-brand-stats-reputation mr-sm"></div>
+            {t('reputation') || 'Репутация'} - <span className="ml-xs">{reputationPercent}%</span>
           </span>
           <span className="flex items-center">
-            <div className="w-3 h-3 rounded-full bg-[#AA95CC] mr-2"></div>
+            <div className="w-[12px] h-[12px] rounded-full bg-brand-stats-profitability mr-sm"></div>
             {t('profitability') || 'Прибыльность'} -{' '}
-            <span className="ml-1">{profitabilityPercent}%</span>
+            <span className="ml-xs">{profitabilityPercent}%</span>
           </span>
           <span className="flex items-center">
-            <div className="w-3 h-3 rounded-full bg-[#D2B66E] mr-2"></div>
-            {t('innovation') || 'Инновации'} - <span className="ml-1">{innovationPercent}%</span>
+            <div className="w-[12px] h-[12px] rounded-full bg-brand-stats-innovation mr-sm"></div>
+            {t('innovation') || 'Инновации'} - <span className="ml-xs">{innovationPercent}%</span>
           </span>
         </div>
 
-        <div className="flex gap-4">
-          <div className="w-5 h-20 bg-gray-300 rounded-lg relative">
+        <div className="flex gap-md">
+          <div className="w-[20px] h-[80px] bg-neutral-300 rounded-md relative">
             <div
-              className="absolute bottom-0 w-full bg-[#81954C] rounded-lg"
+              className="absolute bottom-0 w-full bg-brand-stats-reputation rounded-md"
               style={{ height: `${reputationPercent}%` }}
             ></div>
           </div>
-          <div className="w-5 h-20 bg-gray-300 rounded-lg relative">
+          <div className="w-[20px] h-[80px] bg-neutral-300 rounded-md relative">
             <div
-              className="absolute bottom-0 w-full bg-[#AA95CC] rounded-lg"
+              className="absolute bottom-0 w-full bg-brand-stats-profitability rounded-md"
               style={{ height: `${profitabilityPercent}%` }}
             ></div>
           </div>
-          <div className="w-5 h-20 bg-gray-300 rounded-lg relative">
+          <div className="w-[20px] h-[80px] bg-neutral-300 rounded-md relative">
             <div
-              className="absolute bottom-0 w-full bg-[#D2B66E] rounded-lg"
+              className="absolute bottom-0 w-full bg-brand-stats-innovation rounded-md"
               style={{ height: `${innovationPercent}%` }}
             ></div>
           </div>
@@ -415,19 +432,19 @@ export const BrandPage: React.FC = () => {
       </div>
 
       {/* Roles - Members List */}
-      <div className="flex justify-center items-center">
-        <div className="flex w-[330px]">
-          <div className="space-y-3 w-full">
+      <div className="flex justify-center items-center w-full px-sm">
+        <div className="flex w-full max-w-[400px]">
+          <div className="flex flex-col gap-[12px] w-full">
             {brandData.BrandMembers && brandData.BrandMembers.length > 0 ? (
               brandData.BrandMembers.map((member) => {
                 const user = member.user || member.User;
                 return (
                   <div
                     key={member.id}
-                    className="flex justify-between items-center bg-white p-3 rounded-full relative"
+                    className="flex justify-between items-center bg-white p-[12px] rounded-full relative"
                   >
                     <div className="flex items-center w-full">
-                      <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-3 overflow-hidden">
+                      <div className="w-[48px] h-[48px] bg-neutral-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-[12px] overflow-hidden">
                         {user?.avatar ? (
                           <img
                             src={
@@ -452,33 +469,33 @@ export const BrandPage: React.FC = () => {
                         )}
                       </div>
                       <div>
-                        <h3 className="font-gill-bold text-[20px] text-[#4a4a4a]">
+                        <h3 className="font-gill-bold text-xl text-neutral-700">
                           {user?.username || 'Пользователь'}
                         </h3>
-                        <p className="text-[14px] font-gill-bold text-[#8e8e8e]">
+                        <p className="text-sm font-gill-bold text-neutral-500">
                           {roleToDisplay(member.role)}
                         </p>
                       </div>
                     </div>
                     {showEditButtons && (
-                      <div className="relative flex-shrink-0 ml-2">
+                      <div className="relative flex-shrink-0 ml-sm">
                         <button
                           onClick={() => handleMemberClick(member.id)}
                           className="flex items-center justify-center"
                         >
-                          <img src="/icons/edit_role.svg" alt="edit" className="w-7 h-7" />
+                          <img src="/icons/edit_role.svg" alt="edit" className="w-[28px] h-[28px]" />
                         </button>
 
                         {/* Кнопки управления участником */}
                         {selectedMemberId === member.id && (
-                          <div className="absolute top-full mt-2 right-0 bg-[#2a2a2a] rounded-lg shadow-xl z-50 min-w-[150px]">
-                            <div className="flex flex-col items-center gap-2 p-2">
+                          <div className="absolute top-full mt-sm right-0 bg-neutral-800 rounded-md shadow-large z-50 min-w-[150px]">
+                            <div className="flex flex-col items-center gap-sm p-sm">
                               {user?.id === currentUserId &&
                               (member.role === 'руководитель' || member.role === 'admin') ? (
                                 <button
                                   onClick={handleDisbandBrand}
                                   disabled={loading}
-                                  className="bg-[#8b0000] hover:bg-[#6b0000] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                  className="bg-brand-error hover:bg-brand-error-dark text-white px-md py-sm rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
                                 >
                                   {t('disbandBrand') || 'Распустить'}
                                 </button>
@@ -488,7 +505,7 @@ export const BrandPage: React.FC = () => {
                                     <button
                                       onClick={() => handleRemoveMember(member.id)}
                                       disabled={loading}
-                                      className="bg-[#3a3a3a] hover:bg-[#2a2a2a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                      className="bg-neutral-700 hover:bg-neutral-800 text-white px-md py-sm rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
                                     >
                                       Уволить
                                     </button>
@@ -500,7 +517,7 @@ export const BrandPage: React.FC = () => {
                                       <button
                                         onClick={() => handleDemoteMember(member.id)}
                                         disabled={loading}
-                                        className="bg-[#5a5a5a] hover:bg-[#4a4a4a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                        className="bg-neutral-600 hover:bg-neutral-700 text-white px-md py-sm rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
                                       >
                                         Понизить
                                       </button>
@@ -513,7 +530,7 @@ export const BrandPage: React.FC = () => {
                                       <button
                                         onClick={() => handlePromoteMember(member.id)}
                                         disabled={loading}
-                                        className="bg-[#6a6a6a] hover:bg-[#5a5a5a] text-white px-4 py-2 rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
+                                        className="bg-neutral-600 hover:bg-neutral-700 text-white px-md py-sm rounded-full text-sm w-full font-gill-bold transition-colors disabled:opacity-50"
                                       >
                                         Повысить
                                       </button>
@@ -529,7 +546,7 @@ export const BrandPage: React.FC = () => {
                 );
               })
             ) : (
-              <div className="text-center text-gray-500">{t('noMembers') || 'Нет участников'}</div>
+              <div className="text-center text-neutral-500">{t('noMembers') || 'Нет участников'}</div>
             )}
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSettings } from '@/features/app-settings';
 // @ts-ignore - temporary until i18n migration
 import { useTranslation } from '@/utils/i18n';
@@ -27,6 +27,21 @@ export const SettingsMenu: React.FC<SettingsMenuProps> = ({ onClose }) => {
   const handleHelpClick = () => {
     window.open('https://t.me/fckfshhelps_bot', '_blank');
   };
+
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    // Показываем кнопку "назад" и настраиваем ее на закрытие настроек
+    tg.BackButton.show();
+    tg.BackButton.onClick(onClose);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(onClose);
+    };
+  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-50" style={{ backgroundColor: '#e9e9e9' }}>

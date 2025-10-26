@@ -86,40 +86,38 @@ export const CreateBrandPage: React.FC = () => {
   };
 
   return (
-    <div className="screen-create-brand font-sans bg-[#e2e2e2] min-h-screen flex">
+    <div className="screen-create-brand font-sans bg-neutral-200 min-h-screen flex">
       <ErrorModal
         isOpen={!!modalError}
         onClose={() => setModalError(null)}
         message={modalError?.message}
         type={modalError?.type}
       />
-      <div className="bg-[#e3e3e2] w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-8 py-6 pt-[100px]">
+      <div className="bg-neutral-200 w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-xl py-lg pt-[100px]">
         {/* Кнопка назад */}
-        <button className="absolute left-6 top-[70px]" onClick={handleBack}>
-          <img src="/icons/back.svg" alt="Назад" className="w-6 h-6" />
-        </button>
+
 
         {/* Верхняя часть */}
-        <div className="flex flex-col items-center mt-4">
+        <div className="flex flex-col items-center mt-md">
           {/* Заголовок */}
-          <div className="text-[28px] font-gill-bold text-[#000000] mb-2 text-center">
+          <div className="text-3xl font-gill-bold text-neutral-900 mb-sm text-center">
             {t('createBrandTitle')}
           </div>
 
           {/* Подзаголовок */}
-          <div className="text-[12px] font-gill-bold text-[#8e8e8e] mb-6 leading-tight text-center w-[70%]">
+          <div className="text-xs font-gill-bold text-neutral-500 mb-lg leading-tight text-center w-[70%]">
             {t('createBrandSubtitle')}
           </div>
 
           {/* Сообщение об ошибке */}
           {error && (
-            <div className="w-full py-2 px-4 mb-4 bg-[#ffebee] text-[#f44336] rounded-lg text-center">
+            <div className="w-full py-sm px-md mb-md bg-neutral-100 border-2 border-brand-error text-brand-error-dark rounded-md text-center">
               {error}
             </div>
           )}
 
           {/* Логотип */}
-          <div className="mx-auto mt-2 mb-4 w-[100px] h-[100px] rounded-full bg-white shadow flex items-center justify-center cursor-pointer relative overflow-hidden">
+          <div className="mx-auto mt-sm mb-md w-[100px] h-[100px] rounded-full bg-white shadow-medium flex items-center justify-center cursor-pointer relative overflow-hidden">
             <input
               type="file"
               accept="image/*"
@@ -133,28 +131,28 @@ export const CreateBrandPage: React.FC = () => {
               <img
                 src="/icons/SelectedAvatarBrand.svg"
                 alt={t('logo')}
-                className="w-[50px] h-[50px] object-contain"
+                className="w-[48px] h-[48px] object-contain"
               />
             )}
           </div>
 
           {/* Метка под логотипом */}
-          <div className="text-[20px] font-gill-light text-[#4a4a4a] mb-6 text-center">
+          <div className="text-xl font-gill-light text-neutral-700 mb-lg text-center">
             {t('logo')}
           </div>
 
           {/* Поля ввода */}
-          <div className="flex flex-col gap-4 w-full">
+          <div className="flex flex-col gap-md w-full">
             <div>
               <input
                 type="text"
                 placeholder={t('brandName')}
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
-                className="w-full px-4 py-1 text-[16px] border-2 border-[#888] rounded-full outline-none bg-white font-gill-light text-[#4a4a4a]"
+                className="w-full px-md py-xs text-base border-2 border-neutral-600 rounded-full outline-none bg-white font-gill-light text-neutral-700"
                 maxLength={15}
               />
-              <div className="text-xs text-right mt-1 text-gray-500">{brandName.length}/15</div>
+              <div className="text-xs text-right mt-xs text-neutral-500">{brandName.length}/15</div>
             </div>
             <div>
               <input
@@ -162,10 +160,10 @@ export const CreateBrandPage: React.FC = () => {
                 placeholder={t('brandDescription')}
                 value={brandDescription}
                 onChange={(e) => setBrandDescription(e.target.value)}
-                className="w-full px-4 py-1 text-[16px] border-2 border-[#888] rounded-full outline-none bg-white font-gill-light text-[#4a4a4a]"
+                className="w-full px-md py-xs text-base border-2 border-neutral-600 rounded-full outline-none bg-white font-gill-light text-neutral-700"
                 maxLength={15}
               />
-              <div className="text-xs text-right mt-1 text-gray-500">
+              <div className="text-xs text-right mt-xs text-neutral-500">
                 {brandDescription.length}/15
               </div>
             </div>
@@ -173,12 +171,12 @@ export const CreateBrandPage: React.FC = () => {
         </div>
 
         {/* Кнопка создания */}
-        <div className="mb-24">
+        <div className="mb-[96px]">
           <button
             type="button"
             onClick={handleCreateBrand}
             disabled={loading}
-            className="w-full bg-white text-[#4a4a4a] text-[20px] font-gill-bold py-4 rounded-full hover:bg-[#f0f0f0] transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-white text-neutral-700 text-xl font-gill-bold py-md rounded-full hover:bg-neutral-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Создание...' : t('createBrand')}
           </button>

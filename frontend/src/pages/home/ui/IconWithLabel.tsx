@@ -22,7 +22,7 @@ export const IconWithLabel: React.FC<IconWithLabelProps> = ({
   onTouchEnd,
 }) => (
   <div
-    className="flex flex-col items-center text-black text-sm"
+    className="flex flex-col items-center text-neutral-900 text-sm"
     onClick={onClick}
     onMouseDown={onMouseDown}
     onMouseUp={onMouseUp}
@@ -30,10 +30,10 @@ export const IconWithLabel: React.FC<IconWithLabelProps> = ({
     onTouchEnd={onTouchEnd}
   >
     <div
-      className={`w-14 h-14 bg-black rounded-full flex justify-center items-center shadow-md ${!fillCircle ? 'p-2' : ''}`}
+      className={`w-[56px] h-[56px] bg-neutral-900 rounded-full flex justify-center items-center shadow-medium ${!fillCircle ? 'p-sm' : ''}`}
     >
-      <img src={icon} alt={label} className={`${fillCircle ? 'w-14 h-14' : 'w-10 h-10'}`} />
+      <img src={icon} alt={label} className={`${fillCircle ? 'w-[56px] h-[56px]' : 'w-[40px] h-[40px]'}`} />
     </div>
-    <span className="mt-1 text-white text-xs">{label}</span>
+    <span className="mt-xs text-white text-xs">{label}</span>
   </div>
 );

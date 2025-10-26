@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { IconWithLabel } from './IconWithLabel';
 
 interface AvatarEditorProps {
@@ -14,41 +14,51 @@ export const AvatarEditor: React.FC<AvatarEditorProps> = ({ onClose, lightingCon
     setActiveTool(null);
   };
 
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    // Показываем кнопку "назад" и настраиваем ее на закрытие редактора аватара
+    tg.BackButton.show();
+    tg.BackButton.onClick(onClose);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(onClose);
+    };
+  }, [onClose]);
+
   return (
     <div className="min-h-screen w-full flex flex-col bg-transparent">
-      <div className="relative text-center w-full py-4 text-lg font-bold pt-[80px]">
-        <span className="text-black text-[28px] font-gill-bold">{t('avatar')}</span>
+      <div className="relative text-center w-full py-md text-lg font-bold pt-[80px]">
+        <span className="text-neutral-900 text-[28px] font-gill-bold">{t('avatar')}</span>
       </div>
 
       {/* Кнопки управления аватаром (только "Освещение" справа) */}
-      <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
+      <div className="absolute top-1/2 right-md transform -translate-y-1/2 flex flex-col gap-lg z-20">
         <div
-          className="flex flex-col items-center text-black text-sm cursor-pointer"
+          className="flex flex-col items-center text-neutral-900 text-sm cursor-pointer"
           onClick={() => setActiveTool(activeTool === 'light' ? null : 'light')}
         >
           <div
-            className={`w-14 h-14 bg-black rounded-full flex justify-center items-center shadow-md ${activeTool === 'light' ? 'ring-2 ring-white' : ''}`}
+            className={`w-[56px] h-[56px] bg-neutral-900 rounded-full flex justify-center items-center shadow-medium ${activeTool === 'light' ? 'ring-2 ring-white' : ''}`}
           >
-            <img src="/icons/light.svg" alt={t('lighting')} className="w-10 h-10" />
+            <img src="/icons/light.svg" alt={t('lighting')} className="w-[40px] h-[40px]" />
           </div>
-          <span className="mt-1 text-white text-xs">{t('lighting')}</span>
+          <span className="mt-xs text-white text-xs">{t('lighting')}</span>
         </div>
       </div>
 
       {/* Панель управления освещением */}
       {activeTool === 'light' && lightingControl && (
-        <div className="absolute z-30" style={{ top: '80px', right: '80px' }}>
+        <div className="absolute z-30 top-[80px] right-[80px]">
           {lightingControl}
         </div>
       )}
 
       {/* Кнопка закрытия */}
-      <button
-        onClick={onClose}
-        className="absolute top-4 left-4 z-30 w-12 h-12 bg-black rounded-full flex items-center justify-center shadow-md hover:bg-gray-800 transition-colors"
-      >
-        <span className="text-white text-2xl">×</span>
-      </button>
+     
     </div>
   );
 };

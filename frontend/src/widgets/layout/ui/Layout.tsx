@@ -9,8 +9,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#e2e2e2]">
-      <div className="container mx-auto">{children}</div>
+    <div className="min-h-screen bg-telegram-background w-full">
+      {/* Padding-bottom: 120px для footer (90px высота + 15px отступ снизу + 15px дополнительно) */}
+      <div className="w-full">
+        {children}
+      </div>
     </div>
   );
 };

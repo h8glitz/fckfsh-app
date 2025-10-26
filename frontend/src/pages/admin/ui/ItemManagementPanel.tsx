@@ -197,14 +197,14 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
     }
 
     return (
-      <div className="flex flex-col items-center mt-6 space-y-4">
+      <div className="flex flex-col items-center mt-lg space-y-4">
         <div className="flex items-center space-x-1">
           <button
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === 1
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
@@ -213,9 +213,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === 1
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
@@ -226,7 +226,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             <button
               key={number}
               onClick={() => handlePageChange(number)}
-              className={`px-3 py-1 rounded ${
+              className={`px-sm py-1 rounded ${
                 currentPage === number
                   ? 'bg-blue-700 text-white'
                   : 'bg-blue-500 text-white hover:bg-blue-600'
@@ -239,9 +239,9 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === totalPages
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
@@ -250,16 +250,16 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
           <button
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === totalPages
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &raquo;
           </button>
         </div>
-        <div className="flex items-center space-x-2 text-sm">
+        <div className="flex items-center space-x-xs text-sm">
           <span>
             Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
             {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}
@@ -267,7 +267,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
           <select
             value={itemsPerPage}
             onChange={handleItemsPerPageChange}
-            className="px-2 py-1 border rounded"
+            className="px-xs py-1 border rounded"
           >
             <option value="5">5</option>
             <option value="10">10</option>
@@ -280,49 +280,49 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
   };
 
   return (
-    <div className="mb-8">
-      <div className="flex justify-between items-center mb-4">
+    <div className="mb-xl">
+      <div className="flex justify-between items-center mb-sm">
         <h2 className="text-xl font-semibold">Item Management</h2>
       </div>
 
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center mb-sm">
         <input
           type="text"
           placeholder="Search items..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md mr-2"
+          className="w-full px-sm py-xs border border-neutral-300 rounded-md mr-xs"
         />
-        <button onClick={handleClearSearch} className="px-4 py-2 bg-red-500 text-white rounded-md">
+        <button onClick={handleClearSearch} className="px-sm py-xs bg-red-500 text-white rounded-md">
           Clear
         </button>
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-8">
+        <div className="flex justify-center items-center py-xl">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
-          <span className="ml-3">Loading data...</span>
+          <span className="ml-sm">Loading data...</span>
         </div>
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white">
               <thead>
-                <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
-                  <th className="py-3 px-6 text-left">ID</th>
-                  <th className="py-3 px-6 text-left">Image</th>
-                  <th className="py-3 px-6 text-left">Name</th>
-                  <th className="py-3 px-6 text-left">Type</th>
-                  <th className="py-3 px-6 text-left">Rarity</th>
-                  <th className="py-3 px-6 text-left">Price</th>
-                  <th className="py-3 px-6 text-center">Actions</th>
+                <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
+                  <th className="py-sm px-lg text-left">ID</th>
+                  <th className="py-sm px-lg text-left">Image</th>
+                  <th className="py-sm px-lg text-left">Name</th>
+                  <th className="py-sm px-lg text-left">Type</th>
+                  <th className="py-sm px-lg text-left">Rarity</th>
+                  <th className="py-sm px-lg text-left">Price</th>
+                  <th className="py-sm px-lg text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="text-gray-600">
+              <tbody className="text-neutral-600">
                 {items.map((item) => (
-                  <tr key={item.id} className="border-b border-gray-200 hover:bg-gray-50">
-                    <td className="py-3 px-6 text-left">{item.id}</td>
-                    <td className="py-3 px-6 text-left">
+                  <tr key={item.id} className="border-b border-neutral-200 hover:bg-neutral-50">
+                    <td className="py-sm px-lg text-left">{item.id}</td>
+                    <td className="py-sm px-lg text-left">
                       {item.image && (
                         <img
                           src={item.image}
@@ -331,26 +331,26 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                         />
                       )}
                     </td>
-                    <td className="py-3 px-6 text-left">{item.name}</td>
-                    <td className="py-3 px-6 text-left">{getSlotLabel(item.slot)}</td>
-                    <td className="py-3 px-6 text-left">
+                    <td className="py-sm px-lg text-left">{item.name}</td>
+                    <td className="py-sm px-lg text-left">{getSlotLabel(item.slot)}</td>
+                    <td className="py-sm px-lg text-left">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs text-white ${getRarityColor(item.rarity)}`}
+                        className={`px-xs py-1 rounded-full text-xs text-white ${getRarityColor(item.rarity)}`}
                       >
                         {getRarityLabel(item.rarity)}
                       </span>
                     </td>
-                    <td className="py-3 px-6 text-left">{item.price}</td>
-                    <td className="py-3 px-6 text-center">
+                    <td className="py-sm px-lg text-left">{item.price}</td>
+                    <td className="py-sm px-lg text-center">
                       <button
                         onClick={() => deleteItem(item.id)}
-                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Delete
                       </button>
                       <button
                         onClick={() => openGiveItemModal(item.id)}
-                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Give to User
                       </button>
@@ -368,11 +368,11 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
       {/* Give item modal */}
       {showGiveItemModal && (
         <div className="fixed inset-0 z-50 overflow-auto flex bg-black bg-opacity-50">
-          <div className="relative p-6 bg-white w-full max-w-md m-auto flex-col flex rounded-lg">
-            <h3 className="text-lg font-semibold mb-4">Give Item to User</h3>
+          <div className="relative p-lg bg-white w-full max-w-md m-auto flex-col flex rounded-lg">
+            <h3 className="text-lg font-semibold mb-sm">Give Item to User</h3>
 
             {selectedItemId && (
-              <div className="mb-4 p-3 bg-gray-50 rounded-md">
+              <div className="mb-sm p-sm bg-neutral-50 rounded-md">
                 <p className="text-sm">
                   <strong>Item ID:</strong> {selectedItemId}
                 </p>
@@ -383,24 +383,24 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             )}
 
             <form onSubmit={handleGiveItemToUser}>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+              <div className="mb-sm">
+                <label className="block text-sm font-medium text-neutral-700 mb-1">Username</label>
                 <input
                   type="text"
                   value={usernameToGive}
                   onChange={(e) => setUsernameToGive(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                   required
                 />
               </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+              <div className="mb-sm">
+                <label className="block text-sm font-medium text-neutral-700 mb-1">Quantity</label>
                 <input
                   type="number"
                   value={quantityToGive}
                   onChange={(e) => setQuantityToGive(parseInt(e.target.value) || 1)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                   min="1"
                   required
                 />
@@ -408,7 +408,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
 
               {giveItemStatus.message && (
                 <div
-                  className={`mb-4 p-3 rounded-md ${
+                  className={`mb-sm p-sm rounded-md ${
                     giveItemStatus.isError
                       ? 'bg-red-100 text-red-700'
                       : 'bg-green-100 text-green-700'
@@ -422,13 +422,13 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                 <button
                   type="button"
                   onClick={() => setShowGiveItemModal(false)}
-                  className="mr-2 px-4 py-2 text-gray-500 hover:text-gray-700"
+                  className="mr-xs px-sm py-xs text-neutral-500 hover:text-neutral-700"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-md"
+                  className="px-sm py-xs bg-green-600 hover:bg-green-700 text-white font-medium rounded-md"
                   disabled={isLoading}
                 >
                   {isLoading ? 'Loading...' : 'Give'}

@@ -1,28 +1,69 @@
+/**
+ * Button Component: Design Token Integration + iOS-like Animations
+ * 
+ * Updated to use design tokens for consistent styling.
+ * Includes iOS-like spring physics animations for smooth interactions.
+ * Minimum touch target size: 44px (accessibility)
+ * 
+ * @module shared/ui/Button
+ * @see specs/007-responsive-design-system/tasks.md - T020, T052
+ */
+
 import React from 'react';
+import { motion } from 'framer-motion';
+import { 
+  hoverScale, 
+  tapScale, 
+  transitionInstant, 
+  getAccessibleTransition 
+} from '@/shared/lib/animations';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'success';
-  size?: 'small' | 'medium' | 'large';
+  /** Button style variant */
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
+  /** Button size (affects height and padding) */
+  size?: 'sm' | 'md' | 'lg';
+  /** Show loading spinner */
   loading?: boolean;
+  /** Button content */
   children: React.ReactNode;
 }
 
+/**
+ * Variant classes using design tokens
+ * - primary: Brand primary color (FCKFSH pink)
+ * - secondary: Brand secondary color (FCKFSH purple)
+ * - outline: Outlined with brand primary
+ * - ghost: Transparent with brand primary text
+ * - danger: Brand error color (red)
+ * - success: Brand success color (green)
+ */
 const variantClasses = {
-  primary: 'bg-black text-white border-black hover:bg-gray-800',
-  secondary: 'bg-white text-black border-black hover:bg-gray-100',
-  danger: 'bg-red-600 text-white border-red-600 hover:bg-red-700',
-  success: 'bg-green-600 text-white border-green-600 hover:bg-green-700',
+  primary: 'bg-brand-primary text-white border-brand-primary hover:bg-brand-primary-dark',
+  secondary: 'bg-brand-secondary text-white border-brand-secondary hover:bg-brand-secondary-dark',
+  outline: 'bg-transparent text-brand-primary border-brand-primary hover:bg-brand-primary hover:text-white',
+  ghost: 'bg-transparent text-brand-primary border-transparent hover:bg-brand-primary hover:bg-opacity-10',
+  danger: 'bg-brand-error text-white border-brand-error hover:bg-brand-error-dark',
+  success: 'bg-brand-success text-white border-brand-success hover:bg-brand-success-dark',
 };
 
+/**
+ * Size classes using design tokens
+ * - sm: 32px height, sm padding (8px), sm text (14px)
+ * - md: 40px height, md padding (16px), sm text (14px)
+ * - lg: 48px height, lg padding (24px), base text (16px)
+ * 
+ * Note: Medium and Large sizes meet 44px touch target minimum
+ */
 const sizeClasses = {
-  small: 'px-3 py-1 text-sm h-8',
-  medium: 'px-4 py-2 text-base h-10',
-  large: 'px-6 py-3 text-lg h-12',
+  sm: 'px-sm py-xs text-sm h-8',       // 32px height
+  md: 'px-md py-sm text-sm h-10',      // 40px height
+  lg: 'px-lg py-md text-base h-12',    // 48px height
 };
 
 export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
-  size = 'medium',
+  size = 'md',
   loading = false,
   disabled,
   className = '',
@@ -32,23 +73,25 @@ export const Button: React.FC<ButtonProps> = ({
   const isDisabled = disabled || loading;
 
   return (
-    <button
+    <motion.button
       className={`
         ${variantClasses[variant]}
         ${sizeClasses[size]}
-        border-2 rounded-full font-bold
-        transition-colors duration-200
-        flex items-center justify-center gap-2
+        border-2 rounded-md font-semibold
+        flex items-center justify-center gap-sm
         ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
         ${className}
       `}
       disabled={isDisabled}
+      whileHover={!isDisabled ? hoverScale : undefined}
+      whileTap={!isDisabled ? tapScale : undefined}
+      transition={getAccessibleTransition(transitionInstant)}
       {...props}
     >
       {loading && (
         <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
       )}
       {children}
-    </button>
+    </motion.button>
   );
 };

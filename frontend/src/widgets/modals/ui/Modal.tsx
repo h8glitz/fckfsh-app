@@ -1,5 +1,12 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ModalProps } from '../model/types';
+import { 
+  springStandard, 
+  fadeVariants, 
+  scaleVariants, 
+  getAccessibleTransition 
+} from '@/shared/lib/animations';
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -11,8 +18,6 @@ export const Modal: React.FC<ModalProps> = ({
   showCloseButton = true,
   size = 'medium',
 }) => {
-  if (!isOpen) return null;
-
   const sizeClasses = {
     small: 'max-w-sm',
     medium: 'max-w-lg',
@@ -21,27 +26,46 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      onClick={closeOnOverlay ? onClose : undefined}
-    >
-      <div className="absolute inset-0 bg-black bg-opacity-50" />
-      <div
-        className={`relative bg-white rounded-lg shadow-xl ${sizeClasses[size]} ${className}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {(title || showCloseButton) && (
-          <div className="flex items-center justify-between p-4 border-b">
-            {title && <h3 className="text-lg font-semibold">{title}</h3>}
-            {showCloseButton && (
-              <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-                ✕
-              </button>
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          onClick={closeOnOverlay ? onClose : undefined}
+        >
+          {/* Animated overlay */}
+          <motion.div
+            className="absolute inset-0 bg-black bg-opacity-50"
+            variants={fadeVariants}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            transition={getAccessibleTransition(springStandard)}
+          />
+          
+          {/* Animated modal content */}
+          <motion.div
+            className={`relative bg-white rounded-lg shadow-xl ${sizeClasses[size]} ${className}`}
+            onClick={(e) => e.stopPropagation()}
+            variants={scaleVariants}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            transition={getAccessibleTransition(springStandard)}
+          >
+            {(title || showCloseButton) && (
+              <div className="flex items-center justify-between p-4 border-b">
+                {title && <h3 className="text-lg font-semibold">{title}</h3>}
+                {showCloseButton && (
+                  <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+                    ✕
+                  </button>
+                )}
+              </div>
             )}
-          </div>
-        )}
-        <div className="p-4">{children}</div>
-      </div>
-    </div>
+            <div className="p-4">{children}</div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };

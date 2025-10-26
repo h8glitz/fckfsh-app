@@ -17,7 +17,7 @@ const {
 // Stricter rate limiting for authentication endpoints
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 login attempts per 15 minutes
+  max: parseInt(process.env.AUTH_RATE_LIMIT_MAX) || 5, // Configurable via .env, default: 5 attempts
   skipSuccessfulRequests: true, // Don't count successful logins
   message: 'Too many login attempts, please try again later.',
   standardHeaders: true,

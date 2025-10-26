@@ -33,6 +33,7 @@ import { ModelsProvider } from '@/features/3d-models';
 import { Fragment } from 'react';
 import { AdminPage } from '@/pages/admin'; // компонент админ-панели (FSD)
 import { Loading } from '@/shared/ui/loading'; // FSD-compliant loading screen
+import { ThemeProvider } from '@/app/providers/ThemeProvider';
 
 import TelegramAnalytics from '@telegram-apps/analytics';
 
@@ -258,17 +259,19 @@ function App() {
       )}
       showDialog={false}
     >
-      <Router>
-        <AuthProvider>
-          <AppSettingsProvider>
-            <ModelsProvider>
-              <DataCacheProvider>
-                <AppContent />
-              </DataCacheProvider>
-            </ModelsProvider>
-          </AppSettingsProvider>
-        </AuthProvider>
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <AuthProvider>
+            <AppSettingsProvider>
+              <ModelsProvider>
+                <DataCacheProvider>
+                  <AppContent />
+                </DataCacheProvider>
+              </ModelsProvider>
+            </AppSettingsProvider>
+          </AuthProvider>
+        </Router>
+      </ThemeProvider>
     </SentryErrorBoundary>
   );
 }

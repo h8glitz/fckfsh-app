@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { WardrobeProps } from '../model/types';
 
 // Категории гардероба (порядок изменен в соответствии с фото)
@@ -43,6 +43,21 @@ export const Wardrobe: React.FC<WardrobeProps> = ({ onClose }) => {
   const carouselRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    // Показываем кнопку "назад" и настраиваем ее на закрытие гардероба
+    tg.BackButton.show();
+    tg.BackButton.onClick(onClose);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(onClose);
+    };
+  }, [onClose]);
 
   const handleCategoryClick = (categoryId: string) => {
     setActiveCategory(categoryId);

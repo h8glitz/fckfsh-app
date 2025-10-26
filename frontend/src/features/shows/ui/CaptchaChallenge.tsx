@@ -95,14 +95,14 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
   };
 
   return (
-    <div className="bg-[#f0f0f0] p-4 rounded-2xl mb-4 text-center">
+    <div className="bg-neutral-100 p-md rounded-2xl mb-md text-center">
       {captchaType === CaptchaType.ButtonColor && (
         <>
-          <p className="text-lg font-semibold mb-3">Нажмите на кнопку, когда она станет зеленой!</p>
+          <p className="text-lg font-semibold mb-[12px]">Нажмите на кнопку, когда она станет зеленой!</p>
           <button
             onClick={handleButtonClick}
-            className={`w-32 h-32 rounded-full text-white font-bold text-xl transition-colors duration-300 ${
-              buttonColor === 'green' ? 'bg-green-500' : 'bg-red-500'
+            className={`w-[128px] h-[128px] rounded-full text-white font-bold text-xl transition-colors duration-300 ${
+              buttonColor === 'green' ? 'bg-brand-success' : 'bg-brand-error'
             }`}
           >
             {buttonColor === 'green' ? 'НАЖМИ!' : 'ЖДИ...'}
@@ -112,18 +112,18 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
 
       {captchaType === CaptchaType.Text && captchaCode && (
         <>
-          <p className="text-lg font-semibold mb-3">Введите только заглавные буквы:</p>
-          <div className="text-2xl font-bold mb-3 tracking-wider">{captchaCode}</div>
+          <p className="text-lg font-semibold mb-[12px]">Введите только заглавные буквы:</p>
+          <div className="text-2xl font-bold mb-[12px] tracking-wider">{captchaCode}</div>
           <input
             type="text"
             value={captchaInput}
             onChange={(e) => setCaptchaInput(e.target.value)}
             placeholder="Введите текст"
-            className="w-full p-3 rounded-xl border text-center text-lg"
+            className="w-full p-[12px] rounded-xl border text-center text-lg"
           />
           <button
             onClick={handleSubmit}
-            className="mt-3 px-6 py-2 bg-[#424242] text-white rounded-2xl font-bold"
+            className="mt-[12px] px-lg py-sm bg-neutral-700 text-white rounded-2xl font-bold"
           >
             Отправить
           </button>
@@ -132,18 +132,18 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
 
       {captchaType === CaptchaType.Math && mathQuestion && (
         <>
-          <p className="text-lg font-semibold mb-3">Введите правильный ответ:</p>
-          <div className="text-2xl font-bold mb-3">{mathQuestion}</div>
+          <p className="text-lg font-semibold mb-[12px]">Введите правильный ответ:</p>
+          <div className="text-2xl font-bold mb-[12px]">{mathQuestion}</div>
           <input
             type="number"
             value={captchaInput}
             onChange={(e) => setCaptchaInput(e.target.value)}
             placeholder="Введите ответ"
-            className="w-full p-3 rounded-xl border text-center text-lg"
+            className="w-full p-[12px] rounded-xl border text-center text-lg"
           />
           <button
             onClick={handleSubmit}
-            className="mt-3 px-6 py-2 bg-[#424242] text-white rounded-2xl font-bold"
+            className="mt-[12px] px-lg py-sm bg-neutral-700 text-white rounded-2xl font-bold"
           >
             Отправить
           </button>
@@ -152,9 +152,9 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
 
       {captchaType === CaptchaType.Memory && (
         <>
-          <p className="text-lg font-semibold mb-3">Запомни следующее число:</p>
+          <p className="text-lg font-semibold mb-[12px]">Запомни следующее число:</p>
           {memoryNumber && !showMemoryInput ? (
-            <div className="text-4xl font-bold mb-3">{memoryNumber}</div>
+            <div className="text-4xl font-bold mb-[12px]">{memoryNumber}</div>
           ) : (
             <>
               <input
@@ -162,11 +162,11 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
                 value={captchaInput}
                 onChange={(e) => setCaptchaInput(e.target.value)}
                 placeholder="Введите число"
-                className="w-full p-3 rounded-xl border text-center text-lg"
+                className="w-full p-[12px] rounded-xl border text-center text-lg"
               />
               <button
                 onClick={handleSubmit}
-                className="mt-3 px-6 py-2 bg-[#424242] text-white rounded-2xl font-bold"
+                className="mt-[12px] px-lg py-sm bg-neutral-700 text-white rounded-2xl font-bold"
               >
                 Отправить
               </button>
@@ -178,7 +178,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
       {onCancel && (
         <button
           onClick={onCancel}
-          className="mt-3 px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
+          className="mt-[12px] px-md py-sm text-sm text-neutral-600 hover:text-neutral-900"
         >
           Отмена
         </button>

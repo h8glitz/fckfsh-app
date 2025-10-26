@@ -222,7 +222,7 @@ export const FriendsPage: React.FC = () => {
             onTouchStart={handlePressStartAnimation}
             onTouchEnd={handlePressEndAnimation}
             disabled={generatingReferral || !referralLink}
-            className={`block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 ease-in-out ${
+            className={`block w-11/12 max-w-full bg-white text-black text-center py-3 mt-4 rounded-xl text-2xl font-bold border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 ease-in-out ${
               isAnimating ? 'scale-95' : 'scale-100'
             }`}
           >

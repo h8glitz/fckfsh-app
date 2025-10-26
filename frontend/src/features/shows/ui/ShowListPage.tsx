@@ -27,7 +27,7 @@ export const ShowListPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#e2e2e2] flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-200 flex items-center justify-center">
         <div className="text-xl">{t('show.loading')}</div>
       </div>
     );
@@ -35,20 +35,20 @@ export const ShowListPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#e2e2e2] flex items-center justify-center">
-        <div className="text-xl text-red-500">{error}</div>
+      <div className="min-h-screen bg-neutral-200 flex items-center justify-center">
+        <div className="text-xl text-brand-error">{error}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#e2e2e2] flex flex-col items-center pt-[20px]">
-      <div className="w-full relative mb-4">
-        <h1 className="text-[28px] font-gill-bold text-center pt-[50px]">{t('show.title')}</h1>
+    <div className="min-h-screen bg-neutral-200 flex flex-col items-center pt-md">
+      <div className="w-full relative mb-md">
+        <h1 className="text-3xl font-gill-bold text-center pt-[52px]">{t('show.title')}</h1>
       </div>
 
       {shows.length === 0 ? (
-        <div className="text-center text-gray-500 mt-8">{t('show.noShows')}</div>
+        <div className="text-center text-neutral-500 mt-xl">{t('show.noShows')}</div>
       ) : (
         shows.map((show) => <ShowCard key={show.id} show={show} onStartShow={handleStartShow} />)
       )}

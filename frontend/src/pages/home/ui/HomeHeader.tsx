@@ -24,52 +24,52 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   onSettingsClick,
 }) => {
   return (
-    <header className="top-bar w-full fixed top-0 left-0 flex justify-between items-center p-[70px_20px] box-border z-10">
+    <header className="top-bar w-full fixed top-0 left-0 flex justify-between items-center px-[20px] pt-[70px] pb-md box-border z-10">
       {/* Header */}
       <div className="left-section flex items-center">
-        <div className="avatar-wrapper relative grid transform translate-y-5 items-center justify-center">
+        <div className="avatar-wrapper relative grid transform translate-y-[20px] items-center justify-center">
           <img
             src={displayAvatar}
             alt="User Avatar"
-            className="avatar w-20 h-20 rounded-full border-2 border-[#111] shadow-lg"
+            className="avatar w-20 h-20 rounded-full border-2 border-neutral-900 shadow-large"
           />
-          <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-[#797979] text-black text-base px-2 py-0.5 rounded-xl shadow-sm">
+          <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-neutral-500 text-neutral-900 text-base px-sm py-[2px] rounded-xl shadow-small">
             @{displayName}
           </span>
-          <div className="level-circle w-7 h-7 bg-black rounded-full flex items-center justify-center text-white font-bold z-2 ml-auto text-xs -mt-5">
+          <div className="level-circle w-[28px] h-[28px] bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold z-2 ml-auto text-xs -mt-[20px]">
             {userLevel}
           </div>
         </div>
       </div>
-      <div className="right-section flex items-center gap-2.5">
+      <div className="right-section flex items-center gap-sm">
         {/* Индикатор обновления баланса */}
         {isLoadingBalance ? (
-          <div className="absolute -top-4 right-0 text-xs text-gray-500 animate-pulse">
+          <div className="absolute -top-md right-0 text-xs text-neutral-500 animate-pulse">
             Обновление...
           </div>
         ) : null}
 
         {/* Баланс донат-монет (сапфиры) */}
         <div
-          className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative cursor-pointer"
+          className="money-pill flex items-center gap-xs bg-neutral-900 text-white rounded-full px-[12px] py-0 h-[32px] font-bold text-sm relative cursor-pointer"
           onClick={onBalanceClick}
         >
-          <img className="money-icon w-8 h-5" src="/icons/saphire.svg" alt="Saphire" />
-          <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.donateCoins}</span>
+          <img className="money-icon w-[32px] h-[20px]" src="/icons/saphire.svg" alt="Saphire" />
+          <span className="text-xl font-bold text-neutral-200">{userCurrency.donateCoins}</span>
         </div>
 
         {/* Баланс обычных монет (глэмы) */}
         <div
-          className="money-pill flex items-center gap-1 bg-black text-white rounded-full px-3 py-0 h-8 font-bold text-sm relative cursor-pointer"
+          className="money-pill flex items-center gap-xs bg-neutral-900 text-white rounded-full px-[12px] py-0 h-[32px] font-bold text-sm relative cursor-pointer"
           onClick={onBalanceClick}
         >
-          <img className="money-icon w-7 h-5" src="/icons/glam.svg" alt="Money" />
-          <span className="text-xl font-bold text-[#d1d1d1]">{userCurrency.coins}</span>
+          <img className="money-icon w-[28px] h-[20px]" src="/icons/glam.svg" alt="Money" />
+          <span className="text-xl font-bold text-neutral-200">{userCurrency.coins}</span>
         </div>
 
         <div
           onClick={onSettingsClick}
-          className="settings-icon w-12 h-12 bg-black rounded-full flex justify-center items-center translate-y-1 cursor-pointer shadow-md"
+          className="settings-icon w-[48px] h-[48px] bg-neutral-900 rounded-full flex justify-center items-center translate-y-xs cursor-pointer shadow-medium"
         >
           <img src="/icons/settings.svg" alt="Settings" className="w-[70%] h-[100%]" />
         </div>

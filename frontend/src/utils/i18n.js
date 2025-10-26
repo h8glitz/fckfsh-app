@@ -60,7 +60,7 @@ export const useTranslation = () => {
   const t = (key) => {
     // Специальная обработка для miniGames.description
     if (key === 'miniGames.description') {
-      return language === 'ru' ? 'Играй и выигрывай призы!' : 'Play and win prizes!';
+      return language === 'ru' ? 'Играй и получай призы!' : 'Play and win prizes!';
     }
 
     // Сначала проверяем, есть ли точный ключ в переводах

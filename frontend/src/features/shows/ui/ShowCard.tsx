@@ -42,23 +42,23 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
   const canStart = show.canParticipate && !isActive;
 
   return (
-    <div className="w-[92%] max-w-[300px] mb-4">
-      <img src={show.backgroundImage} alt={show.brand} className="w-full rounded-t-[30px] -mb-6" />
-      <div className="bg-white rounded-b-[30px] overflow-hidden shadow-sm px-4 pt-8 pb-4">
-        <div className="flex justify-between items-center text-lg font-bold text-black">
+    <div className="w-[92%] max-w-[300px] mb-md">
+      <img src={show.backgroundImage} alt={show.brand} className="w-full rounded-t-2xl -mb-lg" />
+      <div className="bg-white rounded-b-2xl overflow-hidden shadow-small px-md pt-xl pb-md">
+        <div className="flex justify-between items-center text-lg font-bold text-neutral-900">
           <span className="leading-tight">{show.brand}</span>
-          <img src={show.brandIcon} alt="logo" className="h-4" />
+          <img src={show.brandIcon} alt="logo" className="h-[16px]" />
         </div>
-        <p className="text-sm font-semibold text-[#494949] my-1">
+        <p className="text-sm font-semibold text-neutral-700 my-xs">
           {translateShowDescription(show.description, t)}
         </p>
 
-        <div className="flex flex-col items-center text-sm text-[#494949] space-y-2 my-2">
-          <div className="flex items-center gap-2 w-[80%]">
+        <div className="flex flex-col items-center text-sm text-neutral-700 gap-sm my-sm">
+          <div className="flex items-center gap-sm w-[80%]">
             <img
               src={show.isUnlocked ? '/shows/unlock.svg' : '/shows/lock.svg'}
               alt="icon"
-              className="h-6"
+              className="h-[24px]"
             />
             <span>
               {show.isUnlocked
@@ -68,8 +68,8 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
           </div>
 
           {isActive && show.currentParticipation && (
-            <div className="flex items-center gap-2 w-[80%]">
-              <img src="/shows/game_clock.svg" alt="active" className="h-6" />
+            <div className="flex items-center gap-sm w-[80%]">
+              <img src="/shows/game_clock.svg" alt="active" className="h-[24px]" />
               <span>
                 {t('show.activeParticipation')} (этап {show.currentParticipation.currentStage})
               </span>
@@ -77,8 +77,8 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
           )}
 
           {!show.canParticipate && show.cooldownRemaining && show.cooldownRemaining > 0 && (
-            <div className="flex items-center gap-2 w-[80%]">
-              <img src="/shows/clock.svg" alt="cooldown" className="h-6" />
+            <div className="flex items-center gap-sm w-[80%]">
+              <img src="/shows/clock.svg" alt="cooldown" className="h-[24px]" />
               <span>
                 {t('show.cooldown')}: {formatCooldown(show.cooldownRemaining)}
               </span>
@@ -89,21 +89,21 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
         {isActive ? (
           <button
             onClick={handleContinue}
-            className="bg-[#28a745] text-white font-bold py-2 w-1/2 rounded-md mx-auto block text-sm"
+            className="bg-brand-success text-white font-bold py-sm w-1/2 rounded-md mx-auto block text-sm"
           >
             {t('show.continue')}
           </button>
         ) : canStart ? (
           <button
             onClick={handleStartShow}
-            className="bg-[#424242] text-white font-bold py-2 w-1/2 rounded-md mx-auto block text-sm"
+            className="bg-neutral-700 text-white font-bold py-sm w-1/2 rounded-md mx-auto block text-sm"
           >
             {t('show.participate')}
           </button>
         ) : (
           <button
             disabled
-            className="bg-[#bdbdbd] text-white font-bold py-2 w-1/2 rounded-md mx-auto block text-sm opacity-70 cursor-not-allowed"
+            className="bg-neutral-400 text-white font-bold py-sm w-1/2 rounded-md mx-auto block text-sm opacity-70 cursor-not-allowed"
           >
             {!show.isUnlocked ? t('show.locked') : t('show.unavailable')}
           </button>

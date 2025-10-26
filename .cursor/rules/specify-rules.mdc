@@ -1,6 +1,6 @@
 ﻿# fckfsh-app Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2025-10-01
+Auto-generated from all feature plans. Last updated: 2025-10-26
 
 ## Active Technologies
 - Node.js (backend), React + TypeScript (frontend) (002-s3-storage-migration)
@@ -10,6 +10,8 @@ Auto-generated from all feature plans. Last updated: 2025-10-01
 - AWS S3 object storage with public/private bucket organization, PostgreSQL 8.11 for metadata (004-pre-signed-url)
 - Node.js (LTS, currently using Node.js compatible with Express ^4.19) (005-backend-c)
 - PostgreSQL ^8.11 (via Sequelize ORM), S3-compatible cloud storage (Cloud.ru) for files (005-backend-c)
+- TypeScript 5.x (frontend), React 18.2 (007-responsive-design-system)
+- N/A (no data storage, configuration-only changes) (007-responsive-design-system)
 
 
 ## Project Structure
@@ -26,10 +28,279 @@ tests/
 General: Follow standard conventions
 
 ## Recent Changes
+- 007-responsive-design-system: Added TypeScript 5.x (frontend), React 18.2
 - 005-backend-c: Added Node.js (LTS, currently using Node.js compatible with Express ^4.19)
 - 004-pre-signed-url: Added Node.js (LTS) backend, React 18.2 frontend with TypeScript 5.x + AWS S3 SDK (@aws-sdk/client-s3, @aws-sdk/s3-request-presigner), Express.js 4.19, Sequelize 6.35, React Router 7.6, Zustand 5.0
-- 003-public-private-storage-access: Added Node.js (LTS), React 18.2
 
 
 <!-- MANUAL ADDITIONS START -->
+
+## Design System Guidelines (v1.1.0)
+
+### Overview
+
+The FCKFSH app uses a **comprehensive design system** with design tokens for spacing, typography, colors, shadows, borders, motion, and responsive layouts. All UI components **MUST** use design tokens - no hardcoded values allowed.
+
+**Documentation**: `frontend/src/shared/config/README.md`  
+**Migration Guide**: `frontend/src/shared/config/MIGRATION_GUIDE.md`  
+**Animation Helpers**: `frontend/src/shared/lib/animations.ts`
+
+### Two-Layer Color System
+
+**CRITICAL**: We use a hybrid color system:
+
+1. **Layer 1 (Telegram Theme)**: Backgrounds, surfaces, text
+   - Use for: Page backgrounds, card surfaces, body text
+   - Classes: `bg-telegram-background`, `bg-telegram-surface`, `text-telegram-text`, `text-telegram-hint`
+   - These adapt to user's Telegram theme (light/dark mode)
+
+2. **Layer 2 (FCKFSH Brand)**: Buttons, links, badges, interactive elements
+   - Use for: Primary actions, brand elements, interactive components
+   - Classes: `bg-brand-primary`, `bg-brand-secondary`, `text-brand-primary`, `bg-brand-success`
+   - These remain constant across themes for brand consistency
+
+**Examples**:
+```tsx
+// ✅ CORRECT: Page with Telegram background, brand button
+<div className="bg-telegram-background text-telegram-text">
+  <button className="bg-brand-primary text-white">Click Me</button>
+</div>
+
+// ❌ WRONG: Hardcoded colors
+<div style={{ backgroundColor: '#ffffff', color: '#000000' }}>
+  <button style={{ backgroundColor: '#FF3366' }}>Click Me</button>
+</div>
+```
+
+### Spacing System
+
+**Rule**: Use design token classes ONLY (no hardcoded pixel values)
+
+**Scale**: `xs` (4px), `sm` (8px), `md` (16px), `lg` (24px), `xl` (32px), `2xl` (48px), `3xl` (64px)
+
+**Examples**:
+```tsx
+// ✅ CORRECT: Token-based spacing
+<div className="p-md mb-lg gap-sm">Content</div>
+
+// ❌ WRONG: Hardcoded spacing
+<div style={{ padding: '16px', marginBottom: '24px', gap: '8px' }}>Content</div>
+
+// ❌ WRONG: Arbitrary values
+<div className="p-[16px] mb-[24px]">Content</div>
+```
+
+### Typography System
+
+**Rule**: Use semantic font size classes (no hardcoded values)
+
+**Scale**: `text-xs` (12px), `text-sm` (14px), `text-base` (16px), `text-lg` (18px), `text-xl` (20px), `text-2xl` (24px), `text-3xl` (32px), `text-4xl` (40px)
+
+**Weights**: `font-normal` (400), `font-medium` (500), `font-semibold` (600), `font-bold` (700)
+
+**Examples**:
+```tsx
+// ✅ CORRECT
+<h1 className="text-3xl font-bold leading-tight">Title</h1>
+<p className="text-base leading-normal">Body text</p>
+
+// ❌ WRONG
+<h1 style={{ fontSize: '32px', fontWeight: '700', lineHeight: '1.2' }}>Title</h1>
+```
+
+### Responsive Design (Mobile-First)
+
+**Rule**: Always design mobile-first, then add breakpoints
+
+**Breakpoints**: `sm:` (320px), `md:` (768px), `lg:` (1024px), `xl:` (1440px), `2xl:` (1600px)
+
+**Orientation**: `portrait:` and `landscape:` variants available
+
+**Examples**:
+```tsx
+// ✅ CORRECT: Mobile-first responsive
+<div className="
+  text-2xl md:text-3xl lg:text-4xl
+  p-md md:p-lg lg:p-xl
+  grid grid-cols-1 md:portrait:grid-cols-2 md:landscape:grid-cols-3 lg:grid-cols-4
+">
+  Content
+</div>
+
+// ❌ WRONG: Fixed sizing
+<div style={{ fontSize: '32px', padding: '24px' }}>Content</div>
+```
+
+### Animation System (iOS-like Spring Physics)
+
+**Rule**: Use animation helpers from `@/shared/lib/animations` - DO NOT create custom spring configs
+
+**Available Presets**:
+- **Springs**: `springStandard`, `springGentle`, `springBouncy`
+- **Durations**: `transitionInstant`, `transitionFast`, `transitionNormal`, `transitionSlow`
+- **Variants**: `fadeVariants`, `slideUpVariants`, `scaleVariants`
+- **Hover/Tap**: `hoverScale`, `tapScale`
+
+**CRITICAL**: Always use `getAccessibleTransition()` for accessibility (respects `prefers-reduced-motion`)
+
+**Examples**:
+```tsx
+import { motion } from 'framer-motion';
+import { springStandard, hoverScale, tapScale, getAccessibleTransition, transitionInstant } from '@/shared/lib/animations';
+
+// ✅ CORRECT: Button with hover/tap animations
+<motion.button
+  className="bg-brand-primary text-white px-sm py-xs rounded-md"
+  whileHover={hoverScale}
+  whileTap={tapScale}
+  transition={getAccessibleTransition(transitionInstant)}
+>
+  Click Me
+</motion.button>
+
+// ✅ CORRECT: Modal with spring animation
+<motion.div
+  variants={scaleVariants}
+  initial="hidden"
+  animate="visible"
+  exit="hidden"
+  transition={getAccessibleTransition(springStandard)}
+>
+  Modal Content
+</motion.div>
+
+// ❌ WRONG: Custom spring config
+<motion.div transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
+  Content
+</motion.div>
+
+// ❌ WRONG: No accessibility support
+<motion.div transition={springStandard}>  {/* Missing getAccessibleTransition() */}
+  Content
+</motion.div>
+```
+
+### Animation Performance Rules
+
+**GPU-Accelerated Properties ONLY**:
+- ✅ **Use**: `transform`, `opacity`, `filter`
+- ❌ **Avoid**: `width`, `height`, `top`, `left`, `margin`, `padding` (causes layout thrashing)
+
+**Examples**:
+```tsx
+// ✅ CORRECT: GPU-accelerated
+<motion.div animate={{ scale: 1.5, x: 20, opacity: 1 }} />
+
+// ❌ WRONG: Triggers layout reflow
+<motion.div animate={{ width: 300, marginLeft: 20 }} />
+```
+
+### Component Creation Checklist
+
+When creating or migrating a component, verify:
+
+- [ ] **Spacing**: All padding, margin, gap use token classes (`p-md`, `m-lg`, `gap-sm`)
+- [ ] **Colors**: All colors use Telegram or brand tokens (`bg-telegram-surface`, `bg-brand-primary`)
+- [ ] **Typography**: All text uses token classes (`text-base`, `font-semibold`)
+- [ ] **Responsive**: Mobile-first design with breakpoints (`text-2xl md:text-3xl lg:text-4xl`)
+- [ ] **Animations**: Use helpers from `@/shared/lib/animations` with `getAccessibleTransition()`
+- [ ] **No Hardcoded Values**: Zero inline styles with pixel values
+- [ ] **Accessibility**: Contrast ratios ≥4.5:1, keyboard navigation, focus indicators
+
+### Validation Commands
+
+Before committing, run these scans to verify compliance:
+
+```bash
+cd frontend
+
+# Check for hardcoded spacing (expected: 0 results)
+grep -rn "padding: [0-9]" src/
+grep -rn "margin: [0-9]" src/
+
+# Check for hardcoded colors (expected: 0 results)
+grep -rn "color: #" src/
+grep -rn "background: #" src/
+
+# Check for hardcoded font sizes (expected: 0 results)
+grep -rn "font-size: [0-9]" src/
+grep -rn "fontSize: [0-9]" src/
+```
+
+### Common Mistakes to Avoid
+
+1. **❌ Using inline styles with pixel values**
+   ```tsx
+   // WRONG
+   <div style={{ padding: '16px', color: '#FF3366' }}>
+   
+   // RIGHT
+   <div className="p-md text-brand-primary">
+   ```
+
+2. **❌ Using arbitrary Tailwind values**
+   ```tsx
+   // WRONG
+   <div className="p-[16px] text-[#FF3366]">
+   
+   // RIGHT
+   <div className="p-md text-brand-primary">
+   ```
+
+3. **❌ Using Telegram link color for brand links**
+   ```tsx
+   // WRONG (Telegram link color adapts to theme, breaks brand consistency)
+   <a className="text-telegram-link">Brand Link</a>
+   
+   // RIGHT (brand primary stays consistent)
+   <a className="text-brand-primary">Brand Link</a>
+   ```
+
+4. **❌ Creating custom spring configs**
+   ```tsx
+   // WRONG
+   <motion.div transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
+   
+   // RIGHT
+   <motion.div transition={getAccessibleTransition(springStandard)}>
+   ```
+
+5. **❌ Animating non-GPU properties**
+   ```tsx
+   // WRONG (triggers layout reflow)
+   <motion.div animate={{ width: 300, height: 200 }}>
+   
+   // RIGHT (GPU-accelerated)
+   <motion.div animate={{ scale: 1.5, opacity: 1 }}>
+   ```
+
+### Quick Reference
+
+**Spacing**: `p-xs` `p-sm` `p-md` `p-lg` `p-xl` `p-2xl` `p-3xl`  
+**Colors (Telegram)**: `bg-telegram-background` `bg-telegram-surface` `text-telegram-text` `text-telegram-hint`  
+**Colors (Brand)**: `bg-brand-primary` `bg-brand-secondary` `bg-brand-accent` `bg-brand-success` `bg-brand-error`  
+**Typography**: `text-xs` `text-sm` `text-base` `text-lg` `text-xl` `text-2xl` `text-3xl` `text-4xl`  
+**Weights**: `font-normal` `font-medium` `font-semibold` `font-bold`  
+**Responsive**: `sm:` `md:` `lg:` `xl:` `2xl:` + `portrait:` `landscape:`  
+**Animations**: Import from `@/shared/lib/animations`, always use `getAccessibleTransition()`
+
+### Resources
+
+- **Documentation**: `frontend/src/shared/config/README.md` (710 lines)
+- **Migration Guide**: `frontend/src/shared/config/MIGRATION_GUIDE.md` (800+ lines)
+- **Animation Helpers**: `frontend/src/shared/lib/animations.ts` (580 lines)
+- **Design Tokens**: `frontend/src/shared/config/design-tokens.ts`
+- **Validation**: `specs/007-responsive-design-system/quickstart.md`
+
+### Feature-Sliced Design (FSD) Integration
+
+Design system files follow FSD architecture:
+
+- **Tokens**: `frontend/src/shared/config/design-tokens.ts`
+- **UI Components**: `frontend/src/shared/ui/Button/`, `frontend/src/shared/ui/Card/`, etc.
+- **Utilities**: `frontend/src/shared/lib/animations.ts`, `frontend/src/shared/lib/theme.ts`
+- **Providers**: `frontend/src/app/providers/ThemeProvider.tsx`
+
+**DO NOT** place design system files outside the `shared` layer.
+
 <!-- MANUAL ADDITIONS END -->

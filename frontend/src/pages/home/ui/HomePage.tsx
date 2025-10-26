@@ -132,7 +132,7 @@ export const HomePage: React.FC = () => {
     <div
       id="screen-main"
       className={`flex flex-col relative overflow-hidden min-h-screen ${
-        theme === 'dark' ? 'bg-[#111]' : 'bg-[#e1e1e1]'
+        theme === 'dark' ? 'bg-neutral-900' : 'bg-neutral-200'
       }`}
       onMouseDown={!(uiState.showWardrobe || uiState.showAvatar) ? handlePressStart : undefined}
       onMouseUp={!(uiState.showWardrobe || uiState.showAvatar) ? handlePressEnd : undefined}
@@ -185,7 +185,7 @@ export const HomePage: React.FC = () => {
 
               {uiState.showOverlay && (
                 <>
-                  <div className="absolute top-1/2 left-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
+                  <div className="absolute top-1/2 left-md transform -translate-y-1/2 flex flex-col gap-lg z-20">
                     <IconWithLabel
                       label={t('wardrobe')}
                       icon="/icons/wardrobe.svg"
@@ -202,7 +202,7 @@ export const HomePage: React.FC = () => {
                       onClick={handleOpenBackground}
                     />
                   </div>
-                  <div className="absolute top-1/2 right-4 transform -translate-y-1/2 flex flex-col gap-6 z-20">
+                  <div className="absolute top-1/2 right-md transform -translate-y-1/2 flex flex-col gap-lg z-20">
                     <IconWithLabel
                       label={t('hide')}
                       icon="/icons/hide.svg"

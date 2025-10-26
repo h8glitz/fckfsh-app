@@ -167,14 +167,14 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
     }
 
     return (
-      <div className="flex flex-col items-center mt-6 space-y-4">
+      <div className="flex flex-col items-center mt-lg space-y-4">
         <div className="flex items-center space-x-1">
           <button
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === 1
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
@@ -183,9 +183,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === 1
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
@@ -196,7 +196,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             <button
               key={number}
               onClick={() => handlePageChange(number)}
-              className={`px-3 py-1 rounded ${
+              className={`px-sm py-1 rounded ${
                 currentPage === number
                   ? 'bg-blue-700 text-white'
                   : 'bg-blue-500 text-white hover:bg-blue-600'
@@ -209,9 +209,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === totalPages
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
@@ -220,16 +220,16 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
           <button
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
-            className={`px-3 py-1 rounded ${
+            className={`px-sm py-1 rounded ${
               currentPage === totalPages
-                ? 'bg-gray-200 text-gray-500'
+                ? 'bg-neutral-200 text-neutral-500'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
           >
             &raquo;
           </button>
         </div>
-        <div className="flex items-center space-x-2 text-sm">
+        <div className="flex items-center space-x-xs text-sm">
           <span>
             Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
             {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}
@@ -237,7 +237,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
           <select
             value={itemsPerPage}
             onChange={handleItemsPerPageChange}
-            className="px-2 py-1 border rounded"
+            className="px-xs py-1 border rounded"
           >
             <option value="5">5</option>
             <option value="10">10</option>
@@ -250,50 +250,50 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
   };
 
   return (
-    <div className="mb-8">
-      <h2 className="text-xl font-semibold mb-4">User Management</h2>
-      <div className="flex justify-between items-center mb-4">
+    <div className="mb-xl">
+      <h2 className="text-xl font-semibold mb-sm">User Management</h2>
+      <div className="flex justify-between items-center mb-sm">
         <input
           type="text"
           placeholder="Search users..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md mr-2"
+          className="w-full px-sm py-xs border border-neutral-300 rounded-md mr-xs"
         />
-        <button onClick={handleClearSearch} className="px-4 py-2 bg-red-500 text-white rounded-md">
+        <button onClick={handleClearSearch} className="px-sm py-xs bg-red-500 text-white rounded-md">
           Clear
         </button>
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-8">
+        <div className="flex justify-center items-center py-xl">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
-          <span className="ml-3">Loading data...</span>
+          <span className="ml-sm">Loading data...</span>
         </div>
       ) : (
         <>
           <div className="overflow-x-auto">
             {users.length === 0 && searchQuery.trim() !== '' ? (
-              <div className="text-center text-gray-500 py-8">User not found</div>
+              <div className="text-center text-neutral-500 py-xl">User not found</div>
             ) : (
               <table className="min-w-full bg-white">
                 <thead>
-                  <tr className="bg-gray-100 text-gray-600 uppercase text-sm leading-normal">
-                    <th className="py-3 px-6 text-left">ID</th>
-                    <th className="py-3 px-6 text-left">Username</th>
-                    <th className="py-3 px-6 text-left">Telegram ID</th>
-                    <th className="py-3 px-6 text-left">Role</th>
-                    <th className="py-3 px-6 text-left">Status</th>
-                    <th className="py-3 px-6 text-center">Actions</th>
+                  <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
+                    <th className="py-sm px-lg text-left">ID</th>
+                    <th className="py-sm px-lg text-left">Username</th>
+                    <th className="py-sm px-lg text-left">Telegram ID</th>
+                    <th className="py-sm px-lg text-left">Role</th>
+                    <th className="py-sm px-lg text-left">Status</th>
+                    <th className="py-sm px-lg text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="text-gray-600">
+                <tbody className="text-neutral-600">
                   {users.map((user) => (
-                    <tr key={user.id} className="border-b border-gray-200 hover:bg-gray-50">
-                      <td className="py-3 px-6 text-left">{user.id}</td>
-                      <td className="py-3 px-6 text-left">{user.username}</td>
-                      <td className="py-3 px-6 text-left">{user.telegramId}</td>
-                      <td className="py-3 px-6 text-left">
+                    <tr key={user.id} className="border-b border-neutral-200 hover:bg-neutral-50">
+                      <td className="py-sm px-lg text-left">{user.id}</td>
+                      <td className="py-sm px-lg text-left">{user.username}</td>
+                      <td className="py-sm px-lg text-left">{user.telegramId}</td>
+                      <td className="py-sm px-lg text-left">
                         <select
                           value={user.role}
                           onChange={(e) =>
@@ -302,7 +302,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                               e.target.value as 'user' | 'editor' | 'moderator' | 'admin'
                             )
                           }
-                          className="px-2 py-1 border border-gray-300 rounded text-sm"
+                          className="px-xs py-1 border border-neutral-300 rounded text-sm"
                         >
                           <option value="user">User</option>
                           <option value="editor">Editor</option>
@@ -310,9 +310,9 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                           <option value="admin">Administrator</option>
                         </select>
                       </td>
-                      <td className="py-3 px-6 text-left">
+                      <td className="py-sm px-lg text-left">
                         <span
-                          className={`px-2 py-1 rounded text-xs ${
+                          className={`px-xs py-1 rounded text-xs ${
                             user.isBanned
                               ? 'bg-red-100 text-red-800'
                               : 'bg-green-100 text-green-800'
@@ -321,25 +321,25 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                           {user.isBanned ? 'Banned' : 'Active'}
                         </span>
                       </td>
-                      <td className="py-3 px-6 text-center">
+                      <td className="py-sm px-lg text-center">
                         {user.isBanned ? (
                           <button
                             onClick={() => openUserModal(user, 'unban')}
-                            className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                            className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                           >
                             Unban
                           </button>
                         ) : (
                           <button
                             onClick={() => openUserModal(user, 'ban')}
-                            className="bg-yellow-500 text-white active:bg-yellow-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-2 mb-1"
+                            className="bg-yellow-500 text-white active:bg-yellow-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                           >
                             Ban
                           </button>
                         )}
                         <button
                           onClick={() => openUserModal(user, 'delete')}
-                          className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none mr-1 mb-1"
+                          className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                         >
                           Delete
                         </button>
@@ -358,36 +358,36 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
       {/* User action modal */}
       {showUserModal && selectedUser && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold mb-4">
+          <div className="bg-white p-lg rounded-lg max-w-md w-full mx-sm">
+            <h3 className="text-lg font-semibold mb-sm">
               {userAction === 'ban' && 'Ban User'}
               {userAction === 'unban' && 'Unban User'}
               {userAction === 'delete' && 'Delete User'}
             </h3>
 
-            <p className="mb-4">
+            <p className="mb-sm">
               User: <strong>{selectedUser.username}</strong>
             </p>
 
             {userAction === 'ban' && (
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Ban Reason:</label>
+              <div className="mb-sm">
+                <label className="block text-sm font-medium text-neutral-700 mb-xs">Ban Reason:</label>
                 <textarea
                   value={banReason}
                   onChange={(e) => setBanReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                   rows={3}
                   placeholder="Specify ban reason"
                 />
 
-                <label className="block text-sm font-medium text-gray-700 mb-2 mt-4">
+                <label className="block text-sm font-medium text-neutral-700 mb-xs mt-sm">
                   Duration (hours):
                 </label>
                 <input
                   type="number"
                   value={banDuration}
                   onChange={(e) => setBanDuration(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-sm py-xs border border-neutral-300 rounded-md"
                   min="1"
                   max="8760"
                 />
@@ -395,23 +395,23 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             )}
 
             {userAction === 'delete' && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded">
+              <div className="mb-sm p-sm bg-red-50 border border-red-200 rounded">
                 <p className="text-red-800 text-sm">
                   ⚠️ Warning! This action cannot be undone. All user data will be deleted.
                 </p>
               </div>
             )}
 
-            <div className="flex justify-end space-x-2">
+            <div className="flex justify-end space-x-xs">
               <button
                 onClick={() => setShowUserModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                className="px-sm py-xs border border-neutral-300 rounded-md text-neutral-700 hover:bg-neutral-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleUserAction}
-                className={`px-4 py-2 rounded-md text-white font-medium ${
+                className={`px-sm py-xs rounded-md text-white font-medium ${
                   userAction === 'delete'
                     ? 'bg-red-600 hover:bg-red-700'
                     : userAction === 'ban'

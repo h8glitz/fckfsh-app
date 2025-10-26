@@ -146,28 +146,28 @@ export const MemberRequestPage: React.FC = () => {
 
   if (loading && requests.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#e2e2e2]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#555]"></div>
+      <div className="min-h-screen flex items-center justify-center bg-neutral-200">
+        <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#e2e2e2] overflow-hidden relative px-8 py-6">
-      <div className="max-w-md mx-auto pt-6">
-        <h1 className="text-2xl font-bold mb-6 text-center">Заявки</h1>
+    <div className="min-h-screen bg-neutral-200 overflow-hidden relative px-xl py-lg">
+      <div className="max-w-md mx-auto pt-lg">
+        <h1 className="text-2xl font-bold mb-lg text-center">Заявки</h1>
 
         {error ? (
-          <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">{error}</div>
+          <div className="bg-neutral-100 border-2 border-brand-error text-brand-error-dark p-md rounded-md mb-md">{error}</div>
         ) : requests.length > 0 ? (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-[12px]">
             {requests.map((request) => (
               <div
                 key={request.id}
-                className="bg-white rounded-full py-2 px-4 flex items-center justify-between mb-3 shadow-sm"
+                className="bg-white rounded-full py-sm px-md flex items-center justify-between mb-[12px] shadow-small"
               >
                 <div className="flex items-center">
-                  <div className="bg-gray-600 rounded-full w-12 h-12 flex items-center justify-center mr-3 overflow-hidden">
+                  <div className="bg-neutral-600 rounded-full w-[48px] h-[48px] flex items-center justify-center mr-[12px] overflow-hidden">
                     {request.user?.avatar ? (
                       <img
                         src={
@@ -186,22 +186,22 @@ export const MemberRequestPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="font-medium">{request.user?.username}</p>
-                    <div className="bg-[#898989] rounded-full px-2 py-0.5 inline-block">
-                      <span className="text-[12px] text-white">{request.user?.level} ур.</span>
+                    <div className="bg-neutral-600 rounded-full px-sm py-[2px] inline-block">
+                      <span className="text-xs text-white">{request.user?.level} ур.</span>
                     </div>
                   </div>
                 </div>
-                <div className="flex space-x-3">
+                <div className="flex gap-[12px]">
                   <button
                     onClick={() => handleApprove(request.id)}
-                    className={`text-gray-600 ${processingId === request.id ? 'opacity-50 cursor-not-allowed' : 'hover:text-green-600'}`}
+                    className={`text-neutral-600 ${processingId === request.id ? 'opacity-50 cursor-not-allowed' : 'hover:text-brand-success'}`}
                     disabled={processingId !== null}
                   >
                     {processingId === request.id ? '⏳' : '✓'}
                   </button>
                   <button
                     onClick={() => handleReject(request.id)}
-                    className={`text-gray-600 ${processingId === request.id ? 'opacity-50 cursor-not-allowed' : 'hover:text-red-600'}`}
+                    className={`text-neutral-600 ${processingId === request.id ? 'opacity-50 cursor-not-allowed' : 'hover:text-brand-error'}`}
                     disabled={processingId !== null}
                   >
                     {processingId === request.id ? '⏳' : '✕'}
@@ -211,7 +211,7 @@ export const MemberRequestPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center text-gray-500 mt-8">Нет заявок</div>
+          <div className="text-center text-neutral-500 mt-xl">Нет заявок</div>
         )}
       </div>
       {brandId && (

@@ -45,6 +45,23 @@ export const BrandSelectionPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    const handleBack = () => navigate('/');
+
+    // Показываем кнопку "назад" и настраиваем её
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, [navigate]);
+
   useEffect(() => {
     if (checkingUserBrand) return; // Не загружаем бренды пока проверяем пользовательский бренд
 
@@ -121,26 +138,26 @@ export const BrandSelectionPage: React.FC = () => {
   // Показываем лоадер пока проверяем есть ли у пользователя бренд
   if (checkingUserBrand) {
     return (
-      <div className="font-sans bg-[#f0f0f0] min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#555]"></div>
+      <div className="font-sans bg-neutral-100 min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="font-sans bg-[#f0f0f0] min-h-screen flex flex-col items-center">
-      <div className="bg-[#e6e6e6] w-full max-w-md flex-1 px-4 pt-24 pb-8 flex flex-col items-center relative overflow-hidden">
+    <div className="font-sans bg-neutral-200 min-h-screen flex flex-col">
+      <div className="w-full flex-1 px-md pt-[96px] pb-xl flex flex-col items-center relative overflow-hidden">
         {/* Заголовок и кнопка добавления */}
-        <div className="w-full max-w-[90%] flex items-center justify-between mb-4 relative">
-          <div className="w-[30px]"></div>
-          <h1 className="text-[24px] font-gill-bold text-[#000000] text-center absolute left-1/2 -translate-x-1/2">
+        <div className="w-full max-w-[600px] flex items-center justify-between mb-md relative px-sm">
+          <div className="w-[28px]"></div>
+          <h1 className="text-2xl font-gill-bold text-neutral-900 text-center absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
             {t('title')}
           </h1>
           <div className="flex items-center">
             <img
               src="/icons/brand-add.svg"
               alt="Добавить"
-              className="w-[30px] h-[30px] cursor-pointer"
+              className="w-[28px] h-[28px] cursor-pointer"
               onClick={handleCreateBrand}
             />
           </div>
@@ -148,27 +165,27 @@ export const BrandSelectionPage: React.FC = () => {
 
         {/* Сообщение об ошибке */}
         {error && (
-          <div className="w-[90%] bg-[#ffebee] text-[#f44336] p-3 rounded-lg mb-4 text-center">
+          <div className="w-full max-w-[600px] bg-neutral-100 border-2 border-brand-error text-brand-error-dark p-[12px] rounded-md mb-md text-center">
             {error}
           </div>
         )}
 
         {/* Индикатор загрузки */}
         {isLoading && !isRefreshing && (!brands || brands.length === 0) && (
-          <div className="flex justify-center items-center py-8">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#555]"></div>
+          <div className="flex justify-center items-center py-xl">
+            <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
           </div>
         )}
 
         {/* Поясняющий текст */}
         {!isLoading && brands && brands.length === 0 && (
-          <div className="text-[14px] font-gill-bold text-[#8e8e8e] mb-6 text-center w-[90%]">
+          <div className="text-sm font-gill-bold text-neutral-500 mb-lg text-center w-full max-w-[600px] px-md">
             {t('noBrands')}
           </div>
         )}
 
         {/* Список брендов */}
-        <div className="flex-1 w-full flex flex-col items-center overflow-y-auto pb-20 pt-2">
+        <div className="flex-1 w-full max-w-[600px] flex flex-col items-center overflow-y-auto pb-[80px] pt-sm">
           {brands &&
             brands.length > 0 &&
             brands.map((brand) => (

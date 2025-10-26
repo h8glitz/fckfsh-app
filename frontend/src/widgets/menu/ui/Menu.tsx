@@ -1,12 +1,30 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 // @ts-ignore - temporary until i18n migration
 import { useTranslation } from '@/utils/i18n';
 import { MenuProps } from '../model/types';
 
 export const Menu: React.FC<MenuProps> = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    const handleBack = () => navigate('/');
+
+    // Показываем кнопку "назад" и настраиваем её
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    // При размонтировании компонента удаляем обработчик
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, [navigate]);
 
   // menuItems теперь вычисляется на каждый рендер, чтобы обновляться при смене языка
   const menuItems = [
@@ -59,11 +77,11 @@ export const Menu: React.FC<MenuProps> = () => {
   );
 
   const commonCardClasses =
-    'w-full sm:w-4/5 md:w-3/4 lg:w-2/3 xl:w-1/2 bg-[#f1f1f1] rounded-2xl flex items-center justify-between px-6 py-5 transition-all duration-300 ease-in-out gap-5';
+    'w-full bg-[#f1f1f1] rounded-2xl flex items-center justify-between px-6 py-5 transition-all duration-300 ease-in-out gap-5';
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen w-full bg-[#e2e2e2] p-5 gap-8">
-      <div className="w-full max-w-lg flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center justify-center min-h-screen w-full bg-[#e2e2e2] gap-8 px-4">
+      <div className="w-full max-w-[600px] flex flex-col items-center gap-8">
         {menuItems.map((item, index) => {
           const isHovered = hoveredIndex === index;
           const cardStyle = isHovered ? 'bg-[#f8f8f8] shadow-lg -translate-y-1' : 'bg-[#f1f1f1]';
