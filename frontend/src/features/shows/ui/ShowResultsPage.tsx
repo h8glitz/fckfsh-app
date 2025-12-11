@@ -24,7 +24,7 @@ export const ShowResultsPage: React.FC = () => {
   const maxStars = totalStages || 5;
 
   return (
-    <div className="bg-neutral-100 min-h-screen w-full">
+    <div className="bg-ui-page-bg min-h-screen w-full">
       <div className="relative bg-neutral-200 w-full mx-auto rounded-b-2xl shadow-medium pb-md pt-0">
         {/* Header with background image and brand info */}
         <div className="relative h-[200px]">
@@ -33,7 +33,7 @@ export const ShowResultsPage: React.FC = () => {
             alt="Header"
             className="w-full h-full object-cover rounded-t-2xl"
           />
-          <div className="absolute inset-0 bg-black bg-opacity-30 rounded-t-2xl"></div>
+          <div className="absolute inset-0 bg-bg-primary bg-opacity-30 rounded-t-2xl"></div>
         </div>
 
         <div className="flex items-center justify-between px-lg pt-md pb-sm bg-neutral-200 rounded-b-2xl -mt-xl z-10 relative">
@@ -46,7 +46,7 @@ export const ShowResultsPage: React.FC = () => {
 
         {/* Results */}
         <div className="mt-lg px-lg">
-          <div className="bg-white p-lg rounded-2xl text-center">
+          <div className="bg-bg-surface p-lg rounded-2xl text-center">
             <h2 className="text-2xl font-bold text-neutral-900 mb-lg">{t('show.results')}:</h2>
 
             {/* Stars */}
@@ -92,7 +92,7 @@ export const ShowResultsPage: React.FC = () => {
             {/* Return Button */}
             <button
               onClick={() => navigate('/shows')}
-              className="w-full px-lg py-md bg-neutral-700 text-white rounded-2xl font-bold text-lg"
+              className="w-full px-lg py-md bg-neutral-700 text-text-inverse rounded-2xl font-bold text-lg"
             >
               {t('show.returnToShows')}
             </button>

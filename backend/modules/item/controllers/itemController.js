@@ -413,7 +413,7 @@ exports.buyItem = async (req, res) => {
     const userId = req.user.id;
 
     // Проверка существования предмета в магазине
-    const { Shop } = require('../modules/database');
+    const { Shop } = require('../../database');
     const shopItem = await Shop.findOne({
       where: { itemId },
       include: [{ model: Item, as: 'item' }],

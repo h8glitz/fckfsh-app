@@ -4,13 +4,27 @@ import type { AuthResponse, LoginData, User } from '../types';
 
 export class AuthApi {
   async loginByTelegramId(userData: LoginData): Promise<AuthResponse> {
-    console.log('Отправка данных для авторизации:', {
-      ...userData,
-      telegramId: userData.telegramId ? String(userData.telegramId).substring(0, 4) + '...' : null,
-    });
+    // P0 SECURITY: Send initData for HMAC verification (FR-078)
+    const tg = (window as any).Telegram?.WebApp;
+    const initData = tg?.initData;
+
+    if (!initData) {
+      console.warn('⚠️ No Telegram initData available - using legacy unsafe flow');
+      console.log('Отправка данных для авторизации (legacy):', {
+        ...userData,
+        telegramId: userData.telegramId ? String(userData.telegramId).substring(0, 4) + '...' : null,
+      });
+    } else {
+      console.log('✅ Отправка безопасных данных с initData (HMAC-подписанные)');
+    }
 
     try {
-      const data = await httpClient.post<AuthResponse>(API_ENDPOINTS.auth.login, userData, {
+      // Send cryptographically signed initData to backend
+      const requestBody = initData 
+        ? { initData } // Secure flow with HMAC signature
+        : userData;    // Legacy flow (backward compatibility)
+
+      const data = await httpClient.post<AuthResponse>(API_ENDPOINTS.auth.login, requestBody, {
         skipAuthCheck: true,
       });
 
@@ -60,7 +74,7 @@ export class AuthApi {
   }
 
   async generateFriendReferralLink(): Promise<{ referralLink: string; code: string }> {
-    const response = await httpClient.get('/referral/code');
+    const response = await httpClient.get<{ referralCode: string }>('/referral/code');
     // Backend возвращает { referralCode }, формируем URL самостоятельно
     const botUsername = 'fckfshbot'; // TODO: вынести в конфиг
     const referralLink = `https://t.me/${botUsername}?start=ref_${response.referralCode}`;
@@ -68,6 +82,15 @@ export class AuthApi {
       referralLink,
       code: response.referralCode,
     };
+  }
+
+  async withdrawReferralEarnings(): Promise<{
+    success: boolean;
+    message: string;
+    withdrawnAmount: number;
+    newBalance: number;
+  }> {
+    return httpClient.post('/referral/withdraw');
   }
 }
 

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, Fragment } from 'react';
-import { shopService } from '@/services/api';
-import { Loading } from '@/shared/ui/loading';
+import { shopService, telegramStarsService } from '@/services/api';
 import { useAuth } from '@/features/auth';
-import { useDataCache as useData } from '@/features/data-cache';
+import { useDataCache } from '@/features/data-cache';
 import { useTranslation } from '@/utils/i18n';
 
 // Временные компоненты (раньше были в отдельных файлах)
@@ -33,7 +32,7 @@ const Timer = ({ updateText, endTime, onTimerEnd }: any) => {
   }, [endTime, onTimerEnd]);
 
   return (
-    <div className="text-center text-sm text-neutral-600 mb-md">
+    <div className="text-center text-sm text-text-secondary mb-md">
       {updateText}: {timeLeft}
     </div>
   );
@@ -55,6 +54,23 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
     }
   };
 
+  // Радиальный градиент фона по редкости (от центра) - светлая тема
+  const getRarityGradient = (rarity: string): string => {
+    switch (rarity?.toUpperCase()) {
+      case 'COMMON':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(156,163,175,0.34) 0%, rgba(180,180,180,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(156,163,175,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      case 'RARE':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(50,100,255,0.34) 0%, rgba(114,150,255,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(58,100,255,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      case 'EPIC':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(173,50,255,0.34) 0%, rgba(177,114,255,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(166,58,255,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      case 'MYTHIC':
+      case 'LEGENDARY':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(255,50,50,0.34) 0%, rgba(255,114,114,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(255,58,58,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      default:
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(156,163,175,0.34) 0%, rgba(180,180,180,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(156,163,175,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+    }
+  };
+
   const getCurrencyIcon = () => {
     if (currency === 'donate_coins') {
       return '/icons/saphire.svg';
@@ -63,19 +79,21 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
   };
 
   return (
-    <div className="flex items-stretch justify-between bg-neutral-50 rounded-2xl shadow-medium w-full mx-auto my-[12px] min-h-[155px]">
-      <div className="w-1/3 min-w-[120px] rounded-l-2xl rounded-r-xl bg-neutral-200 overflow-hidden">
-        <img src={image} alt={title} className="w-full h-full object-cover" />
+    <div className="flex items-stretch justify-between bg-shop-card-bg rounded-2xl w-full mx-auto my-[12px] min-h-[155px]">
+      <div 
+        className="w-1/3 min-w-[120px] rounded-l-2xl rounded-r-xl overflow-hidden flex items-center justify-center"
+        style={{ background: getRarityGradient(rarity) }}
+      >
+        <img src={image} alt={title} className="w-full h-full object-contain" />
       </div>
 
       <div className="flex flex-col w-2/3 p-[12px]">
         <div className="mb-sm">
-          <h2 className="flex items-center text-lg font-extrabold text-neutral-800">
+          <h2 className="text-lg font-extrabold text-shop-title">
             {title}
-            <span className={`flex-grow h-1 ml-sm rounded-md ${getRarityClass(rarity)}`} />
           </h2>
           {description && (
-            <p className="text-sm font-light text-neutral-600 mt-xs flex-shrink overflow-y-auto">
+            <p className="text-sm font-light text-shop-description mt-xs flex-shrink overflow-y-auto">
               {typeof description === 'string'
                 ? description.split('\\n').map((line: string, index: number, array: string[]) => (
                     <Fragment key={index}>
@@ -91,7 +109,7 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
         <div className="flex justify-end mt-auto">
           <button
             onClick={onPurchase}
-            className="flex items-center bg-neutral-700 text-white hover:bg-neutral-800 px-[12px] py-xs rounded-full font-bold transition-transform duration-200 hover:scale-105"
+            className="flex items-center bg-shop-button-bg text-text-inverse hover:opacity-90 px-[12px] py-xs rounded-full font-bold transition-transform duration-200 hover:scale-105"
           >
             <img
               src={getCurrencyIcon()}
@@ -106,15 +124,18 @@ const ItemCard = ({ id, image, title, description, price, rarity, currency, onPu
   );
 };
 
-const SapphireCard = ({ id, image, amount, price }: any) => (
-  <div className="bg-white rounded-xl shadow-medium px-md py-md flex flex-col items-center justify-between relative pb-lg w-full h-full">
+const SapphireCard = ({ id, image, amount, price, onPurchase }: any) => (
+  <div className="bg-bg-surface rounded-xl shadow-medium px-md py-md flex flex-col items-center justify-between relative pb-lg w-full h-full">
     <img
       src={image || `/icons/sapphire/x${amount || 0}.svg`}
       alt={`${amount || 0} сапфиров`}
       className="w-16 h-16 object-contain mb-xs"
     />
-    <p className="text-sm font-semibold text-neutral-800">x{amount || 0}</p>
-    <button className="absolute -bottom-[12px] left-0 right-0 w-full bg-brand-secondary hover:bg-brand-secondary-dark text-white font-bold py-[6px] px-[12px] rounded-2xl leading-4 flex items-center justify-center">
+    <p className="text-sm font-semibold text-text-primary">x{amount || 0}</p>
+    <button 
+      onClick={onPurchase}
+      className="absolute -bottom-[12px] left-0 right-0 w-full bg-brand-secondary hover:bg-brand-secondary-dark text-white font-bold py-[6px] px-[12px] rounded-2xl leading-4 flex items-center justify-center"
+    >
       {price}
       <img src="/icons/stars.svg" alt="Звезды" className="w-[16px] h-[16px] ml-xs" />
     </button>
@@ -125,7 +146,7 @@ const HeaderShop = () => {
   const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-50 flex bg-neutral-600 items-center justify-center w-full pt-[60px] pb-md px-md backdrop-blur-md backdrop-saturate-150">
-      <h1 className="text-3xl font-gill-bold text-white text-center">
+      <h1 className="text-3xl font-gill-bold text-text-inverse text-center">
         {t('shop.title')}
       </h1>
     </header>
@@ -147,10 +168,9 @@ const sapphirePacks = [
 
 export const ShopPage: React.FC = () => {
   const { user } = useAuth();
-  const { getUserBalance } = useData();
+  const { getUserBalance, getShopItems, getShopStatus, getCachedData } = useDataCache();
   const [glamItems, setGlamItems] = useState<any[]>([]);
   const [sapphireItems, setSapphireItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [nextUpdateTime, setNextUpdateTime] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -179,59 +199,85 @@ export const ShopPage: React.FC = () => {
     };
   }, []);
 
+  const processShopItems = (items: any[]) => {
+    const glamItemsList: any[] = [];
+    const sapphireItemsList: any[] = [];
+
+    if (items && Array.isArray(items)) {
+      items.forEach((shopItem: any) => {
+        const itemData = shopItem.item;
+        if (!itemData) return;
+
+        // Use pre-signed URL from S3 or fallback to local path
+        let imageUrl = itemData.image || (itemData.images && itemData.images[0]);
+
+        // Don't modify if it's already a full URL (pre-signed S3 URL)
+        if (imageUrl && !imageUrl.startsWith('http') && !imageUrl.startsWith('/icons/')) {
+          imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
+        }
+
+        const processedItem = {
+          id: shopItem.id,
+          itemId: shopItem.itemId,
+          name: itemData.name,
+          description: itemData.description,
+          image: imageUrl,
+          rarity: itemData.rarity,
+          type: itemData.type,
+          price: shopItem.price,
+          priceType: shopItem.priceType,
+        };
+
+        if (shopItem.priceType === 'donate_coins') {
+          sapphireItemsList.push({ ...processedItem, currency: 'donate_coins' });
+        } else {
+          glamItemsList.push({ ...processedItem, currency: 'coins' });
+        }
+      });
+    }
+
+    return { glamItemsList, sapphireItemsList };
+  };
+
   const fetchShopItems = async () => {
     try {
-      setLoading(true);
-      const items = await shopService.getShopItems();
-      const shopStatus = await shopService.getShopStatus();
+      setError(null);
+      
+      // Показываем данные из кэша мгновенно
+      const cachedItems = getCachedData<any[]>('shopItems');
+      const cachedStatus = getCachedData<{ nextUpdateTime?: string }>('shopStatus');
+
+      if (cachedItems && Array.isArray(cachedItems)) {
+        console.log('⚡ [ShopPage] Показываем товары из кэша:', cachedItems.length);
+        const { glamItemsList, sapphireItemsList } = processShopItems(cachedItems);
+        setSapphireItems(sapphireItemsList.slice(0, 1));
+        setGlamItems(glamItemsList.slice(0, 4));
+      }
+
+      if (cachedStatus && cachedStatus.nextUpdateTime) {
+        console.log('⚡ [ShopPage] Таймер из кэша:', cachedStatus.nextUpdateTime);
+        setNextUpdateTime(cachedStatus.nextUpdateTime);
+      }
+
+      // Всегда загружаем свежие данные из API (forceRefresh = true для свежих presigned URLs)
+      console.log('📥 [ShopPage] Загружаем свежие данные из API...');
+      const [items, shopStatus] = await Promise.all([
+        getShopItems(true), // forceRefresh = true
+        getShopStatus(true)
+      ]);
 
       if (shopStatus && shopStatus.nextUpdateTime) {
         setNextUpdateTime(shopStatus.nextUpdateTime);
       }
 
-      const glamItemsList: any[] = [];
-      const sapphireItemsList: any[] = [];
-
-      if (items && Array.isArray(items)) {
-        items.forEach((shopItem: any) => {
-          const itemData = shopItem.item;
-          if (!itemData) return;
-
-          // Use pre-signed URL from S3 or fallback to local path
-          let imageUrl = itemData.image || (itemData.images && itemData.images[0]);
-
-          // Don't modify if it's already a full URL (pre-signed S3 URL)
-          if (imageUrl && !imageUrl.startsWith('http') && !imageUrl.startsWith('/icons/')) {
-            imageUrl = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
-          }
-
-          const processedItem = {
-            id: shopItem.id,
-            itemId: shopItem.itemId,
-            name: itemData.name,
-            description: itemData.description,
-            image: imageUrl,
-            rarity: itemData.rarity,
-            type: itemData.type,
-            price: shopItem.price,
-            priceType: shopItem.priceType,
-          };
-
-          if (shopItem.priceType === 'donate_coins') {
-            sapphireItemsList.push({ ...processedItem, currency: 'donate_coins' });
-          } else {
-            glamItemsList.push({ ...processedItem, currency: 'coins' });
-          }
-        });
-      }
-
+      const { glamItemsList, sapphireItemsList } = processShopItems(items);
       setSapphireItems(sapphireItemsList.slice(0, 1));
       setGlamItems(glamItemsList.slice(0, 4));
+      
+      console.log('✅ [ShopPage] Товары загружены из API');
     } catch (err) {
       console.error('Ошибка при загрузке товаров:', err);
       setError('Не удалось загрузить товары. Пожалуйста, попробуйте позже.');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -248,11 +294,24 @@ export const ShopPage: React.FC = () => {
     }
   };
 
+  // Загрузка данных (stale-while-revalidate из кэша)
   useEffect(() => {
     fetchShopItems();
-    // Fetch user balance
+
+    // Загрузка баланса пользователя
     const loadBalance = async () => {
       try {
+        // Сначала проверяем кэш
+        const cachedBalance = getCachedData<{ coins?: number; donate_coins?: number }>('userBalance');
+        if (cachedBalance) {
+          console.log('⚡ [ShopPage] Баланс из кэша:', cachedBalance);
+          setUserBalance({
+            coins: cachedBalance.coins || 0,
+            donate_coins: cachedBalance.donate_coins || 0,
+          });
+        }
+
+        // Затем обновляем из API
         const balance = await getUserBalance(false);
         if (balance) {
           setUserBalance({ coins: balance.coins || 0, donate_coins: balance.donate_coins || 0 });
@@ -262,7 +321,47 @@ export const ShopPage: React.FC = () => {
       }
     };
     loadBalance();
-  }, [getUserBalance]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Выполняется только при монтировании компонента
+
+  const handlePurchaseSapphires = async (packId: string, amount: number) => {
+    try {
+      const tg = window.Telegram?.WebApp;
+      if (!tg) {
+        alert('Покупка доступна только в Telegram');
+        return;
+      }
+
+      // Создаём инвойс для покупки сапфиров через Telegram Stars
+      const data = await telegramStarsService.createInvoice(packId);
+
+      if (data.invoice?.url) {
+        tg.openInvoice(data.invoice.url, (status: string) => {
+          if (status === 'paid') {
+            alert(`Вы успешно приобрели ${amount} сапфиров!`);
+            // Обновляем баланс
+            getUserBalance(true).then((balance) => {
+              if (balance) {
+                setUserBalance({
+                  coins: balance.coins || 0,
+                  donate_coins: balance.donate_coins || 0,
+                });
+              }
+            });
+          } else if (status === 'cancelled') {
+            console.log('Покупка отменена');
+          } else if (status === 'failed') {
+            alert('Ошибка при оплате');
+          }
+        });
+      } else {
+        throw new Error('Не получена ссылка на инвойс');
+      }
+    } catch (err: any) {
+      console.error('Ошибка при покупке сапфиров:', err);
+      alert(err.message || 'Не удалось совершить покупку. Попробуйте позже.');
+    }
+  };
 
   const handlePurchaseItem = async (itemId: string, currency: string) => {
     try {
@@ -342,12 +441,8 @@ export const ShopPage: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return <Loading />;
-  }
-
   return (
-    <div className="min-h-screen w-full bg-neutral-200 flex flex-col items-center">
+    <div className="min-h-screen w-full bg-ui-page-bg flex flex-col items-center">
       <HeaderShop />
       <div
         className="w-full max-w-[600px] flex-1 overflow-y-auto pb-[112px] pt-md px-sm"
@@ -386,8 +481,8 @@ export const ShopPage: React.FC = () => {
 
         {/* Товары за сапфиры */}
         {sapphireItems.length > 0 && (
-          <div className="mt-xl">
-            <h2 className="text-2xl font-bold text-center text-neutral-800 mb-md">
+          <div className="mt-xl px-md">
+            <h2 className="text-lg font-bold text-center text-text-primary mb-md">
               {t('shop.exclusiveSapphires')}
             </h2>
             {sapphireItems.map((item) => (
@@ -408,8 +503,8 @@ export const ShopPage: React.FC = () => {
 
         {/* Товары за глэмы */}
         {glamItems.length > 0 && (
-          <div className="mt-xl">
-            <h2 className="text-2xl font-bold text-center text-neutral-800 mb-md">
+          <div className="mt-xl px-md">
+            <h2 className="text-lg font-bold text-center text-text-primary mb-md">
               {t('shop.itemsForGlams')}
             </h2>
             {glamItems.map((item) => (
@@ -429,13 +524,17 @@ export const ShopPage: React.FC = () => {
         )}
 
         {/* Сапфиры */}
-        <div className="mt-[64px] px-md pb-xl">
-          <h2 className="text-2xl font-bold text-center text-neutral-800 mb-md">
+        <div className="mt-[64px] px-md pb-[100px]">
+          <h2 className="text-lg font-bold text-center text-text-primary mb-md">
             {t('shop.sapphires')}
           </h2>
           <div className="grid grid-cols-3 gap-y-[28px] gap-x-[12px]">
             {sapphirePacks.map((pack) => (
-              <SapphireCard key={pack.id} {...pack} />
+              <SapphireCard 
+                key={pack.id} 
+                {...pack} 
+                onPurchase={() => handlePurchaseSapphires(pack.id, pack.amount)}
+              />
             ))}
           </div>
         </div>

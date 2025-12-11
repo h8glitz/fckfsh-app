@@ -215,7 +215,7 @@ class S3StorageService {
    * @param {number} expiresIn - URL expiration time in seconds (default: 3600 = 1 hour)
    * @returns {Promise<string>} - Pre-signed URL
    */
-  async getPresignedUrl(s3Key, expiresIn = 3600) {
+  async getPresignedUrl(s3Key, expiresIn = 604800) {
     try {
       const command = new GetObjectCommand({
         Bucket: this.bucket,
@@ -235,7 +235,7 @@ class S3StorageService {
    * @param {number} expiresIn - URL expiration time in seconds (default: 3600 = 1 hour)
    * @returns {Promise<Object>} - Map of s3Key to presigned URL
    */
-  async getPresignedUrls(s3Keys, expiresIn = 3600) {
+  async getPresignedUrls(s3Keys, expiresIn = 604800) {
     try {
       const urlPromises = s3Keys.map(async (s3Key) => {
         const url = await this.getPresignedUrl(s3Key, expiresIn);

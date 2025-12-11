@@ -53,7 +53,8 @@ describe('Auth Module Integration Tests', () => {
       username: 'testuser_integration',
     };
 
-    it('should successfully login with valid Telegram data', async () => {
+    // Legacy flow tests (backward compatibility)
+    it('should successfully login with valid Telegram data (legacy flow)', async () => {
       const response = await request(app)
         .post('/api/auth/telegram-login')
         .send(validTelegramData)
@@ -112,6 +113,112 @@ describe('Auth Module Integration Tests', () => {
 
       expect(response.body.message).toMatch(/too many.*try again later/i);
     }, 20000); // Increase timeout for rate limit test
+
+    // P0 SECURITY: Telegram initData HMAC verification tests (FR-078)
+    describe('HMAC Signature Verification', () => {
+      it('should reject login with missing initData when middleware expects it', async () => {
+        const response = await request(app)
+          .post('/api/auth/telegram-login')
+          .send({}) // No initData
+          .expect(400);
+
+        expect(response.body.message).toMatch(/initData.*required/i);
+      });
+
+      it('should reject login with invalid HMAC signature', async () => {
+        // Fake initData with invalid hash
+        const fakeInitData = 
+          'user=%7B%22id%22%3A123456789%2C%22first_name%22%3A%22Test%22%7D&' +
+          'auth_date=1234567890&' +
+          'hash=INVALID_HASH_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+        const response = await request(app)
+          .post('/api/auth/telegram-login')
+          .send({ initData: fakeInitData })
+          .expect(401);
+
+        expect(response.body.message).toMatch(/invalid.*telegram.*authentication/i);
+      });
+
+      it('should reject login with expired initData (older than 24h)', async () => {
+        const crypto = require('crypto');
+        const botToken = process.env.TELEGRAM_BOT_TOKEN || 'test-bot-token';
+
+        // Create initData with old auth_date (25 hours ago)
+        const oldAuthDate = Math.floor(Date.now() / 1000) - (25 * 60 * 60);
+        const user = JSON.stringify({ id: 123456789, first_name: 'Test' });
+        
+        // Create valid signature for old data
+        const dataCheckString = `auth_date=${oldAuthDate}\nuser=${user}`;
+        const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
+        const hash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+        
+        const initData = `user=${encodeURIComponent(user)}&auth_date=${oldAuthDate}&hash=${hash}`;
+
+        const response = await request(app)
+          .post('/api/auth/telegram-login')
+          .send({ initData })
+          .expect(401);
+
+        expect(response.body.message).toMatch(/expired|too old/i);
+      });
+
+      it('should successfully login with valid HMAC signature', async () => {
+        const crypto = require('crypto');
+        const botToken = process.env.TELEGRAM_BOT_TOKEN || 'test-bot-token';
+
+        // Create valid initData
+        const authDate = Math.floor(Date.now() / 1000);
+        const user = JSON.stringify({ 
+          id: 987654321, 
+          first_name: 'SecureTest',
+          username: 'secure_test_user' 
+        });
+        
+        // Create valid HMAC signature
+        const dataCheckString = `auth_date=${authDate}\nuser=${user}`;
+        const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
+        const hash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+        
+        const initData = `user=${encodeURIComponent(user)}&auth_date=${authDate}&hash=${hash}`;
+
+        const response = await request(app)
+          .post('/api/auth/telegram-login')
+          .send({ initData })
+          .expect(200);
+
+        expect(response.body).toHaveProperty('token');
+        expect(response.body).toHaveProperty('user');
+        expect(response.body.user.telegramId).toBe(987654321);
+
+        // Cleanup
+        const { User } = require('../../modules/database/models');
+        await User.destroy({ where: { telegramId: '987654321' } });
+      });
+
+      it('should reject tampered initData (user id changed but hash not updated)', async () => {
+        const crypto = require('crypto');
+        const botToken = process.env.TELEGRAM_BOT_TOKEN || 'test-bot-token';
+
+        // Create valid signature for user id 111
+        const authDate = Math.floor(Date.now() / 1000);
+        const originalUser = JSON.stringify({ id: 111, first_name: 'Original' });
+        const dataCheckString = `auth_date=${authDate}\nuser=${originalUser}`;
+        const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
+        const hash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+        
+        // Tamper the user data (change id to 999) but keep the original hash
+        const tamperedUser = JSON.stringify({ id: 999, first_name: 'Hacker' });
+        const initData = `user=${encodeURIComponent(tamperedUser)}&auth_date=${authDate}&hash=${hash}`;
+
+        const response = await request(app)
+          .post('/api/auth/telegram-login')
+          .send({ initData })
+          .expect(401);
+
+        expect(response.body.message).toMatch(/invalid.*telegram.*authentication/i);
+      });
+    });
   });
 
   describe('POST /api/auth/check-user', () => {

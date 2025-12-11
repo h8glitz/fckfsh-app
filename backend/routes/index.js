@@ -8,6 +8,7 @@ const authRoutes = authModule.routes;
 // Modular monolith routes (continued)
 const brandModule = require('../modules/brand');
 const brandRoutes = brandModule.routes;
+const brandNewsRoutes = brandModule.newsRoutes;
 // Shop module
 const shopModule = require('../modules/shop');
 const shopRoutes = shopModule.routes;
@@ -35,6 +36,9 @@ const adminUserRoutes = adminModule.userRoutes;
 const showModule = require('../modules/show');
 const showRoutes = showModule.routes;
 
+// Daily Rewards module
+const dailyRewardsRoutes = require('../modules/dailyRewards/routes/dailyRewardsRoutes');
+
 // Modular monolith routes (continued)
 const fileStorageModule = require('../modules/file-storage');
 const fileRoutes = fileStorageModule.routes;
@@ -50,11 +54,13 @@ router.use('/items', userItemRoutes_modular); // Support for model loading
 router.use('/brands', brandRoutes);
 router.use('/shop', shopRoutes);
 router.use('/news', newsRoutes);
+router.use('/brand-news', brandNewsRoutes);
 router.use('/games', gameRoutes);
 router.use('/trades', tradeRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/users', adminUserRoutes);
 router.use('/shows', showRoutes);
+router.use('/daily-rewards', dailyRewardsRoutes);
 
 // S3 Storage routes (new)
 router.use('/files', fileRoutes);

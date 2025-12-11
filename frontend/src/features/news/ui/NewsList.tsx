@@ -12,8 +12,12 @@ export interface NewsListProps {
 export const NewsList: React.FC<NewsListProps> = ({ news, loading, onLike }) => {
   const navigate = useNavigate();
 
-  const handleNewsClick = (newsId: number) => {
-    navigate(`/news/${newsId}`);
+  const handleNewsClick = (newsItem: News) => {
+    // Don't navigate for brand news - only the "Перейти" button should work
+    if (newsItem.source === 'brand') {
+      return;
+    }
+    navigate(`/news/${newsItem.id}`);
   };
 
   // Loading skeleton
@@ -23,28 +27,28 @@ export const NewsList: React.FC<NewsListProps> = ({ news, loading, onLike }) => 
         {[1, 2, 3].map((item) => (
           <div
             key={item}
-            className="bg-white rounded-[2.3rem] w-full overflow-hidden mb-6 shadow-lg"
+            className="bg-bg-surface rounded-[2.3rem] w-full overflow-hidden mb-6 shadow-lg"
           >
             <div className="animate-pulse">
-              <div className="bg-gray-200 h-52 w-full rounded-t-[2.3rem]"></div>
+              <div className="bg-bg-hover h-52 w-full rounded-t-[2.3rem]"></div>
               <div className="p-4">
-                <div className="h-8 bg-gray-200 rounded mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded mb-2 w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded mb-4 w-1/2"></div>
+                <div className="h-8 bg-bg-hover rounded mb-2"></div>
+                <div className="h-4 bg-bg-hover rounded mb-2 w-3/4"></div>
+                <div className="h-4 bg-bg-hover rounded mb-4 w-1/2"></div>
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-[1.75rem]">
                     <div className="flex items-center gap-1">
-                      <div className="h-6 w-6 bg-gray-200 rounded-full"></div>
-                      <div className="h-4 w-4 bg-gray-200 rounded"></div>
+                      <div className="h-6 w-6 bg-bg-hover rounded-full"></div>
+                      <div className="h-4 w-4 bg-bg-hover rounded"></div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <div className="h-6 w-6 bg-gray-200 rounded-full"></div>
-                      <div className="h-4 w-4 bg-gray-200 rounded"></div>
+                      <div className="h-6 w-6 bg-bg-hover rounded-full"></div>
+                      <div className="h-4 w-4 bg-bg-hover rounded"></div>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
-                    <div className="h-6 w-6 bg-gray-200 rounded-full"></div>
-                    <div className="h-4 w-8 bg-gray-200 rounded"></div>
+                    <div className="h-6 w-6 bg-bg-hover rounded-full"></div>
+                    <div className="h-4 w-8 bg-bg-hover rounded"></div>
                   </div>
                 </div>
               </div>
@@ -57,7 +61,7 @@ export const NewsList: React.FC<NewsListProps> = ({ news, loading, onLike }) => 
 
   // Empty state
   if (!news || news.length === 0) {
-    return <p className="text-lg text-center mt-8">Нет доступных новостей</p>;
+    return <p className="text-lg text-center mt-8 text-text-primary">Нет доступных новостей</p>;
   }
 
   // News list
@@ -65,9 +69,9 @@ export const NewsList: React.FC<NewsListProps> = ({ news, loading, onLike }) => 
     <div className="flex flex-col items-center w-full">
       {news.map((newsItem, index) => (
         <NewsCard
-          key={newsItem.id}
+          key={`${newsItem.source || 'news'}-${newsItem.id}`}
           news={newsItem}
-          onClick={() => handleNewsClick(newsItem.id)}
+          onClick={() => handleNewsClick(newsItem)}
           onLike={() => onLike?.(newsItem.id, index)}
         />
       ))}

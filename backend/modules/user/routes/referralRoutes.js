@@ -128,4 +128,23 @@ router.post('/apply', referralController.processReferralCode);
  */
 router.get('/friends', referralController.getFriends);
 
+/**
+ * @swagger
+ * /api/referral/withdraw:
+ *   post:
+ *     summary: Withdraw referral earnings
+ *     tags: [Users]
+ *     description: Transfer referral earnings to main coin balance
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Earnings withdrawn successfully
+ *       400:
+ *         description: No earnings to withdraw
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ */
+router.post('/withdraw', referralController.withdrawReferralEarnings);
+
 module.exports = router;

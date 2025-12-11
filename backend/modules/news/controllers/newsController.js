@@ -7,12 +7,77 @@ const {
   sequelize,
   NewsView,
   File,
+  BrandNews,
 } = require('../../database');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'news' });
 const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
 const S3StorageService = require('../../file-storage/services/S3StorageService');
+
+/**
+ * Helper: Convert S3 key to presigned URL
+ */
+async function getPresignedImageUrl(imagePath) {
+  if (!imagePath) return null;
+
+  // If already a full URL, return as-is
+  if (imagePath.startsWith('http')) {
+    return imagePath;
+  }
+
+  // If it's an S3 key (e.g., "news/images/abc.jpg"), generate presigned URL
+  if (imagePath.startsWith('news/') || imagePath.startsWith('brands/') || imagePath.startsWith('items/') || imagePath.startsWith('logos/')) {
+    try {
+      return await S3StorageService.getPresignedUrl(imagePath, 3600); // 1 hour
+    } catch (error) {
+      logger.error(`Failed to get presigned URL for ${imagePath}:`, error.message);
+      return null;
+    }
+  }
+
+  // Legacy: local path (starts with / or uploads/)
+  return imagePath;
+}
+
+/**
+ * Helper: Add presigned URLs to news items
+ */
+async function addPresignedUrlsToNews(newsItems) {
+  const items = Array.isArray(newsItems) ? newsItems : [newsItems];
+
+  for (const item of items) {
+    // Handle main image
+    if (item.image) {
+      item.imageUrl = await getPresignedImageUrl(item.image);
+    }
+
+    // Handle brand logo (uppercase Brand - for News table)
+    if (item.Brand?.logo) {
+      item.Brand.logoUrl = await getPresignedImageUrl(item.Brand.logo);
+    }
+
+    // Handle brand logo (lowercase brand - for BrandNews)
+    if (item.brand?.logo) {
+      item.brand.logoUrl = await getPresignedImageUrl(item.brand.logo);
+    }
+
+    // For Sequelize models, also update dataValues
+    if (item.dataValues) {
+      if (item.dataValues.image) {
+        item.dataValues.imageUrl = item.imageUrl;
+      }
+      if (item.dataValues.Brand?.logo) {
+        item.dataValues.Brand.logoUrl = item.Brand.logoUrl;
+      }
+      if (item.dataValues.brand?.logo) {
+        item.dataValues.brand.logoUrl = item.brand.logoUrl;
+      }
+    }
+  }
+
+  return Array.isArray(newsItems) ? items : items[0];
+}
 
 /**
  * Helper: Upload news image to S3
@@ -43,7 +108,7 @@ async function uploadNewsImageToS3(fileBuffer, originalName, newsId) {
   return s3Key;
 }
 
-// Получение всех одобренных новостей
+// Получение всех одобренных новостей (включая продвинутые новости брендов)
 exports.getAllNews = async (req, res) => {
   try {
     const { limit = 10, offset = 0, brandId } = req.query;
@@ -82,7 +147,7 @@ exports.getAllNews = async (req, res) => {
       ]);
     }
 
-    // Получение новостей с пагинацией
+    // Получение обычных новостей с пагинацией
     const news = await News.findAndCountAll({
       where,
       attributes,
@@ -102,9 +167,86 @@ exports.getAllNews = async (req, res) => {
       order: [['createdAt', 'DESC']],
     });
 
+    // Получение продвинутых новостей брендов
+    const promotedBrandNews = await BrandNews.findAll({
+      where: {
+        isApproved: true,
+        isPromoted: true,
+      },
+      include: [
+        {
+          model: Brand,
+          as: 'brand',
+          attributes: ['id', 'name', 'logo', 'membersCount'],
+        },
+        {
+          model: User,
+          as: 'creator',
+          attributes: ['id', 'username', 'avatar'],
+        },
+      ],
+      order: [['promotedAt', 'DESC']],
+      limit: Math.ceil(parseInt(limit) / 2), // Примерно половина от лимита
+    });
+
+    // Преобразуем BrandNews в формат News для единообразия
+    const transformedBrandNews = promotedBrandNews.map(item => {
+      const brandNewsData = item.toJSON();
+      const likedBy = brandNewsData.likedBy || [];
+      return {
+        ...brandNewsData,
+        source: 'brand', // Маркер что это новость от бренда
+        Brand: brandNewsData.brand, // Для совместимости с addPresignedUrlsToNews
+        brand: brandNewsData.brand, // Также оставляем lowercase для фронтенда
+        image: brandNewsData.imageUrl, // Преобразуем imageUrl в image
+        commentsCount: brandNewsData.comments || 0,
+        creator: brandNewsData.creator, // Сохраняем автора
+        viewCount: brandNewsData.views || 0,
+        likeCount: brandNewsData.likes || 0,
+        commentCount: brandNewsData.comments || 0,
+        liked: userId ? likedBy.includes(userId) : false, // Добавляем статус лайка
+      };
+    });
+
+    // Объединяем обычные новости и продвинутые новости брендов
+    const allNews = [...news.rows, ...transformedBrandNews]
+      .sort((a, b) => {
+        const dateA = a.promotedAt || a.createdAt;
+        const dateB = b.promotedAt || b.createdAt;
+        return new Date(dateB) - new Date(dateA);
+      })
+      .slice(0, parseInt(limit)); // Обрезаем до нужного лимита
+
+    // Debug BEFORE processing
+    const firstBrandNewsBefore = allNews.find(n => n.source === 'brand');
+    if (firstBrandNewsBefore) {
+      logger.info('BEFORE addPresignedUrlsToNews:', {
+        id: firstBrandNewsBefore.id,
+        source: firstBrandNewsBefore.source,
+        hasBrand: !!firstBrandNewsBefore.brand,
+        brandLogo: firstBrandNewsBefore.brand?.logo,
+        isPlainObject: typeof firstBrandNewsBefore === 'object' && !firstBrandNewsBefore.toJSON,
+      });
+    }
+
+    // Add presigned URLs for S3 images
+    await addPresignedUrlsToNews(allNews);
+
+    // Debug AFTER processing
+    const firstBrandNewsAfter = allNews.find(n => n.source === 'brand');
+    if (firstBrandNewsAfter) {
+      logger.info('AFTER addPresignedUrlsToNews:', {
+        id: firstBrandNewsAfter.id,
+        source: firstBrandNewsAfter.source,
+        hasBrand: !!firstBrandNewsAfter.brand,
+        brandLogo: firstBrandNewsAfter.brand?.logo,
+        brandLogoUrl: firstBrandNewsAfter.brand?.logoUrl,
+      });
+    }
+
     res.status(200).json({
-      news: news.rows,
-      totalCount: news.count,
+      news: allNews,
+      totalCount: news.count + promotedBrandNews.length,
       limit: parseInt(limit),
       offset: parseInt(offset),
     });
@@ -171,12 +313,14 @@ exports.getNewsById = async (req, res) => {
     // Преобразуем объект новости для ответа
     const newsData = news.toJSON();
 
-    // Проверяем и исправляем путь к изображению
-    if (newsData.image && !newsData.image.startsWith('http')) {
-      // Если путь к изображению не начинается с http, добавляем полный путь
-      if (!newsData.image.startsWith('/')) {
-        newsData.image = '/' + newsData.image;
-      }
+    // Generate presigned URL for S3 image
+    if (newsData.image) {
+      newsData.imageUrl = await getPresignedImageUrl(newsData.image);
+    }
+
+    // Handle brand logo
+    if (newsData.Brand?.logo) {
+      newsData.Brand.logoUrl = await getPresignedImageUrl(newsData.Brand.logo);
     }
 
     logger.info(

@@ -40,8 +40,8 @@ export const NavItem = forwardRef<HTMLAnchorElement, NavItemProps>(
           <span
             className={`text-[10px] font-bold whitespace-nowrap transition-opacity duration-200 ${
               isActive
-                ? 'text-[#000000] opacity-100' // Черный текст для активной
-                : 'text-[#535353] opacity-60' // Серый текст для неактивных
+                ? 'text-text-primary opacity-100' // Черный текст для активной
+                : 'text-ui-nav-inactive opacity-60' // Серый текст для неактивных
             }`}
           >
             {name}

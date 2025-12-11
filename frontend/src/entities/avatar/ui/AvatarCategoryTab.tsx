@@ -88,21 +88,21 @@ export const AvatarCategoryTab: React.FC<AvatarCategoryTabProps> = ({
         relative flex items-center justify-between w-full px-3 py-2 rounded-lg transition-all
         ${
           isActive
-            ? 'bg-blue-50 border-2 border-blue-500 text-blue-700'
-            : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
+            ? 'bg-action-hover border-2 border-action-primary text-action-primary'
+            : 'bg-bg-surface border-2 border-border-subtle text-text-secondary hover:border-border-default hover:bg-bg-secondary'
         }
         ${className}
       `}
     >
       {/* Левая часть с иконкой и названием */}
       <div className="flex items-center space-x-3">
-        <div className={isActive ? 'text-blue-600' : 'text-gray-500'}>
+        <div className={isActive ? 'text-action-primary' : 'text-text-hint'}>
           {getCategoryIcon(category.type)}
         </div>
         <div className="text-left">
           <h4 className="font-medium text-sm">{category.name}</h4>
           {showCounts && category.ownedCount !== undefined && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-text-hint">
               {category.ownedCount} из {category.availableCount}
             </p>
           )}
@@ -113,20 +113,20 @@ export const AvatarCategoryTab: React.FC<AvatarCategoryTabProps> = ({
       {showCounts && category.availableCount && (
         <div className="flex items-center space-x-2">
           {/* Процент завершения */}
-          <span className="text-xs font-medium text-gray-600">{getProgressPercentage()}%</span>
+          <span className="text-xs font-medium text-text-subtle">{getProgressPercentage()}%</span>
 
           {/* Индикатор новых предметов */}
           {category.availableCount > (category.ownedCount || 0) && (
-            <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse" />
+            <div className="w-2 h-2 bg-status-offline rounded-full animate-pulse" />
           )}
         </div>
       )}
 
       {/* Полоса прогресса внизу */}
       {showCounts && category.availableCount && (
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-200 rounded-b-lg overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bg-hover rounded-b-lg overflow-hidden">
           <div
-            className={`h-full transition-all duration-300 ${isActive ? 'bg-blue-500' : 'bg-green-400'}`}
+            className={`h-full transition-all duration-300 ${isActive ? 'bg-action-hover0' : 'bg-status-online'}`}
             style={{ width: `${getProgressPercentage()}%` }}
           />
         </div>

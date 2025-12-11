@@ -364,3 +364,12 @@ TabBar теперь полностью повторяет drag mode из Telegra
 **Status**: ✅ COMPLETE
 **Date**: 2025-10-26
 
+
+
+
+
+
+
+
+
+

@@ -17,7 +17,7 @@ export const LightingControl: React.FC<LightingControlProps> = ({
   }
 
   return (
-    <div className="lighting-controls p-4 bg-white rounded-lg shadow-md">
+    <div className="lighting-controls p-4 bg-bg-surface rounded-lg shadow-md">
       <h3 className="text-lg font-bold mb-4">Настройки освещения</h3>
 
       <div className="mb-4">

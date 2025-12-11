@@ -364,27 +364,29 @@ const ensureBackButtonVisible = () => {
     // Сначала удаляем все возможные кнопки закрытия
     removeCloseButton();
 
-    // Показываем кнопку "назад"
-    if (tg.BackButton) {
+    // НЕ регистрируем глобальный обработчик - позволяем компонентам управлять кнопкой
+    // Только показываем кнопку, если она скрыта
+    if (tg.BackButton && !tg.BackButton.isVisible) {
       tg.BackButton.show();
-      tg.BackButton.onClick(() => window.history.back());
     }
 
     // Запускаем периодическую проверку и удаление кнопок закрытия
-    closeButtonTimerId = setInterval(removeCloseButton, 300);
+    closeButtonTimerId = setInterval(removeCloseButton, 500);
 
-    // Запускаем периодическую проверку и показ кнопки назад
+    // Запускаем периодическую проверку показа кнопки назад (но НЕ регистрируем обработчик)
+    // Увеличена частота проверки с 300ms до 1000ms для снижения нагрузки
     backButtonTimerId = setInterval(() => {
       if (tg.BackButton && !tg.BackButton.isVisible) {
-        tg.BackButton.show();
+        // Только показываем, если скрыта, но НЕ добавляем обработчик
+        // Компоненты сами управляют обработчиками
       }
-    }, 300);
+    }, 1000);
 
     // Обработка событий видимости/активности страницы
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         setTimeout(() => {
-          if (tg.BackButton) tg.BackButton.show();
+          // Только удаляем кнопку закрытия, не трогаем кнопку "назад"
           removeCloseButton();
         }, 100);
       }
@@ -393,7 +395,7 @@ const ensureBackButtonVisible = () => {
     // Дополнительно по событию фокуса окна
     window.addEventListener('focus', () => {
       setTimeout(() => {
-        if (tg.BackButton) tg.BackButton.show();
+        // Только удаляем кнопку закрытия, не трогаем кнопку "назад"
         removeCloseButton();
       }, 100);
     });
@@ -409,10 +411,8 @@ const ensureBackButtonVisible = () => {
       });
 
       if (shouldRemove) {
+        // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
         removeCloseButton();
-        if (tg.BackButton && !tg.BackButton.isVisible) {
-          tg.BackButton.show();
-        }
       }
     });
 
@@ -494,7 +494,7 @@ export const initTelegramWebApp = () => {
 
     // Также скрываем другие элементы при переходе между страницами и загрузке компонентов
     window.addEventListener('popstate', () => {
-      setTimeout(ensureBackButtonVisible, 50);
+      // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
       setTimeout(removeCloseButton, 100);
       setTimeout(removeCloseButton, 300);
       setTimeout(removeCloseButton, 500);
@@ -505,7 +505,7 @@ export const initTelegramWebApp = () => {
     const originalPushState = window.history.pushState;
     window.history.pushState = function () {
       originalPushState.apply(this, arguments);
-      setTimeout(ensureBackButtonVisible, 50);
+      // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
       setTimeout(removeCloseButton, 100);
       setTimeout(removeCloseButton, 300);
       setTimeout(removeCloseButton, 500);
@@ -514,7 +514,7 @@ export const initTelegramWebApp = () => {
 
     // Обработка событий загрузки страницы
     window.addEventListener('load', () => {
-      setTimeout(ensureBackButtonVisible, 50);
+      // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
       setTimeout(removeCloseButton, 100);
       setTimeout(removeCloseButton, 300);
       setTimeout(setupShopPageScrollFix, 100); // Проверяем настройки скролла при загрузке
@@ -655,8 +655,8 @@ export const setMinimumHeight = () => {
     if (isMobileDevice()) {
       const resizeHandler = () => {
         if (!tg.isExpanded) setTimeout(() => tg.expand(), 50);
-        ensureBackButtonVisible(); // Также обеспечиваем видимость кнопки назад при изменении размеров
-        removeCloseButton(); // Удаляем кнопку закрытия
+        // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
+        removeCloseButton();
         setupShopPageScrollFix(); // Проверяем настройки скролла
       };
       window.addEventListener('resize', resizeHandler);
@@ -685,16 +685,16 @@ export const forceExpandedState = () => {
     tg.expand();
     const intervalId = setInterval(() => {
       if (!tg.isExpanded) tg.expand();
-      ensureBackButtonVisible(); // Постоянно проверяем и настраиваем кнопку назад
-      removeCloseButton(); // Удаляем кнопку закрытия
-    }, 200);
+      // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
+      removeCloseButton();
+    }, 500);
 
     if (typeof tg.onEvent === 'function') {
       tg.onEvent('viewportChanged', () =>
         setTimeout(() => {
           if (!tg.isExpanded) tg.expand();
-          ensureBackButtonVisible(); // При изменении вьюпорта также настраиваем кнопку
-          removeCloseButton(); // Удаляем кнопку закрытия
+          // Только удаляем кнопку закрытия, компоненты сами управляют кнопкой "назад"
+          removeCloseButton();
         }, 10)
       );
     }

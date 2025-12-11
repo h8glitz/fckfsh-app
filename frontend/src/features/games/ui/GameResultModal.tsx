@@ -27,10 +27,10 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-[9999] bg-black/70">
-      <div className="w-[85%] max-w-[320px] bg-white rounded-2xl shadow-lg overflow-hidden text-black">
+    <div className="fixed inset-0 flex items-center justify-center z-[9999] bg-bg-primary/70">
+      <div className="w-[85%] max-w-[320px] bg-bg-surface rounded-2xl shadow-lg overflow-hidden text-text-primary">
         {/* Заголовок */}
-        <div className="bg-[#6a6a6a] text-white text-center py-4 px-6">
+        <div className="bg-ui-modal-header text-text-inverse text-center py-4 px-6">
           <h2 className="text-2xl font-gill-bold">{title || t('game_over')}</h2>
         </div>
 
@@ -38,7 +38,7 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
         <div className="p-6 flex flex-col items-center">
           {(score > 0 || score === 0) && (
             <div className="mb-4 text-center">
-              <p className="text-xl mb-2 text-black">
+              <p className="text-xl mb-2 text-text-primary">
                 {t('score_gained')}: <span className="font-bold text-2xl">{score}</span>
               </p>
             </div>
@@ -46,9 +46,9 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
 
           {(glamReward > 0 || glamReward === 0) && (
             <div className="flex flex-col items-center justify-center my-4">
-              <p className="text-xl mb-2 text-black">{t('glam_received')}:</p>
-              <div className="flex items-center justify-center bg-gray-100 p-3 rounded-full shadow-inner">
-                <span className="font-bold text-3xl mr-2 text-black">{glamReward}</span>
+              <p className="text-xl mb-2 text-text-primary">{t('glam_received')}:</p>
+              <div className="flex items-center justify-center bg-bg-hover p-3 rounded-full shadow-inner">
+                <span className="font-bold text-3xl mr-2 text-text-primary">{glamReward}</span>
                 <img src="/icons/glam.svg" alt={t('glam')} className="w-10 h-10 animate-pulse" />
               </div>
             </div>
@@ -57,7 +57,7 @@ export const GameResultModal: React.FC<GameResultModalProps> = ({
           {/* Кнопка возврата */}
           <button
             onClick={handleClose}
-            className="w-full bg-[#6a6a6a] hover:bg-[#555] text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center transition-colors mt-6"
+            className="w-full bg-ui-modal-header hover:bg-ui-button-secondary text-text-inverse font-bold py-3 px-4 rounded-xl flex items-center justify-center transition-colors mt-6"
           >
             <svg
               width="24"

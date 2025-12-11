@@ -37,23 +37,23 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
     const statusConfig = {
       [FriendRequestStatus.PENDING]: {
         label: 'Ожидает',
-        bgColor: 'bg-yellow-100',
-        textColor: 'text-yellow-800',
+        bgColor: 'bg-status-pending',
+        textColor: 'text-yellow-dark',
       },
       [FriendRequestStatus.ACCEPTED]: {
         label: 'Принято',
-        bgColor: 'bg-green-100',
-        textColor: 'text-green-800',
+        bgColor: 'bg-status-success',
+        textColor: 'text-status-success-text',
       },
       [FriendRequestStatus.DECLINED]: {
         label: 'Отклонено',
-        bgColor: 'bg-red-100',
-        textColor: 'text-red-800',
+        bgColor: 'bg-admin-error-bg',
+        textColor: 'text-admin-error-warning-text',
       },
       [FriendRequestStatus.CANCELLED]: {
         label: 'Отменено',
-        bgColor: 'bg-gray-100',
-        textColor: 'text-gray-800',
+        bgColor: 'bg-bg-hover',
+        textColor: 'text-text-primary',
       },
     };
 
@@ -85,7 +85,7 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-4 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`bg-bg-surface rounded-lg shadow-md hover:shadow-lg transition-shadow p-4 ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={() => onClick?.(request)}
     >
       {/* Заголовок с информацией о пользователе */}
@@ -99,8 +99,8 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
               className="w-12 h-12 rounded-full object-cover"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
-              <span className="text-gray-600 font-medium text-lg">
+            <div className="w-12 h-12 rounded-full bg-bg-active flex items-center justify-center">
+              <span className="text-text-subtle font-medium text-lg">
                 {user.name.charAt(0).toUpperCase()}
               </span>
             </div>
@@ -111,9 +111,9 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center space-x-2">
-              <h4 className="text-base font-semibold text-gray-900 truncate">{user.name}</h4>
+              <h4 className="text-base font-semibold text-text-primary truncate">{user.name}</h4>
               {user.level && (
-                <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-status-info text-admin-info-text">
                   Ур. {user.level}
                 </span>
               )}
@@ -121,9 +121,9 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
             {getStatusBadge()}
           </div>
 
-          {user.username && <p className="text-sm text-gray-500 truncate">@{user.username}</p>}
+          {user.username && <p className="text-sm text-text-hint truncate">@{user.username}</p>}
 
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-text-muted mt-1">
             {isIncoming ? 'Хочет добавить вас в друзья' : 'Вы отправили запрос'} •{' '}
             {formatDate(request.createdAt)}
           </p>
@@ -132,21 +132,21 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
 
       {/* Сообщение */}
       {request.message && (
-        <div className="bg-gray-50 rounded p-3 mb-3">
-          <p className="text-sm text-gray-600 italic">"{request.message}"</p>
+        <div className="bg-bg-secondary rounded p-3 mb-3">
+          <p className="text-sm text-text-subtle italic">"{request.message}"</p>
         </div>
       )}
 
       {/* Действия для входящих запросов */}
       {isIncoming && isPending && (onAccept || onDecline) && (
-        <div className="flex items-center justify-end space-x-2 pt-3 border-t border-gray-100">
+        <div className="flex items-center justify-end space-x-2 pt-3 border-t border-border-subtle">
           {onDecline && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onDecline(request);
               }}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-text-secondary bg-bg-hover rounded-md hover:bg-bg-hover transition-colors"
             >
               Отклонить
             </button>
@@ -157,7 +157,7 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
                 e.stopPropagation();
                 onAccept(request);
               }}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-text-inverse bg-action-active rounded-md hover:bg-action-primary-hover transition-colors"
             >
               Принять
             </button>
@@ -167,13 +167,13 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
 
       {/* Действия для исходящих запросов */}
       {!isIncoming && isPending && onCancel && (
-        <div className="flex items-center justify-end pt-3 border-t border-gray-100">
+        <div className="flex items-center justify-end pt-3 border-t border-border-subtle">
           <button
             onClick={(e) => {
               e.stopPropagation();
               onCancel(request);
             }}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-text-secondary bg-bg-hover rounded-md hover:bg-bg-hover transition-colors"
           >
             Отменить запрос
           </button>
@@ -182,7 +182,7 @@ export const FriendRequestCard: React.FC<FriendRequestCardProps> = ({
 
       {/* Информация о времени ответа */}
       {request.respondedAt && request.status !== FriendRequestStatus.PENDING && (
-        <div className="text-xs text-gray-500 text-right mt-2">
+        <div className="text-xs text-text-hint text-right mt-2">
           {request.status === FriendRequestStatus.ACCEPTED ? 'Принято' : 'Отклонено'}{' '}
           {formatDate(request.respondedAt)}
         </div>

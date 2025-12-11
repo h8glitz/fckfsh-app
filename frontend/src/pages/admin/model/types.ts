@@ -167,7 +167,7 @@ export interface ApprovedNewsResponse {
 }
 
 // Tab management
-export type AdminTab = 'users' | 'items' | 'shop' | 'news';
+export type AdminTab = 'users' | 'items' | 'shop' | 'news' | 'brand-news' | 'theme-debug';
 
 export interface AdminTabConfig {
   admin: AdminTab[];

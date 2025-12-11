@@ -16,13 +16,17 @@ class SceneManager {
     this.avatarMeshes = [];
     this.avatarSkeleton = null;
     this.equippedMeshes = new Map(); // slot -> meshes[]
+    
+    // ОТОБРАЖАЕМЫЕ клоны (переживают размонтирование компонента)
+    this.displayedAvatarMeshes = [];
+    this.displayedEquipment = {}; // {slot: meshes[]}
 
     // Освещение
     this.hemisphericLight = null;
     this.pointLight = null;
 
-    // Кэш моделей
-    this.modelsCache = new Map(); // path -> { meshes, skeletons }
+    // Кэш моделей (используем нормализованные ключи без query params)
+    this.modelsCache = new Map(); // normalizedPath -> { meshes, skeletons }
 
     // Состояние
     this.isInitialized = false;
@@ -159,6 +163,36 @@ class SceneManager {
   }
 
   /**
+   * Устанавливает видимость меша и всех его детей
+   * Используется для клонированных мешей из кэша
+   */
+  setVisibilityRecursive(mesh, visible) {
+    if (!mesh) return;
+    
+    // Устанавливаем для самого меша
+    if (mesh.isVisible !== undefined) {
+      mesh.isVisible = visible;
+    }
+    
+    // ВАЖНО: getChildMeshes(false) возвращает ПРЯМЫХ потомков
+    // Нужно вызвать рекурсивно для каждого
+    if (mesh.getChildMeshes) {
+      mesh.getChildMeshes(false).forEach((childMesh) => {
+        this.setVisibilityRecursive(childMesh, visible); // РЕКУРСИВНО!
+      });
+    }
+    
+    // Также для TransformNodes (узлов трансформации без геометрии)
+    if (mesh.getChildren) {
+      mesh.getChildren().forEach((child) => {
+        if (child !== mesh) { // Избегаем бесконечной рекурсии
+          this.setVisibilityRecursive(child, visible); // РЕКУРСИВНО!
+        }
+      });
+    }
+  }
+
+  /**
    * Загрузка модели аватара
    */
   async loadAvatar(modelPath = null) {
@@ -193,16 +227,42 @@ class SceneManager {
   }
 
   /**
-   * Универсальная загрузка 3D-модели
+   * Нормализация URL для использования в Cache API
+   * Убираем query params (X-Amz-Signature, X-Amz-Date и т.д.) для S3 pre-signed URLs
+   */
+  getNormalizedCacheKey(url) {
+    try {
+      const urlObj = new URL(url);
+      // Используем только origin + pathname (путь без query params)
+      return urlObj.origin + urlObj.pathname;
+    } catch (error) {
+      // Если не удалось распарсить URL, используем как есть
+      return url;
+    }
+  }
+
+  /**
+   * Универсальная загрузка 3D-модели с Cache API
    */
   async loadModel(modelPath) {
-    // Проверяем кэш
-    if (this.modelsCache.has(modelPath)) {
-      console.log(`Используем модель из кэша: ${modelPath}`);
-      const cached = this.modelsCache.get(modelPath);
+    // Нормализованный ключ для Cache API (без query params для S3 pre-signed URLs)
+    const cacheKey = this.getNormalizedCacheKey(modelPath);
+
+    // 1. Проверяем in-memory кэш (для текущей сессии)
+    // Используем нормализованный ключ чтобы разные signed URLs использовали один кэш
+    if (this.modelsCache.has(cacheKey)) {
+      console.log(`[SceneManager] In-memory cache HIT: ${cacheKey}`);
+      const cached = this.modelsCache.get(cacheKey);
 
       // Клонируем меши для нового использования
-      const clonedMeshes = cached.meshes.map((mesh) => mesh.clone(mesh.name + '_clone'));
+      const clonedMeshes = cached.meshes.map((mesh) => {
+        const clone = mesh.clone(mesh.name + '_clone');
+        // Делаем клон и всех его детей видимыми
+        this.setVisibilityRecursive(clone, true);
+        return clone;
+      });
+
+      console.log(`[SceneManager] Cloned ${clonedMeshes.length} meshes from in-memory cache`);
 
       return {
         meshes: clonedMeshes,
@@ -210,43 +270,158 @@ class SceneManager {
       };
     }
 
+    // 2. Проверяем Cache API (персистентный кэш между сессиями)
+    const cachedBlob = await this.loadFromCacheAPI(cacheKey);
+    if (cachedBlob) {
+      console.log(`[SceneManager] Cache API HIT: ${cacheKey} (${(cachedBlob.size / 1024).toFixed(2)} KB)`);
+      return this.loadModelFromBlob(cacheKey, cachedBlob);
+    }
+
+    // 3. Загружаем с сервера и сохраняем в Cache API
+    console.log(`[SceneManager] Fetching from server: ${modelPath}`);
+    console.log(`[SceneManager] Cache key: ${cacheKey}`);
+    return this.loadModelFromNetwork(modelPath, cacheKey);
+  }
+
+  /**
+   * Проверка Cache API
+   */
+  async loadFromCacheAPI(cacheKey) {
+    try {
+      const cache = await caches.open('fckfsh-glb-models');
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        return await cached.blob();
+      }
+    } catch (error) {
+      console.warn('[SceneManager] Cache API error:', error);
+    }
+    return null;
+  }
+
+  /**
+   * Загрузка модели из Blob (из Cache API)
+   */
+  async loadModelFromBlob(cacheKey, blob) {
     return new Promise((resolve, reject) => {
+      // Создаём File из Blob с правильным именем для определения расширения
+      const fileName = 'model.glb'; // Babylon.js определит тип по расширению
+      const file = new File([blob], fileName, { type: 'model/gltf-binary' });
+
+      BABYLON.SceneLoader.ImportMesh(
+        '',
+        '',
+        file, // Передаём File напрямую (Babylon.js поддерживает это)
+        this.scene,
+        (meshes, particleSystems, skeletons) => {
+          // Клонируем меши для использования
+          const clonedMeshes = meshes.map((mesh) => {
+            const clone = mesh.clone(mesh.name + '_clone');
+            // ВАЖНО: clone() может унаследовать isVisible=false от родителя
+            // Принудительно делаем клон и всех его детей видимыми
+            this.setVisibilityRecursive(clone, true);
+            return clone;
+          });
+
+          // НЕ отключаем оригинальные меши! Просто делаем их невидимыми
+          // setEnabled(false) наследуется при клонировании, поэтому оставляем enabled=true
+          meshes.forEach((mesh) => {
+            this.setVisibilityRecursive(mesh, false); // Скрываем, но оставляем enabled
+          });
+
+          // Сохраняем отключенные оригиналы в in-memory кэш
+          this.modelsCache.set(cacheKey, {
+            meshes: meshes,
+            skeletons,
+          });
+
+          console.log(`[SceneManager] Model loaded from Cache API: ${cacheKey}, meshes: ${meshes.length}`);
+          resolve({ meshes: clonedMeshes, skeletons });
+        },
+        null, // No progress for cached models
+        (scene, message, exception) => {
+          console.error(`[SceneManager] Error loading from cache: ${cacheKey}:`, message, exception);
+          reject(new Error(`Ошибка загрузки модели из кэша: ${message}`));
+        }
+      );
+    });
+  }
+
+  /**
+   * Загрузка модели с сервера и сохранение в Cache API
+   */
+  async loadModelFromNetwork(modelPath, cacheKey) {
+    return new Promise(async (resolve, reject) => {
       // Определяем полный URL к модели
       let modelUrl = modelPath;
       if (!/^https?:\/\//.test(modelUrl)) {
         modelUrl = window.location.origin + modelPath;
       }
 
-      const lastSlashIndex = modelUrl.lastIndexOf('/');
-      const rootUrl = lastSlashIndex !== -1 ? modelUrl.substring(0, lastSlashIndex + 1) : '';
-      const filename = lastSlashIndex !== -1 ? modelUrl.substring(lastSlashIndex + 1) : modelUrl;
-
-      BABYLON.SceneLoader.ImportMesh(
-        '',
-        rootUrl,
-        filename,
-        this.scene,
-        (meshes, particleSystems, skeletons) => {
-          // Сохраняем оригинал в кэш
-          this.modelsCache.set(modelPath, {
-            meshes: meshes.map((mesh) => mesh.clone(mesh.name + '_original')),
-            skeletons,
-          });
-
-          console.log(`Модель загружена: ${modelPath}, мешей: ${meshes.length}`);
-          resolve({ meshes, skeletons });
-        },
-        (progress) => {
-          if (progress.lengthComputable) {
-            const percentage = ((progress.loaded * 100) / progress.total).toFixed(2);
-            console.log(`Загрузка модели ${modelPath}: ${percentage}%`);
-          }
-        },
-        (scene, message, exception) => {
-          console.error(`Ошибка загрузки модели ${modelPath}:`, message, exception);
-          reject(new Error(`Ошибка загрузки модели: ${message}`));
+      try {
+        // Сначала загружаем как Blob для Cache API
+        const response = await fetch(modelUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
-      );
+
+        const blob = await response.blob();
+        console.log(`[SceneManager] Downloaded: ${modelPath} (${(blob.size / 1024).toFixed(2)} KB)`);
+
+        // Сохраняем в Cache API (используем нормализованный ключ)
+        try {
+          const cache = await caches.open('fckfsh-glb-models');
+          await cache.put(cacheKey, new Response(blob));
+          console.log(`[SceneManager] Saved to Cache API: ${cacheKey}`);
+        } catch (error) {
+          console.warn('[SceneManager] Failed to save to Cache API:', error);
+        }
+
+        // Теперь загружаем в Babylon.js (создаём File с правильным расширением)
+        const fileName = 'model.glb';
+        const file = new File([blob], fileName, { type: 'model/gltf-binary' });
+
+        BABYLON.SceneLoader.ImportMesh(
+          '',
+          '',
+          file,
+          this.scene,
+          (meshes, particleSystems, skeletons) => {
+            // Клонируем меши для использования
+            const clonedMeshes = meshes.map((mesh) => {
+              const clone = mesh.clone(mesh.name + '_clone');
+              // ВАЖНО: clone() может унаследовать isVisible=false от родителя
+              // Принудительно делаем клон и всех его детей видимыми
+              this.setVisibilityRecursive(clone, true);
+              return clone;
+            });
+
+            // НЕ отключаем оригинальные меши! Просто делаем их невидимыми
+            meshes.forEach((mesh) => {
+              this.setVisibilityRecursive(mesh, false);
+            });
+
+            // Сохраняем отключенные оригиналы в in-memory кэш
+            this.modelsCache.set(cacheKey, {
+              meshes: meshes,
+              skeletons,
+            });
+
+            console.log(`[SceneManager] Model loaded from network: ${modelPath}, meshes: ${meshes.length}`);
+            resolve({ meshes: clonedMeshes, skeletons });
+          },
+          (progress) => {
+            // Progress уже отслежен через fetch
+          },
+          (scene, message, exception) => {
+            console.error(`[SceneManager] Error loading model: ${modelPath}:`, message, exception);
+            reject(new Error(`Ошибка загрузки модели: ${message}`));
+          }
+        );
+      } catch (error) {
+        console.error(`[SceneManager] Network error: ${modelPath}:`, error);
+        reject(error);
+      }
     });
   }
 

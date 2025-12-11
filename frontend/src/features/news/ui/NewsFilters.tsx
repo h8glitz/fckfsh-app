@@ -63,19 +63,19 @@ export const NewsFilters: React.FC<NewsFiltersProps> = ({ filters, onFilterChang
   const hasActiveFilters = filters.category || filters.search;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6">
+    <div className="bg-bg-surface dark:bg-gray-darkest rounded-lg shadow-md p-4 mb-6">
       <div className="flex flex-col md:flex-row gap-4">
         {/* Search Input */}
         <div className="flex-1">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-text-muted" />
             <input
               type="text"
               placeholder="Search news..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg 
-                       bg-white dark:bg-gray-700 text-gray-900 dark:text-white
+              className="w-full pl-10 pr-4 py-2 border border-border-default dark:border-border-strong rounded-lg 
+                       bg-bg-surface dark:bg-gray-very-dark text-text-primary dark:text-text-inverse
                        focus:ring-2 focus:ring-blue-500 focus:border-transparent
                        placeholder-gray-400 dark:placeholder-gray-500"
             />
@@ -87,8 +87,8 @@ export const NewsFilters: React.FC<NewsFiltersProps> = ({ filters, onFilterChang
           <select
             value={filters.category || 'All'}
             onChange={(e) => handleCategoryChange(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg 
-                     bg-white dark:bg-gray-700 text-gray-900 dark:text-white
+            className="w-full px-4 py-2 border border-border-default dark:border-border-strong rounded-lg 
+                     bg-bg-surface dark:bg-gray-very-dark text-text-primary dark:text-text-inverse
                      focus:ring-2 focus:ring-blue-500 focus:border-transparent
                      cursor-pointer"
           >
@@ -104,9 +104,9 @@ export const NewsFilters: React.FC<NewsFiltersProps> = ({ filters, onFilterChang
         {hasActiveFilters && (
           <button
             onClick={handleClearFilters}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 
-                     text-gray-700 dark:text-gray-300 rounded-lg
-                     hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-bg-hover dark:bg-gray-very-dark 
+                     text-text-secondary dark:text-text-hint rounded-lg
+                     hover:bg-bg-active dark:hover:bg-gray-dark transition-colors"
           >
             <X className="w-4 h-4" />
             <span>Clear</span>
@@ -119,16 +119,16 @@ export const NewsFilters: React.FC<NewsFiltersProps> = ({ filters, onFilterChang
         <div className="mt-3 flex flex-wrap gap-2">
           {filters.category && (
             <span
-              className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900 
-                           text-blue-800 dark:text-blue-200 rounded-full text-sm"
+              className="inline-flex items-center gap-1 px-3 py-1 bg-status-info dark:bg-blue-900 
+                           text-admin-info-text dark:text-blue-200 rounded-full text-sm"
             >
               Category: {filters.category}
             </span>
           )}
           {filters.search && (
             <span
-              className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900 
-                           text-green-800 dark:text-green-200 rounded-full text-sm"
+              className="inline-flex items-center gap-1 px-3 py-1 bg-status-success dark:bg-green-900 
+                           text-status-success-text dark:text-green-200 rounded-full text-sm"
             >
               Search: {filters.search}
             </span>

@@ -26,13 +26,13 @@ const IconWithLabel: React.FC<{
   onClick: () => void;
   position?: 'left' | 'right';
 }> = ({ label, icon, isActive, onClick, position }) => (
-  <div className="flex flex-col items-center text-black text-sm cursor-pointer" onClick={onClick}>
+  <div className="flex flex-col items-center text-text-primary text-sm cursor-pointer" onClick={onClick}>
     <div
-      className={`w-14 h-14 bg-black rounded-full flex justify-center items-center shadow-md ${isActive ? 'ring-2 ring-white' : ''} ${position === 'left' ? '-ml-4' : ''}`}
+      className={`w-14 h-14 bg-bg-primary rounded-full flex justify-center items-center shadow-md ${isActive ? 'ring-2 ring-white' : ''} ${position === 'left' ? '-ml-4' : ''}`}
     >
       <img src={icon} alt={label} className="w-8 h-8" style={{ width: '2rem', height: '2rem' }} />
     </div>
-    <span className="mt-1 text-white text-xs">{label}</span>
+    <span className="mt-1 text-text-inverse text-xs">{label}</span>
   </div>
 );
 
@@ -122,7 +122,7 @@ export const Wardrobe: React.FC<WardrobeProps> = ({ onClose }) => {
     <div className="min-h-screen w-full flex flex-col bg-transparent">
       {/* Заголовок с кнопкой назад - без фона */}
       <div className="relative text-center w-full py-4 text-lg font-bold">
-        <span className="text-black">Гардероб</span>
+        <span className="text-text-primary">Гардероб</span>
       </div>
 
       {/* Кнопки категорий - такое же расположение как на главной странице */}
@@ -170,7 +170,7 @@ export const Wardrobe: React.FC<WardrobeProps> = ({ onClose }) => {
               }`}
               onClick={() => handleItemSelect(item, index)}
             >
-              <div className={`w-full h-full bg-white rounded-xl overflow-hidden shadow-md`}>
+              <div className={`w-full h-full bg-bg-surface rounded-xl overflow-hidden shadow-md`}>
                 <img
                   src={item.img}
                   alt="Clothing item"
@@ -184,7 +184,7 @@ export const Wardrobe: React.FC<WardrobeProps> = ({ onClose }) => {
 
         {/* Кнопка "Одеть" */}
         <div className="py-4 px-10 mb-4">
-          <button className="w-full py-3 bg-[#444444] text-white font-semibold rounded-full shadow-md">
+          <button className="w-full py-3 bg-game-darker text-text-inverse font-semibold rounded-full shadow-md">
             Одеть
           </button>
         </div>

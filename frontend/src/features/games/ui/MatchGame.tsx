@@ -286,7 +286,7 @@ export const MatchGame: React.FC = () => {
   }, [isGameOver, isRewardClaimed, levelsCompleted]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-[#e1e1e1] px-5 pb-10 pt-[90px] font-sans">
+    <div className="flex min-h-screen flex-col items-center bg-game-light px-5 pb-10 pt-[90px] font-sans">
       <GameResultModal
         isOpen={isGameOver}
         score={score}
@@ -301,14 +301,14 @@ export const MatchGame: React.FC = () => {
 
       <div
         ref={containerRef}
-        className="relative h-[500px] w-full max-w-[600px] overflow-hidden rounded-2xl bg-[#cecfd1] shadow-md"
+        className="relative h-[500px] w-full max-w-[600px] overflow-hidden rounded-2xl bg-game-medium shadow-md"
       >
         {layout.map(
           (tile) =>
             tile.visible && (
               <div
                 key={tile.id}
-                className={`absolute flex select-none items-center justify-center rounded-md bg-white shadow-md transition-transform ${tile.isLocked ? 'pointer-events-none opacity-50' : 'cursor-pointer hover:scale-105'}`}
+                className={`absolute flex select-none items-center justify-center rounded-md bg-bg-surface shadow-md transition-transform ${tile.isLocked ? 'pointer-events-none opacity-50' : 'cursor-pointer hover:scale-105'}`}
                 style={{
                   left: tile.left,
                   top: tile.top,
@@ -328,11 +328,11 @@ export const MatchGame: React.FC = () => {
         )}
       </div>
 
-      <div className="mt-12 flex h-[80px] w-full max-w-[540px] gap-1 overflow-x-auto rounded-2xl bg-[#b9b7ba] p-2">
+      <div className="mt-12 flex h-[80px] w-full max-w-[540px] gap-1 overflow-x-auto rounded-2xl bg-game-dark p-2">
         {slot.map((symbol, index) => (
           <div
             key={`${symbol}-${index}`}
-            className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-md bg-white"
+            className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-md bg-bg-surface"
           >
             <img src={`/icons/match/${symbol}.svg`} alt={`slot-${symbol}`} className="h-10 w-10" />
           </div>

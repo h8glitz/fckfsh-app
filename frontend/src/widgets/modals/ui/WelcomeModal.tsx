@@ -52,8 +52,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="relative bg-white w-[90%] max-w-sm rounded-2xl p-4 mx-auto">
+    <div className="fixed inset-0 bg-bg-primary bg-opacity-50 flex items-center justify-center z-50">
+      <div className="relative bg-bg-surface w-[90%] max-w-sm rounded-2xl p-4 mx-auto">
         <div className="space-y-3">
           {modalOptions.map((option) => (
             <div key={option.id} className="flex items-start gap-2">
@@ -62,7 +62,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
               </div>
               <div>
                 <h3 className="text-base font-['gill-semibold']">{option.title}</h3>
-                <p className="text-[14px] text-gray-600 font-['gill-light']">
+                <p className="text-[14px] text-text-subtle font-['gill-light']">
                   {option.description}
                 </p>
               </div>
@@ -73,7 +73,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
         <div className="mt-6 flex justify-center">
           <button
             onClick={onClose}
-            className="bg-[#6a6a6a] hover:bg-[#555] text-white font-['gill-bold'] py-1.5 px-8 rounded-full text-sm"
+            className="bg-ui-modal-header hover:bg-ui-button-secondary text-text-inverse font-['gill-bold'] py-1.5 px-8 rounded-full text-sm"
           >
             {t('welcomeModal.okButton')}
           </button>

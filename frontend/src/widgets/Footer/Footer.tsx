@@ -13,7 +13,7 @@ export interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({
   className = '',
-  hiddenRoutes = ['/brand/', '/minigames', '/brand-invites'],
+  hiddenRoutes = ['/minigames', '/brand-invites'],
 }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({
       name: t('brands'),
       icon: '/icons/brands.svg',
       activeIcon: '/icons/brands.svg',
-      page: 'brand-selection',
+      page: 'brands',
     },
     {
       name: t('news'),
@@ -136,7 +136,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   // Проверяем, нужно ли скрыть футер
   const shouldHideFooter = hiddenRoutes.some(
-    (route) => pathname.includes(route) && pathname !== '/brand-selection'
+    (route) => pathname.includes(route)
   );
 
   if (shouldHideFooter) {

@@ -40,10 +40,10 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
           className={`
           ${levelSizeClasses[size]}
           absolute -bottom-1 -right-1
-          bg-black rounded-full 
+          bg-bg-primary rounded-full 
           flex items-center justify-center 
-          text-white font-bold
-          border border-gray-300
+          text-text-inverse font-bold
+          border border-border-default
         `}
         >
           {user.level}

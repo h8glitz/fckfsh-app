@@ -7,8 +7,8 @@ import { GameResultModal } from './GameResultModal';
 import { GameId, TyperObject } from '../model/gameTypes';
 
 const GAME_DURATION = 30;
-const SPAWN_INTERVAL = 180;
-const MAX_OBJECTS = 30;
+const SPAWN_INTERVAL = 200; // Оптимальный баланс между скоростью и предотвращением наложений
+const MAX_OBJECTS = 30; // Вернули исходное значение для большей динамики
 const COIN_SCORE = 1;
 const BOMB_PENALTY = 20;
 const SPAWN_RATES = { coin: 0.85, bomb: 0.1, freeze: 0.05 } as const;
@@ -64,12 +64,12 @@ const FallingObject: React.FC<FallingObjectProps> = React.memo(({ obj, paused, o
         animationDuration: `${duration}s`,
         animationDelay: `${delay}s`,
         top: '-20vw',
-        zIndex: 5,
+        zIndex: 1000 - id, // Новые объекты отображаются поверх старых
       }}
       onAnimationEnd={() => !clicked && onClick(id, 'miss')}
     >
       <div
-        className="relative h-[18vw] w-[18vw] max-h-[90px] max-w-[90px] cursor-pointer touch-manipulation select-none"
+        className="relative h-[18vw] w-[18vw] max-h-[90px] max-w-[90px] cursor-pointer touch-manipulation select-none drop-shadow-lg"
         onMouseDown={handleInteraction}
         onTouchStart={handleInteraction}
         onContextMenu={(event) => event.preventDefault()}
@@ -152,8 +152,35 @@ export const TyperGame: React.FC = () => {
 
         const id = nextIdRef.current++;
         const type = pickType();
-        const duration = 2.25 + Math.random() * 0.9;
-        const x = Math.random() * 85;
+        const duration = 2.0 + Math.random() * 0.8; // Немного ускорили падение
+        
+        // Размер объекта в процентах (18vw = примерно 18% от ширины)
+        const objectSize = 18;
+        const minDistance = objectSize * 0.9; // Объекты могут быть близко, но не накладываться
+        
+        // Пытаемся найти свободное место для нового объекта
+        let x: number;
+        let attempts = 0;
+        const maxAttempts = 10; // Меньше попыток = больше объектов появится
+        
+        do {
+          x = Math.random() * (85 - objectSize) + objectSize / 2;
+          attempts++;
+          
+          // Проверяем коллизии с существующими объектами
+          const hasCollision = prev.some(obj => {
+            // Проверяем только недавно созданные объекты (в верхней части экрана)
+            return Math.abs(obj.x - x) < minDistance;
+          });
+          
+          if (!hasCollision) break;
+        } while (attempts < maxAttempts);
+        
+        // Если не нашли идеальное место, всё равно спавним с небольшим случайным смещением
+        // чтобы минимизировать полное наложение
+        if (attempts >= maxAttempts) {
+          x = x + (Math.random() - 0.5) * 5; // Небольшое случайное смещение
+        }
 
         return [
           ...prev,
@@ -263,34 +290,34 @@ export const TyperGame: React.FC = () => {
 
   return (
     <div
-      className={`relative h-screen w-full select-none overflow-hidden bg-[#ededed] touch-manipulation ${isFrozen ? '[&>*]:[animation-play-state:paused!important]' : ''}`}
+      className={`relative h-screen w-full select-none overflow-hidden bg-neutral-light touch-manipulation ${isFrozen ? '[&>*]:[animation-play-state:paused!important]' : ''}`}
     >
       {(showDamageEffect || showFreezeEffect) && (
         <div
           className={`pointer-events-none absolute inset-0 overflow-hidden ${showDamageEffect ? 'animate-screen-shake' : ''}`}
         >
           <div
-            className={`absolute inset-0 animate-fade-in-out ${showDamageEffect ? 'bg-red-500/20 backdrop-blur-sm' : 'bg-blue-500/20'}`}
+            className={`absolute inset-0 animate-fade-in-out ${showDamageEffect ? 'bg-semantic-error/20 backdrop-blur-sm' : 'bg-action-hover0/20'}`}
           />
           <div
-            className={`absolute inset-0 ${showDamageEffect ? 'bg-gray-400/30 backdrop-blur-md' : 'bg-blue-400/30'}`}
+            className={`absolute inset-0 ${showDamageEffect ? 'bg-bg-muted/30 backdrop-blur-md' : 'bg-highlight-blue/30'}`}
           />
         </div>
       )}
 
       <div className="pointer-events-none absolute left-0 right-0 top-4 z-10 flex items-center justify-between px-4 pt-24 text-xl font-semibold">
-        <div className="flex flex-col items-start text-black">
+        <div className="flex flex-col items-start text-text-primary">
           <span>
             {t('time') || 'Время'}: {timeLeft}
           </span>
         </div>
-        <div className="flex flex-col items-end text-black">
+        <div className="flex flex-col items-end text-text-primary">
           <span>
             {t('score') || 'Счёт'}: {score}
           </span>
         </div>
         {isFrozen && (
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded bg-blue-500 px-3 py-1 text-white">
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded bg-action-hover0 px-3 py-1 text-text-inverse">
             {t('frozen') || 'Заморожено'}
           </span>
         )}

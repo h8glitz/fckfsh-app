@@ -19,10 +19,10 @@ export const PriceTag: React.FC<PriceTagProps> = ({
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      {hasDiscount && <span className="text-sm text-gray-400 line-through">{originalPrice}</span>}
+      {hasDiscount && <span className="text-sm text-text-muted line-through">{originalPrice}</span>}
 
       <div className="flex items-center gap-1">
-        <span className={`font-bold ${hasDiscount ? 'text-red-500' : 'text-gray-800'}`}>
+        <span className={`font-bold ${hasDiscount ? 'text-semantic-error' : 'text-text-primary'}`}>
           {price}
         </span>
         <CurrencyIcon currency={currency} size="small" />

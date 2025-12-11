@@ -40,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="avatar-wrapper relative grid transform translate-y-5 items-center justify-center">
           <UserAvatar user={user} size="large" showLevel />
 
-          <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-[#797979] text-black text-base px-2 py-0.5 rounded-xl shadow-sm">
+          <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-ui-username-pill text-text-primary text-base px-2 py-0.5 rounded-xl shadow-sm">
             @{userModel.getDisplayName()}
           </span>
         </div>

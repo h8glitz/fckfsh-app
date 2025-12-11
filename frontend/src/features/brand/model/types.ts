@@ -26,6 +26,7 @@ export interface Brand {
   logo: string;
   creatorId: number;
   membersCount: number;
+  subscribersCount?: number;
   maxMembers?: number;
   // Характеристики бренда
   reputation: number;

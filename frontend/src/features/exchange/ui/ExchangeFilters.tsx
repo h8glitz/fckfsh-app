@@ -58,12 +58,12 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-2xl p-4 mx-auto my-4 w-[90%] max-w-[400px] shadow-sm">
+    <div className="bg-bg-surface rounded-2xl p-4 mx-auto my-4 w-[90%] max-w-[400px] shadow-sm">
       {/* Filter header */}
       <div className="flex justify-between items-center mb-3">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-2 text-[#424242] font-bold"
+          className="flex items-center gap-2 text-ui-text-label font-bold"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -75,11 +75,11 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
           </svg>
           Фильтры
           {hasActiveFilters && (
-            <span className="bg-blue-500 text-white text-xs rounded-full px-2 py-0.5">Активны</span>
+            <span className="bg-action-hover0 text-text-inverse text-xs rounded-full px-2 py-0.5">Активны</span>
           )}
         </button>
         {hasActiveFilters && (
-          <button onClick={handleClear} className="text-sm text-gray-500 hover:text-gray-700">
+          <button onClick={handleClear} className="text-sm text-text-hint hover:text-text-secondary">
             Очистить
           </button>
         )}
@@ -90,7 +90,7 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
         <div className="space-y-4 pt-2 border-t">
           {/* Search */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-text-secondary mb-2">
               Поиск по названию
             </label>
             <input
@@ -98,13 +98,13 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
               value={filters.search || ''}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Введите название предмета..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-border-default rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           {/* Rarity filter */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Редкость</label>
+            <label className="block text-sm font-medium text-text-secondary mb-2">Редкость</label>
             <div className="flex flex-wrap gap-2">
               {RARITIES.map((rarity) => (
                 <button
@@ -112,8 +112,8 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
                   onClick={() => handleRarityChange(rarity)}
                   className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                     filters.rarity === rarity
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-action-hover0 text-text-inverse'
+                      : 'bg-bg-hover text-text-secondary hover:bg-bg-hover'
                   }`}
                 >
                   {rarity}
@@ -124,7 +124,7 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
 
           {/* Category filter */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Категория</label>
+            <label className="block text-sm font-medium text-text-secondary mb-2">Категория</label>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((category) => (
                 <button
@@ -132,8 +132,8 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
                   onClick={() => handleCategoryChange(category)}
                   className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                     filters.category === category
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-action-hover0 text-text-inverse'
+                      : 'bg-bg-hover text-text-secondary hover:bg-bg-hover'
                   }`}
                 >
                   {category}
@@ -144,7 +144,7 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
 
           {/* Price range */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-text-secondary mb-2">
               Диапазон цен (монеты)
             </label>
             <div className="flex gap-2 items-center">
@@ -153,15 +153,15 @@ export const ExchangeFilters: React.FC<ExchangeFiltersProps> = ({
                 value={filters.priceMin || ''}
                 onChange={(e) => handlePriceChange('min', Number(e.target.value))}
                 placeholder="От"
-                className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-1/2 px-3 py-2 border border-border-default rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <span className="text-gray-500">—</span>
+              <span className="text-text-hint">—</span>
               <input
                 type="number"
                 value={filters.priceMax || ''}
                 onChange={(e) => handlePriceChange('max', Number(e.target.value))}
                 placeholder="До"
-                className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-1/2 px-3 py-2 border border-border-default rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>

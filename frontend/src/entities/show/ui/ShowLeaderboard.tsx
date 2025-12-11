@@ -19,7 +19,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
   const getRankBadge = (position: number) => {
     if (position === 1) {
       return (
-        <div className="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center relative">
+        <div className="w-8 h-8 bg-status-away rounded-full flex items-center justify-center relative">
           <img src="/icons/stars.svg" alt="Winner" className="w-5 h-5" />
         </div>
       );
@@ -27,8 +27,8 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
 
     if (position === 2) {
       return (
-        <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-          <span className="text-sm font-bold text-gray-700">2</span>
+        <div className="w-8 h-8 bg-bg-active rounded-full flex items-center justify-center">
+          <span className="text-sm font-bold text-text-secondary">2</span>
         </div>
       );
     }
@@ -43,7 +43,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
 
     return (
       <div className="w-8 h-8 flex items-center justify-center">
-        <span className="text-lg font-semibold text-gray-600">{position}</span>
+        <span className="text-lg font-semibold text-text-subtle">{position}</span>
       </div>
     );
   };
@@ -53,7 +53,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
 
     if (change > 0) {
       return (
-        <div className="flex items-center text-green-600 text-sm">
+        <div className="flex items-center text-semantic-success text-sm">
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
@@ -67,7 +67,7 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
     }
 
     return (
-      <div className="flex items-center text-red-600 text-sm">
+      <div className="flex items-center text-semantic-error text-sm">
         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
           <path
             fillRule="evenodd"
@@ -81,9 +81,9 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
   };
 
   return (
-    <div className={`bg-white rounded-lg shadow-md ${className}`}>
-      <div className="px-4 py-3 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Таблица лидеров</h3>
+    <div className={`bg-bg-surface rounded-lg shadow-md ${className}`}>
+      <div className="px-4 py-3 border-b border-border-subtle">
+        <h3 className="text-lg font-semibold text-text-primary">Таблица лидеров</h3>
       </div>
 
       <div className="divide-y divide-gray-100">
@@ -93,8 +93,8 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
           return (
             <div
               key={entry.userId}
-              className={`px-4 py-3 flex items-center space-x-3 hover:bg-gray-50 transition-colors ${
-                isCurrentUser ? 'bg-blue-50' : ''
+              className={`px-4 py-3 flex items-center space-x-3 hover:bg-bg-secondary transition-colors ${
+                isCurrentUser ? 'bg-action-hover' : ''
               }`}
             >
               {/* Позиция */}
@@ -109,20 +109,20 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
                     className="w-10 h-10 rounded-full object-cover flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0">
-                    <span className="text-gray-600 font-medium">
+                  <div className="w-10 h-10 rounded-full bg-bg-active flex items-center justify-center flex-shrink-0">
+                    <span className="text-text-subtle font-medium">
                       {entry.userName.charAt(0).toUpperCase()}
                     </span>
                   </div>
                 )}
                 <div className="ml-3 truncate">
                   <p
-                    className={`text-sm font-medium ${isCurrentUser ? 'text-blue-900' : 'text-gray-900'}`}
+                    className={`text-sm font-medium ${isCurrentUser ? 'text-blue-darkest' : 'text-text-primary'}`}
                   >
                     {entry.userName}
                     {isCurrentUser && <span className="ml-1 text-xs">(Вы)</span>}
                   </p>
-                  <p className="text-xs text-gray-500">Этапов: {entry.completedStages}</p>
+                  <p className="text-xs text-text-hint">Этапов: {entry.completedStages}</p>
                 </div>
               </div>
 
@@ -131,8 +131,8 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
 
               {/* Очки */}
               <div className="flex-shrink-0 text-right">
-                <p className="text-lg font-bold text-gray-900">{entry.score}</p>
-                <p className="text-xs text-gray-500">очков</p>
+                <p className="text-lg font-bold text-text-primary">{entry.score}</p>
+                <p className="text-xs text-text-hint">очков</p>
               </div>
             </div>
           );
@@ -140,15 +140,15 @@ export const ShowLeaderboard: React.FC<ShowLeaderboardProps> = ({
       </div>
 
       {showTopOnly && entries.length > 10 && (
-        <div className="px-4 py-3 border-t border-gray-200 text-center">
-          <button className="text-sm text-blue-600 hover:text-blue-800 font-medium">
+        <div className="px-4 py-3 border-t border-border-subtle text-center">
+          <button className="text-sm text-action-primary hover:text-admin-info-text font-medium">
             Показать всех участников ({entries.length})
           </button>
         </div>
       )}
 
       {entries.length === 0 && (
-        <div className="px-4 py-8 text-center text-gray-500">
+        <div className="px-4 py-8 text-center text-text-hint">
           <p>Пока нет участников</p>
         </div>
       )}

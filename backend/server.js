@@ -16,12 +16,7 @@ process.on('unhandledRejection', (reason, promise) => {
   console.error('Promise:', promise);
 });
 
-// ============================================================
-// P1 ERROR TRACKING: Initialize Sentry FIRST (T045)
-// IMPORTANT: instrument.js MUST be imported before any other imports
-// Following official Sentry Node.js documentation
-// ============================================================
-const Sentry = require('./instrument.js');
+// Sentry removed - no longer needed
 
 console.log('[Server] Loading modules...');
 
@@ -110,6 +105,16 @@ const apiLimiter = rateLimit({
     // Bypass rate limiting for health check
     return req.path === '/health';
   },
+  // Properly configure for proxy environments
+  keyGenerator: (req) => {
+    // Use X-Forwarded-For if behind proxy, otherwise use req.ip
+    return req.headers['x-forwarded-for']?.split(',')[0].trim() ||
+           req.headers['x-real-ip'] ||
+           req.connection.remoteAddress ||
+           req.ip;
+  },
+  skipSuccessfulRequests: false,
+  skipFailedRequests: false,
 });
 console.log(`[Server] ✓ Rate limiter configured: ${rateLimitMaxRequests} requests per ${rateLimitWindowMs / 60000} minutes`);
 
@@ -168,12 +173,7 @@ console.log('[Server] Adding morgan...');
 app.use(morgan('dev'));
 console.log('[Server] ✓ Morgan added');
 
-// ============================================================
-// P1 ERROR TRACKING: Sentry Request Handler (T045)
-// In Sentry v8, request/tracing handlers are automatically integrated via Express integration
-// No need for manual middleware setup
-// ============================================================
-console.log('[Server] ✓ Sentry request tracing (automatic via Express integration)');
+// Sentry removed - no error tracking middleware needed
 
 // Статические файлы
 console.log('[Server] Adding static file handlers...');
@@ -218,23 +218,7 @@ console.log('[Server] Adding API routes with rate limiting...');
 app.use('/api', apiLimiter, routes);
 console.log('[Server] ✓ API routes added');
 
-// ============================================================
-// P1 ERROR TRACKING: Sentry Error Handler (T045)
-// Must be placed AFTER routes, BEFORE custom error handlers
-// In Sentry v8, use setupExpressErrorHandler instead of Handlers.errorHandler()
-// ============================================================
-console.log('[Server] Adding Sentry error handler...');
-if (process.env.SENTRY_DSN) {
-  try {
-    Sentry.setupExpressErrorHandler(app);
-    console.log('[Server] ✓ Sentry error handler added');
-  } catch (error) {
-    console.error('[Server] ❌ Error setting up Sentry error handler:', error.message);
-    // Don't crash - continue without Sentry error handler
-  }
-} else {
-  console.log('[Server] ⚠️  Sentry error handler skipped (DSN not configured)');
-}
+// Sentry removed - no error handler needed
 
 // Обработка ошибок
 console.log('[Server] Adding custom error handler...');

@@ -226,4 +226,36 @@ export const brandApi = {
   async getUserBrands(): Promise<Brand[]> {
     return authFetch('/brands/user');
   },
+
+  /**
+   * Get brands user is subscribed to
+   */
+  async getSubscribedBrands(): Promise<Brand[]> {
+    return authFetch('/brands/subscriptions');
+  },
+
+  /**
+   * Subscribe to a brand
+   */
+  async subscribeToBrand(brandId: number): Promise<void> {
+    return authFetch(`/brands/${brandId}/subscribe`, {
+      method: 'POST',
+    });
+  },
+
+  /**
+   * Unsubscribe from a brand
+   */
+  async unsubscribeFromBrand(brandId: number): Promise<void> {
+    return authFetch(`/brands/${brandId}/unsubscribe`, {
+      method: 'POST',
+    });
+  },
+
+  /**
+   * Get subscription status for a brand
+   */
+  async getSubscriptionStatus(brandId: number): Promise<{ subscribed: boolean }> {
+    return authFetch(`/brands/${brandId}/subscription`);
+  },
 };

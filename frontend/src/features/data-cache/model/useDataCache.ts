@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { dataCacheStore } from './dataCacheStore';
 import { CacheKey, CacheOptions } from './types';
 import { authApi, brandApi, newsApi } from '@/shared/api';
+import { shopService } from '@/services/api';
 
 export function useDataCache() {
   const store = useStore(dataCacheStore);
@@ -181,6 +182,21 @@ export function useDataCache() {
     [store]
   );
 
+  // Функции для работы с магазином
+  const getShopItems = useCallback(
+    (forceRefresh = false) => {
+      return store.fetchWithCache('shopItems', () => shopService.getShopItems(), { forceRefresh });
+    },
+    [store]
+  );
+
+  const getShopStatus = useCallback(
+    (forceRefresh = false) => {
+      return store.fetchWithCache('shopStatus', () => shopService.getShopStatus(), { forceRefresh });
+    },
+    [store]
+  );
+
   return {
     // Функции получения данных
     getFriends,
@@ -193,6 +209,8 @@ export function useDataCache() {
     getNewsDetails,
     getNewsComments,
     getUserBalance,
+    getShopItems,
+    getShopStatus,
 
     // Функции для работы с новостями
     toggleNewsLikeAndUpdateCache,

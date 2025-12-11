@@ -1,0 +1,57 @@
+[
+  {
+    "filePath": "C:/Users/h8glitz/fckfsh-app/frontend/src/features/news/ui/NewsFilters.tsx",
+    "line": 122,
+    "column": 86,
+    "originalValue": "bg-blue-900",
+    "type": "tailwind-utility",
+    "suggestedToken": "unknown-token",
+    "context": "className",
+    "snippet": "          {filters.category && (\n            <span\n              className=\"inline-flex items-center gap-1 px-3 py-1 bg-status-info dark:bg-blue-900 \n                           text-admin-info-text dark:text-blue-200 rounded-full text-sm\"\n            >",
+    "confidence": 0.9
+  },
+  {
+    "filePath": "C:/Users/h8glitz/fckfsh-app/frontend/src/features/news/ui/NewsFilters.tsx",
+    "line": 123,
+    "column": 53,
+    "originalValue": "text-blue-200",
+    "type": "tailwind-utility",
+    "suggestedToken": "unknown-token",
+    "context": "className",
+    "snippet": "            <span\n              className=\"inline-flex items-center gap-1 px-3 py-1 bg-status-info dark:bg-blue-900 \n                           text-admin-info-text dark:text-blue-200 rounded-full text-sm\"\n            >\n              Category: {filters.category}",
+    "confidence": 0.9
+  },
+  {
+    "filePath": "C:/Users/h8glitz/fckfsh-app/frontend/src/features/news/ui/NewsFilters.tsx",
+    "line": 130,
+    "column": 89,
+    "originalValue": "bg-green-900",
+    "type": "tailwind-utility",
+    "suggestedToken": "unknown-token",
+    "context": "className",
+    "snippet": "          {filters.search && (\n            <span\n              className=\"inline-flex items-center gap-1 px-3 py-1 bg-status-success dark:bg-green-900 \n                           text-status-success-text dark:text-green-200 rounded-full text-sm\"\n            >",
+    "confidence": 0.9
+  },
+  {
+    "filePath": "C:/Users/h8glitz/fckfsh-app/frontend/src/features/news/ui/NewsFilters.tsx",
+    "line": 131,
+    "column": 57,
+    "originalValue": "text-green-200",
+    "type": "tailwind-utility",
+    "suggestedToken": "unknown-token",
+    "context": "className",
+    "snippet": "            <span\n              className=\"inline-flex items-center gap-1 px-3 py-1 bg-status-success dark:bg-green-900 \n                           text-status-success-text dark:text-green-200 rounded-full text-sm\"\n            >\n              Search: {filters.search}",
+    "confidence": 0.9
+  },
+  {
+    "filePath": "C:/Users/h8glitz/fckfsh-app/frontend/src/shared/config/theme-tokens.ts",
+    "line": 556,
+    "column": 41,
+    "originalValue": "border-gray-900",
+    "type": "tailwind-utility",
+    "suggestedToken": "border-default",
+    "context": "className",
+    "snippet": "  'ui-spinner': {\r\n    value: '#333333',\r\n    description: 'Loading spinner color (border-gray-900)',\r\n    category: 'border',\r\n    cssVariable: '--color-ui-spinner',\r",
+    "confidence": 0.9
+  }
+]

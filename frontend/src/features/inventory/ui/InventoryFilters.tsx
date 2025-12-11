@@ -47,20 +47,20 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
   const hasActiveFilters = Object.values(filters).some((value) => value !== undefined);
 
   return (
-    <div className={`bg-white rounded-lg shadow-md p-4 space-y-4 ${className}`}>
+    <div className={`bg-bg-surface rounded-lg shadow-md p-4 space-y-4 ${className}`}>
       {/* Поиск */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Поиск</label>
+        <label className="block text-sm font-medium text-text-secondary mb-1">Поиск</label>
         <div className="relative">
           <input
             type="text"
             value={filters.search || ''}
             onChange={handleSearchChange}
             placeholder="Поиск по названию..."
-            className="w-full px-3 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 pl-10 border border-border-default rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
           <svg
-            className="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
+            className="absolute left-3 top-2.5 w-5 h-5 text-text-muted"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -77,11 +77,11 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
 
       {/* Тип предмета */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Тип предмета</label>
+        <label className="block text-sm font-medium text-text-secondary mb-1">Тип предмета</label>
         <select
           value={filters.type || 'all'}
           onChange={(e) => handleFilterChange('type', e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-border-default rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="all">Все типы {itemCounts?.total && `(${itemCounts.total})`}</option>
           {Object.values(ItemType).map((type) => (
@@ -95,11 +95,11 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
 
       {/* Редкость */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Редкость</label>
+        <label className="block text-sm font-medium text-text-secondary mb-1">Редкость</label>
         <select
           value={filters.rarity || 'all'}
           onChange={(e) => handleFilterChange('rarity', e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-border-default rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="all">Любая редкость</option>
           {Object.values(ItemRarity).map((rarity) => (
@@ -113,7 +113,7 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
 
       {/* Статус экипировки */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Статус</label>
+        <label className="block text-sm font-medium text-text-secondary mb-1">Статус</label>
         <select
           value={filters.equipped === undefined ? 'all' : filters.equipped.toString()}
           onChange={(e) =>
@@ -122,7 +122,7 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
               e.target.value === 'true' ? true : e.target.value === 'false' ? false : 'all'
             )
           }
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-border-default rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="all">Все предметы</option>
           <option value="true">
@@ -139,11 +139,11 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
 
       {/* Сортировка */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Сортировка</label>
+        <label className="block text-sm font-medium text-text-secondary mb-1">Сортировка</label>
         <select
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value as InventorySortOption)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-border-default rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value={InventorySortOption.NEWEST}>Сначала новые</option>
           <option value={InventorySortOption.OLDEST}>Сначала старые</option>
@@ -158,7 +158,7 @@ export const InventoryFilters: React.FC<InventoryFiltersProps> = ({
       {hasActiveFilters && (
         <button
           onClick={clearFilters}
-          className="w-full py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+          className="w-full py-2 px-4 bg-bg-hover text-text-secondary rounded-lg hover:bg-bg-hover transition-colors flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

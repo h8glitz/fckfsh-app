@@ -35,7 +35,7 @@ export default function AvatarScene() {
   }, []);
 
   return (
-    <div className="w-full h-[500px] bg-black rounded-lg overflow-hidden shadow-xl mt-6">
+    <div className="w-full h-[500px] bg-bg-primary rounded-lg overflow-hidden shadow-xl mt-6">
       <canvas ref={canvasRef} className="w-full h-full" />
     </div>
   );

@@ -150,13 +150,13 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
 
   const getRarityColor = (rarity: string): string => {
     const colors: Record<string, string> = {
-      common: 'bg-gray-500',
-      rare: 'bg-blue-500',
-      epic: 'bg-purple-500',
-      mythic: 'bg-red-600',
-      legendary: 'bg-yellow-500',
+      common: 'bg-bg-secondary0',
+      rare: 'bg-action-hover0',
+      epic: 'bg-purple',
+      mythic: 'bg-semantic-error',
+      legendary: 'bg-semantic-warning',
     };
-    return colors[rarity] || 'bg-gray-500';
+    return colors[rarity] || 'bg-bg-secondary0';
   };
 
   const getRarityLabel = (rarity: string): string => {
@@ -205,7 +205,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === 1
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &laquo;
@@ -216,7 +216,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === 1
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &lsaquo;
@@ -228,8 +228,8 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
               onClick={() => handlePageChange(number)}
               className={`px-sm py-1 rounded ${
                 currentPage === number
-                  ? 'bg-blue-700 text-white'
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
+                  ? 'bg-action-primary-hover text-text-inverse'
+                  : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
               }`}
             >
               {number}
@@ -242,7 +242,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === totalPages
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &rsaquo;
@@ -253,7 +253,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === totalPages
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &raquo;
@@ -293,20 +293,20 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full px-sm py-xs border border-neutral-300 rounded-md mr-xs"
         />
-        <button onClick={handleClearSearch} className="px-sm py-xs bg-red-500 text-white rounded-md">
+        <button onClick={handleClearSearch} className="px-sm py-xs bg-semantic-error text-text-inverse rounded-md">
           Clear
         </button>
       </div>
 
       {isLoading ? (
         <div className="flex justify-center items-center py-xl">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-action-primary"></div>
           <span className="ml-sm">Loading data...</span>
         </div>
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white">
+            <table className="min-w-full bg-bg-surface">
               <thead>
                 <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
                   <th className="py-sm px-lg text-left">ID</th>
@@ -335,7 +335,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                     <td className="py-sm px-lg text-left">{getSlotLabel(item.slot)}</td>
                     <td className="py-sm px-lg text-left">
                       <span
-                        className={`px-xs py-1 rounded-full text-xs text-white ${getRarityColor(item.rarity)}`}
+                        className={`px-xs py-1 rounded-full text-xs text-text-inverse ${getRarityColor(item.rarity)}`}
                       >
                         {getRarityLabel(item.rarity)}
                       </span>
@@ -344,13 +344,13 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                     <td className="py-sm px-lg text-center">
                       <button
                         onClick={() => deleteItem(item.id)}
-                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-semantic-error text-text-inverse active:bg-semantic-error text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Delete
                       </button>
                       <button
                         onClick={() => openGiveItemModal(item.id)}
-                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-semantic-success text-text-inverse active:bg-action-success-hover text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Give to User
                       </button>
@@ -367,8 +367,8 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
 
       {/* Give item modal */}
       {showGiveItemModal && (
-        <div className="fixed inset-0 z-50 overflow-auto flex bg-black bg-opacity-50">
-          <div className="relative p-lg bg-white w-full max-w-md m-auto flex-col flex rounded-lg">
+        <div className="fixed inset-0 z-50 overflow-auto flex bg-bg-primary bg-opacity-50">
+          <div className="relative p-lg bg-bg-surface w-full max-w-md m-auto flex-col flex rounded-lg">
             <h3 className="text-lg font-semibold mb-sm">Give Item to User</h3>
 
             {selectedItemId && (
@@ -410,8 +410,8 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                 <div
                   className={`mb-sm p-sm rounded-md ${
                     giveItemStatus.isError
-                      ? 'bg-red-100 text-red-700'
-                      : 'bg-green-100 text-green-700'
+                      ? 'bg-admin-error-bg text-admin-error-text'
+                      : 'bg-status-success text-status-success-text'
                   }`}
                 >
                   {giveItemStatus.message}
@@ -428,7 +428,7 @@ export const ItemManagementPanel: React.FC<ItemManagementPanelProps> = ({ curren
                 </button>
                 <button
                   type="submit"
-                  className="px-sm py-xs bg-green-600 hover:bg-green-700 text-white font-medium rounded-md"
+                  className="px-sm py-xs bg-action-success-hover hover:bg-action-success-active text-text-inverse font-medium rounded-md"
                   disabled={isLoading}
                 >
                   {isLoading ? 'Loading...' : 'Give'}

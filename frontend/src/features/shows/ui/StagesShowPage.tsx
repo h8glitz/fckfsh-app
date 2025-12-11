@@ -36,7 +36,7 @@ export const StagesShowPage: React.FC = () => {
     }));
 
   return (
-    <div className="bg-neutral-100 min-h-screen w-full">
+    <div className="bg-ui-page-bg min-h-screen w-full">
       <div className="relative bg-neutral-200 w-full mx-auto rounded-b-2xl shadow-medium pb-md pt-0">
         {/* Header with background image and brand info */}
         <div className="relative h-[120px]">
@@ -50,7 +50,7 @@ export const StagesShowPage: React.FC = () => {
               {translateShowDescription(show.description, t)}
             </p>
           </div>
-          <img src={show.brandIcon} alt="logo" className="h-[40px] w-[40px]" />
+          <img src={show.brandIcon} alt="logo" className="h-[64px] w-[64px] object-contain" />
         </div>
 
         {/* Stages */}
@@ -59,7 +59,7 @@ export const StagesShowPage: React.FC = () => {
             <div
               key={idx}
               className={`w-[90%] mx-auto p-[12px] rounded-2xl my-[12px] flex flex-col items-start ${
-                idx === 0 ? 'bg-white' : 'bg-neutral-300'
+                idx === 0 ? 'bg-bg-surface' : 'bg-neutral-300'
               }`}
             >
               <div className="ml-sm font-bold text-neutral-900 text-lg">{stage.title}</div>
@@ -68,7 +68,7 @@ export const StagesShowPage: React.FC = () => {
                   <p className="text-base text-neutral-700 font-bold mt-xs ml-sm">Готов к началу</p>
                   <button
                     onClick={() => navigate('/shows')}
-                    className="block bg-neutral-700 text-white text-center font-bold text-base rounded-2xl w-fit mx-auto px-lg py-xs mt-sm"
+                    className="block bg-neutral-700 text-text-inverse text-center font-bold text-base rounded-2xl w-fit mx-auto px-lg py-xs mt-sm"
                   >
                     {t('play') || 'Начать'}
                   </button>

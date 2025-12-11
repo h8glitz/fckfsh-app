@@ -74,13 +74,13 @@ export const ShopManagementPanel: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-action-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="p-lg bg-white rounded-lg shadow-lg">
+    <div className="p-lg bg-bg-surface rounded-lg shadow-lg">
       <div className="flex justify-between items-center mb-lg">
         <h2 className="text-2xl font-bold text-neutral-800">Shop Management</h2>
         <button
@@ -89,12 +89,12 @@ export const ShopManagementPanel: React.FC = () => {
           className={`px-sm py-xs rounded-lg font-medium transition-colors ${
             refreshing
               ? 'bg-neutral-400 cursor-not-allowed'
-              : 'bg-blue-500 hover:bg-blue-600 text-white'
+              : 'bg-action-hover0 hover:bg-action-active text-text-inverse'
           }`}
         >
           {refreshing ? (
             <div className="flex items-center">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-xs"></div>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-bg-surface mr-xs"></div>
               Refreshing...
             </div>
           ) : (
@@ -104,16 +104,16 @@ export const ShopManagementPanel: React.FC = () => {
       </div>
 
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-sm py-sm rounded mb-sm">
+        <div className="bg-admin-error-bg border border-admin-error-border text-admin-error-text px-sm py-sm rounded mb-sm">
           {error}
         </div>
       )}
 
       {/* Shop status */}
       {shopStatus && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-sm mb-lg">
-          <h3 className="text-lg font-semibold text-blue-800 mb-xs">Shop Status</h3>
-          <p className="text-blue-600">
+        <div className="bg-action-hover border border-admin-info-border rounded-lg p-sm mb-lg">
+          <h3 className="text-lg font-semibold text-admin-info-text mb-xs">Shop Status</h3>
+          <p className="text-action-primary">
             Next update: {new Date(shopStatus.nextUpdate).toLocaleString('en-US')}
           </p>
         </div>

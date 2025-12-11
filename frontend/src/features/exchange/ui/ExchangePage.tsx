@@ -7,7 +7,6 @@ import { ExchangeHeader } from './ExchangeHeader';
 import { ExchangeOffersList } from './ExchangeOffersList';
 import { ExchangeModal } from './ExchangeModal';
 import { PlayerSelect } from './PlayerSelect';
-import { WarningModal } from './WarningModal';
 import { Inventory } from '@/features/inventory';
 import { ExchangeItem } from '../model/types';
 // @ts-ignore - services/api is a JS file
@@ -32,7 +31,6 @@ export const ExchangePage: React.FC = () => {
   const [isTradesEnabled, setIsTradesEnabled] = useState(true);
   const [showPlayerSelect, setShowPlayerSelect] = useState(false);
   const [showExchangeModal, setShowExchangeModal] = useState(false);
-  const [showWarningModal, setShowWarningModal] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedPlayer, setSelectedPlayer] = useState<{ id: number; name: string } | null>(null);
   const [selectedMyItem, setSelectedMyItem] = useState<ExchangeItem | null>(null);
@@ -68,17 +66,7 @@ export const ExchangePage: React.FC = () => {
   };
 
   const handleToggleExchange = async () => {
-    if (isTradesEnabled) {
-      // Check for active offers before disabling
-      const hasActiveOffers = activeOffers.length > 0 || incomingOffers.length > 0;
-      if (hasActiveOffers) {
-        setShowWarningModal(true);
-      } else {
-        await updateTradeStatus(false);
-      }
-    } else {
-      await updateTradeStatus(true);
-    }
+    await updateTradeStatus(!isTradesEnabled);
   };
 
   const handleBackButton = () => {
@@ -202,8 +190,8 @@ export const ExchangePage: React.FC = () => {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#eaeaea] flex items-center justify-center">
-        <p className="text-gray-500">Требуется авторизация</p>
+      <div className="min-h-screen bg-ui-page-bg-alt flex items-center justify-center">
+        <p className="text-text-hint">Требуется авторизация</p>
       </div>
     );
   }
@@ -214,6 +202,7 @@ export const ExchangePage: React.FC = () => {
       <Inventory
         selectionMode={true}
         title="Выберите свой предмет"
+        selectedItemId={selectedMyItem?.userItemId}
         onClose={() => {
           setShowMyInventory(false);
           setShowExchangeModal(true);
@@ -242,6 +231,7 @@ export const ExchangePage: React.FC = () => {
         selectionMode={true}
         title={`Инвентарь: ${selectedPlayer.name}`}
         userId={selectedPlayer.id}
+        selectedItemId={selectedPlayerItem?.userItemId}
         onClose={() => {
           setShowPlayerInventory(false);
           setShowExchangeModal(true);
@@ -265,7 +255,7 @@ export const ExchangePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#eaeaea] flex flex-col items-center pt-10 relative pb-[100px]">
+    <div className="min-h-screen bg-ui-page-bg-alt flex flex-col items-center pt-10 relative pb-[100px]">
       <ExchangeHeader
         showPlayerSelect={showPlayerSelect}
         isTradesEnabled={isTradesEnabled}
@@ -292,7 +282,7 @@ export const ExchangePage: React.FC = () => {
 
           {isTradesEnabled && (
             <button
-              className="bg-white text-[#505050] font-bold w-[250px] py-3 px-4 rounded-full shadow-md text-[16px] flex items-center justify-center absolute bottom-[115px] left-1/2 transform -translate-x-1/2 hover:bg-gray-100 transition-colors"
+              className="bg-bg-surface text-ui-text-action font-bold py-4 px-10 rounded-full text-[16px] flex items-center justify-center absolute bottom-[115px] left-1/2 transform -translate-x-1/2 hover:bg-bg-hover transition-colors whitespace-nowrap"
               onClick={handleExchangeClick}
             >
               <img src="/icons/trade.svg" alt="Trade Icon" className="w-[24px] h-[24px] mr-2" />
@@ -311,16 +301,6 @@ export const ExchangePage: React.FC = () => {
           onOpenPlayerInventory={handleOpenPlayerInventory}
           onSubmit={handleSubmitExchange}
           onClose={handleCloseModal}
-        />
-      )}
-
-      {showWarningModal && (
-        <WarningModal
-          onClose={() => setShowWarningModal(false)}
-          onForceDisable={async () => {
-            await updateTradeStatus(false);
-            setShowWarningModal(false);
-          }}
         />
       )}
     </div>

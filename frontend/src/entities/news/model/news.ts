@@ -7,8 +7,12 @@ export const newsModel = {
     return news.title || 'Без заголовка';
   },
 
-  // Получить URL изображения
+  // Получить URL изображения (prefer presigned URL from backend)
   getImageUrl(news: News): string {
+    // Use presigned imageUrl from backend if available
+    if (news.imageUrl) {
+      return news.imageUrl;
+    }
     if (news.image) {
       return news.image.startsWith('http') ? news.image : `/uploads/news/${news.image}`;
     }

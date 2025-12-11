@@ -16,7 +16,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 }) => {
   const renderComment = (comment: NewsComment, commentLevel: number): JSX.Element => {
     const marginLeft = commentLevel * 20;
-    const cardBgColor = commentLevel % 2 === 0 ? 'bg-white' : 'bg-gray-100';
+    const cardBgColor = commentLevel % 2 === 0 ? 'bg-bg-surface' : 'bg-bg-hover';
     const cardWidth = 80 - commentLevel * 10;
     const user = comment.User || comment.user;
     const avatarSrc = user?.avatar || '/icons/user_placeholder.svg';
@@ -30,7 +30,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             <img
               src={avatarSrc}
               alt="Avatar"
-              className="h-10 w-10 rounded-full border-2 border-white"
+              className="h-10 w-10 rounded-full border-2 border-bg-surface"
             />
           </div>
 
@@ -40,7 +40,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             style={{ width: `${cardWidth}%` }}
           >
             <div
-              className="font-gill-semibold text-[18px] text-gray-800 mb-2 cursor-pointer"
+              className="font-gill-semibold text-[18px] text-text-primary mb-2 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 console.log('[CommentSection] Clicked comment:', comment.id, 'username:', username);
@@ -53,7 +53,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             {/* Текст комментария */}
             <div
               style={{ fontFamily: 'gill-light' }}
-              className="text-black text-[17px] leading-[1.25rem] break-words whitespace-pre-line"
+              className="text-text-primary text-[17px] leading-[1.25rem] break-words whitespace-pre-line"
             >
               {comment.content}
             </div>

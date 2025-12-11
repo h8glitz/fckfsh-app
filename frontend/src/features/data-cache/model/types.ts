@@ -23,7 +23,9 @@ export type CacheKey =
   | 'userBalance'
   | 'referralLink'
   | 'news'
-  | 'newsDetails';
+  | 'newsDetails'
+  | 'shopItems'
+  | 'shopStatus';
 
 export interface CacheConfig {
   ttl: number; // Time to live in milliseconds
@@ -39,6 +41,8 @@ export interface DataCacheState {
   userBrands: CacheEntry;
   userBalance: CacheEntry;
   referralLink: CacheEntry;
+  shopItems: CacheEntry;
+  shopStatus: CacheEntry;
 
   // Кэши с ID
   brandDetails: CacheEntryWithIds;

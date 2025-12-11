@@ -47,7 +47,7 @@ export const BrandSelectedPage: React.FC = () => {
 
   useEffect(() => {
     if (!brandId) {
-      navigate('/brand-selection');
+      navigate('/brands');
       return;
     }
 
@@ -158,7 +158,7 @@ export const BrandSelectedPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
+      <div className="screen-brand flex flex-col h-screen bg-ui-page-bg p-md rounded-lg overflow-auto relative pb-[80px]">
         <div className="flex items-center justify-center h-full">
           <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
         </div>
@@ -168,15 +168,15 @@ export const BrandSelectedPage: React.FC = () => {
 
   if (error || !brand) {
     return (
-      <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
+      <div className="screen-brand flex flex-col h-screen bg-ui-page-bg p-md rounded-lg overflow-auto relative pb-[80px]">
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
             <p className="text-brand-error font-semibold mb-sm">
               {error || 'Не удалось загрузить данные бренда'}
             </p>
             <button
-              onClick={() => navigate('/brand-selection')}
-              className="bg-white text-neutral-600 px-md py-sm rounded-full"
+              onClick={() => navigate('/brands')}
+              className="bg-bg-surface text-neutral-600 px-md py-sm rounded-full"
             >
               К списку брендов
             </button>
@@ -192,10 +192,10 @@ export const BrandSelectedPage: React.FC = () => {
     : brand.logo;
 
   return (
-    <div className="screen-brand flex flex-col h-screen bg-neutral-200 p-md rounded-lg overflow-auto relative pb-[80px]">
+    <div className="screen-brand flex flex-col h-screen bg-ui-page-bg p-md rounded-lg overflow-auto relative pb-[80px]">
       {/* Уведомление об успехе */}
       {submitSuccess && (
-        <div className="fixed top-10 left-1/2 transform -translate-x-1/2 bg-brand-success text-white px-lg py-[12px] rounded-full shadow-large z-50 flex items-center animate-fade-in">
+        <div className="fixed top-10 left-1/2 transform -translate-x-1/2 bg-brand-success text-text-inverse px-lg py-[12px] rounded-full shadow-large z-50 flex items-center animate-fade-in">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="h-[20px] w-[20px] mr-sm"
@@ -214,7 +214,7 @@ export const BrandSelectedPage: React.FC = () => {
 
       {/* Профиль бренда */}
       <div className="flex flex-col items-center mt-[120px] mb-md relative">
-        <div className="w-[80px] h-[80px] rounded-full border-2 border-neutral-900 bg-white flex items-center justify-center text-2xl font-semibold text-neutral-500 overflow-hidden">
+        <div className="w-[80px] h-[80px] rounded-full border-2 border-neutral-900 bg-bg-surface flex items-center justify-center text-2xl font-semibold text-neutral-500 overflow-hidden">
           {logoUrl ? (
             <img src={logoUrl} alt="Brand avatar" className="w-full h-full object-cover" />
           ) : (
@@ -236,19 +236,19 @@ export const BrandSelectedPage: React.FC = () => {
       {/* Прогресс и кнопка подачи заявки */}
       <div className="flex items-center justify-center mb-lg w-full">
         <div className="flex items-center">
-          <div className="w-[44px] h-[44px] rounded-full bg-white flex items-center justify-center text-xl font-bold text-neutral-900 border-0 z-10">
+          <div className="w-[44px] h-[44px] rounded-full bg-bg-surface flex items-center justify-center text-xl font-bold text-neutral-900 border-0 z-10">
             {level}
           </div>
           <div className="h-6 bg-neutral-300 rounded-full relative w-[80px] -ml-md shadow-none">
             <div
-              className="h-full bg-white rounded-full"
+              className="h-full bg-bg-surface rounded-full"
               style={{ width: `${((brand.stats?.experience || 0) / 100) * 100}%` }}
             ></div>
           </div>
         </div>
 
         {requestSent ? (
-          <div className="ml-md bg-brand-success text-white rounded-full py-sm px-md flex items-center">
+          <div className="ml-md bg-brand-success text-text-inverse rounded-full py-sm px-md flex items-center">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-[20px] w-[20px] mr-sm"
@@ -267,7 +267,7 @@ export const BrandSelectedPage: React.FC = () => {
           <button
             onClick={handleSubmitRequest}
             disabled={requestSending || requestSent}
-            className="ml-md bg-neutral-700 font-gill-semibold text-white rounded-full py-sm px-md flex items-center hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ml-md bg-neutral-700 font-gill-semibold text-text-inverse rounded-full py-sm px-md flex items-center hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <img src="/icons/CONVERT.svg" alt="Convert" className="h-[16px] w-[20px] mr-sm" />
             {requestSending ? 'Отправка...' : 'Подать заявку'}
@@ -284,10 +284,10 @@ export const BrandSelectedPage: React.FC = () => {
               (brand.members || brand.BrandMembers).map((member, idx) => (
                 <div
                   key={idx}
-                  className="flex justify-between items-center bg-white p-[6px] rounded-full"
+                  className="flex justify-between items-center bg-bg-surface p-[6px] rounded-full"
                 >
                   <div className="flex items-center">
-                    <div className="relative w-[48px] h-[48px] bg-neutral-400 rounded-full flex items-center justify-center text-white font-bold text-lg mr-[12px] overflow-visible">
+                    <div className="relative w-[48px] h-[48px] bg-neutral-400 rounded-full flex items-center justify-center text-text-inverse font-bold text-lg mr-[12px] overflow-visible">
                       <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
                         {member.User?.avatar || member.user?.avatar ? (
                           <img
@@ -307,7 +307,7 @@ export const BrandSelectedPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <div className="absolute -bottom-0.5 -right-0.5 w-[16px] h-[16px] bg-neutral-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-white">
+                      <div className="absolute -bottom-0.5 -right-0.5 w-[16px] h-[16px] bg-neutral-600 rounded-full flex items-center justify-center text-xs font-gill-bold text-text-inverse">
                         {member?.User?.level ?? member?.user?.level ?? '1'}
                       </div>
                     </div>

@@ -114,7 +114,7 @@ export const ShowStagePage: React.FC = () => {
   }
 
   return (
-    <div className="bg-neutral-100 min-h-screen w-full">
+    <div className="bg-ui-page-bg min-h-screen w-full">
       <div className="relative bg-neutral-200 w-full mx-auto rounded-b-2xl shadow-medium pb-md pt-0">
         {/* Header with background image */}
         <div className="relative h-[200px]">
@@ -123,7 +123,7 @@ export const ShowStagePage: React.FC = () => {
             alt="Header"
             className="w-full h-full object-cover rounded-t-2xl"
           />
-          <div className="absolute inset-0 bg-black bg-opacity-30 rounded-t-2xl"></div>
+          <div className="absolute inset-0 bg-bg-primary bg-opacity-30 rounded-t-2xl"></div>
         </div>
 
         <div className="flex items-center justify-between px-lg pt-md pb-sm bg-neutral-200 rounded-b-2xl -mt-xl z-10 relative">
@@ -135,7 +135,7 @@ export const ShowStagePage: React.FC = () => {
               {participation.Show?.description}
             </p>
           </div>
-          <img src={participation.Show?.brandIcon} alt="logo" className="h-[48px] w-[48px]" />
+          <img src={participation.Show?.brandIcon} alt="logo" className="h-[64px] w-[64px] object-contain" />
         </div>
 
         {/* Vertical Progress */}
@@ -150,7 +150,7 @@ export const ShowStagePage: React.FC = () => {
               return (
                 <div
                   key={i}
-                  className={`bg-white p-md rounded-2xl ${isCurrent ? 'ring-2 ring-brand-info' : ''}`}
+                  className={`bg-bg-surface p-md rounded-2xl ${isCurrent ? 'ring-2 ring-brand-info' : ''}`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
@@ -182,8 +182,8 @@ export const ShowStagePage: React.FC = () => {
                         disabled={isWaiting}
                         className={`px-lg py-sm rounded-2xl font-bold text-base ${
                           !isWaiting
-                            ? 'bg-neutral-700 text-white'
-                            : 'bg-neutral-400 text-white opacity-70 cursor-not-allowed'
+                            ? 'bg-neutral-700 text-text-inverse'
+                            : 'bg-neutral-400 text-text-inverse opacity-70 cursor-not-allowed'
                         }`}
                       >
                         {isWaiting ? 'Ожидание...' : 'Активен'}
@@ -199,7 +199,7 @@ export const ShowStagePage: React.FC = () => {
         {/* Current Stage Details */}
         {participation.currentStage <= (participation.Show?.totalStages || 5) && (
           <div className="mt-md px-lg">
-            <div className="bg-white p-md rounded-2xl">
+            <div className="bg-bg-surface p-md rounded-2xl">
               <h2 className="text-xl font-bold text-neutral-900 mb-sm text-center">
                 {currentStageData?.title || `Этап ${participation.currentStage}`}
               </h2>
@@ -231,8 +231,8 @@ export const ShowStagePage: React.FC = () => {
                   disabled={!canComplete || (showCaptcha && !captchaCompleted) || isWaiting}
                   className={`px-lg py-[12px] rounded-2xl font-bold text-base ${
                     canComplete && (!showCaptcha || captchaCompleted) && !isWaiting
-                      ? 'bg-neutral-700 text-white'
-                      : 'bg-neutral-400 text-white opacity-70 cursor-not-allowed'
+                      ? 'bg-neutral-700 text-text-inverse'
+                      : 'bg-neutral-400 text-text-inverse opacity-70 cursor-not-allowed'
                   }`}
                 >
                   {isWaiting ? 'Ожидание...' : 'Завершить этап'}
@@ -240,7 +240,7 @@ export const ShowStagePage: React.FC = () => {
 
                 <button
                   onClick={handleAbandonShow}
-                  className="px-lg py-[12px] rounded-2xl font-bold text-base bg-brand-error text-white"
+                  className="px-lg py-[12px] rounded-2xl font-bold text-base bg-brand-error text-text-inverse"
                 >
                   Покинуть
                 </button>

@@ -1,6 +1,7 @@
 import { expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import 'fake-indexeddb/auto';
 
 // Cleanup after each test case (e.g., clearing jsdom)
 afterEach(() => {
@@ -62,4 +63,5 @@ global.ResizeObserver = class ResizeObserver {
 // afterAll(() => {
 //   console.error = originalError;
 // });
+
 

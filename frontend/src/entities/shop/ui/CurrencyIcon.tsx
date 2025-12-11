@@ -8,9 +8,9 @@ interface CurrencyIconProps {
 }
 
 const currencyConfig: Record<Currency, { icon: string; color: string }> = {
-  coins: { icon: '🪙', color: 'text-yellow-500' },
-  sapphires: { icon: '💎', color: 'text-blue-500' },
-  stars: { icon: '⭐', color: 'text-purple-500' },
+  coins: { icon: '🪙', color: 'text-semantic-warning' },
+  sapphires: { icon: '💎', color: 'text-action-primary' },
+  stars: { icon: '⭐', color: 'text-purple' },
 };
 
 const sizeMap = {

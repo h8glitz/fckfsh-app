@@ -28,7 +28,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
   ];
 
   return (
-    <div className={`bg-white rounded-lg shadow-md p-6 ${className}`}>
+    <div className={`bg-bg-surface rounded-lg shadow-md p-6 ${className}`}>
       <h3 className="text-lg font-semibold mb-4">Экипированные предметы</h3>
 
       <div className="grid grid-cols-3 gap-4">
@@ -40,7 +40,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
             <div
               key={type}
               className={`relative aspect-square rounded-lg border-2 ${
-                isEmpty ? 'border-dashed border-gray-300' : 'border-solid border-gray-400'
+                isEmpty ? 'border-dashed border-border-default' : 'border-solid border-border-default'
               } flex flex-col items-center justify-center p-2 ${
                 !isEmpty && onItemClick ? 'cursor-pointer hover:shadow-md transition-shadow' : ''
               }`}
@@ -49,7 +49,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
               {isEmpty ? (
                 <>
                   <span className="text-3xl mb-1 opacity-30">{icon}</span>
-                  <span className="text-xs text-gray-500 text-center">{label}</span>
+                  <span className="text-xs text-text-hint text-center">{label}</span>
                 </>
               ) : (
                 <>
@@ -63,7 +63,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
                   {/* Оверлей с информацией */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent rounded-lg">
                     <div className="absolute bottom-0 left-0 right-0 p-2">
-                      <p className="text-white text-xs font-medium truncate">{item.item.name}</p>
+                      <p className="text-text-inverse text-xs font-medium truncate">{item.item.name}</p>
                     </div>
                   </div>
 
@@ -80,11 +80,11 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
                         e.stopPropagation();
                         onUnequip(type);
                       }}
-                      className="absolute top-1 left-1 p-1 bg-white/90 rounded-full opacity-0 hover:opacity-100 transition-opacity shadow-md"
+                      className="absolute top-1 left-1 p-1 bg-bg-surface/90 rounded-full opacity-0 hover:opacity-100 transition-opacity shadow-md"
                       title="Снять"
                     >
                       <svg
-                        className="w-4 h-4 text-red-600"
+                        className="w-4 h-4 text-semantic-error"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -108,7 +108,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
       {/* Статистика экипировки */}
       <div className="mt-6 pt-4 border-t">
         <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-600">Экипировано предметов:</span>
+          <span className="text-sm text-text-subtle">Экипировано предметов:</span>
           <span className="text-sm font-medium">
             {Object.values(equippedItems).filter(Boolean).length} / {slots.length}
           </span>
@@ -116,7 +116,7 @@ export const EquippedItems: React.FC<EquippedItemsProps> = ({
 
         {/* Общая стоимость */}
         <div className="flex justify-between items-center mt-2">
-          <span className="text-sm text-gray-600">Общая стоимость:</span>
+          <span className="text-sm text-text-subtle">Общая стоимость:</span>
           <span className="text-sm font-medium">
             {Object.values(equippedItems)
               .filter(Boolean)

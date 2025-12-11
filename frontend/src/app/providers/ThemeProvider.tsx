@@ -1,24 +1,19 @@
 /**
- * ThemeProvider: Telegram WebApp Theme Integration
+ * ThemeProvider: Custom Theme Management
  * 
  * This provider component:
- * 1. Initializes Telegram theme on mount
- * 2. Listens for theme changes from Telegram
- * 3. Applies theme as CSS custom properties to document root
+ * 1. Provides React Context for theme state management
+ * 2. Integrates with Theme Manager for dark/light mode
+ * 3. Applies custom light/dark themes (NOT Telegram theme)
  * 4. Provides theme context to child components
  * 
  * @module app/providers/ThemeProvider
- * @see specs/007-responsive-design-system/plan.md - Phase 2: Telegram Theme Integration
+ * @see specs/009-fix-theme-tokenization - Dark Theme Implementation
  */
 
 import React, { useEffect, useRef } from 'react';
-import {
-  getTelegramTheme,
-  getTelegramColorScheme,
-  applyThemeToCSS,
-  isTelegramAvailable,
-  type TelegramTheme,
-} from '@/shared/lib/theme';
+import { ThemeProvider as ThemeContextProvider } from '@/shared/context/ThemeContext';
+import { getThemeManager } from '@/shared/lib/theme-manager';
 
 // ============================================================================
 // TYPES
@@ -57,86 +52,42 @@ interface ThemeProviderProps {
  * }
  * ```
  */
+/**
+ * Custom ThemeProvider Component
+ * 
+ * Provides:
+ * 1. Theme Manager (dark/light mode)
+ * 2. Theme Context (React state)
+ */
 export function ThemeProvider({ children }: ThemeProviderProps): React.ReactElement {
   const initializedRef = useRef(false);
 
   useEffect(() => {
-    // Prevent double initialization in React strict mode
+    // Initialize theme manager on mount
     if (initializedRef.current) {
       return;
     }
     initializedRef.current = true;
 
-    // ========================================================================
-    // INITIAL THEME SETUP (T012, T013, T016)
-    // ========================================================================
-
-    // Get current Telegram theme
-    const telegramTheme = getTelegramTheme();
-    const colorScheme = getTelegramColorScheme();
-
-    // Apply theme to CSS custom properties
-    applyThemeToCSS(telegramTheme);
-
-    // Log initial theme (development only)
+    // Initialize theme manager (applies CSS variables, dark class, etc.)
+    const themeManager = getThemeManager();
+    
     if (import.meta.env.DEV) {
-      console.log('[ThemeProvider] Initial theme applied:', {
-        colorScheme,
-        telegram: telegramTheme,
-        isTelegramAvailable: isTelegramAvailable(),
+      console.log('[ThemeProvider] Theme Manager initialized:', {
+        currentTheme: themeManager.getTheme(),
       });
     }
-
-    // ========================================================================
-    // THEME CHANGE LISTENER (T015)
-    // ========================================================================
-
-    if (!isTelegramAvailable()) {
-      if (import.meta.env.DEV) {
-        console.warn('[ThemeProvider] Telegram WebApp not available, using fallback theme');
-      }
-      return;
-    }
-
-    /**
-     * Handler for Telegram theme changes
-     * Updates CSS custom properties when user changes Telegram theme
-     */
-    const handleThemeChanged = () => {
-      const newTheme = getTelegramTheme();
-      const newColorScheme = getTelegramColorScheme();
-
-      // Update CSS custom properties
-      applyThemeToCSS(newTheme);
-
-      // Log theme change (development only)
-      if (import.meta.env.DEV) {
-        console.log('[ThemeProvider] Theme changed:', {
-          colorScheme: newColorScheme,
-          telegram: newTheme,
-        });
-      }
-    };
-
-    // Subscribe to Telegram theme change events
-    window.Telegram.WebApp.onEvent('themeChanged', handleThemeChanged);
-
-    // Cleanup: Unsubscribe from theme changes
-    return () => {
-      if (isTelegramAvailable()) {
-        window.Telegram.WebApp.offEvent('themeChanged', handleThemeChanged);
-      }
-    };
   }, []);
 
   // ========================================================================
   // RENDER
   // ========================================================================
 
-  // ThemeProvider is purely functional - it only sets up CSS custom properties
-  // and event listeners. It doesn't provide a React context because the theme
-  // is accessed via CSS variables (zero re-renders on theme change).
-  return <>{children}</>;
+  return (
+    <ThemeContextProvider>
+      {children}
+    </ThemeContextProvider>
+  );
 }
 
 // ============================================================================

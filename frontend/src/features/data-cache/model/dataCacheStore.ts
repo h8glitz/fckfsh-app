@@ -11,6 +11,8 @@ import {
 } from './types';
 import { CACHE_CONFIG, DEFAULT_CACHE_CONFIG } from './config';
 import { authApi, brandApi, newsApi } from '@/shared/api';
+import { CacheManager } from '@/shared/lib/cache/CacheManager';
+import { generateCacheKey } from '@/shared/lib/cache/utils/cacheKey';
 
 interface DataCacheStore extends DataCacheState {
   // Интервалы для фоновых обновлений
@@ -55,6 +57,8 @@ const initialState: DataCacheState = {
   userBrands: { data: null, timestamp: null, loading: false },
   userBalance: { data: null, timestamp: null, loading: false },
   referralLink: { data: null, timestamp: null, loading: false },
+  shopItems: { data: null, timestamp: null, loading: false },
+  shopStatus: { data: null, timestamp: null, loading: false },
   brandDetails: { data: {}, timestamp: {}, loading: {} },
   news: { data: null, timestamp: null, loading: false },
   newsDetails: { data: {}, timestamp: {}, loading: {} },
@@ -67,6 +71,24 @@ Object.keys(initialState).forEach((key) => {
   }
 });
 
+// Helper: Map CacheKey to CacheManager type
+const getCacheType = (key: CacheKey): string => {
+  const mapping: Record<CacheKey, string> = {
+    friends: 'friends',
+    referralStats: 'friends', // Реферальная статистика обновляется вместе с друзьями (2 мин)
+    allBrands: 'brands',
+    userBrands: 'brands',
+    userBalance: 'user', // Баланс обновляется каждые 30 сек
+    referralLink: 'user',
+    shopItems: 'shop',
+    shopStatus: 'shop',
+    brandDetails: 'brands',
+    news: 'news',
+    newsDetails: 'news',
+  };
+  return mapping[key] || 'user';
+};
+
 export const dataCacheStore = create<DataCacheStore>()(
   devtools(
     subscribeWithSelector((set, get) => ({
@@ -76,10 +98,57 @@ export const dataCacheStore = create<DataCacheStore>()(
       fetchWithCache: async (key, fetchFn, options = {}) => {
         const state = get();
         const cacheEntry = state[key] as CacheEntry;
+        const cacheManager = CacheManager.getInstance();
+        const cacheType = getCacheType(key);
+        const cacheKey = generateCacheKey(cacheType, 'list', key);
 
-        // Проверяем валидность кэша
-        if (!options.forceRefresh && get().isCacheValid(key)) {
-          return cacheEntry.data;
+        // 1. Проверяем CacheManager (IndexedDB/Cache API)
+        if (!options.forceRefresh) {
+          try {
+            const cached = await cacheManager.get(cacheKey);
+            if (cached) {
+              // Проверяем TTL expiration
+              const now = Date.now();
+              const expiresAt = cached.metadata.expiresAt instanceof Date
+                ? cached.metadata.expiresAt.getTime()
+                : new Date(cached.metadata.expiresAt).getTime();
+              const isStale = now >= expiresAt;
+
+              if (!isStale) {
+                // console.log(`[CacheManager] Cache HIT for ${key}`);
+                // Обновляем Zustand store для реактивности
+                set((state) => ({
+                  [key]: {
+                    data: cached.data,
+                    timestamp: cached.metadata.createdAt instanceof Date
+                      ? cached.metadata.createdAt.getTime()
+                      : new Date(cached.metadata.createdAt).getTime(),
+                    loading: false,
+                    error: null,
+                  },
+                }));
+                return cached.data;
+              } else {
+                console.log(`[CacheManager] Cache STALE for ${key}, refreshing in background`);
+                // Возвращаем stale data сразу, обновление в фоне
+                set((state) => ({
+                  [key]: {
+                    data: cached.data,
+                    timestamp: cached.metadata.createdAt instanceof Date
+                      ? cached.metadata.createdAt.getTime()
+                      : new Date(cached.metadata.createdAt).getTime(),
+                    loading: false,
+                    error: null,
+                  },
+                }));
+                // Запускаем фоновое обновление (не ждем)
+                get().fetchWithCache(key, fetchFn, { ...options, forceRefresh: true }).catch(console.error);
+                return cached.data;
+              }
+            }
+          } catch (error) {
+            console.warn(`[CacheManager] Error reading cache for ${key}:`, error);
+          }
         }
 
         // Если уже идет загрузка, ждем её завершения
@@ -108,8 +177,15 @@ export const dataCacheStore = create<DataCacheStore>()(
         }));
 
         try {
+          // 2. Загружаем с сервера
+          console.log(`[CacheManager] Fetching ${key} from server`);
           const data = await fetchFn(options.params);
 
+          // 3. Сохраняем в CacheManager
+          await cacheManager.set(cacheKey, data, cacheType);
+          console.log(`[CacheManager] Saved ${key} to cache`);
+
+          // 4. Обновляем Zustand store
           set((state) => ({
             [key]: {
               data,
@@ -144,10 +220,42 @@ export const dataCacheStore = create<DataCacheStore>()(
       fetchWithCacheById: async (key, id, fetchFn, options = {}) => {
         const state = get();
         const cacheEntry = state[key] as CacheEntryWithIds;
+        const cacheManager = CacheManager.getInstance();
+        const cacheType = getCacheType(key);
+        const cacheKey = generateCacheKey(cacheType, 'item', id);
 
-        // Проверяем валидность кэша
-        if (!options.forceRefresh && get().isCacheValid(key, id)) {
-          return cacheEntry.data[id];
+        // 1. Проверяем CacheManager
+        if (!options.forceRefresh) {
+          try {
+            const cached = await cacheManager.get(cacheKey);
+            if (cached && !cached.metadata.isStale) {
+              // console.log(`[CacheManager] Cache HIT for ${key}:${id}`);
+              set((state) => ({
+                [key]: {
+                  data: { ...(state[key] as CacheEntryWithIds).data, [id]: cached.data },
+                  timestamp: { ...(state[key] as CacheEntryWithIds).timestamp, [id]: cached.metadata.createdAt.getTime() },
+                  loading: { ...(state[key] as CacheEntryWithIds).loading, [id]: false },
+                  error: { ...(state[key] as CacheEntryWithIds).error, [id]: null },
+                },
+              }));
+              return cached.data;
+            } else if (cached && cached.metadata.isStale) {
+              console.log(`[CacheManager] Cache STALE for ${key}:${id}`);
+              set((state) => ({
+                [key]: {
+                  data: { ...(state[key] as CacheEntryWithIds).data, [id]: cached.data },
+                  timestamp: { ...(state[key] as CacheEntryWithIds).timestamp, [id]: cached.metadata.createdAt.getTime() },
+                  loading: { ...(state[key] as CacheEntryWithIds).loading, [id]: false },
+                  error: { ...(state[key] as CacheEntryWithIds).error, [id]: null },
+                },
+              }));
+              // Background refresh
+              get().fetchWithCacheById(key, id, fetchFn, { ...options, forceRefresh: true }).catch(console.error);
+              return cached.data;
+            }
+          } catch (error) {
+            console.warn(`[CacheManager] Error reading cache for ${key}:${id}:`, error);
+          }
         }
 
         // Если уже идет загрузка, ждем её завершения
@@ -180,7 +288,12 @@ export const dataCacheStore = create<DataCacheStore>()(
         }));
 
         try {
+          console.log(`[CacheManager] Fetching ${key}:${id} from server`);
           const data = await fetchFn(id, options.params);
+
+          // Сохраняем в CacheManager
+          await cacheManager.set(cacheKey, data, cacheType);
+          console.log(`[CacheManager] Saved ${key}:${id} to cache`);
 
           set((state) => ({
             [key]: {

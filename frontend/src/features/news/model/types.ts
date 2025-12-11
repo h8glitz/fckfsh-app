@@ -8,6 +8,7 @@ export interface News {
   title: string;
   content: string;
   image: string | null;
+  imageUrl?: string | null; // Presigned S3 URL from backend
   category?: string;
   source?: string;
   sourceUrl?: string;
@@ -17,6 +18,12 @@ export interface News {
   publicationDate?: string;
   createdBy?: number | null;
   brandId?: number | null;
+  brand?: {
+    id: number;
+    name: string;
+    logo?: string;
+    logoUrl?: string;
+  };
   liked?: boolean; // Legacy field from old API
 }
 

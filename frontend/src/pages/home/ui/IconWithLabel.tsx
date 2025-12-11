@@ -34,6 +34,6 @@ export const IconWithLabel: React.FC<IconWithLabelProps> = ({
     >
       <img src={icon} alt={label} className={`${fillCircle ? 'w-[56px] h-[56px]' : 'w-[40px] h-[40px]'}`} />
     </div>
-    <span className="mt-xs text-white text-xs">{label}</span>
+    <span className="mt-xs text-text-inverse text-xs">{label}</span>
   </div>
 );

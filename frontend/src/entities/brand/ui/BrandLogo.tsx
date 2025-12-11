@@ -42,7 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         }}
       />
       {showName && (
-        <span className={`font-medium text-gray-800 ${textSizeClasses[size]}`}>{displayName}</span>
+        <span className={`font-medium text-text-primary ${textSizeClasses[size]}`}>{displayName}</span>
       )}
     </div>
   );

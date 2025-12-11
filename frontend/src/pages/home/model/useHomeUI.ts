@@ -219,8 +219,14 @@ export const useHomeUI = () => {
   const handlePressStart = () => {
     if (!uiState.showOverlay) {
       pressTimer.current = window.setTimeout(() => {
+        // Вибрация при открытии меню (только на мобильных)
+        const webApp = getTelegramWebApp();
+        if (webApp && webApp.HapticFeedback) {
+          webApp.HapticFeedback.impactOccurred('medium'); // Средняя вибрация
+        }
+        
         setUIState((prev) => ({ ...prev, showOverlay: true }));
-      }, 2000);
+      }, 850); // Изменено с 2000 на 3000 (3 секунды)
     }
   };
 

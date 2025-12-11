@@ -19,15 +19,26 @@ export const AvatarEditor: React.FC<AvatarEditorProps> = ({ onClose, lightingCon
     const tg = window.Telegram?.WebApp;
     if (!tg?.BackButton) return;
 
-    // Показываем кнопку "назад" и настраиваем ее на закрытие редактора аватара
+    // Обработчик кнопки "назад"
+    const handleBackButton = () => {
+      // Если открыта панель освещения, сначала закрываем её
+      if (activeTool === 'light') {
+        closeLightingPanel();
+      } else {
+        // Иначе закрываем редактор аватара
+        onClose();
+      }
+    };
+
+    // Показываем кнопку "назад" и настраиваем обработчик
     tg.BackButton.show();
-    tg.BackButton.onClick(onClose);
+    tg.BackButton.onClick(handleBackButton);
 
     // При размонтировании компонента удаляем обработчик
     return () => {
-      tg.BackButton.offClick(onClose);
+      tg.BackButton.offClick(handleBackButton);
     };
-  }, [onClose]);
+  }, [activeTool, onClose]);
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-transparent">
@@ -46,7 +57,7 @@ export const AvatarEditor: React.FC<AvatarEditorProps> = ({ onClose, lightingCon
           >
             <img src="/icons/light.svg" alt={t('lighting')} className="w-[40px] h-[40px]" />
           </div>
-          <span className="mt-xs text-white text-xs">{t('lighting')}</span>
+          <span className="mt-xs text-text-inverse text-xs">{t('lighting')}</span>
         </div>
       </div>
 

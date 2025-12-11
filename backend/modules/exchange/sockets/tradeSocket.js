@@ -1,5 +1,6 @@
 // WebSocket handler for real-time trade updates
 const jwt = require('jsonwebtoken');
+const logger = require('../../../config/winston').createModuleLogger({ module: 'exchange-socket' });
 const JWT_SECRET = process.env.JWT_SECRET || 'default_secret_key_change_this_in_production';
 
 let io;

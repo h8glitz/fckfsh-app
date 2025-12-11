@@ -35,8 +35,8 @@ export interface CardProps {
   border?: 'none' | 'subtle' | 'brand';
   /** Border radius */
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-  /** Background color (defaults to Telegram surface) */
-  background?: 'telegram-surface' | 'telegram-background' | 'white' | 'transparent';
+  /** Background color (defaults to surface) */
+  background?: 'surface' | 'page' | 'white' | 'transparent';
   /** Additional CSS classes */
   className?: string;
   /** Additional inline styles */
@@ -88,19 +88,19 @@ export function Card({
   shadow = 'medium',
   border = 'none',
   rounded = 'lg',
-  background = 'telegram-surface',
+  background = 'surface',
   className = '',
   style,
   as: Component = 'div',
   onClick,
 }: CardProps): React.ReactElement {
   // Build background class
-  const bgClass = background === 'telegram-surface'
-    ? 'bg-telegram-surface'
-    : background === 'telegram-background'
-    ? 'bg-telegram-background'
+  const bgClass = background === 'surface'
+    ? 'bg-bg-surface'
+    : background === 'page'
+    ? 'bg-ui-page-bg'
     : background === 'white'
-    ? 'bg-white'
+    ? 'bg-bg-surface'
     : 'bg-transparent';
 
   // Build border class
@@ -169,12 +169,12 @@ export function CardHeader({
     <div className={`flex items-start justify-between mb-md ${className}`}>
       <div>
         {typeof title === 'string' ? (
-          <h3 className="text-lg font-semibold text-telegram-text">{title}</h3>
+          <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
         ) : (
           title
         )}
         {subtitle && (
-          <p className="text-sm text-telegram-hint mt-xs">{subtitle}</p>
+          <p className="text-sm text-text-secondary mt-xs">{subtitle}</p>
         )}
       </div>
       {actions && <div className="flex items-center gap-sm">{actions}</div>}
@@ -192,7 +192,7 @@ export function CardBody({
   children: React.ReactNode;
   className?: string;
 }): React.ReactElement {
-  return <div className={`text-telegram-text ${className}`}>{children}</div>;
+  return <div className={`text-text-primary ${className}`}>{children}</div>;
 }
 
 /**

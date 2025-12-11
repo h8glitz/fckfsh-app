@@ -23,6 +23,7 @@ export function useModels() {
     loadedModels: store.loadedModels,
     avatarData: store.avatarData,
     initialLoadComplete: store.initialLoadComplete,
+    sceneReady: store.sceneReady,
 
     // Методы для работы с моделями
     addLoadedModel: store.addLoadedModel,
@@ -36,6 +37,7 @@ export function useModels() {
 
     // Управление состоянием загрузки
     completeInitialLoad: store.completeInitialLoad,
+    setSceneReady: store.setSceneReady,
     isModelLoading: store.isModelLoading,
 
     // Очистка данных

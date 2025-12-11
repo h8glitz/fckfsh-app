@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 // @ts-ignore - temporary until i18n migration
 import { useTranslation } from '@/utils/i18n';
 import { MenuProps } from '../model/types';
+import { ThemeToggle } from '@/shared/ui/theme-toggle/ThemeToggle';
 
 export const Menu: React.FC<MenuProps> = () => {
   const { t } = useTranslation();
@@ -52,19 +53,16 @@ export const Menu: React.FC<MenuProps> = () => {
       icon: '/icons/display.svg',
       path: '/showlist',
     },
+
   ];
 
   const renderCardInnerContent = (item: any, isHovered: boolean) => (
     <>
-      <div className="flex flex-col gap-1 transition-all duration-300 ease-in-out">
-        <p
-          className={`text-[22px] font-gill-bold transition-colors duration-300 ease-in-out ${isHovered ? 'text-gray-800' : 'text-gray-600'}`}
-        >
+      <div className="flex flex-col transition-all duration-300 ease-in-out">
+        <p className="text-[22px] font-gill-bold text-text-primary transition-colors duration-300 ease-in-out">
           {item.title}
         </p>
-        <p
-          className={`font-gill-light transition-colors duration-300 ease-in-out ${isHovered ? 'text-gray-800' : 'text-gray-600'}`}
-        >
+        <p className="font-gill-light text-text-secondary transition-colors duration-300 ease-in-out">
           {item.description}
         </p>
       </div>
@@ -77,14 +75,14 @@ export const Menu: React.FC<MenuProps> = () => {
   );
 
   const commonCardClasses =
-    'w-full bg-[#f1f1f1] rounded-2xl flex items-center justify-between px-6 py-5 transition-all duration-300 ease-in-out gap-5';
+    'w-full bg-ui-card-bg rounded-2xl flex items-center justify-between px-6 py-5 transition-all duration-300 ease-in-out gap-5';
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen w-full bg-[#e2e2e2] gap-8 px-4">
+    <div className="flex flex-col items-center justify-center min-h-screen w-full bg-ui-page-bg gap-8 px-4">
       <div className="w-full max-w-[600px] flex flex-col items-center gap-8">
         {menuItems.map((item, index) => {
           const isHovered = hoveredIndex === index;
-          const cardStyle = isHovered ? 'bg-[#f8f8f8] shadow-lg -translate-y-1' : 'bg-[#f1f1f1]';
+          const cardStyle = isHovered ? 'bg-ui-card-hover shadow-lg -translate-y-1' : 'bg-ui-card-bg';
 
           if (item.path) {
             return (

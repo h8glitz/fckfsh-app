@@ -3,7 +3,21 @@
 // Import design tokens for type-safe theme configuration
 const designTokens = require('./src/shared/config/design-tokens.ts');
 
+// Import theme tokens for color system
+const { lightThemeTokens, darkThemeTokens } = require('./src/shared/config/theme-tokens.ts');
+
+// Convert theme tokens to CSS variable references for dynamic theming
+// This allows colors to change when theme switches without page reload
+const themeColors = {};
+Object.entries(lightThemeTokens).forEach(([name, definition]) => {
+  // Use CSS variable reference instead of static value
+  themeColors[name] = `var(${definition.cssVariable})`;
+});
+
 module.exports = {
+  // Enable dark mode via class strategy
+  darkMode: 'class',
+  
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -38,10 +52,10 @@ module.exports = {
       fontWeight: designTokens.typography.fontWeight,
       lineHeight: designTokens.typography.lineHeight,
       
-      // Color tokens (bg-brand-primary, text-telegram-text, border-neutral-300)
+      // Color tokens (bg-brand-primary, border-neutral-300)
       colors: {
-        // Telegram theme colors (dynamic)
-        telegram: designTokens.telegramColors,
+        // Theme tokens (NEW - semantic color system)
+        ...themeColors,
         // FCKFSH brand colors (static)
         brand: designTokens.brandColors,
         // Neutral colors

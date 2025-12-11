@@ -140,9 +140,24 @@ export const NewsDetailsPage: React.FC = () => {
     }
   }, [newsId]);
 
+  // Управление кнопкой "назад" в Telegram
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    const handleBack = () => navigate('/news');
+
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, [navigate]);
+
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#e2e2e2]">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-ui-page-bg">
         <p className="text-lg">Загрузка новости...</p>
       </div>
     );
@@ -150,12 +165,12 @@ export const NewsDetailsPage: React.FC = () => {
 
   if (error || !news) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#e2e2e2]">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-ui-page-bg">
         <div className="p-4">
-          <p className="text-lg text-red-500">{error || 'Новость не найдена'}</p>
+          <p className="text-lg text-semantic-error">{error || 'Новость не найдена'}</p>
           <button
             onClick={() => navigate('/news')}
-            className="mt-4 px-4 py-2 bg-gray-800 text-white rounded-full"
+            className="mt-4 px-4 py-2 bg-gray-darkest text-text-inverse rounded-full"
           >
             Вернуться
           </button>
@@ -164,12 +179,13 @@ export const NewsDetailsPage: React.FC = () => {
     );
   }
 
-  const formatImageUrl = (imageUrl?: string) => {
-    return imageUrl ? getImageUrl(imageUrl) : '';
+  // Use presigned imageUrl from backend if available, fallback to getImageUrl
+  const formatImageUrl = (image?: string | null) => {
+    return news?.imageUrl || (image ? getImageUrl(image) : '');
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#e2e2e2]">
+    <div className="flex flex-col h-screen bg-ui-page-bg">
       {/* Шапка */}
       <div className="flex items-center w-full max-w-md p-4 mx-auto relative pt-[80px]">
         <div className="flex-1 flex justify-center">
@@ -180,7 +196,7 @@ export const NewsDetailsPage: React.FC = () => {
       {/* Контент */}
       <div className="flex-1 overflow-y-auto px-4 pb-[120px]">
         {/* Новость */}
-        <div className="bg-white rounded-[2.3rem] w-full max-w-md mx-auto mb-6">
+        <div className="bg-bg-surface rounded-[2.3rem] w-full max-w-md mx-auto mb-6">
           {news.image ? (
             <img
               src={formatImageUrl(news.image)}
@@ -193,15 +209,15 @@ export const NewsDetailsPage: React.FC = () => {
               }}
             />
           ) : (
-            <div className="w-full h-48 bg-gray-200 rounded-t-[2.3rem] flex items-center justify-center">
-              <p className="text-gray-500">Изображение отсутствует</p>
+            <div className="w-full h-48 bg-bg-hover rounded-t-[2.3rem] flex items-center justify-center">
+              <p className="text-text-hint">Изображение отсутствует</p>
             </div>
           )}
 
           {/* Модальное окно для увеличенного изображения */}
           {showImageModal && news.image && (
             <div
-              className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+              className="fixed inset-0 bg-bg-primary bg-opacity-80 flex items-center justify-center z-50"
               onClick={closeImageModal}
             >
               <div className="relative max-w-[90%] max-h-[90%]">
@@ -211,7 +227,7 @@ export const NewsDetailsPage: React.FC = () => {
                   className="max-w-full max-h-[90vh] object-contain"
                 />
                 <button
-                  className="absolute top-4 right-4 text-white text-3xl font-bold bg-black bg-opacity-50 w-10 h-10 rounded-full flex items-center justify-center"
+                  className="absolute top-4 right-4 text-text-inverse text-3xl font-bold bg-bg-primary bg-opacity-50 w-10 h-10 rounded-full flex items-center justify-center"
                   onClick={closeImageModal}
                 >
                   &times;
@@ -221,18 +237,18 @@ export const NewsDetailsPage: React.FC = () => {
           )}
 
           <div className="p-4">
-            <div className="text-[28px] leading-[1.7rem] font-gill-condensed-black text-[#606060] mb-2">
+            <div className="text-[28px] leading-[1.7rem] font-gill-condensed-black text-neutral-medium mb-2">
               {news.title}
             </div>
             <p
               style={{ fontFamily: 'gill-light' }}
-              className="text-black text-[17px] leading-[1.25rem] mb-4"
+              className="text-text-primary text-[17px] leading-[1.25rem] mb-4"
             >
               {news.content}
             </p>
 
             {/* Иконки лайк/комменты/просмотры */}
-            <div className="ml-[10px] flex justify-between items-center text-gray-600 text-sm">
+            <div className="ml-[10px] flex justify-between items-center text-text-subtle text-sm">
               <div className="flex items-center gap-[1.75rem]">
                 <div className="flex items-center gap-1 cursor-pointer" onClick={handleLikeToggle}>
                   <img
@@ -265,7 +281,7 @@ export const NewsDetailsPage: React.FC = () => {
             Обсуждение:
           </h3>
           {comments.length === 0 ? (
-            <p className="text-center text-gray-500">Комментариев пока нет. Будьте первым!</p>
+            <p className="text-center text-text-hint">Комментариев пока нет. Будьте первым!</p>
           ) : (
             comments.map((comment) => (
               <CommentSection
@@ -287,8 +303,8 @@ export const NewsDetailsPage: React.FC = () => {
       >
         {/* Индикатор ответа на комментарий */}
         {replyTo !== null && (
-          <div className="max-w-md mx-auto mb-2 flex items-center justify-between bg-[#343434] rounded-2xl px-4 py-2">
-            <span className="text-white text-sm font-gill-light">
+          <div className="max-w-md mx-auto mb-2 flex items-center justify-between bg-neutral-very-dark rounded-2xl px-4 py-2">
+            <span className="text-text-inverse text-sm font-gill-light">
               Ответ на{' '}
               {findCommentById(replyTo)?.User?.username ||
                 findCommentById(replyTo)?.user?.username ||
@@ -297,7 +313,7 @@ export const NewsDetailsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setReplyTo(null)}
-              className="text-white hover:text-gray-300 ml-2"
+              className="text-text-inverse hover:text-text-hint ml-2"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -367,7 +383,7 @@ export const NewsDetailsPage: React.FC = () => {
                   ? `Ответить на ${findCommentById(replyTo)?.User?.username || findCommentById(replyTo)?.user?.username || 'комментарий'}`
                   : 'Писать сюда'
               }
-              className="flex-1 bg-transparent text-white outline-none placeholder-gray-400 font-gill-light"
+              className="flex-1 bg-transparent text-text-inverse outline-none placeholder-gray-400 font-gill-light"
               maxLength={155}
               disabled={isSubmittingComment}
             />

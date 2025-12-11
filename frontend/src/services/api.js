@@ -112,17 +112,30 @@ export const authService = {
       console.log('Отправляем реферальный код при авторизации:', userData.referralCode);
     }
 
-    // Логируем данные, которые отправляем
-    console.log('Отправка данных для авторизации:', {
-      ...userData,
-      telegramId: userData.telegramId ? String(userData.telegramId).substring(0, 4) + '...' : null,
-    });
+    // P0 SECURITY: Send initData for HMAC verification (FR-078)
+    const tg = window.Telegram?.WebApp;
+    const initData = tg?.initData;
+
+    if (!initData) {
+      console.warn('⚠️ No Telegram initData available - using legacy unsafe flow');
+      // Legacy fallback (insecure, will be removed)
+      console.log('Отправка данных для авторизации (legacy):', {
+        ...userData,
+        telegramId: userData.telegramId ? String(userData.telegramId).substring(0, 4) + '...' : null,
+      });
+    } else {
+      console.log('✅ Отправка безопасных данных с initData (HMAC-подписанные)');
+    }
 
     try {
-      // Используем authFetch для корректной работы с API через прокси
+      // Send cryptographically signed initData to backend
+      const requestBody = initData 
+        ? { initData } // Secure flow with HMAC signature
+        : userData;    // Legacy flow (backward compatibility)
+
       const data = await authFetch('/auth/telegram-login', {
         method: 'POST',
-        body: JSON.stringify(userData),
+        body: JSON.stringify(requestBody),
       });
 
       // Проверяем полученные данные
@@ -1553,8 +1566,53 @@ export const preloadService = {
   },
 };
 
-// Экспортируем authFetch для использования в других сервисах
-export { authFetch };
+// Функция для публичных API запросов (не требует авторизации)
+const publicFetch = async (url, options = {}) => {
+  const fetchId = `public-fetch-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+  console.log(`🌐 [${fetchId}] publicFetch ВЫЗВАН для ${url}`);
+
+  const headers = {
+    ...options.headers,
+  };
+
+  // Не устанавливаем Content-Type для FormData
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  } else {
+    delete headers['Content-Type'];
+  }
+
+  try {
+    const apiUrl = `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+    console.log(`🚀 [${fetchId}] ОТПРАВКА fetch к ${apiUrl}`, options.method || 'GET');
+
+    const response = await fetch(apiUrl, {
+      ...options,
+      headers,
+    });
+
+    console.log(`✅ [${fetchId}] ОТВЕТ получен: ${response.status}`);
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({
+        message: `Ошибка запроса: ${response.status} ${response.statusText}`,
+      }));
+      throw new Error(error.message || `Ошибка запроса: ${response.status}`);
+    }
+
+    if (response.status === 204) {
+      return null;
+    }
+
+    return response.json();
+  } catch (error) {
+    console.error(`Ошибка при запросе к ${url}:`, error);
+    throw error;
+  }
+};
+
+// Экспортируем authFetch и publicFetch для использования в других сервисах
+export { authFetch, publicFetch };
 
 // Сервис для работы с Telegram Stars
 export const telegramStarsService = {

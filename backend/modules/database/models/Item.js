@@ -153,7 +153,8 @@ Item.prototype.getImageS3Key = function () {
 };
 
 // Get pre-signed model URL (async)
-Item.prototype.getModelPresignedUrl = async function (expiresIn = 3600) {
+Item.prototype.getModelPresignedUrl = async function (expiresIn = 604800) {
+  // Default 7 days (604800 seconds) to avoid frequent expiration
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getModelS3Key();
 
@@ -167,7 +168,8 @@ Item.prototype.getModelPresignedUrl = async function (expiresIn = 3600) {
 };
 
 // Get pre-signed image URL (async)
-Item.prototype.getImagePresignedUrl = async function (expiresIn = 3600) {
+Item.prototype.getImagePresignedUrl = async function (expiresIn = 604800) {
+  // Default 7 days (604800 seconds) to avoid frequent expiration
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getImageS3Key();
 

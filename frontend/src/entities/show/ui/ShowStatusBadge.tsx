@@ -15,21 +15,21 @@ export const ShowStatusBadge: React.FC<ShowStatusBadgeProps> = ({
   const statusConfig = {
     [ShowStatus.UPCOMING]: {
       label: 'Скоро',
-      bgColor: 'bg-blue-100',
-      textColor: 'text-blue-800',
-      dotColor: 'bg-blue-400',
+      bgColor: 'bg-status-info',
+      textColor: 'text-admin-info-text',
+      dotColor: 'bg-highlight-blue',
     },
     [ShowStatus.ACTIVE]: {
       label: 'Активен',
-      bgColor: 'bg-green-100',
-      textColor: 'text-green-800',
-      dotColor: 'bg-green-400',
+      bgColor: 'bg-status-success',
+      textColor: 'text-status-success-text',
+      dotColor: 'bg-status-online',
     },
     [ShowStatus.ENDED]: {
       label: 'Завершен',
-      bgColor: 'bg-gray-100',
-      textColor: 'text-gray-800',
-      dotColor: 'bg-gray-400',
+      bgColor: 'bg-bg-hover',
+      textColor: 'text-text-primary',
+      dotColor: 'bg-bg-muted',
     },
   };
 

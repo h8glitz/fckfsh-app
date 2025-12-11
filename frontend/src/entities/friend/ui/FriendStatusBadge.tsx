@@ -19,30 +19,30 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
   const statusConfig = {
     [FriendOnlineStatus.ONLINE]: {
       label: 'В сети',
-      bgColor: 'bg-green-400',
-      borderColor: 'border-green-500',
-      textColor: 'text-green-800',
+      bgColor: 'bg-status-online',
+      borderColor: 'border-success',
+      textColor: 'text-status-success-text',
       animate: true,
     },
     [FriendOnlineStatus.OFFLINE]: {
       label: 'Не в сети',
-      bgColor: 'bg-gray-400',
-      borderColor: 'border-gray-500',
-      textColor: 'text-gray-800',
+      bgColor: 'bg-bg-muted',
+      borderColor: 'border-border-strong',
+      textColor: 'text-text-primary',
       animate: false,
     },
     [FriendOnlineStatus.AWAY]: {
       label: 'Отошел',
-      bgColor: 'bg-yellow-400',
-      borderColor: 'border-yellow-500',
-      textColor: 'text-yellow-800',
+      bgColor: 'bg-status-away',
+      borderColor: 'border-warning',
+      textColor: 'text-yellow-dark',
       animate: false,
     },
     [FriendOnlineStatus.BUSY]: {
       label: 'Занят',
-      bgColor: 'bg-red-400',
-      borderColor: 'border-red-500',
-      textColor: 'text-red-800',
+      bgColor: 'bg-status-offline',
+      borderColor: 'border-semantic-error',
+      textColor: 'text-admin-error-warning-text',
       animate: false,
     },
   };
@@ -104,7 +104,7 @@ export const FriendStatusBadge: React.FC<FriendStatusBadgeProps> = ({
         ${styles.spacing} 
         ${styles.label}
         rounded-full 
-        bg-white 
+        bg-bg-surface 
         border 
         ${config.borderColor}
         ${className}

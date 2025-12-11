@@ -39,12 +39,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
  * - success: Brand success color (green)
  */
 const variantClasses = {
-  primary: 'bg-brand-primary text-white border-brand-primary hover:bg-brand-primary-dark',
-  secondary: 'bg-brand-secondary text-white border-brand-secondary hover:bg-brand-secondary-dark',
-  outline: 'bg-transparent text-brand-primary border-brand-primary hover:bg-brand-primary hover:text-white',
+  primary: 'bg-brand-primary text-text-inverse border-brand-primary hover:bg-brand-primary-dark',
+  secondary: 'bg-brand-secondary text-text-inverse border-brand-secondary hover:bg-brand-secondary-dark',
+  outline: 'bg-transparent text-brand-primary border-brand-primary hover:bg-brand-primary hover:text-text-inverse',
   ghost: 'bg-transparent text-brand-primary border-transparent hover:bg-brand-primary hover:bg-opacity-10',
-  danger: 'bg-brand-error text-white border-brand-error hover:bg-brand-error-dark',
-  success: 'bg-brand-success text-white border-brand-success hover:bg-brand-success-dark',
+  danger: 'bg-brand-error text-text-inverse border-brand-error hover:bg-brand-error-dark',
+  success: 'bg-brand-success text-text-inverse border-brand-success hover:bg-brand-success-dark',
 };
 
 /**

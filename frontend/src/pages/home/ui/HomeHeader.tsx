@@ -31,12 +31,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           <img
             src={displayAvatar}
             alt="User Avatar"
-            className="avatar w-20 h-20 rounded-full border-2 border-neutral-900 shadow-large"
+            className="avatar w-20 h-20 rounded-full border-2 border-home-avatar-border shadow-large"
           />
-          <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-neutral-500 text-neutral-900 text-base px-sm py-[2px] rounded-xl shadow-small">
+          <span className="username-pill absolute -bottom-[30px] left-1/2 transform -translate-x-1/2 bg-home-username-pill-bg text-home-username-pill-text text-base px-sm py-[2px] rounded-xl shadow-small">
             @{displayName}
           </span>
-          <div className="level-circle w-[28px] h-[28px] bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold z-2 ml-auto text-xs -mt-[20px]">
+          <div className="level-circle w-[28px] h-[28px] bg-home-level-circle-bg rounded-full flex items-center justify-center text-home-level-text font-bold z-2 ml-auto text-xs -mt-[20px]">
             {userLevel}
           </div>
         </div>
@@ -49,29 +49,29 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           </div>
         ) : null}
 
-        {/* Баланс донат-монет (сапфиры) */}
-        <div
-          className="money-pill flex items-center gap-xs bg-neutral-900 text-white rounded-full px-[12px] py-0 h-[32px] font-bold text-sm relative cursor-pointer"
-          onClick={onBalanceClick}
-        >
-          <img className="money-icon w-[32px] h-[20px]" src="/icons/saphire.svg" alt="Saphire" />
-          <span className="text-xl font-bold text-neutral-200">{userCurrency.donateCoins}</span>
-        </div>
-
         {/* Баланс обычных монет (глэмы) */}
         <div
-          className="money-pill flex items-center gap-xs bg-neutral-900 text-white rounded-full px-[12px] py-0 h-[32px] font-bold text-sm relative cursor-pointer"
+          className="money-pill flex items-center gap-xs bg-home-currency-block-bg text-text-inverse rounded-full px-[12px] py-0 h-[32px] font-bold text-sm relative cursor-pointer"
           onClick={onBalanceClick}
         >
           <img className="money-icon w-[28px] h-[20px]" src="/icons/glam.svg" alt="Money" />
-          <span className="text-xl font-bold text-neutral-200">{userCurrency.coins}</span>
+          <span className="text-xl font-bold text-home-currency-numbers">{userCurrency.coins}</span>
+        </div>
+
+        {/* Баланс донат-монет (сапфиры) */}
+        <div
+          className="money-pill flex items-center gap-xs bg-home-currency-block-bg text-text-inverse rounded-full px-[12px] py-0 h-[32px] font-bold text-sm relative cursor-pointer"
+          onClick={onBalanceClick}
+        >
+          <img className="money-icon w-[32px] h-[20px]" src="/icons/saphire.svg" alt="Saphire" />
+          <span className="text-xl font-bold text-home-currency-numbers">{userCurrency.donateCoins}</span>
         </div>
 
         <div
           onClick={onSettingsClick}
-          className="settings-icon w-[48px] h-[48px] bg-neutral-900 rounded-full flex justify-center items-center translate-y-xs cursor-pointer shadow-medium"
+          className="settings-icon w-[48px] h-[48px] bg-home-settings-block-bg rounded-full flex justify-center items-center translate-y-xs cursor-pointer shadow-medium"
         >
-          <img src="/icons/settings.svg" alt="Settings" className="w-[70%] h-[100%]" />
+          <img src="/icons/settings.svg" alt="Settings" className="w-[70%] h-[100%]" style={{ filter: 'brightness(0) invert(33%) sepia(0%) saturate(0%)' }} />
         </div>
       </div>
     </header>

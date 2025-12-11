@@ -13,6 +13,7 @@ const BrandInviteService = require('./services/BrandInviteService');
 
 // Routes
 const brandRoutes = require('./routes/brandRoutes');
+const brandNewsRoutes = require('./routes/brandNewsRoutes');
 
 module.exports = {
   // Brand CRUD operations
@@ -41,4 +42,5 @@ module.exports = {
 
   // Routes for server.js registration
   routes: brandRoutes,
+  newsRoutes: brandNewsRoutes,
 };

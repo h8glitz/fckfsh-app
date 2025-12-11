@@ -67,6 +67,48 @@ export function DataCacheProvider({ children }: DataCacheProviderProps) {
       })
       .catch((err) => console.warn('Ошибка предзагрузки брендов пользователя:', err));
 
+    // Предзагружаем реферальную ссылку
+    requestDeduplicator
+      .deduplicate('preload-referralLink', async () => {
+        return store.fetchWithCache('referralLink', async () => {
+          const { authApi } = await import('@/shared/api');
+          const response = await authApi.generateFriendReferralLink();
+          return response.referralLink;
+        });
+      })
+      .catch((err) => console.warn('Ошибка предзагрузки реферальной ссылки:', err));
+
+    // Предзагружаем все бренды (для страницы выбора бренда)
+    requestDeduplicator
+      .deduplicate('preload-allBrands', async () => {
+        return store.fetchWithCache('allBrands', async () => {
+          const { brandApi } = await import('@/shared/api');
+          const response = await brandApi.getList();
+          return response.brands;
+        });
+      })
+      .catch((err) => console.warn('Ошибка предзагрузки всех брендов:', err));
+
+    // Предзагружаем товары магазина
+    requestDeduplicator
+      .deduplicate('preload-shopItems', async () => {
+        return store.fetchWithCache('shopItems', async () => {
+          const { shopService } = await import('@/services/api');
+          return shopService.getShopItems();
+        });
+      })
+      .catch((err) => console.warn('Ошибка предзагрузки товаров магазина:', err));
+
+    // Предзагружаем статус магазина (таймер обновления)
+    requestDeduplicator
+      .deduplicate('preload-shopStatus', async () => {
+        return store.fetchWithCache('shopStatus', async () => {
+          const { shopService } = await import('@/services/api');
+          return shopService.getShopStatus();
+        });
+      })
+      .catch((err) => console.warn('Ошибка предзагрузки статуса магазина:', err));
+
     // Cleanup при размонтировании
     return () => {
       hasLoadedRef.current = false;

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { devtools, persist, subscribeWithSelector } from 'zustand/middleware';
 import { SettingsState, SettingsActions, AppTheme, AppLanguage } from './types';
+import { getThemeManager } from '@/shared/lib/theme-manager';
 
 type SettingsStore = SettingsState & SettingsActions;
 
@@ -18,9 +19,11 @@ export const settingsStore = create<SettingsStore>()(
 
         setTheme: (theme) => {
           set({ theme });
-          // Применяем тему к DOM
+          // Применяем тему к DOM через ThemeManager
           if (typeof window !== 'undefined') {
             document.documentElement.setAttribute('data-theme', theme);
+            // Интеграция с новой системой темы
+            getThemeManager().setTheme(theme);
           }
         },
 
@@ -39,9 +42,11 @@ export const settingsStore = create<SettingsStore>()(
         toggleTheme: () => {
           set((state) => {
             const newTheme = state.theme === 'light' ? 'dark' : 'light';
-            // Применяем тему к DOM
+            // Применяем тему к DOM через ThemeManager
             if (typeof window !== 'undefined') {
               document.documentElement.setAttribute('data-theme', newTheme);
+              // Интеграция с новой системой темы
+              getThemeManager().setTheme(newTheme);
             }
             return { theme: newTheme };
           });
@@ -78,6 +83,8 @@ export const settingsStore = create<SettingsStore>()(
 if (typeof window !== 'undefined') {
   const currentTheme = settingsStore.getState().theme;
   document.documentElement.setAttribute('data-theme', currentTheme);
+  // Синхронизация с ThemeManager
+  getThemeManager().setTheme(currentTheme, false);
 }
 
 // Вспомогательные функции

@@ -28,7 +28,7 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
   const statusColor = newsModel.getStatusColor(news);
 
   return (
-    <article className={`bg-white rounded-lg shadow-lg overflow-hidden ${className}`}>
+    <article className={`bg-bg-surface rounded-lg shadow-lg overflow-hidden ${className}`}>
       {/* Шапка */}
       <div className="p-6 border-b">
         <div className="flex items-start justify-between mb-4">
@@ -43,10 +43,10 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
                 />
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="font-semibold text-gray-800">{news.author.username}</h4>
+                    <h4 className="font-semibold text-text-primary">{news.author.username}</h4>
                     {news.author.isVerified && (
                       <svg
-                        className="w-4 h-4 text-blue-500"
+                        className="w-4 h-4 text-action-primary"
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -58,7 +58,7 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
                       </svg>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500">{formattedDate}</p>
+                  <p className="text-sm text-text-hint">{formattedDate}</p>
                 </div>
               </div>
             )}
@@ -75,16 +75,16 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
             >
               {status}
             </span>
-            <span className="text-sm text-gray-500">{readingTime} мин</span>
+            <span className="text-sm text-text-hint">{readingTime} мин</span>
           </div>
         </div>
 
         {/* Заголовок */}
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">{newsModel.getDisplayTitle(news)}</h1>
+        <h1 className="text-3xl font-bold text-text-primary mb-2">{newsModel.getDisplayTitle(news)}</h1>
 
         {/* Бренд */}
         {news.brand && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="flex items-center gap-2 text-sm text-text-subtle">
             <img
               src={news.brand.logo || '/default-brand-logo.png'}
               alt={news.brand.name}
@@ -98,7 +98,7 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
 
       {/* Изображение */}
       {news.image && (
-        <div className="relative h-96 bg-gray-100">
+        <div className="relative h-96 bg-bg-hover">
           <img src={imageUrl} alt={news.title} className="w-full h-full object-cover" />
         </div>
       )}
@@ -116,7 +116,7 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
             {news.tags.map((tag, index) => (
               <span
                 key={index}
-                className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full hover:bg-gray-200 transition-colors cursor-pointer"
+                className="px-3 py-1 bg-bg-hover text-text-secondary text-sm rounded-full hover:bg-bg-hover transition-colors cursor-pointer"
               >
                 #{tag}
               </span>
@@ -126,14 +126,14 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
       </div>
 
       {/* Действия */}
-      <div className="px-6 py-4 border-t bg-gray-50">
+      <div className="px-6 py-4 border-t bg-bg-secondary">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             {/* Лайк */}
             <button
               onClick={onLike}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                isLiked ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                isLiked ? 'bg-admin-error-bg text-semantic-error' : 'bg-bg-hover text-text-subtle hover:bg-bg-hover'
               }`}
             >
               <svg
@@ -156,7 +156,7 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
             {onShare && (
               <button
                 onClick={onShare}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-bg-hover text-text-subtle hover:bg-bg-hover transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -172,7 +172,7 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
           </div>
 
           {/* Статистика */}
-          <div className="flex items-center gap-6 text-sm text-gray-500">
+          <div className="flex items-center gap-6 text-sm text-text-hint">
             <div className="flex items-center gap-1">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -219,16 +219,16 @@ export const NewsPreview: React.FC<NewsPreviewProps> = ({
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-gray-800">
+                    <span className="font-medium text-text-primary">
                       {comment.user?.username || 'Пользователь'}
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-text-hint">
                       {new Date(comment.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className="text-gray-700">{comment.content}</p>
+                  <p className="text-text-secondary">{comment.content}</p>
                   {comment.likeCount > 0 && (
-                    <button className="mt-2 text-sm text-gray-500 hover:text-gray-700">
+                    <button className="mt-2 text-sm text-text-hint hover:text-text-secondary">
                       👍 {comment.likeCount}
                     </button>
                   )}

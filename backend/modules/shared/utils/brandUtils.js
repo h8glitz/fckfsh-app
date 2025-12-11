@@ -23,6 +23,17 @@ const createBrandResponse = async (brand, role = null) => {
     where: { brandId: brand.id },
   });
 
+  // Вычисляем количество подписчиков
+  let subscribersCount = 0;
+  try {
+    const { BrandSubscription } = require('../../database/models');
+    subscribersCount = await BrandSubscription.count({
+      where: { brandId: brand.id },
+    });
+  } catch (err) {
+    // BrandSubscription может не существовать
+  }
+
   // Generate pre-signed URL for logo if available
   let logoUrl = brand.logo;
   try {
@@ -55,6 +66,7 @@ const createBrandResponse = async (brand, role = null) => {
     level: brand.level,
     experience: brand.experience,
     membersCount,
+    subscribersCount: subscribersCount + membersCount, // Подписчики + участники
     maxMembers: brand.maxMembers || 10,
     ...(role && { role }),
   };

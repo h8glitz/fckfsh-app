@@ -14,6 +14,7 @@ interface ModelsStore extends ModelsState {
 
   // Управление состоянием загрузки
   completeInitialLoad: () => void;
+  setSceneReady: (ready: boolean) => void;
   setModelLoading: (modelPath: string, loading: boolean) => void;
   isModelLoading: (modelPath: string) => boolean;
 
@@ -32,6 +33,7 @@ const initialState: ModelsState = {
     loaded: false,
   },
   initialLoadComplete: false,
+  sceneReady: false,
   loadingModels: new Set(),
 };
 
@@ -81,6 +83,10 @@ export const modelsStore = create<ModelsStore>()(
 
       completeInitialLoad: () => {
         set({ initialLoadComplete: true });
+      },
+
+      setSceneReady: (ready) => {
+        set({ sceneReady: ready });
       },
 
       setModelLoading: (modelPath, loading) => {

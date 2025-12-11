@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/features/auth';
 import { UserManagementPanel } from './UserManagementPanel';
 import { NewsModerationPanel } from './NewsModerationPanel';
+import { BrandNewsModerationPanel } from './BrandNewsModerationPanel';
 import { ItemManagementPanel } from './ItemManagementPanel';
 import { ShopManagementPanel } from './ShopManagementPanel';
 import type { AdminTab } from '../model/types';
@@ -20,7 +21,7 @@ export const AdminPage: React.FC = () => {
 
   // Available tabs based on role
   const availableTabs: Record<string, AdminTab[]> = {
-    admin: ['users', 'items', 'shop', 'news'],
+    admin: ['users', 'items', 'shop', 'news', 'brand-news', 'theme-debug'],
     moderator: ['items'],
     editor: ['news'],
   };
@@ -63,6 +64,8 @@ export const AdminPage: React.FC = () => {
       items: 'Items',
       shop: 'Shop',
       news: 'News',
+      'brand-news': 'Brand News',
+      'theme-debug': '🎨 Theme Debug',
     };
     return labels[tab];
   };
@@ -144,6 +147,10 @@ export const AdminPage: React.FC = () => {
 
           {activeTab === 'news' && currentTabs.includes('news') && (
             <NewsModerationPanel brands={brands} currentUserRole={user.role as any} />
+          )}
+
+          {activeTab === 'brand-news' && currentTabs.includes('brand-news') && (
+            <BrandNewsModerationPanel currentUserRole={user.role as any} />
           )}
         </div>
       </div>

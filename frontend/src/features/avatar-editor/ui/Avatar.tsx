@@ -10,13 +10,13 @@ const IconWithLabel: React.FC<{
   isActive?: boolean;
   onClick: () => void;
 }> = ({ label, icon, isActive, onClick }) => (
-  <div className="flex flex-col items-center text-black text-sm cursor-pointer" onClick={onClick}>
+  <div className="flex flex-col items-center text-text-primary text-sm cursor-pointer" onClick={onClick}>
     <div
-      className={`w-14 h-14 bg-black rounded-full flex justify-center items-center shadow-md ${isActive ? 'ring-2 ring-white' : ''}`}
+      className={`w-14 h-14 bg-bg-primary rounded-full flex justify-center items-center shadow-md ${isActive ? 'ring-2 ring-white' : ''}`}
     >
       <img src={icon} alt={label} className="w-10 h-10" />
     </div>
-    <span className="mt-1 text-white text-xs">{label}</span>
+    <span className="mt-1 text-text-inverse text-xs">{label}</span>
   </div>
 );
 
@@ -32,7 +32,7 @@ export const Avatar: React.FC<AvatarProps> = ({ onClose, lightingControl }) => {
   return (
     <div className="min-h-screen w-full flex flex-col bg-transparent">
       <div className="relative text-center w-full py-4 text-lg font-bold pt-[80px]">
-        <span className="text-black text-[28px] font-gill-bold">{t('avatar')}</span>
+        <span className="text-text-primary text-[28px] font-gill-bold">{t('avatar')}</span>
       </div>
 
       {/* Кнопки управления аватаром (только "Освещение" справа) */}

@@ -175,7 +175,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === 1
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &laquo;
@@ -186,7 +186,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === 1
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &lsaquo;
@@ -198,8 +198,8 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
               onClick={() => handlePageChange(number)}
               className={`px-sm py-1 rounded ${
                 currentPage === number
-                  ? 'bg-blue-700 text-white'
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
+                  ? 'bg-action-primary-hover text-text-inverse'
+                  : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
               }`}
             >
               {number}
@@ -212,7 +212,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === totalPages
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &rsaquo;
@@ -223,7 +223,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             className={`px-sm py-1 rounded ${
               currentPage === totalPages
                 ? 'bg-neutral-200 text-neutral-500'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-action-hover0 text-text-inverse hover:bg-action-active'
             }`}
           >
             &raquo;
@@ -260,14 +260,14 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full px-sm py-xs border border-neutral-300 rounded-md mr-xs"
         />
-        <button onClick={handleClearSearch} className="px-sm py-xs bg-red-500 text-white rounded-md">
+        <button onClick={handleClearSearch} className="px-sm py-xs bg-semantic-error text-text-inverse rounded-md">
           Clear
         </button>
       </div>
 
       {isLoading ? (
         <div className="flex justify-center items-center py-xl">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-action-primary"></div>
           <span className="ml-sm">Loading data...</span>
         </div>
       ) : (
@@ -276,7 +276,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             {users.length === 0 && searchQuery.trim() !== '' ? (
               <div className="text-center text-neutral-500 py-xl">User not found</div>
             ) : (
-              <table className="min-w-full bg-white">
+              <table className="min-w-full bg-bg-surface">
                 <thead>
                   <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
                     <th className="py-sm px-lg text-left">ID</th>
@@ -314,8 +314,8 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                         <span
                           className={`px-xs py-1 rounded text-xs ${
                             user.isBanned
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-green-100 text-green-800'
+                              ? 'bg-admin-error-bg text-admin-error-warning-text'
+                              : 'bg-status-success text-status-success-text'
                           }`}
                         >
                           {user.isBanned ? 'Banned' : 'Active'}
@@ -325,21 +325,21 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
                         {user.isBanned ? (
                           <button
                             onClick={() => openUserModal(user, 'unban')}
-                            className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
+                            className="bg-semantic-success text-text-inverse active:bg-action-success-hover text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                           >
                             Unban
                           </button>
                         ) : (
                           <button
                             onClick={() => openUserModal(user, 'ban')}
-                            className="bg-yellow-500 text-white active:bg-yellow-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
+                            className="bg-semantic-warning text-text-inverse active:bg-action-warning-hover text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                           >
                             Ban
                           </button>
                         )}
                         <button
                           onClick={() => openUserModal(user, 'delete')}
-                          className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
+                          className="bg-semantic-error text-text-inverse active:bg-semantic-error text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                         >
                           Delete
                         </button>
@@ -357,8 +357,8 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
 
       {/* User action modal */}
       {showUserModal && selectedUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-lg rounded-lg max-w-md w-full mx-sm">
+        <div className="fixed inset-0 bg-bg-primary bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-bg-surface p-lg rounded-lg max-w-md w-full mx-sm">
             <h3 className="text-lg font-semibold mb-sm">
               {userAction === 'ban' && 'Ban User'}
               {userAction === 'unban' && 'Unban User'}
@@ -395,8 +395,8 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
             )}
 
             {userAction === 'delete' && (
-              <div className="mb-sm p-sm bg-red-50 border border-red-200 rounded">
-                <p className="text-red-800 text-sm">
+              <div className="mb-sm p-sm bg-admin-error-warning-bg border border-admin-error-warning-border rounded">
+                <p className="text-admin-error-warning-text text-sm">
                   ⚠️ Warning! This action cannot be undone. All user data will be deleted.
                 </p>
               </div>
@@ -411,12 +411,12 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({ curren
               </button>
               <button
                 onClick={handleUserAction}
-                className={`px-sm py-xs rounded-md text-white font-medium ${
+                className={`px-sm py-xs rounded-md text-text-inverse font-medium ${
                   userAction === 'delete'
-                    ? 'bg-red-600 hover:bg-red-700'
+                    ? 'bg-semantic-error hover:bg-action-error-active'
                     : userAction === 'ban'
-                      ? 'bg-yellow-600 hover:bg-yellow-700'
-                      : 'bg-green-600 hover:bg-green-700'
+                      ? 'bg-action-warning-hover hover:bg-action-warning-active'
+                      : 'bg-action-success-hover hover:bg-action-success-active'
                 }`}
               >
                 {userAction === 'ban' && 'Ban'}

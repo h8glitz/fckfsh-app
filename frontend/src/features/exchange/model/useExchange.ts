@@ -127,6 +127,8 @@ export const useExchange = () => {
 
         // Переключаемся на вкладку активных предложений
         setState((prev) => ({ ...prev, activeTab: 'active' }));
+
+        return result;
       } catch (error) {
         console.error('Ошибка создания предложения:', error);
         setState((prev) => ({
@@ -134,6 +136,8 @@ export const useExchange = () => {
           error: 'Не удалось создать предложение',
           isLoading: false,
         }));
+        // Пробрасываем ошибку наверх для обработки в UI
+        throw error;
       }
     },
     [loadOffers]

@@ -16,6 +16,10 @@ const errorHandler = require('./middlewares/errorHandler');
 const deduplicateMiddleware = require('./middlewares/deduplicateMiddleware');
 const uploadMiddleware = require('./middlewares/uploadMiddleware');
 const validationMiddleware = require('./middlewares/validationMiddleware');
+const { 
+  telegramAuthMiddleware, 
+  optionalTelegramAuthMiddleware 
+} = require('./middlewares/telegramAuthMiddleware');
 
 // Utils
 const brandUtils = require('./utils/brandUtils');
@@ -41,6 +45,8 @@ module.exports = {
     deduplicateMiddleware,
     uploadMiddleware,
     validationMiddleware,
+    telegramAuthMiddleware,
+    optionalTelegramAuthMiddleware,
   },
 
   // Utils
@@ -69,6 +75,8 @@ module.exports = {
   deduplicateMiddleware,
   uploadMiddleware,
   validationMiddleware,
+  telegramAuthMiddleware,
+  optionalTelegramAuthMiddleware,
   brandUtils,
   jwtHelper,
   telegramBot,

@@ -30,13 +30,13 @@ export const Games: React.FC<GamesProps> = ({ games, cooldowns, isLoading, error
 
   if (error) {
     return (
-      <div className="flex items-center justify-center py-10 text-lg text-red-500">{error}</div>
+      <div className="flex items-center justify-center py-10 text-lg text-semantic-error">{error}</div>
     );
   }
 
   if (!games.length) {
     return (
-      <div className="flex items-center justify-center py-10 text-lg text-gray-500">
+      <div className="flex items-center justify-center py-10 text-lg text-text-hint">
         {t('no_games_available')}
       </div>
     );
@@ -60,7 +60,7 @@ export const Games: React.FC<GamesProps> = ({ games, cooldowns, isLoading, error
               type="button"
               disabled={disabled}
               onClick={() => onPlay(game)}
-              className="w-full rounded-xl bg-[#6a6a6a] py-2 px-4 text-white font-semibold transition-colors hover:bg-[#555] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-ui-modal-header py-2 px-4 text-text-inverse font-semibold transition-colors hover:bg-ui-button-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >
               {game.isAvailable ? t('play') : `⏳ ${formatCooldown(cooldownSeconds)}`}
             </button>

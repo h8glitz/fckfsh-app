@@ -17,14 +17,24 @@ export const NewsPage: React.FC = () => {
 
   // Функция для увеличения просмотров
   const incrementNewsViews = useCallback(
-    async (newsId: number) => {
+    async (newsId: number, newsItem?: any) => {
       if (viewedNews.has(newsId)) return;
 
       try {
-        const response = await newsApi.incrementViews(newsId);
+        let response;
+        
+        if (newsItem?.source === 'brand') {
+          // Для новостей брендов используем brand-news API
+          const { brandNewsApi } = await import('@/features/brand/api/brandNewsApi');
+          response = await brandNewsApi.incrementViews(newsId);
+        } else {
+          // Для обычных новостей
+          response = await newsApi.incrementViews(newsId);
+        }
+        
         setViewedNews((prev) => new Set([...prev, newsId]));
 
-        if (response.isNewView) {
+        if (response?.views) {
           setNews((prevNews) =>
             prevNews.map((item) => (item.id === newsId ? { ...item, views: response.views } : item))
           );
@@ -44,7 +54,9 @@ export const NewsPage: React.FC = () => {
           if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
             const newsId = parseInt(entry.target.getAttribute('data-news-id') || '0');
             if (newsId && !viewedNews.has(newsId)) {
-              incrementNewsViews(newsId);
+              // Find the news item to check if it's a brand news
+              const newsItem = news.find(item => item.id === newsId);
+              incrementNewsViews(newsId, newsItem);
             }
           }
         });
@@ -60,7 +72,7 @@ export const NewsPage: React.FC = () => {
         observerRef.current.disconnect();
       }
     };
-  }, [incrementNewsViews, viewedNews]);
+  }, [incrementNewsViews, viewedNews, news]);
 
   // Наблюдение за элементами новостей после рендера
   useEffect(() => {
@@ -130,8 +142,15 @@ export const NewsPage: React.FC = () => {
       updatedNews[index] = targetNews;
       setNews(updatedNews);
 
-      // Запрос к серверу с обновлением кэша
-      await toggleNewsLikeAndUpdateCache(newsId);
+      // Запрос к серверу - разные API для разных типов новостей
+      if (targetNews.source === 'brand') {
+        // Для новостей брендов используем brand-news API
+        const { brandNewsApi } = await import('@/features/brand/api/brandNewsApi');
+        await brandNewsApi.toggleLike(newsId);
+      } else {
+        // Для обычных новостей используем стандартный API
+        await toggleNewsLikeAndUpdateCache(newsId);
+      }
     } catch (err) {
       console.error('Ошибка при обновлении лайка:', err);
       // Обновляем весь список для синхронизации с сервером
@@ -141,14 +160,14 @@ export const NewsPage: React.FC = () => {
 
   if (loading && !news.length) {
     return (
-      <div className="flex flex-col items-center min-h-screen bg-[#e2e2e2] overflow-hidden">
+      <div className="flex flex-col items-center min-h-screen bg-ui-page-bg overflow-hidden">
         {/* Шапка */}
-        <div className="w-full flex justify-center mb-4 pt-[70px] sticky top-0 z-10 bg-[#e2e2e2] p-4">
+        <div className="w-full flex justify-center mb-4 pt-[70px] sticky top-0 z-10 bg-ui-page-bg p-4">
           <img src="/icons/logo_news.svg" alt="Logo" className="h-[3.3rem]" />
         </div>
 
         {/* Скелетон загрузки в скроллируемом контейнере */}
-        <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-4 pb-20">
+        <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-[20px] pb-20">
           <NewsList news={[]} loading={true} />
         </div>
       </div>
@@ -157,24 +176,24 @@ export const NewsPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#e2e2e2] p-4">
-        <p className="text-lg text-red-500">{error}</p>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-ui-page-bg p-4">
+        <p className="text-lg text-semantic-error">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-[#e2e2e2] overflow-hidden">
+    <div className="flex flex-col items-center min-h-screen bg-ui-page-bg overflow-hidden">
       {/* Шапка */}
-      <div className="w-full flex justify-center mb-4 pt-[70px] sticky top-0 z-10 bg-[#e2e2e2] p-4">
+      <div className="w-full flex justify-center mb-4 pt-[70px] sticky top-0 z-10 bg-ui-page-bg p-4">
         <img src="/icons/logo_news.svg" alt="Logo" className="h-[3.3rem]" />
       </div>
 
       {/* Контейнер для скроллинга */}
-      <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-4 pb-20">
+      <div className="flex-grow w-full overflow-y-auto overscroll-contain h-[calc(100vh-140px)] px-[20px] pb-20">
         {/* Индикатор обновления для последующих загрузок */}
         {isLoading('newsList') && news.length > 0 && !isRefreshing && (
-          <div className="w-full max-w-md mb-4 bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-center mx-auto">
+          <div className="w-full max-w-md mb-4 bg-action-hover text-action-primary px-4 py-2 rounded-lg text-center mx-auto">
             Обновление новостей...
           </div>
         )}

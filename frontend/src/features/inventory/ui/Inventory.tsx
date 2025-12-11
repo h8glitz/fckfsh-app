@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { userItemApi } from '@/shared/api';
 import { InventoryProps, InventoryItem } from '../model/types';
+import { useTheme } from '@/shared/context/ThemeContext';
 
 // Categories configuration
 const categories = [
@@ -21,13 +22,30 @@ export const Inventory: React.FC<InventoryProps> = ({
   onSelectItem,
   onConfirmSelection,
   userId,
+  selectedItemId,
 }) => {
+  const { isDark } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState('head');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(selectedItemId ?? null);
   const [hatIconOpen, setHatIconOpen] = useState(false);
   const [inventoryItems, setInventoryItems] = useState<Record<string, InventoryItem[]>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Update selectedId when selectedItemId prop changes
+  useEffect(() => {
+    if (selectedItemId !== undefined) {
+      setSelectedId(selectedItemId);
+      
+      // Find the category of the selected item and switch to it
+      for (const [categoryId, items] of Object.entries(inventoryItems)) {
+        if (items.some(item => item.userItemId === selectedItemId)) {
+          setSelectedCategory(categoryId);
+          break;
+        }
+      }
+    }
+  }, [selectedItemId, inventoryItems]);
 
   // Load user inventory
   useEffect(() => {
@@ -70,6 +88,15 @@ export const Inventory: React.FC<InventoryProps> = ({
         });
 
         setInventoryItems(itemsByCategory);
+        
+        // In normal mode (not selection), auto-select equipped item in current category
+        if (!selectionMode && !selectedItemId) {
+          const equippedItem = itemsByCategory[selectedCategory]?.find(item => item.isEquipped);
+          if (equippedItem) {
+            setSelectedId(equippedItem.id);
+          }
+        }
+        
         setIsLoading(false);
       } catch (err) {
         console.error('Error loading inventory:', err);
@@ -105,7 +132,15 @@ export const Inventory: React.FC<InventoryProps> = ({
   // Handle category change
   const handleCategoryChange = (categoryId: string) => {
     setSelectedCategory(categoryId);
-    setSelectedId(null);
+    
+    // In normal mode (not selection), auto-select equipped item in new category
+    if (!selectionMode) {
+      const equippedItem = inventoryItems[categoryId]?.find(item => item.isEquipped);
+      setSelectedId(equippedItem ? equippedItem.id : null);
+    } else {
+      setSelectedId(null);
+    }
+    
     if (categoryId !== 'head') {
       setHatIconOpen(false);
     }
@@ -131,6 +166,11 @@ export const Inventory: React.FC<InventoryProps> = ({
 
         // Remove model from avatar
         onEquip?.(selectedCategory, null);
+        
+        // In normal mode, deselect the item after unequipping
+        if (!selectionMode) {
+          setSelectedId(null);
+        }
       } else {
         // Unequip current item in this category first
         const currentlyEquippedItem = inventoryItems[selectedCategory].find(
@@ -157,6 +197,9 @@ export const Inventory: React.FC<InventoryProps> = ({
         // Update avatar model
         const targetItem = updatedCategoryItems.find((item) => item.id === id);
         onEquip?.(selectedCategory, targetItem?.model3d || null);
+        
+        // Keep the item selected after equipping (it's already selected from handleCheck)
+        // selectedId stays as is
       }
     } catch (error) {
       console.error('Error toggling item equip status:', error);
@@ -200,18 +243,42 @@ export const Inventory: React.FC<InventoryProps> = ({
 
   // Get rarity CSS class
   const getRarityClass = (rarity: string): string => {
-    return 'bg-white shadow'; // Consistent style for all items
+    return 'shadow'; // Consistent style for all items
+  };
+
+  // Радиальный градиент фона по редкости (от центра) - светлая тема
+  const getRarityGradient = (rarity: string): string => {
+    switch (rarity?.toUpperCase()) {
+      case 'COMMON':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(156,163,175,0.34) 0%, rgba(180,180,180,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(156,163,175,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      case 'RARE':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(50,100,255,0.34) 0%, rgba(114,150,255,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(58,100,255,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      case 'EPIC':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(173,50,255,0.34) 0%, rgba(177,114,255,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(166,58,255,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      case 'MYTHIC':
+      case 'LEGENDARY':
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(255,50,50,0.34) 0%, rgba(255,114,114,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(255,58,58,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+      default:
+        return 'radial-gradient(63.41% 63.41% at 50% 50%, rgba(156,163,175,0.34) 0%, rgba(180,180,180,0.34) 30.61%, rgba(255,255,255,0.34) 79.82%), radial-gradient(50% 50% at 50% 50%, rgba(156,163,175,0.74) 0%, rgba(255,255,255,0) 87.02%), #FFFFFF';
+    }
   };
 
   return (
-    <div className="min-h-screen w-full flex justify-center bg-gray-100 overflow-hidden">
+    <div className="min-h-screen w-full flex justify-center bg-bg-hover overflow-hidden">
       <div className="flex flex-col items-center w-full max-w-[500px] overflow-hidden">
         {/* Header */}
-        <div className="relative bg-[#525252] text-white text-center w-full py-4 text-lg font-bold pt-[50px] flex items-center justify-between px-4">
+        <div 
+          className="relative w-full py-4 text-lg font-bold pt-[50px] flex items-center justify-center px-4"
+          style={{
+            backgroundColor: 'var(--inventory-header-bg, #C7C7C7)',
+            color: 'var(--inventory-header-text, #383838)'
+          }}
+        >
           {onClose && (
             <button
               onClick={onClose}
-              className="text-white hover:text-gray-300 transition-colors"
+              className="absolute left-4 hover:opacity-75 transition-opacity"
+              style={{ color: 'var(--inventory-header-text, #383838)' }}
               aria-label="Close"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -224,12 +291,14 @@ export const Inventory: React.FC<InventoryProps> = ({
               </svg>
             </button>
           )}
-          <span className="flex-1">{title}</span>
-          {onClose && <div className="w-6"></div>}
+          <span className="text-center">{title}</span>
         </div>
 
         {/* Category menu */}
-        <div className="flex justify-center bg-[#a3a3a3] py-2 gap-7 w-full sticky top-0 z-10">
+        <div 
+          className="flex justify-center py-2 gap-7 w-full sticky top-0 z-10"
+          style={{ backgroundColor: 'var(--inventory-category-bg, #5c5c5c)' }}
+        >
           {categories.map((category) => (
             <div
               key={category.id}
@@ -248,73 +317,76 @@ export const Inventory: React.FC<InventoryProps> = ({
           {/* Loading state */}
           {isLoading && (
             <div className="flex justify-center items-center p-10 w-full">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ui-spinner"></div>
             </div>
           )}
 
           {/* Error message */}
-          {error && <div className="p-5 text-red-500 text-center">{error}</div>}
+          {error && <div className="p-5 text-semantic-error text-center">{error}</div>}
 
           {/* Empty inventory message */}
           {!isLoading && !error && inventoryItems[selectedCategory]?.length === 0 && (
             <div className="w-full flex flex-col items-center justify-center pt-10">
-              <p className="text-gray-500 text-center">No items in this category</p>
+              <p className="text-text-hint text-center">No items in this category</p>
             </div>
           )}
 
           {/* Inventory grid */}
           {!isLoading && !error && (
             <div className="grid grid-cols-2 gap-10 p-7 max-w-[400px] w-full mx-auto">
-              {inventoryItems[selectedCategory]?.map((item) => (
-                <div key={item.id} className="flex flex-col items-center">
-                  <div
-                    className={`flex flex-col items-center p-6 rounded-xl transition w-full cursor-pointer relative ${
-                      selectedId === item.id ? 'ring-2 ring-[#525252]' : ''
-                    } ${getRarityClass(item.rarity)}`}
-                    onClick={() => handleCheck(item.id)}
-                  >
-                    <img
-                      src={getItemIconPath(item)}
-                      alt={item.name}
-                      className="w-28 h-28 object-contain"
-                    />
-                    {item.quantity > 1 && (
-                      <span className="absolute bottom-1 right-1 bg-gray-800 text-white text-xs px-2 py-1 rounded-full">
-                        x{item.quantity}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center mt-2 w-full">
+              {inventoryItems[selectedCategory]?.map((item) => {
+                const isSelected = selectedId === item.id;
+                // In selection mode: show border only for non-equipped items
+                // In normal mode: show border for any selected item
+                const showBorder = selectionMode 
+                  ? (isSelected && !item.isEquipped) 
+                  : isSelected;
+                
+                return (
+                  <div key={item.id} className="flex flex-col items-center">
                     <div
-                      className={`w-5 h-5 flex-shrink-0 flex items-center justify-center rounded-full border-2 border-black mr-2 ${
-                        item.isEquipped ? 'bg-black' : 'bg-transparent'
-                      }`}
+                      className={`flex items-center justify-center rounded-xl transition w-full h-[140px] cursor-pointer relative ${getRarityClass(item.rarity)}`}
+                      style={{
+                        background: getRarityGradient(item.rarity),
+                        ...(showBorder ? {
+                          border: '6px solid var(--inventory-selected-border)',
+                        } : {})
+                      }}
+                      onClick={() => handleCheck(item.id)}
                     >
-                      {item.isEquipped && (
-                        <span
-                          className="text-white font-bold text-sm"
-                          style={{ textShadow: '0 0 1px black, 0 0 1px black, 0 0 1px black' }}
-                        >
-                          ✓
+                      <img
+                        src={getItemIconPath(item)}
+                        alt={item.name}
+                        className="max-w-[85%] max-h-[120px] object-contain"
+                      />
+                      {item.quantity > 1 && (
+                        <span className="absolute bottom-1 right-1 bg-gray-darkest text-text-inverse text-xs px-2 py-1 rounded-full">
+                          x{item.quantity}
                         </span>
                       )}
                     </div>
-                    <span className="text-sm text-[#424242] truncate font-semibold">
-                      {item.name}
-                    </span>
-                  </div>
-                  {selectionMode && selectedId === item.id && (
-                    <div className="w-full flex justify-center mt-4">
-                      <button
-                        onClick={onConfirmSelection}
-                        className="bg-[#525252] text-white px-4 py-2 rounded-full hover:bg-[#333] transition-colors"
-                      >
-                        Confirm
-                      </button>
+                    <div className="flex items-center justify-center mt-2 w-full">
+                      <span className="text-sm text-ui-text-label truncate font-semibold text-center">
+                        {item.name}
+                      </span>
                     </div>
-                  )}
-                </div>
-              ))}
+                    {selectionMode && selectedId === item.id && (
+                      <div className="w-full flex justify-center mt-4">
+                        <button
+                          onClick={onConfirmSelection}
+                          className="px-4 py-2 rounded-full"
+                          style={{ 
+                            backgroundColor: isDark ? '#D7D7D7' : '#434343',
+                            color: isDark ? '#000000' : '#FFFFFF'
+                          }}
+                        >
+                          Подтвердить
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

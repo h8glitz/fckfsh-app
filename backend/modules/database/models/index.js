@@ -3,6 +3,9 @@ const User = require('./User');
 const Brand = require('./Brand');
 const BrandMember = require('./BrandMember');
 const BrandInvite = require('./BrandInvite');
+const BrandNews = require('./BrandNews');
+const BrandNewsView = require('./BrandNewsView');
+const BrandSubscription = require('./BrandSubscription');
 
 const News = require('./News');
 const NewsNoApprove = require('./NewsNoApprove');
@@ -23,6 +26,10 @@ const ShowStage = require('./ShowStage');
 const NewsView = require('./NewsView');
 const Referral = require('./Referral');
 const Shop = require('./Shop');
+
+// Daily Rewards models
+const DailyReward = require('./DailyReward');
+const UserStreak = require('./UserStreak');
 
 // S3 Storage models (added for S3 migration)
 const File = require('./File');
@@ -57,6 +64,20 @@ User.hasMany(NewsNoApprove, { foreignKey: 'createdBy' });
 NewsNoApprove.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
 Brand.hasMany(NewsNoApprove, { foreignKey: 'brandId' });
 NewsNoApprove.belongsTo(Brand, { foreignKey: 'brandId' });
+
+// Связи для BrandNews
+Brand.hasMany(BrandNews, { foreignKey: 'brandId' });
+BrandNews.belongsTo(Brand, { foreignKey: 'brandId', as: 'brand' });
+User.hasMany(BrandNews, { foreignKey: 'createdBy', as: 'createdBrandNews' });
+BrandNews.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+User.hasMany(BrandNews, { foreignKey: 'approvedBy', as: 'approvedBrandNews' });
+BrandNews.belongsTo(User, { foreignKey: 'approvedBy', as: 'approver' });
+
+// Связи для BrandSubscription
+User.hasMany(BrandSubscription, { foreignKey: 'userId' });
+BrandSubscription.belongsTo(User, { foreignKey: 'userId' });
+Brand.hasMany(BrandSubscription, { foreignKey: 'brandId' });
+BrandSubscription.belongsTo(Brand, { foreignKey: 'brandId' });
 
 // Связи для Comment
 User.hasMany(Comment, { foreignKey: 'userId' });
@@ -147,9 +168,21 @@ ShowParticipation.belongsTo(User, { foreignKey: 'userId' });
 Show.hasMany(ShowParticipation, { foreignKey: 'showId' });
 ShowParticipation.belongsTo(Show, { foreignKey: 'showId' });
 
+// Связи для Daily Rewards
+User.hasOne(UserStreak, { foreignKey: 'user_id', as: 'streak' });
+UserStreak.belongsTo(User, { foreignKey: 'user_id' });
+DailyReward.hasMany(UserStreak, { foreignKey: 'selected_reward_id' });
+UserStreak.belongsTo(DailyReward, { foreignKey: 'selected_reward_id', as: 'selectedReward' });
+
 // Связь для Shop
 Shop.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
 Item.hasMany(Shop, { foreignKey: 'itemId' });
+
+// Связи для Daily Rewards
+User.hasOne(UserStreak, { foreignKey: 'user_id' });
+UserStreak.belongsTo(User, { foreignKey: 'user_id' });
+DailyReward.hasMany(UserStreak, { foreignKey: 'selected_reward_id' });
+UserStreak.belongsTo(DailyReward, { foreignKey: 'selected_reward_id' });
 
 // S3 File associations (call associate methods)
 const models = {
@@ -177,6 +210,8 @@ const models = {
   NewsView,
   Referral,
   Shop,
+  DailyReward,
+  UserStreak,
 };
 
 // Initialize S3 file associations
@@ -192,6 +227,9 @@ module.exports = {
   Brand,
   BrandMember,
   BrandInvite,
+  BrandNews,
+  BrandNewsView,
+  BrandSubscription,
 
   News,
   NewsNoApprove,
@@ -212,6 +250,10 @@ module.exports = {
   NewsView,
   Referral,
   Shop,
+
+  // Daily Rewards models
+  DailyReward,
+  UserStreak,
 
   // S3 Storage models
   File,

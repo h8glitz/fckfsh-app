@@ -106,8 +106,8 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({ searchText, onPlayer
   if (loading) {
     return (
       <div className="w-full max-w-[340px] mt-[50px] flex flex-col items-center pt-[50px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mb-4"></div>
-        <p className="text-center text-gray-600">Загрузка...</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ui-spinner mb-4"></div>
+        <p className="text-center text-text-subtle">Загрузка...</p>
       </div>
     );
   }
@@ -115,7 +115,7 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({ searchText, onPlayer
   if (error) {
     return (
       <div className="w-full max-w-[340px] mt-[50px] flex flex-col items-center pt-[50px]">
-        <p className="text-center text-red-500">{error}</p>
+        <p className="text-center text-semantic-error">{error}</p>
       </div>
     );
   }
@@ -123,14 +123,14 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({ searchText, onPlayer
   return (
     <div className="w-full max-w-[340px] mt-[50px] flex flex-col items-center pt-[50px]">
       {searchText.length === 0 && (
-        <div className="text-center text-[#696969] mb-6 px-4 mt-5">
-          <p>Выберите игрока из списка друзей или найдите по имени</p>
+        <div className="text-center text-ui-text-dimmed mb-6 px-4 mt-5">
+          <p>Выберите игрока, которому хотите предложить обмен, или воспользуйтесь поиском, если его нет в списке друзей.</p>
         </div>
       )}
 
       <div className="w-full h-[calc(100vh-250px)] overflow-y-auto px-4">
         {searchText.length === 0 && (
-          <h3 className="text-center text-[24px] font-bold text-black mb-4">Друзья</h3>
+          <h3 className="text-center text-[24px] font-bold text-text-primary mb-4">Друзья</h3>
         )}
         {players.length > 0 ? (
           players.map((player, index) => {
@@ -139,10 +139,10 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({ searchText, onPlayer
               <div
                 ref={isLastElement ? lastPlayerElementRef : null}
                 key={player.id}
-                className="bg-white rounded-full py-3 px-4 mb-4 flex items-center cursor-pointer hover:shadow-md transition-shadow"
+                className="bg-bg-surface rounded-full py-3 px-4 mb-4 flex items-center cursor-pointer hover:shadow-md transition-shadow"
                 onClick={() => onPlayerSelect({ id: player.id, name: player.name })}
               >
-                <div className="w-[40px] h-[40px] rounded-full bg-gray-300 overflow-hidden mr-3 flex-shrink-0">
+                <div className="w-[40px] h-[40px] rounded-full bg-bg-active overflow-hidden mr-3 flex-shrink-0">
                   <img
                     src={player.avatar}
                     alt={player.name}
@@ -150,20 +150,20 @@ export const PlayerSelect: React.FC<PlayerSelectProps> = ({ searchText, onPlayer
                   />
                 </div>
                 <div>
-                  <p className="font-bold text-gray-900">{player.name}</p>
-                  <p className="text-sm text-gray-500">{player.status}</p>
+                  <p className="font-bold text-text-primary">{player.name}</p>
+                  <p className="text-sm text-text-hint">{player.status}</p>
                 </div>
               </div>
             );
           })
         ) : (
-          <p className="text-center text-gray-500">
+          <p className="text-center text-text-hint">
             {searchText.length > 0 ? 'Игроки не найдены' : 'У вас пока нет друзей'}
           </p>
         )}
         {loadingMore && (
           <div className="text-center py-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-spinner mx-auto"></div>
           </div>
         )}
       </div>

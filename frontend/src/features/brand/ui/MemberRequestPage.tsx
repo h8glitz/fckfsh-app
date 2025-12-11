@@ -146,14 +146,14 @@ export const MemberRequestPage: React.FC = () => {
 
   if (loading && requests.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-neutral-200">
+      <div className="min-h-screen flex items-center justify-center bg-ui-page-bg">
         <div className="animate-spin rounded-full h-[48px] w-[48px] border-b-2 border-neutral-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-200 overflow-hidden relative px-xl py-lg">
+    <div className="min-h-screen bg-ui-page-bg overflow-hidden relative px-xl py-lg">
       <div className="max-w-md mx-auto pt-lg">
         <h1 className="text-2xl font-bold mb-lg text-center">Заявки</h1>
 
@@ -164,7 +164,7 @@ export const MemberRequestPage: React.FC = () => {
             {requests.map((request) => (
               <div
                 key={request.id}
-                className="bg-white rounded-full py-sm px-md flex items-center justify-between mb-[12px] shadow-small"
+                className="bg-bg-surface rounded-full py-sm px-md flex items-center justify-between mb-[12px] shadow-small"
               >
                 <div className="flex items-center">
                   <div className="bg-neutral-600 rounded-full w-[48px] h-[48px] flex items-center justify-center mr-[12px] overflow-hidden">
@@ -179,7 +179,7 @@ export const MemberRequestPage: React.FC = () => {
                         className="w-full h-full object-cover rounded-full"
                       />
                     ) : (
-                      <span className="text-white text-lg">
+                      <span className="text-text-inverse text-lg">
                         {request.user?.username.charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -187,7 +187,7 @@ export const MemberRequestPage: React.FC = () => {
                   <div>
                     <p className="font-medium">{request.user?.username}</p>
                     <div className="bg-neutral-600 rounded-full px-sm py-[2px] inline-block">
-                      <span className="text-xs text-white">{request.user?.level} ур.</span>
+                      <span className="text-xs text-text-inverse">{request.user?.level} ур.</span>
                     </div>
                   </div>
                 </div>

@@ -1,0 +1,17 @@
+{
+  "totalFiles": 111,
+  "filesWithColors": 111,
+  "totalColorInstances": 1234,
+  "migratedInstances": 0,
+  "uniqueColors": 229,
+  "consolidatedToTokens": 161,
+  "coveragePercent": 0,
+  "typeBreakdown": {
+    "hex": 294,
+    "rgb": 0,
+    "rgba": 14,
+    "tailwindUtility": 926,
+    "cssVariable": 0
+  },
+  "timestamp": "2025-10-29T10:25:13.963Z"
+}

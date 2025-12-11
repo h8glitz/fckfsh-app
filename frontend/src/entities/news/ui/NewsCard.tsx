@@ -24,27 +24,35 @@ export const NewsCard: React.FC<NewsCardProps> = ({
 
   return (
     <article
-      className={`bg-white rounded-lg shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow ${className}`}
+      className={`bg-bg-surface rounded-lg shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow ${className}`}
       onClick={onClick}
     >
       {/* Изображение */}
-      <div className="relative h-48 bg-gray-100">
-        <img src={imageUrl} alt={news.title} className="w-full h-full object-cover" />
+      <div className="relative h-48 bg-bg-hover">
+        <img
+          src={imageUrl || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="192"%3E%3Crect width="400" height="192" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%239ca3af" font-size="16"%3EНет изображения%3C/text%3E%3C/svg%3E'}
+          alt={news.title}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="192"%3E%3Crect width="400" height="192" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%239ca3af" font-size="16"%3EНет изображения%3C/text%3E%3C/svg%3E';
+          }}
+        />
 
         {/* Метки */}
         <div className="absolute top-2 left-2 flex gap-2">
           {newsModel.isNew(news) && (
-            <span className="px-2 py-1 bg-blue-500 text-white text-xs rounded-full">Новое</span>
+            <span className="px-2 py-1 bg-action-hover0 text-text-inverse text-xs rounded-full">Новое</span>
           )}
           {newsModel.isPopular(news) && (
-            <span className="px-2 py-1 bg-red-500 text-white text-xs rounded-full">
+            <span className="px-2 py-1 bg-semantic-error text-text-inverse text-xs rounded-full">
               🔥 Популярное
             </span>
           )}
         </div>
 
         {/* Время чтения */}
-        <div className="absolute bottom-2 right-2 px-2 py-1 bg-black bg-opacity-70 text-white text-xs rounded">
+        <div className="absolute bottom-2 right-2 px-2 py-1 bg-bg-primary bg-opacity-70 text-text-inverse text-xs rounded">
           {readingTime} мин чтения
         </div>
       </div>
@@ -52,12 +60,12 @@ export const NewsCard: React.FC<NewsCardProps> = ({
       {/* Контент */}
       <div className="p-4">
         {/* Заголовок */}
-        <h3 className="text-lg font-semibold text-gray-800 mb-2 line-clamp-2">
+        <h3 className="text-lg font-semibold text-text-primary mb-2 line-clamp-2">
           {newsModel.getDisplayTitle(news)}
         </h3>
 
         {/* Описание */}
-        <p className="text-gray-600 text-sm mb-4 line-clamp-3">{excerpt}</p>
+        <p className="text-text-subtle text-sm mb-4 line-clamp-3">{excerpt}</p>
 
         {/* Теги */}
         {news.tags && news.tags.length > 0 && (
@@ -65,13 +73,13 @@ export const NewsCard: React.FC<NewsCardProps> = ({
             {news.tags.slice(0, 3).map((tag, index) => (
               <span
                 key={index}
-                className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full"
+                className="px-2 py-1 bg-bg-hover text-text-subtle text-xs rounded-full"
               >
                 #{tag}
               </span>
             ))}
             {news.tags.length > 3 && (
-              <span className="text-xs text-gray-500">+{news.tags.length - 3}</span>
+              <span className="text-xs text-text-hint">+{news.tags.length - 3}</span>
             )}
           </div>
         )}
@@ -87,15 +95,15 @@ export const NewsCard: React.FC<NewsCardProps> = ({
                   alt={news.author.username}
                   className="w-6 h-6 rounded-full"
                 />
-                <span className="text-sm text-gray-700">{news.author.username}</span>
+                <span className="text-sm text-text-secondary">{news.author.username}</span>
               </div>
             )}
-            <span className="text-sm text-gray-500">{formattedDate}</span>
+            <span className="text-sm text-text-hint">{formattedDate}</span>
           </div>
 
           {/* Статистика */}
           {showStats && (
-            <div className="flex items-center gap-3 text-sm text-gray-500">
+            <div className="flex items-center gap-3 text-sm text-text-hint">
               {/* Просмотры */}
               <div className="flex items-center gap-1">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -144,15 +152,19 @@ export const NewsCard: React.FC<NewsCardProps> = ({
           )}
         </div>
 
-        {/* Бренд */}
-        {news.brand && (
+        {/* Бренд (только для обычных новостей, не брендовых) */}
+        {news.brand && news.source !== 'brand' && (
           <div className="mt-3 pt-3 border-t flex items-center gap-2">
             <img
-              src={news.brand.logo || '/default-brand-logo.png'}
+              src={news.brand.logoUrl || news.brand.logo || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="20" height="20"%3E%3Crect width="20" height="20" fill="%23ccc"/%3E%3C/svg%3E'}
               alt={news.brand.name}
-              className="w-5 h-5 rounded"
+              className="w-5 h-5 rounded bg-gray-200"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="20" height="20"%3E%3Crect width="20" height="20" fill="%23ccc"/%3E%3C/svg%3E';
+              }}
             />
-            <span className="text-xs text-gray-600">{news.brand.name}</span>
+            <span className="text-xs text-text-subtle">{news.brand.name}</span>
           </div>
         )}
       </div>

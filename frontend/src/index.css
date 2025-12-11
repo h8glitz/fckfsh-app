@@ -2,6 +2,203 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   CSS VARIABLES FOR THEMING (Light Theme Defaults)
+   These are overridden by ThemeManager when dark mode is active
+   ============================================================================ */
+:root {
+  /* Text Colors */
+  --color-text-primary: #121212;
+  --color-text-secondary: #666666;
+  --color-text-hint: #999999;
+  --color-text-disabled: #cccccc;
+  --color-text-muted: #757575;
+  --color-text-subtle: #9e9e9e;
+  --color-text-inverse: #ffffff;
+  
+  /* Background Colors */
+  --color-bg-primary: #ffffff;
+  --color-bg-primary-solid: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-secondary: #f5f5f5;
+  --color-bg-hover: #e0e0e0;
+  --color-bg-active: #d6d6d6;
+  --color-bg-muted: #dddddd;
+  --color-bg-disabled: #eeeeee;
+  --color-bg-overlay: rgba(0, 0, 0, 0.5);
+  
+  /* Border Colors */
+  --color-border-default: #333333;
+  --color-border-subtle: #e0e0e0;
+  --color-border-strong: #121212;
+  
+  /* Action Colors */
+  --color-action-primary: #007bff;
+  --color-action-secondary: #6f42c1;
+  --color-action-hover: rgba(0, 123, 255, 0.1);
+  --color-action-active: #0056b3;
+  
+  /* Semantic Colors */
+  --color-semantic-success: #28a745;
+  --color-semantic-warning: #ffc107;
+  --color-semantic-error: #dc3545;
+  --color-semantic-info: #17a2b8;
+  
+  /* UI Component Colors */
+  --color-ui-modal-header: #404040;
+  --color-ui-button-disabled: #e9ecef;
+  --color-ui-button-secondary: #6c757d;
+  --color-ui-page-bg: #e2e2e2;
+  --color-ui-page-bg-alt: #f5f5f5;
+  --color-ui-card-bg: #ffffff;
+  --color-ui-card-hover: #f8f9fa;
+  --color-ui-divider: #dee2e6;
+  --color-ui-spinner: #121212;
+  --color-shop-card-bg: #fafafa;
+  --color-shop-title: #262626;
+  --color-shop-description: #525252;
+  --color-shop-button-bg: #404040;
+  --color-settings-tab-active-bg: #838383;
+  --color-settings-tab-active-text: #FBFBFB;
+  --color-settings-tab-inactive-bg: #FBFBFB;
+  --color-settings-tab-inactive-text: #838383;
+  --color-settings-help-text: #838383;
+  --color-settings-page-bg: #e2e2e2;
+  --color-settings-circle-active: #838383;
+  --color-settings-circle-inactive: #FBFBFB;
+  --color-settings-circle-icon-active: #FBFBFB;
+  --color-settings-circle-icon-inactive: #838383;
+  --color-settings-icon-active: #FBFBFB;
+  --color-settings-icon-inactive: #838383;
+  --color-brand-create-button-bg: #f5f5f5;
+  --color-brand-create-button-text: #404040;
+  
+  /* Home Page Specific Colors (Light Theme) */
+  --color-home-case-circle-bg: #FFFFFF;
+  --color-home-case-circle-border: #4B4B4B;
+  --color-home-avatar-border: #4B4B4B;
+  --color-home-level-circle-bg: #FFFFFF;
+  --color-home-level-circle-border: #4B4B4B;
+  --color-home-level-text: #212121;
+  --color-home-username-pill-bg: #858585;
+  --color-home-username-pill-text: #FFFFFF;
+  --color-home-currency-block-bg: #FFFFFF;
+  --color-home-currency-numbers: #212121;
+  --color-home-settings-block-bg: #FFFFFF;
+  --color-home-settings-icon: #535353;
+  --color-home-take-button-border: #4B4B4B;
+  
+  /* Inventory Specific Colors (Light Theme) */
+  --inventory-header-bg: #383838;
+  --inventory-header-text: #FFFFFF;
+  --inventory-category-bg: #a3a3a3;
+  --inventory-selected-border: #000000;
+}
+
+/* ============================================================================
+   DARK THEME CSS VARIABLES
+   Applied when html.dark class is present
+   ============================================================================ */
+html.dark {
+  /* Text Colors */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #B1B1B1;
+  --color-text-hint: #8a8a8a;
+  --color-text-disabled: #666666;
+  --color-text-muted: #999999;
+  --color-text-subtle: #a0a0a0;
+  --color-text-inverse: #121212;
+  
+  /* Background Colors - Dark Theme */
+  --color-bg-primary: transparent;
+  --color-bg-primary-solid: #2B2B2B;
+  --color-bg-surface: #1e1e1e;
+  --color-bg-secondary: #252525;
+  --color-bg-hover: #3a3a3a;
+  --color-bg-active: #4a4a4a;
+  --color-bg-muted: #353535;
+  --color-bg-disabled: #2a2a2a;
+  --color-bg-overlay: rgba(0, 0, 0, 0.8);
+  
+  /* Border Colors */
+  --color-border-default: #4a4a4a;
+  --color-border-subtle: #333333;
+  --color-border-strong: #666666;
+  
+  /* Action Colors - kept same for consistency */
+  --color-action-primary: #3b82f6;
+  --color-action-secondary: #8b5cf6;
+  --color-action-hover: rgba(59, 130, 246, 0.1);
+  --color-action-active: #2563eb;
+  
+  /* Semantic Colors */
+  --color-semantic-success: #22c55e;
+  --color-semantic-warning: #f59e0b;
+  --color-semantic-error: #ef4444;
+  --color-semantic-info: #3b82f6;
+  
+  /* UI Component Colors */
+  --color-ui-modal-header: #E0E0E0;
+  --color-ui-button-disabled: #3a3a3a;
+  --color-ui-button-secondary: #4a4a4a;
+  --color-ui-page-bg: transparent;
+  --color-ui-page-bg-alt: #222222;
+  --color-ui-card-bg: #000000;
+  --color-ui-card-hover: #000000;
+  --color-ui-divider: #3a3a3a;
+  --color-ui-spinner: #ffffff;
+  --color-shop-card-bg: #070707;
+  --color-shop-title: #F2F2F2;
+  --color-shop-description: #F2F2F2;
+  --color-shop-button-bg: #CACACA;
+  --color-settings-tab-active-bg: #7C7C7C;
+  --color-settings-tab-active-text: #040404;
+  --color-settings-tab-inactive-bg: #040404;
+  --color-settings-tab-inactive-text: #7C7C7C;
+  --color-settings-help-text: #ACACAC;
+  --color-settings-page-bg: #2B2B2B;
+  --color-settings-circle-active: #ACACAC;
+  --color-settings-circle-inactive: #040404;
+  --color-settings-circle-icon-active: #040404;
+  --color-settings-circle-icon-inactive: #ACACAC;
+  --color-settings-icon-active: #040404;
+  --color-settings-icon-inactive: #ACACAC;
+  --color-brand-create-button-bg: #B6B6B6;
+  --color-brand-create-button-text: #000000;
+  
+  /* Home Page Specific Colors (Dark Theme) */
+  --color-home-case-circle-bg: #000000;
+  --color-home-case-circle-border: #B4B4B4;
+  --color-home-avatar-border: #B4B4B4;
+  --color-home-level-circle-bg: #000000;
+  --color-home-level-circle-border: #B4B4B4;
+  --color-home-level-text: #B4B4B4;
+  --color-home-username-pill-bg: #858585;
+  --color-home-username-pill-text: #000000;
+  --color-home-currency-block-bg: #000000;
+  --color-home-currency-numbers: #DEDEDE;
+  --color-home-settings-block-bg: #000000;
+  --color-home-settings-icon: #FFFFFF;
+  --color-home-take-button-text: #B4B4B4;
+  --color-home-take-button-border: #B4B4B4;
+
+  /* Brand Page Specific Colors (Dark Theme) */
+  --color-brand-section-title: #DDDDDD;
+  --color-brand-subscribe-button-bg: #B1B1B1;
+  --color-brand-subscribe-button-text: #000000;
+  --color-brand-news-date: #DDDDDD;
+  --color-brand-my-brands-button-bg: #000000;
+  --color-brand-my-brands-button-border: #B9B9B9;
+  --color-brand-avatar-border: #DDDDDD;
+  --color-brand-icon: #B2B2B2;
+  
+  /* Inventory Specific Colors (Dark Theme) */
+  --inventory-header-bg: #C7C7C7;
+  --inventory-header-text: #383838;
+  --inventory-category-bg: #5c5c5c;
+  --inventory-selected-border: #C7C7C7;
+}
+
 /* Подключение кастомного шрифта */
 @font-face {
   font-family: 'GillSansC';
@@ -27,7 +224,30 @@ body {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  background-color: var(--tg-theme-bg-color, #e2e2e2);
+  background-color: var(--color-ui-page-bg);
+  color: var(--color-text-primary);
+  transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+/* Dark Theme Gradient Background */
+html.dark body {
+  background: linear-gradient(180deg, #2B2B2B 68%, #434343 100%);
+  background-attachment: fixed;
+  background-size: 100% 100%;
+  min-height: 100vh;
+  color: var(--color-text-primary, #ffffff);
+}
+
+/* Ensure all containers inherit gradient */
+html.dark #root {
+  background: transparent;
+  min-height: 100vh;
+}
+
+/* Force transparent backgrounds on page containers in dark mode */
+html.dark .bg-ui-page-bg,
+html.dark [class*="bg-ui-page"] {
+  background-color: transparent !important;
 }
 
 /* Убираем отступы у root элемента */
@@ -39,8 +259,8 @@ body {
 }
 
 .telegram-app {
-  background-color: var(--tg-theme-bg-color, #e2e2e2);
-  color: var(--tg-theme-text-color, #000000);
+  background-color: var(--color-ui-page-bg);
+  color: var(--color-text-primary);
 }
 
 /* Стили для меню */
@@ -94,4 +314,59 @@ body {
 
 .animate-fade-out {
   animation: fadeOut 0.3s ease-in forwards;
+}
+
+/* ============================================================================
+   SVG ICON COLOR ADJUSTMENTS FOR SETTINGS
+   ============================================================================ */
+/* Settings icon color classes */
+.settings-icon-active {
+  filter: brightness(0) saturate(100%) invert(99%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(98%);
+}
+
+.settings-icon-inactive {
+  filter: brightness(0) saturate(100%) invert(56%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(92%);
+}
+
+/* Dark theme icon colors */
+html.dark .settings-icon-active {
+  filter: brightness(0) saturate(100%) invert(1%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(98%);
+}
+
+html.dark .settings-icon-inactive {
+  filter: brightness(0) saturate(100%) invert(72%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(92%);
+}
+
+html.dark img[src*="settings_help.svg"] {
+  filter: brightness(0) saturate(100%) invert(72%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(92%);
+}
+
+/* Circle button icon colors */
+.settings-circle-icon-active {
+  filter: brightness(0) saturate(100%) invert(99%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(98%);
+}
+
+.settings-circle-icon-inactive {
+  filter: brightness(0) saturate(100%) invert(56%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(92%);
+}
+
+html.dark .settings-circle-icon-active {
+  filter: brightness(0) saturate(100%) invert(1%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(98%);
+}
+
+html.dark .settings-circle-icon-inactive {
+  filter: brightness(0) saturate(100%) invert(72%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(92%);
+}
+
+/* News logo icon in dark theme */
+html.dark img[src*="logo_news.svg"] {
+  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%);
+}
+
+/* Brand page icons in dark theme (#B2B2B2) */
+html.dark img[src*="/icons/lightning.svg"],
+html.dark img[src*="/icons/popular.svg"],
+html.dark img[src*="/icons/new.svg"],
+html.dark img[src*="/icons/home.svg"] {
+  filter: brightness(0) saturate(100%) invert(70%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%);
 }

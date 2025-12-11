@@ -74,6 +74,35 @@ export const HomePage: React.FC = () => {
     toggleUI('showOverlay', false);
   };
 
+  // Управление кнопкой "назад" для overlay меню
+  React.useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    if (uiState.showOverlay) {
+      // Когда overlay открыт, кнопка "назад" должна его закрывать
+      const handleBackButton = () => {
+        toggleUI('showOverlay', false);
+      };
+
+      tg.BackButton.show();
+      tg.BackButton.onClick(handleBackButton);
+
+      return () => {
+        tg.BackButton.offClick(handleBackButton);
+        // Скрываем кнопку, если не открыты другие окна
+        if (!uiState.showInventory && !uiState.showWardrobe && !uiState.showAvatar && !uiState.showSettings) {
+          tg.BackButton.hide();
+        }
+      };
+    } else {
+      // Когда overlay закрыт и нет других окон, скрываем кнопку
+      if (!uiState.showInventory && !uiState.showWardrobe && !uiState.showAvatar && !uiState.showSettings) {
+        tg.BackButton.hide();
+      }
+    }
+  }, [uiState.showOverlay, uiState.showInventory, uiState.showWardrobe, uiState.showAvatar, uiState.showSettings, toggleUI]);
+
   // Функция для загрузки баланса
   const fetchUserBalance = async () => {
     if (!user?.id) return;
@@ -203,11 +232,6 @@ export const HomePage: React.FC = () => {
                     />
                   </div>
                   <div className="absolute top-1/2 right-md transform -translate-y-1/2 flex flex-col gap-lg z-20">
-                    <IconWithLabel
-                      label={t('hide')}
-                      icon="/icons/hide.svg"
-                      onClick={() => toggleUI('showOverlay', false)}
-                    />
                     <IconWithLabel
                       label={t('avatar')}
                       icon="/icons/avatar.svg"

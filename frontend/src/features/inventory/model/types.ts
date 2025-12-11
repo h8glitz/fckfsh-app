@@ -27,6 +27,7 @@ export interface InventoryProps {
   onSelectItem?: (item: InventoryItem) => void;
   onConfirmSelection?: () => void;
   userId?: number;
+  selectedItemId?: number;
 }
 
 export interface InventoryState {

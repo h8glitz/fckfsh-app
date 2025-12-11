@@ -13,9 +13,9 @@ const sizeClasses = {
 };
 
 const colorClasses = {
-  black: 'border-black border-t-transparent',
-  white: 'border-white border-t-transparent',
-  gray: 'border-gray-500 border-t-transparent',
+  black: 'border-border-strong border-t-transparent',
+  white: 'border-bg-surface border-t-transparent',
+  gray: 'border-border-strong border-t-transparent',
 };
 
 export const Spinner: React.FC<SpinnerProps> = ({

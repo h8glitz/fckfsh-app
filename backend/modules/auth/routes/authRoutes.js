@@ -2,7 +2,12 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const authController = require('../controllers/authController');
-const { authMiddleware, uploadMiddleware, validationMiddleware } = require('../../shared');
+const { 
+  authMiddleware, 
+  uploadMiddleware, 
+  validationMiddleware,
+  telegramAuthMiddleware 
+} = require('../../shared');
 const { handleValidationErrors } = validationMiddleware;
 const {
   validateTelegramLogin,
@@ -84,6 +89,7 @@ const authLimiter = rateLimit({
 router.post(
   '/telegram-login',
   authLimiter,
+  telegramAuthMiddleware, // P0 SECURITY: Verify Telegram initData HMAC signature (FR-078)
   validateTelegramLogin,
   handleValidationErrors,
   authController.telegramLogin

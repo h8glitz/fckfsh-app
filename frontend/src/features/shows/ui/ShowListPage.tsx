@@ -27,7 +27,7 @@ export const ShowListPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-neutral-200 flex items-center justify-center">
+      <div className="min-h-screen bg-ui-page-bg flex items-center justify-center">
         <div className="text-xl">{t('show.loading')}</div>
       </div>
     );
@@ -35,23 +35,35 @@ export const ShowListPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-neutral-200 flex items-center justify-center">
+      <div className="min-h-screen bg-ui-page-bg flex items-center justify-center">
         <div className="text-xl text-brand-error">{error}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-200 flex flex-col items-center pt-md">
-      <div className="w-full relative mb-md">
-        <h1 className="text-3xl font-gill-bold text-center pt-[52px]">{t('show.title')}</h1>
+    <div className="min-h-screen bg-ui-page-bg pb-[100px] pt-[52px]">
+      {/* Header - 63px height */}
+      <div className="w-full h-[63px] flex items-center justify-center px-[35px]">
+        <h1 className="text-2xl font-gill-bold text-center text-black dark:text-white">
+          {t('show.title')}
+        </h1>
       </div>
 
-      {shows.length === 0 ? (
-        <div className="text-center text-neutral-500 mt-xl">{t('show.noShows')}</div>
-      ) : (
-        shows.map((show) => <ShowCard key={show.id} show={show} onStartShow={handleStartShow} />)
-      )}
+      {/* Content - 35px side padding */}
+      <div className="w-full px-[35px] pt-md">
+        {shows.length === 0 ? (
+          <div className="text-center text-neutral-500 mt-xl text-lg">
+            {t('show.noShows')}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-md items-center">
+            {shows.map((show) => (
+              <ShowCard key={show.id} show={show} onStartShow={handleStartShow} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

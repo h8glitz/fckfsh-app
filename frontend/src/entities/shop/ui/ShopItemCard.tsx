@@ -18,20 +18,20 @@ export const ShopItemCard: React.FC<ShopItemCardProps> = ({
   const discountPercent = item.discount ? Math.round(item.discount * 100) : 0;
 
   return (
-    <div className={`bg-white rounded-lg shadow-medium overflow-hidden ${className}`}>
+    <div className={`bg-bg-surface rounded-lg shadow-medium overflow-hidden ${className}`}>
       <div className="relative">
         <img src={item.image} alt={item.name} className="w-full h-48 object-cover" />
 
         {/* Badges */}
         <div className="absolute top-sm left-sm flex flex-col gap-xs">
           {item.isNew && (
-            <span className="bg-brand-info text-white text-xs px-sm py-xs rounded-md">NEW</span>
+            <span className="bg-brand-info text-text-inverse text-xs px-sm py-xs rounded-md">NEW</span>
           )}
           {item.isLimited && (
-            <span className="bg-brand-error text-white text-xs px-sm py-xs rounded-md">LIMITED</span>
+            <span className="bg-brand-error text-text-inverse text-xs px-sm py-xs rounded-md">LIMITED</span>
           )}
           {discountPercent > 0 && (
-            <span className="bg-brand-success text-white text-xs px-sm py-xs rounded-md">
+            <span className="bg-brand-success text-text-inverse text-xs px-sm py-xs rounded-md">
               -{discountPercent}%
             </span>
           )}
@@ -39,7 +39,7 @@ export const ShopItemCard: React.FC<ShopItemCardProps> = ({
 
         {/* Stock */}
         {item.stock !== undefined && (
-          <div className="absolute top-sm right-sm bg-neutral-900 bg-opacity-60 text-white text-xs px-sm py-xs rounded-md">
+          <div className="absolute top-sm right-sm bg-neutral-900 bg-opacity-60 text-text-inverse text-xs px-sm py-xs rounded-md">
             Осталось: {item.stock}
           </div>
         )}
@@ -62,7 +62,7 @@ export const ShopItemCard: React.FC<ShopItemCardProps> = ({
             className={`px-md py-sm rounded-md font-semibold text-sm transition-colors
               ${
                 canPurchase
-                  ? 'bg-brand-info hover:bg-brand-info-dark text-white'
+                  ? 'bg-brand-info hover:bg-brand-info-dark text-text-inverse'
                   : 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
               }`}
           >

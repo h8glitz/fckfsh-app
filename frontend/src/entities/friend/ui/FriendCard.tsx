@@ -19,19 +19,19 @@ export const FriendCard: React.FC<FriendCardProps> = ({
   const getOnlineStatusIndicator = () => {
     const statusConfig = {
       [FriendOnlineStatus.ONLINE]: {
-        color: 'bg-green-400',
+        color: 'bg-status-online',
         label: 'В сети',
       },
       [FriendOnlineStatus.OFFLINE]: {
-        color: 'bg-gray-400',
+        color: 'bg-bg-muted',
         label: 'Не в сети',
       },
       [FriendOnlineStatus.AWAY]: {
-        color: 'bg-yellow-400',
+        color: 'bg-status-away',
         label: 'Отошел',
       },
       [FriendOnlineStatus.BUSY]: {
-        color: 'bg-red-400',
+        color: 'bg-status-offline',
         label: 'Занят',
       },
     };
@@ -41,7 +41,7 @@ export const FriendCard: React.FC<FriendCardProps> = ({
     return (
       <div className="relative">
         <div
-          className={`absolute bottom-0 right-0 w-3 h-3 ${config.color} rounded-full border-2 border-white`}
+          className={`absolute bottom-0 right-0 w-3 h-3 ${config.color} rounded-full border-2 border-bg-surface`}
         />
       </div>
     );
@@ -67,7 +67,7 @@ export const FriendCard: React.FC<FriendCardProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-4 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`bg-bg-surface rounded-lg shadow-md hover:shadow-lg transition-shadow p-4 ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={() => onClick?.(friend)}
     >
       <div className="flex items-center space-x-3">
@@ -83,7 +83,7 @@ export const FriendCard: React.FC<FriendCardProps> = ({
             <img
               src="/icons/avatar.svg"
               alt="Default avatar"
-              className="w-12 h-12 rounded-full object-cover bg-gray-300"
+              className="w-12 h-12 rounded-full object-cover bg-bg-active"
             />
           )}
           {getOnlineStatusIndicator()}
@@ -92,19 +92,19 @@ export const FriendCard: React.FC<FriendCardProps> = ({
         {/* Информация о друге */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center space-x-2">
-            <h4 className="text-base font-semibold text-gray-900 truncate">{friend.friendName}</h4>
+            <h4 className="text-base font-semibold text-text-primary truncate">{friend.friendName}</h4>
             {friend.friendLevel && (
-              <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+              <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-status-info text-admin-info-text">
                 Ур. {friend.friendLevel}
               </span>
             )}
           </div>
 
           {friend.friendUsername && (
-            <p className="text-sm text-gray-500 truncate">@{friend.friendUsername}</p>
+            <p className="text-sm text-text-hint truncate">@{friend.friendUsername}</p>
           )}
 
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-text-muted mt-1">
             {friend.onlineStatus === FriendOnlineStatus.ONLINE
               ? 'В сети'
               : formatLastOnline(friend.lastOnline)}
@@ -114,21 +114,21 @@ export const FriendCard: React.FC<FriendCardProps> = ({
         {/* Дополнительная информация */}
         {friend.mutualFriendsCount !== undefined && friend.mutualFriendsCount > 0 && (
           <div className="flex-shrink-0 text-right">
-            <p className="text-xs text-gray-500">Общих друзей</p>
-            <p className="text-sm font-medium text-gray-700">{friend.mutualFriendsCount}</p>
+            <p className="text-xs text-text-hint">Общих друзей</p>
+            <p className="text-sm font-medium text-text-secondary">{friend.mutualFriendsCount}</p>
           </div>
         )}
       </div>
 
       {/* Действия */}
       {showActions && (
-        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-end space-x-2">
+        <div className="mt-3 pt-3 border-t border-border-subtle flex items-center justify-end space-x-2">
           <button
             onClick={(e) => {
               e.stopPropagation();
               // TODO: Implement message functionality
             }}
-            className="px-3 py-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
+            className="px-3 py-1 text-sm text-action-primary hover:text-admin-info-text font-medium"
           >
             Написать
           </button>
@@ -138,7 +138,7 @@ export const FriendCard: React.FC<FriendCardProps> = ({
                 e.stopPropagation();
                 onRemove(friend);
               }}
-              className="px-3 py-1 text-sm text-red-600 hover:text-red-800 font-medium"
+              className="px-3 py-1 text-sm text-semantic-error hover:text-admin-error-warning-text font-medium"
             >
               Удалить
             </button>

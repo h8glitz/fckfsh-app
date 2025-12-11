@@ -184,3 +184,12 @@ If specific pages need max-width constraints:
 **Tested**: Pending (requires visual inspection on all pages)  
 **Status**: ✅ READY FOR TESTING
 
+
+
+
+
+
+
+
+
+

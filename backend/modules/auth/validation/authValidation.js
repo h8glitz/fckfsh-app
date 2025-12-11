@@ -6,10 +6,20 @@ const { body, param } = require('express-validator');
 
 /**
  * Validation for Telegram login
+ * 
+ * P0 SECURITY: This validator runs AFTER telegramAuthMiddleware
+ * which already verified the HMAC signature (FR-078)
+ * 
+ * Legacy flow (without initData) is validated here for backward compatibility
  */
 const validateTelegramLogin = [
-  body('telegramId').custom((value, { req }) => {
-    // Handle nested telegramId object
+  body('telegramId').optional().custom((value, { req }) => {
+    // Skip validation if using secure flow (initData present)
+    if (req.body.initData) {
+      return true; // Validated by telegramAuthMiddleware
+    }
+
+    // Legacy flow validation (will be deprecated)
     const telegramData = value && typeof value === 'object' ? value : req.body;
     const id = telegramData.telegramId || value;
 

@@ -20,33 +20,16 @@ const validatePurchaseItem = [
  * Validation for Stars invoice creation
  */
 const validateCreateStarsInvoice = [
-  body('packageId').isInt({ min: 1 }).withMessage('Package ID must be a positive integer'),
-
-  body('starsAmount')
-    .isInt({ min: 1, max: 10000 })
-    .withMessage('Stars amount must be between 1 and 10000'),
-
-  body('priceRUB')
-    .isInt({ min: 1, max: 100000 })
-    .withMessage('Price must be between 1 and 100000 RUB'),
+  body('packageType')
+    .isString()
+    .matches(/^s[1-9]$/)
+    .withMessage('Package type must be s1-s9'),
 ];
 
 /**
- * Validation for Stars webhook
+ * Validation for Stars webhook - minimal validation, data comes from Telegram bot
  */
-const validateStarsWebhook = [
-  body('update_id').isInt({ min: 1 }).withMessage('Update ID must be a positive integer'),
-
-  body('pre_checkout_query')
-    .optional()
-    .isObject()
-    .withMessage('pre_checkout_query must be an object'),
-
-  body('message.successful_payment')
-    .optional()
-    .isObject()
-    .withMessage('successful_payment must be an object'),
-];
+const validateStarsWebhook = [];
 
 /**
  * Validation for payment status check

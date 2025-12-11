@@ -2,6 +2,7 @@ const { User, Referral, Transaction } = require('../../database');
 const { Op } = require('sequelize');
 const crypto = require('crypto');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'user' });
+const { REFERRAL_LEVELS } = require('../../shared/constants/referralLevels');
 
 // Генерация уникального реферального кода
 const generateReferralCode = async () => {
@@ -42,21 +43,31 @@ exports.getReferralCode = async (req, res) => {
   }
 };
 
+// Helper function to calculate level info based on count
+const calculateLevelInfo = (count) => {
+  // Find the highest level threshold met (reverse order)
+  const levelInfo = REFERRAL_LEVELS.slice().reverse().find(l => count >= l.count) || REFERRAL_LEVELS[0];
+  
+  // Find next level for progress calculation
+  const nextLevel = REFERRAL_LEVELS.find(l => l.count > count);
+  
+  return {
+    level: levelInfo.level,
+    percent: levelInfo.percent,
+    nextLevelCount: nextLevel ? nextLevel.count : null,
+    currentLevelCount: levelInfo.count,
+  };
+};
+
 // Получение статистики рефералов
 exports.getReferralStats = async (req, res) => {
   try {
     const userId = req.user.id;
+    logger.info(`Получение статистики рефералов для userId: ${userId}`);
 
     // Получаем всех рефералов пользователя
     const referrals = await Referral.findAll({
       where: { referrerId: userId },
-      include: [
-        {
-          model: User,
-          as: 'referredUser',
-          attributes: ['id', 'username', 'avatar', 'coins', 'createdAt'],
-        },
-      ],
       order: [['createdAt', 'DESC']],
     });
 
@@ -65,19 +76,35 @@ exports.getReferralStats = async (req, res) => {
       attributes: ['totalReferralEarnings', 'lastReferralPayoutDate'],
     });
 
+    if (!user) {
+      logger.error(`Пользователь не найден: ${userId}`);
+      return res.status(404).json({ message: 'Пользователь не найден' });
+    }
+
     // Подсчитываем статистику
-    const totalReferrals = referrals.length;
+    const totalReferrals = referrals.length; // Также используется как invitedCount
     const activeReferrals = referrals.filter((r) => r.status === 'active').length;
     const totalEarnings = user.totalReferralEarnings || 0;
 
+    // Calculate level based on total referrals
+    const levelInfo = calculateLevelInfo(totalReferrals);
+
     res.json({
-      totalReferrals,
+      totalReferrals, // invitedCount
+      invitedCount: totalReferrals,
       activeReferrals,
-      totalEarnings,
+      totalEarnings: totalEarnings, // totalIncome
+      totalIncome: totalEarnings,
       lastPayoutDate: user.lastReferralPayoutDate,
-      referrals: referrals.map((r) => ({
+      
+      // Level system data
+      level: levelInfo.level,
+      incomePercentage: levelInfo.percent,
+      maxInvites: levelInfo.nextLevelCount || 100, // Fallback if max level reached
+      
+      // Detailed list (optional, might not be needed here if separate endpoint exists)
+      referrals: referrals.slice(0, 5).map((r) => ({
         id: r.id,
-        user: r.referredUser,
         status: r.status,
         earnings: r.totalEarnings,
         joinedAt: r.createdAt,
@@ -190,14 +217,22 @@ exports.calculateReferralEarnings = async (userId, amount) => {
       return; // Нет реферера
     }
 
-    // Рассчитываем 1% от суммы
-    const referralEarning = Math.floor(amount * 0.01);
+    // Get referrer's current referral count to determine level
+    const referrerId = referralRecord.referrerId;
+    const totalReferrals = await Referral.count({ where: { referrerId } });
+    
+    // Calculate percentage based on level
+    const levelInfo = calculateLevelInfo(totalReferrals);
+    const percentage = levelInfo.percent; // e.g., 3, 4, 5...
+
+    // Calculate earning based on percentage
+    const referralEarning = Math.floor(amount * (percentage / 100));
 
     if (referralEarning > 0) {
       // Начисляем монеты рефереру
       await User.increment('coins', {
         by: referralEarning,
-        where: { id: referralRecord.referrerId },
+        where: { id: referrerId },
       });
 
       // Обновляем статистику реферала
@@ -209,25 +244,25 @@ exports.calculateReferralEarnings = async (userId, amount) => {
       // Обновляем общую статистику пользователя
       await User.increment('totalReferralEarnings', {
         by: referralEarning,
-        where: { id: referralRecord.referrerId },
+        where: { id: referrerId },
       });
 
       await User.update(
         { lastReferralPayoutDate: new Date() },
-        { where: { id: referralRecord.referrerId } }
+        { where: { id: referrerId } }
       );
 
       // Создаем транзакцию
       await Transaction.create({
-        userId: referralRecord.referrerId,
+        userId: referrerId,
         type: 'reward',
         amount: referralEarning,
-        description: `Реферальный доход (1% от ${amount} монет)`,
+        description: `Реферальный доход (${percentage}% от ${amount} монет, Уровень ${levelInfo.level})`,
         targetUserId: userId,
       });
 
       console.log(
-        `Реферальный доход: ${referralEarning} монет для пользователя ${referralRecord.referrerId}`
+        `Реферальный доход: ${referralEarning} монет для пользователя ${referrerId} (Уровень ${levelInfo.level}, ${percentage}%)`
       );
     }
   } catch (error) {
@@ -314,6 +349,50 @@ exports.getFriends = async (req, res) => {
     });
   } catch (error) {
     logger.error('Ошибка получения списка друзей:', error);
+    res.status(500).json({ message: 'Ошибка сервера' });
+  }
+};
+
+// Вывод реферального дохода на баланс
+exports.withdrawReferralEarnings = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const user = await User.findByPk(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'Пользователь не найден' });
+    }
+
+    const earnings = user.totalReferralEarnings || 0;
+    if (earnings <= 0) {
+      return res.status(400).json({ message: 'Нет доступного дохода для вывода' });
+    }
+
+    // Переводим доход на основной баланс
+    await user.increment('coins', { by: earnings });
+    await user.update({
+      totalReferralEarnings: 0,
+      lastReferralPayoutDate: new Date()
+    });
+
+    // Создаём транзакцию для отслеживания
+    await Transaction.create({
+      userId,
+      type: 'reward',
+      amount: earnings,
+      description: 'Вывод реферального дохода на баланс',
+    });
+
+    logger.info(`Пользователь ${userId} вывел ${earnings} монет реферального дохода`);
+
+    res.json({
+      success: true,
+      message: `Успешно выведено ${earnings} монет`,
+      withdrawnAmount: earnings,
+      newBalance: user.coins + earnings,
+    });
+  } catch (error) {
+    logger.error('Ошибка вывода реферального дохода:', error);
     res.status(500).json({ message: 'Ошибка сервера' });
   }
 };

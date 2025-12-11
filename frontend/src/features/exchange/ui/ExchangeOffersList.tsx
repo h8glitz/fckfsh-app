@@ -33,8 +33,8 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
   if (loading) {
     return (
       <div className="flex flex-col items-center mt-[60px] w-full">
-        <div className="text-center text-gray-500 pt-[60px]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4"></div>
+        <div className="text-center text-text-hint pt-[60px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ui-spinner mx-auto mb-4"></div>
           <p>Загрузка предложений...</p>
         </div>
       </div>
@@ -48,9 +48,6 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
           {/* Sent offers section */}
           {activeSentOffers.length > 0 && (
             <div className="mb-4 pt-[40px]">
-              <h3 className="text-center text-lg font-bold text-gray-700 mb-4">
-                Отправленные предложения ({activeSentOffers.length})
-              </h3>
               {activeSentOffers.map((offer) => (
                 <ExchangeOfferCard
                   key={`sent-${offer.id}`}
@@ -65,7 +62,7 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
           {/* Received offers section */}
           {activeReceivedOffers.length > 0 && (
             <div className="pt-4">
-              <h3 className="text-center text-lg font-bold text-gray-700 mb-4">
+              <h3 className="text-center text-lg font-bold text-text-secondary mb-4">
                 Полученные предложения ({activeReceivedOffers.length})
               </h3>
               {activeReceivedOffers.map((offer) => (
@@ -81,26 +78,20 @@ export const ExchangeOffersList: React.FC<ExchangeOffersListProps> = ({
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center text-[#696969] font-bold text-center pt-[60px]">
+        <div className="flex items-center justify-center text-ui-text-dimmed font-bold text-center pt-[60px]">
           {isTradesEnabled ? (
-            <div className="flex flex-col items-center gap-3">
-              <img src="/icons/trade.svg" alt="No Trade" className="w-[48px] h-[48px] opacity-50" />
+            <div className="flex items-center gap-2">
+              <img src="/icons/trade.svg" alt="No Trade" className="w-[22px] h-[22px] opacity-50" />
               <div className="text-[14px]">У вас пока нет предложений обмена</div>
-              <p className="text-xs text-gray-500 max-w-[280px]">
-                Создайте новое предложение, чтобы обменяться предметами с другими игроками
-              </p>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex items-center gap-2">
               <img
                 src="/icons/trade.svg"
                 alt="Trade Disabled"
-                className="w-[48px] h-[48px] opacity-30"
+                className="w-[22px] h-[22px] opacity-30"
               />
               <div className="text-[14px]">Обмен отключён</div>
-              <p className="text-xs text-gray-500 max-w-[280px]">
-                Включите обмен в настройках, чтобы получать предложения
-              </p>
             </div>
           )}
         </div>

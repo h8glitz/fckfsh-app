@@ -5,6 +5,7 @@ export interface News {
   title: string;
   content: string;
   image?: string;
+  imageUrl?: string; // Presigned S3 URL from backend
   authorId: number;
   author?: NewsAuthor;
   brandId?: number;
@@ -12,7 +13,9 @@ export interface News {
     id: number;
     name: string;
     logo?: string;
+    logoUrl?: string;
   };
+  source?: 'brand' | 'telegram'; // Source type for mixed feed
   createdAt: string;
   updatedAt: string;
   viewCount: number;

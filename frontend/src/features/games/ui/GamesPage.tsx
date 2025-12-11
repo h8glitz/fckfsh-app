@@ -208,7 +208,7 @@ export const GamesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#e2e2e2] relative">
+    <div className="min-h-screen bg-ui-page-bg relative">
       <div className="w-full min-h-screen pt-5 px-5 pb-28 flex flex-col items-center">
         <h1 className="text-[28px] font-gill-bold text-center mb-5 pt-[50px]">{t('miniGames')}</h1>
         {loading ? (
@@ -220,19 +220,19 @@ export const GamesPage: React.FC = () => {
             {games.map((game) => (
               <div
                 key={game.id}
-                className="relative rounded-2xl shadow-md aspect-[160/150] w-full overflow-hidden bg-gray-200"
+                className="relative rounded-2xl shadow-md aspect-[160/150] w-full overflow-hidden bg-bg-hover"
               >
                 <img src={game.image} alt={game.name} className="w-full h-full object-cover" />
                 <div className="absolute bottom-0 left-0 right-0">
                   {gameCooldowns[game.id]?.canPlay ? (
                     <button
                       onClick={() => handlePlayGame(game)}
-                      className="w-full bg-[#6a6a6a] hover:bg-[#555] text-white font-bold text-lg py-2 px-3 rounded-2xl"
+                      className="w-full bg-ui-modal-header hover:bg-ui-button-secondary text-text-inverse font-bold text-lg py-2 px-3 rounded-2xl"
                     >
                       {t('play')}
                     </button>
                   ) : (
-                    <div className="w-full bg-[#a0a0a0] text-white font-bold text-sm py-2 px-3 rounded-2xl text-center">
+                    <div className="w-full bg-ui-button-secondary text-text-inverse font-bold text-sm py-2 px-3 rounded-2xl text-center">
                       {language === 'ru' ? 'Доступно через:' : 'Available in:'}{' '}
                       {formatTimeRemaining(
                         gameCooldowns[game.id]?.remainingHours || 0,

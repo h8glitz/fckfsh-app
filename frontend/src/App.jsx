@@ -13,18 +13,23 @@ import { HomePage } from '@/pages/home';
 import { Menu } from '@/widgets/menu';
 import { FriendsPage } from '@/features/friends';
 import { NewsPage, NewsDetailsPage } from '@/features/news';
-import { SentryErrorBoundary } from '@/shared/lib/sentry';
+// Brand feature imports - includes BrandSearchPage for search functionality
 import {
   BrandSelectionPage,
+  BrandListPage,
+  BrandSearchPage,
+  MyBrandsPage,
   CreateBrandPage,
   BrandPage,
   BrandSelectedPage,
   MemberRequestPage,
+  AddNewsPage,
 } from '@/features/brand';
 import { ShopPage } from '@/features/shop';
 import { GamesPage, MatchGame, TyperGame, GemFeverGame } from '@/features/games';
 import { ExchangePage } from '@/features/exchange';
 import { ShowListPage, StagesShowPage, ShowStagePage, ShowResultsPage } from '@/features/shows';
+import { DailyStreakModal } from '@/features/dailyRewards';
 import { MiniGamesPage } from '@/features/brand';
 import { SettingsProvider as AppSettingsProvider } from '@/features/app-settings';
 import { AuthProvider } from '@/features/auth';
@@ -32,18 +37,20 @@ import { DataCacheProvider } from '@/features/data-cache';
 import { ModelsProvider } from '@/features/3d-models';
 import { Fragment } from 'react';
 import { AdminPage } from '@/pages/admin'; // компонент админ-панели (FSD)
+import { StreakTestPage } from '@/pages/dev/StreakTestPage'; // Тестовая страница для стриков
 import { Loading } from '@/shared/ui/loading'; // FSD-compliant loading screen
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import { CacheProvider } from '@/app/providers/CacheProvider';
 
-import TelegramAnalytics from '@telegram-apps/analytics';
-
-console.log('Инициализация аналитики Telegram...');
-TelegramAnalytics.init({
-  token:
-    'eyJhcHBfbmFtZSI6ImZja19mYXNoaW9uIiwiYXBwX3VybCI6Imh0dHBzOi8vdC5tZS9mY2tmc2hib3QiLCJhcHBfZG9tYWluIjoiaHR0cHM6Ly90Z2Zja2ZzaGFwcC5ydS8ifQ==!QhLM3eXj6/TxJbUkW270Ugogqkq8pfVZLUmhv6Cp3so=',
-  appName: 'FCK FASHION',
-});
-console.log('Аналитика Telegram успешно инициализирована.');
+// Аналитика отключена из-за проблем с tganalytics.xyz
+// import TelegramAnalytics from '@telegram-apps/analytics';
+// console.log('Инициализация аналитики Telegram...');
+// TelegramAnalytics.init({
+//   token:
+//     'eyJhcHBfbmFtZSI6ImZja19mYXNoaW9uIiwiYXBwX3VybCI6Imh0dHBzOi8vdC5tZS9mY2tmc2hib3QiLCJhcHBfZG9tYWluIjoiaHR0cHM6Ly90Z2Zja2ZzaGFwcC5ydS8ifQ==!QhLM3eXj6/TxJbUkW270Ugogqkq8pfVZLUmhv6Cp3so=',
+//   appName: 'FCK FASHION',
+// });
+// console.log('Аналитика Telegram успешно инициализирована.');
 
 // Импорт страниц
 // const Shop = () => <div className="p-4">Магазин</div>;
@@ -80,9 +87,9 @@ function AppContent() {
   const location = useLocation();
   const { loginByTelegramId, isAuthenticated, loading } = useAuth();
   const [authAttempted, setAuthAttempted] = useState(false);
+  const [showDailyRewards, setShowDailyRewards] = useState(false);
   const hideFooterRoutes = [
     '/news/',
-    '/brand',
     '/brand-selected',
     '/match',
     '/typer',
@@ -92,11 +99,15 @@ function AppContent() {
   ];
   // Состояние для загрузочного экрана
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  
+  // Проверяем, находимся ли мы на главной странице (для показа/скрытия HomePage)
+  const isHomePage = location.pathname === '/' || location.pathname === '/main';
 
   // Проверка, является ли текущий путь страницей бренда с ID
+  // Также скрываем Footer из App.jsx на главной странице (там свой Footer внутри HomePage)
   const shouldHideFooter =
+    isHomePage ||
     hideFooterRoutes.includes(location.pathname) ||
-    location.pathname.startsWith('/brand/') ||
     location.pathname.startsWith('/news/') ||
     location.pathname.startsWith('/show-stage/');
 
@@ -178,88 +189,114 @@ function AppContent() {
     }
   }, [isAuthenticated]);
 
-  // Если идет загрузка, показываем загрузочный экран
-  if (isInitialLoading) {
-    return <Loading onLoadingComplete={handleLoadingComplete} />;
-  }
+  // Показываем Daily Rewards модалку после авторизации
+  useEffect(() => {
+    if (isAuthenticated && !loading && !isInitialLoading) {
+      // Проверяем, показывали ли мы модалку сегодня
+      // Режим разработки для daily rewards
+      const isDevelopment = process.env.NODE_ENV === 'development';
+      const forceShowDailyRewards = localStorage.getItem('forceDailyRewards') === 'true';
+      
+      const lastShown = localStorage.getItem('dailyRewardsLastShown');
+      const today = new Date().toDateString();
+
+      if (forceShowDailyRewards || lastShown !== today) {
+        // Показываем модалку через небольшую задержку после загрузки
+        setTimeout(() => {
+          setShowDailyRewards(true);
+          if (!forceShowDailyRewards) {
+            localStorage.setItem('dailyRewardsLastShown', today);
+          }
+        }, 1500);
+      }
+      
+      // В режиме разработки добавляем глобальную функцию для отладки
+      if (isDevelopment) {
+        window.showDailyRewards = () => {
+          setShowDailyRewards(true);
+        };
+        window.forceDailyRewards = (enable = true) => {
+          if (enable) {
+            localStorage.setItem('forceDailyRewards', 'true');
+            console.log('🎯 Force daily rewards enabled. Reload the page to see modal.');
+          } else {
+            localStorage.removeItem('forceDailyRewards');
+            console.log('❌ Force daily rewards disabled.');
+          }
+        };
+        window.resetDailyRewards = () => {
+          localStorage.removeItem('dailyRewardsLastShown');
+          console.log('✅ Daily rewards reset. Reload the page to see modal.');
+        };
+      }
+    }
+  }, [isAuthenticated, loading, isInitialLoading]);
 
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/app" element={<TelegramEntrypoint />} />{' '}
-        {/* Специальный маршрут для Telegram Mini App */}
-        <Route path="/main" element={<HomePage />} />
-        <Route path="/news" element={<NewsPage />} />
-        <Route path="/news/:id" element={<NewsDetailsPage />} />{' '}
-        {/* 👈 добавили маршрут для деталей новости */}
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/friends" element={<FriendsPage />} />
-        <Route path="/games" element={<GamesPage />} />
-        <Route path="/exchange" element={<ExchangePage />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/menu" element={<Menu />} />
-        <Route path="/brand-selection" element={<BrandSelectionPage />} />
-        <Route path="/create-brand" element={<CreateBrandPage />} />
-        <Route path="/brand/:brandId" element={<BrandPage />} />
-        <Route path="/brand/" element={<BrandPage />} />
-        <Route path="/brand-selected" element={<BrandSelectedPage />} />
-        <Route path="/brand-invites/:brandId" element={<MemberRequestPage />} />
-        <Route path="/brand-invites" element={<MemberRequestPage />} />
-        <Route path="/shows" element={<ShowListPage />} />
-        <Route path="/showlist" element={<ShowListPage />} />
-        <Route path="/stagesshow" element={<StagesShowPage />} />
-        <Route path="/show-stage/:participationId" element={<ShowStagePage />} />
-        <Route path="/show-results" element={<ShowResultsPage />} />
-        <Route path="/minigames" element={<MiniGamesPage />} />
-        <Route path="/match" element={<MatchGame />} />
-        <Route path="/typer" element={<TyperGame />} />
-        <Route path="/gemfever" element={<GemFeverGame />} />
-        <Route path="/admin" element={<AdminPage />} /> {/* маршрут админ-панели */}
-      </Routes>
-      {!shouldHideFooter && <Footer />} {/* 👈 Футер показывается только там, где нужно */}
-    </Layout>
+    <>
+      {/* Loading поверх контента - позволяет HomePage инициализироваться параллельно */}
+      {isInitialLoading && <Loading onLoadingComplete={handleLoadingComplete} />}
+
+      {/* Daily Streak Modal - системная модалка со стриками */}
+      <DailyStreakModal
+        isOpen={showDailyRewards}
+        onClose={() => setShowDailyRewards(false)}
+      />
+
+      <Layout>
+        {/* HomePage всегда в DOM, скрывается через CSS для сохранения 3D сцены */}
+        <div style={{ display: isHomePage ? 'block' : 'none' }}>
+          <HomePage />
+        </div>
+        
+        {/* Routes with proper ordering - specific paths before generic ones */}
+        <Routes>
+          {/* HomePage теперь рендерится выше, эти роуты просто для совместимости */}
+          <Route path="/" element={null} />
+          <Route path="/main" element={null} />
+          <Route path="/app" element={<TelegramEntrypoint />} />
+          <Route path="/news" element={<NewsPage />} />
+          <Route path="/news/:id" element={<NewsDetailsPage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/friends" element={<FriendsPage />} />
+          <Route path="/games" element={<GamesPage />} />
+          <Route path="/exchange" element={<ExchangePage />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/menu" element={<Menu />} />
+          <Route path="/brand-selection" element={<BrandSelectionPage />} />
+          <Route path="/brands/search" element={<BrandSearchPage />} />
+          <Route path="/brands" element={<BrandListPage />} />
+          <Route path="/my-brands" element={<MyBrandsPage />} />
+          <Route path="/create-brand" element={<CreateBrandPage />} />
+          <Route path="/brand/:brandId/add-news" element={<AddNewsPage />} />
+          <Route path="/brand/:brandId" element={<BrandPage />} />
+          <Route path="/brand/" element={<BrandPage />} />
+          <Route path="/brand-selected" element={<BrandSelectedPage />} />
+          <Route path="/brand-invites/:brandId" element={<MemberRequestPage />} />
+          <Route path="/brand-invites" element={<MemberRequestPage />} />
+          <Route path="/shows" element={<ShowListPage />} />
+          <Route path="/showlist" element={<ShowListPage />} />
+          <Route path="/stagesshow" element={<StagesShowPage />} />
+          <Route path="/show-stage/:participationId" element={<ShowStagePage />} />
+          <Route path="/show-results" element={<ShowResultsPage />} />
+          <Route path="/minigames" element={<MiniGamesPage />} />
+          <Route path="/match" element={<MatchGame />} />
+          <Route path="/typer" element={<TyperGame />} />
+          <Route path="/gemfever" element={<GemFeverGame />} />
+          {/* <Route path="/daily-rewards" element={<DailyRewardsPage />} /> */}
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/dev/streaks" element={<StreakTestPage />} />
+        </Routes>
+        {!shouldHideFooter && <Footer />}
+      </Layout>
+    </>
   );
 }
 
 function App() {
   return (
-    <SentryErrorBoundary
-      fallback={({ error, resetError }) => (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '100vh',
-            padding: '20px',
-            backgroundColor: '#000',
-            color: '#fff',
-          }}
-        >
-          <h1>Что-то пошло не так</h1>
-          <p>Мы получили уведомление об ошибке и скоро её исправим.</p>
-          <button
-            onClick={resetError}
-            style={{
-              marginTop: '20px',
-              padding: '10px 20px',
-              backgroundColor: '#007AFF',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '16px',
-              cursor: 'pointer',
-            }}
-          >
-            Попробовать снова
-          </button>
-        </div>
-      )}
-      showDialog={false}
-    >
-      <ThemeProvider>
+    <ThemeProvider>
+      <CacheProvider>
         <Router>
           <AuthProvider>
             <AppSettingsProvider>
@@ -271,8 +308,8 @@ function App() {
             </AppSettingsProvider>
           </AuthProvider>
         </Router>
-      </ThemeProvider>
-    </SentryErrorBoundary>
+      </CacheProvider>
+    </ThemeProvider>
   );
 }
 

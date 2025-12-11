@@ -157,12 +157,12 @@ export const Item3DViewer: React.FC<Item3DViewerProps> = ({
   if (error) {
     return (
       <div
-        className={`flex items-center justify-center bg-gray-100 rounded-lg ${className}`}
+        className={`flex items-center justify-center bg-bg-hover rounded-lg ${className}`}
         style={{ width, height }}
       >
         <div className="text-center">
           <svg
-            className="w-12 h-12 text-gray-400 mx-auto mb-2"
+            className="w-12 h-12 text-text-muted mx-auto mb-2"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -174,7 +174,7 @@ export const Item3DViewer: React.FC<Item3DViewerProps> = ({
               d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
             />
           </svg>
-          <p className="text-sm text-gray-500">{error}</p>
+          <p className="text-sm text-text-hint">{error}</p>
         </div>
       </div>
     );
@@ -182,14 +182,14 @@ export const Item3DViewer: React.FC<Item3DViewerProps> = ({
 
   return (
     <div
-      className={`relative bg-gray-100 rounded-lg overflow-hidden ${className}`}
+      className={`relative bg-bg-hover rounded-lg overflow-hidden ${className}`}
       style={{ width, height }}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10">
+        <div className="absolute inset-0 flex items-center justify-center bg-bg-surface bg-opacity-75 z-10">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-2"></div>
-            <p className="text-sm text-gray-600">Загрузка 3D модели...</p>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-action-primary mx-auto mb-2"></div>
+            <p className="text-sm text-text-subtle">Загрузка 3D модели...</p>
           </div>
         </div>
       )}

@@ -2,6 +2,8 @@
   "settings": "Settings",
   "lightTheme": "Light theme",
   "darkTheme": "Dark theme",
+  "selectTheme": "Select theme",
+  "close": "Close",
   "russian": "Russian",
   "english": "English",
   "help": "Help",

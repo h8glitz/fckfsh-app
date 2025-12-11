@@ -17,6 +17,13 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
+  console.log('📸 [ShowCard] Rendering show:', {
+    id: show.id,
+    brand: show.brand,
+    backgroundImage: show.backgroundImage,
+    brandIcon: show.brandIcon,
+  });
+
   const handleStartShow = () => {
     if (onStartShow) {
       onStartShow(show.id);
@@ -42,71 +49,133 @@ export const ShowCard: React.FC<ShowCardProps> = ({ show, onStartShow }) => {
   const canStart = show.canParticipate && !isActive;
 
   return (
-    <div className="w-[92%] max-w-[300px] mb-md">
-      <img src={show.backgroundImage} alt={show.brand} className="w-full rounded-t-2xl -mb-lg" />
-      <div className="bg-white rounded-b-2xl overflow-hidden shadow-small px-md pt-xl pb-md">
-        <div className="flex justify-between items-center text-lg font-bold text-neutral-900">
-          <span className="leading-tight">{show.brand}</span>
-          <img src={show.brandIcon} alt="logo" className="h-[16px]" />
+    <div className="w-full max-w-[300px] mx-auto">
+      {/* Background Image with Overlay */}
+      <div className="relative w-full h-[80px] rounded-t-2xl overflow-hidden">
+        <img 
+          src={show.backgroundImage} 
+          alt={show.brand} 
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black bg-opacity-40"></div>
+      </div>
+
+      {/* Content Card - Adaptive Theme */}
+      <div className="bg-white dark:bg-neutral-900 rounded-b-2xl shadow-medium p-md">
+        {/* Header with Brand Name */}
+        <div className="mb-xs">
+          <h3 className="text-lg font-bold leading-tight text-black dark:text-white">
+            {show.brand}
+          </h3>
         </div>
-        <p className="text-sm font-semibold text-neutral-700 my-xs">
+
+        {/* Description - увеличенный шрифт в 1.3 раза */}
+        <p className="mb-md leading-relaxed text-[#464646] dark:text-neutral-300" style={{ fontSize: 'calc(0.75rem * 1.3)' }}>
           {translateShowDescription(show.description, t)}
         </p>
 
-        <div className="flex flex-col items-center text-sm text-neutral-700 gap-sm my-sm">
-          <div className="flex items-center gap-sm w-[80%]">
-            <img
-              src={show.isUnlocked ? '/shows/unlock.svg' : '/shows/lock.svg'}
-              alt="icon"
-              className="h-[24px]"
-            />
-            <span>
-              {show.isUnlocked
-                ? `${t('show.reward')}: ${show.rewardCoins} глэмов`
-                : `${t('show.requiredLevel')} ${show.requiredLevel}`}
+        {/* Locked State - по центру */}
+        {!show.isUnlocked && (
+          <div className="flex items-center justify-center gap-sm py-sm">
+            <div className="w-[21px] h-[21px] flex-shrink-0">
+              <img
+                src="/icons/shows/lock.svg"
+                alt="locked"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <span className="text-sm text-[#404040] dark:text-neutral-300">
+              {show.id === 1 || show.id === 2
+                ? 'В следующем обновлении'
+                : `Разблокируется на уровне ${show.requiredLevel}`}
             </span>
           </div>
+        )}
 
-          {isActive && show.currentParticipation && (
-            <div className="flex items-center gap-sm w-[80%]">
-              <img src="/shows/game_clock.svg" alt="active" className="h-[24px]" />
-              <span>
-                {t('show.activeParticipation')} (этап {show.currentParticipation.currentStage})
-              </span>
+        {/* Unlocked State - информация и кнопка */}
+        {show.isUnlocked && (
+          <>
+            {/* Info Section */}
+            <div className="flex flex-col gap-xs mb-md">
+              {/* Reward */}
+              <div className="flex items-center gap-xs">
+                <div className="w-[20px] h-[20px] flex-shrink-0">
+                  <img
+                    src="/icons/shows/unlock.svg"
+                    alt="reward"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <span className="text-xs text-[#404040] dark:text-neutral-300">
+                  Требования: Уровень {show.requiredLevel}
+                </span>
+              </div>
+
+              {/* Entry Cost / Reward */}
+              <div className="flex items-center gap-xs">
+                <div className="w-[20px] h-[20px] flex-shrink-0">
+                  <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
+                    <circle cx="12" cy="12" r="10" fill="#FFD700" />
+                    <text x="12" y="16" fontSize="12" fontWeight="bold" fill="#000" textAnchor="middle">₲</text>
+                  </svg>
+                </div>
+                <span className="text-xs text-[#404040] dark:text-neutral-300">
+                  За вход: {show.rewardCoins}
+                </span>
+              </div>
+
+              {/* Active Participation */}
+              {isActive && show.currentParticipation && (
+                <div className="flex items-center gap-xs">
+                  <div className="w-[20px] h-[20px] flex-shrink-0">
+                    <img 
+                      src="/icons/shows/game_clock.svg" 
+                      alt="active" 
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <span className="text-xs text-[#404040] dark:text-neutral-300">
+                    {t('show.activeParticipation')} (этап {show.currentParticipation.currentStage})
+                  </span>
+                </div>
+              )}
+
+              {/* Cooldown */}
+              {!show.canParticipate && show.cooldownRemaining && show.cooldownRemaining > 0 && (
+                <div className="flex items-center gap-xs">
+                  <div className="w-[20px] h-[20px] flex-shrink-0">
+                    <img 
+                      src="/icons/shows/clock.svg" 
+                      alt="cooldown" 
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <span className="text-xs text-[#404040] dark:text-neutral-300">
+                    {t('show.cooldown')}: {formatCooldown(show.cooldownRemaining)}
+                  </span>
+                </div>
+              )}
             </div>
-          )}
 
-          {!show.canParticipate && show.cooldownRemaining && show.cooldownRemaining > 0 && (
-            <div className="flex items-center gap-sm w-[80%]">
-              <img src="/shows/clock.svg" alt="cooldown" className="h-[24px]" />
-              <span>
-                {t('show.cooldown')}: {formatCooldown(show.cooldownRemaining)}
-              </span>
+            {/* Action Button */}
+            <div className="flex justify-center">
+              {isActive ? (
+                <button
+                  onClick={handleContinue}
+                  className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold py-sm px-lg rounded-xl text-sm w-full hover:opacity-90 transition-opacity"
+                >
+                  {t('show.continue')}
+                </button>
+              ) : canStart ? (
+                <button
+                  onClick={handleStartShow}
+                  className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold py-sm px-lg rounded-xl text-sm w-full hover:opacity-90 transition-opacity"
+                >
+                  Участвовать
+                </button>
+              ) : null}
             </div>
-          )}
-        </div>
-
-        {isActive ? (
-          <button
-            onClick={handleContinue}
-            className="bg-brand-success text-white font-bold py-sm w-1/2 rounded-md mx-auto block text-sm"
-          >
-            {t('show.continue')}
-          </button>
-        ) : canStart ? (
-          <button
-            onClick={handleStartShow}
-            className="bg-neutral-700 text-white font-bold py-sm w-1/2 rounded-md mx-auto block text-sm"
-          >
-            {t('show.participate')}
-          </button>
-        ) : (
-          <button
-            disabled
-            className="bg-neutral-400 text-white font-bold py-sm w-1/2 rounded-md mx-auto block text-sm opacity-70 cursor-not-allowed"
-          >
-            {!show.isUnlocked ? t('show.locked') : t('show.unavailable')}
-          </button>
+          </>
         )}
       </div>
     </div>

@@ -95,16 +95,16 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen w-full bg-[#121212] text-white fixed top-0 left-0 z-[9999]">
+    <div className="flex flex-col items-center justify-center h-screen w-full bg-bg-primary text-text-inverse fixed top-0 left-0 z-[9999]">
       <div className="mb-6">
         <Logo size="large" animated />
       </div>
 
       <p className="text-xl mb-4 font-gill-light">{message}</p>
 
-      <div className="w-[250px] h-[10px] bg-[#333] rounded-md overflow-hidden mb-4">
+      <div className="w-[250px] h-[10px] bg-border-default rounded-md overflow-hidden mb-4">
         <div
-          className="h-full bg-white transition-all duration-300 ease-in-out"
+          className="h-full bg-bg-surface transition-all duration-300 ease-in-out"
           style={{ width: `${progress}%` }}
         />
       </div>

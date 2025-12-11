@@ -1,0 +1,155 @@
+{
+  "totalColors": 34,
+  "consolidatedTokens": 16,
+  "reductionPercent": 52.9,
+  "threshold": 2,
+  "groups": [
+    {
+      "representativeColor": "#121212",
+      "similarColors": [
+        "#121212"
+      ],
+      "suggestedToken": "text-primary",
+      "count": 1
+    },
+    {
+      "representativeColor": "#d1d1d1",
+      "similarColors": [
+        "#d1d1d1",
+        "#cecfd1"
+      ],
+      "suggestedToken": "bg-secondary",
+      "count": 2
+    },
+    {
+      "representativeColor": "#333333",
+      "similarColors": [
+        "#333333",
+        "#343434"
+      ],
+      "suggestedToken": "text-hint",
+      "count": 2
+    },
+    {
+      "representativeColor": "#4a4a4a",
+      "similarColors": [
+        "#4a4a4a",
+        "#494949"
+      ],
+      "suggestedToken": "text-hint",
+      "count": 2
+    },
+    {
+      "representativeColor": "#5f5f5f",
+      "similarColors": [
+        "#5f5f5f",
+        "#606060"
+      ],
+      "suggestedToken": "text-hint",
+      "count": 2
+    },
+    {
+      "representativeColor": "#f44336",
+      "similarColors": [
+        "#f44336"
+      ],
+      "suggestedToken": "color-6",
+      "count": 1
+    },
+    {
+      "representativeColor": "#6a6a6a",
+      "similarColors": [
+        "#6a6a6a",
+        "#696969",
+        "#666666"
+      ],
+      "suggestedToken": "text-secondary",
+      "count": 3
+    },
+    {
+      "representativeColor": "#e2e2e2",
+      "similarColors": [
+        "#e2e2e2",
+        "#e0e0e0",
+        "#eaeaea",
+        "#e3e2e3",
+        "#e8e8e8",
+        "#e1e1e1"
+      ],
+      "suggestedToken": "bg-secondary",
+      "count": 6
+    },
+    {
+      "representativeColor": "#424242",
+      "similarColors": [
+        "#424242",
+        "#444444"
+      ],
+      "suggestedToken": "text-hint",
+      "count": 2
+    },
+    {
+      "representativeColor": "#bdbdbd",
+      "similarColors": [
+        "#bdbdbd",
+        "#c0c0c0"
+      ],
+      "suggestedToken": "text-secondary",
+      "count": 2
+    },
+    {
+      "representativeColor": "#f1f1f1",
+      "similarColors": [
+        "#f1f1f1",
+        "#ededed",
+        "#f8f8f8"
+      ],
+      "suggestedToken": "bg-secondary",
+      "count": 3
+    },
+    {
+      "representativeColor": "#a0a0a0",
+      "similarColors": [
+        "#a0a0a0",
+        "#a3a3a3"
+      ],
+      "suggestedToken": "text-secondary",
+      "count": 2
+    },
+    {
+      "representativeColor": "#505050",
+      "similarColors": [
+        "#505050",
+        "#525252",
+        "#535353"
+      ],
+      "suggestedToken": "text-hint",
+      "count": 3
+    },
+    {
+      "representativeColor": "#b9b7ba",
+      "similarColors": [
+        "#b9b7ba"
+      ],
+      "suggestedToken": "text-secondary",
+      "count": 1
+    },
+    {
+      "representativeColor": "#000000",
+      "similarColors": [
+        "#000000"
+      ],
+      "suggestedToken": "bg-primary",
+      "count": 1
+    },
+    {
+      "representativeColor": "#797979",
+      "similarColors": [
+        "#797979"
+      ],
+      "suggestedToken": "text-secondary",
+      "count": 1
+    }
+  ],
+  "timestamp": "2025-10-29T10:16:22.680Z"
+}

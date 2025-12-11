@@ -132,7 +132,7 @@ const { friends, referrer, hasReferrals } = await response.json();
 ### Authentication Flow
 
 1. User initiates Telegram login
-2. Server validates Telegram data
+2. **🔒 Server validates Telegram initData signature (HMAC-SHA256)** ← **P0 SECURITY (FR-078)**
 3. Check if user exists in database
 4. If new user:
    - Create user record

@@ -4,6 +4,7 @@
  */
 
 const crypto = require('crypto');
+const logger = require('../../../config/winston');
 
 // Храним информацию о запросах: { timestamp, promise?, statusCode?, body? }
 const processingRequests = new Map();

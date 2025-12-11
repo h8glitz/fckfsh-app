@@ -22,6 +22,7 @@ module.exports = {
   Brand: models.Brand,
   BrandMember: models.BrandMember,
   BrandInvite: models.BrandInvite,
+  BrandNews: models.BrandNews,
   Item: models.Item,
   UserItem: models.UserItem,
   Shop: models.Shop,
@@ -42,4 +43,6 @@ module.exports = {
   Referral: models.Referral,
   Transaction: models.Transaction,
   ItemHistory: models.ItemHistory,
+  DailyReward: models.DailyReward,
+  UserStreak: models.UserStreak,
 };

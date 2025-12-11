@@ -23,6 +23,11 @@ export const useShows = (): UseShowsReturn => {
       setLoading(true);
       setError(null);
       const data = await showsApi.getAll();
+      console.log('📸 [Shows] Loaded shows data:', data);
+      if (data.length > 0) {
+        console.log('📸 [Shows] First show backgroundImage:', data[0].backgroundImage);
+        console.log('📸 [Shows] First show brandIcon:', data[0].brandIcon);
+      }
       setShows(data);
     } catch (err: any) {
       console.error('Error loading shows:', err);

@@ -69,12 +69,12 @@ export const BrandFooter: React.FC<BrandFooterProps> = ({ brandId, onSettingsCli
             if (brands && brands.length > 0) {
               navigate(`/brand/${brands[0].id}`);
             } else {
-              navigate('/brand-selection');
+              navigate('/brands');
             }
           })
           .catch((err) => {
             console.error('Ошибка при получении брендов:', err);
-            navigate('/brand-selection');
+            navigate('/brands');
           });
       }
     }
@@ -84,13 +84,13 @@ export const BrandFooter: React.FC<BrandFooterProps> = ({ brandId, onSettingsCli
   const canAccessSettings = userRole === 'руководитель' || userRole === 'admin';
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-black flex justify-around items-center h-[88px] py-4 shadow-inner rounded-t-3xl z-50">
+    <div className="fixed bottom-0 left-0 right-0 bg-bg-primary flex justify-around items-center h-[88px] py-4 shadow-inner rounded-t-3xl z-50">
       {brandFooterItems.map((item) => {
         // Формируем правильный URL с учетом текущего brandId
         let url = '#';
         if (item.page !== 'brand-settings') {
           if (item.page === 'brand') {
-            url = brandId ? `/brand/${brandId}` : '/brand-selection';
+            url = brandId ? `/brand/${brandId}` : '/brands';
           } else if (item.page === 'brand-invites' || item.page === 'minigames') {
             if (item.page === 'brand-invites' && brandId) {
               url = `/brand-invites/${brandId}`;
@@ -109,7 +109,7 @@ export const BrandFooter: React.FC<BrandFooterProps> = ({ brandId, onSettingsCli
             key={item.page}
             to={url}
             className={`flex flex-col items-center ${
-              item.page === 'brand-settings' && !canAccessSettings ? 'text-gray-600' : 'text-white'
+              item.page === 'brand-settings' && !canAccessSettings ? 'text-text-subtle' : 'text-text-inverse'
             }`}
             onClick={(e) => {
               if (item.page === 'brand-settings' || (item.page === 'brand' && !brandId)) {

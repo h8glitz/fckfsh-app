@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/utils/i18n';
 import { brandApi } from '../api/brandApi';
 import { ErrorModal } from './ErrorModal';
+import { CreateBrandConfirmModal } from './CreateBrandConfirmModal';
 
 export const CreateBrandPage: React.FC = () => {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ export const CreateBrandPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [modalError, setModalError] = useState<{ message: string; type: string } | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const { t } = useTranslation();
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,10 +31,7 @@ export const CreateBrandPage: React.FC = () => {
     }
   };
 
-  const handleCreateBrand = async () => {
-    // Простая защита от двойного клика
-    if (loading) return;
-
+  const handleShowConfirmModal = () => {
     // Валидация
     if (!brandName.trim() || !brandDescription.trim()) {
       setModalError({ message: t('brandNameRequired'), type: 'text' });
@@ -51,6 +50,13 @@ export const CreateBrandPage: React.FC = () => {
       return;
     }
 
+    setShowConfirmModal(true);
+  };
+
+  const handleCreateBrand = async () => {
+    // Простая защита от двойного клика
+    if (loading) return;
+
     setLoading(true);
     setError('');
 
@@ -58,16 +64,18 @@ export const CreateBrandPage: React.FC = () => {
       const response = await brandApi.create({
         name: brandName,
         description: brandDescription,
-        logo: logoFile,
+        logo: logoFile!,
       });
 
       if (response && response.brand && response.brand.id) {
         // Генерируем событие для обновления Footer
         window.dispatchEvent(new CustomEvent('brandCreated', { detail: response.brand }));
+        setShowConfirmModal(false);
         navigate(`/brand/${response.brand.id}`);
       }
     } catch (err: any) {
       console.error('Ошибка при создании бренда:', err);
+      setShowConfirmModal(false);
 
       if (err.message && err.message.includes('уже существует')) {
         setError(`Бренд с именем "${brandName}" уже существует.`);
@@ -86,28 +94,29 @@ export const CreateBrandPage: React.FC = () => {
   };
 
   return (
-    <div className="screen-create-brand font-sans bg-neutral-200 min-h-screen flex">
+    <div className="screen-create-brand font-sans bg-ui-page-bg min-h-screen flex">
       <ErrorModal
         isOpen={!!modalError}
         onClose={() => setModalError(null)}
         message={modalError?.message}
         type={modalError?.type}
       />
-      <div className="bg-neutral-200 w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-xl py-lg pt-[100px]">
+      <div className="bg-ui-page-bg w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-xl py-lg pt-[100px]">
         {/* Кнопка назад */}
 
 
         {/* Верхняя часть */}
         <div className="flex flex-col items-center mt-md">
           {/* Заголовок */}
-          <div className="text-3xl font-gill-bold text-neutral-900 mb-sm text-center">
+          <div className="text-3xl font-gill-bold text-text-primary mb-sm text-center">
             {t('createBrandTitle')}
           </div>
 
           {/* Подзаголовок */}
-          <div className="text-xs font-gill-bold text-neutral-500 mb-lg leading-tight text-center w-[70%]">
+          <div className="text-xs font-gill-bold text-neutral-500 mb-sm leading-tight text-center w-[70%]">
             {t('createBrandSubtitle')}
           </div>
+
 
           {/* Сообщение об ошибке */}
           {error && (
@@ -117,7 +126,7 @@ export const CreateBrandPage: React.FC = () => {
           )}
 
           {/* Логотип */}
-          <div className="mx-auto mt-sm mb-md w-[100px] h-[100px] rounded-full bg-white shadow-medium flex items-center justify-center cursor-pointer relative overflow-hidden">
+          <div className="mx-auto mt-sm mb-md w-[100px] h-[100px] rounded-full bg-bg-surface shadow-medium flex items-center justify-center cursor-pointer relative overflow-hidden">
             <input
               type="file"
               accept="image/*"
@@ -137,19 +146,19 @@ export const CreateBrandPage: React.FC = () => {
           </div>
 
           {/* Метка под логотипом */}
-          <div className="text-xl font-gill-light text-neutral-700 mb-lg text-center">
+          <div className="text-xl font-gill-light text-neutral-700 mb-4 text-center">
             {t('logo')}
           </div>
 
           {/* Поля ввода */}
-          <div className="flex flex-col gap-md w-full">
+          <div className="flex flex-col gap-xs w-full">
             <div>
               <input
                 type="text"
                 placeholder={t('brandName')}
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
-                className="w-full px-md py-xs text-base border-2 border-neutral-600 rounded-full outline-none bg-white font-gill-light text-neutral-700"
+                className="w-full px-md py-xs text-base border-2 border-neutral-600 rounded-full outline-none bg-bg-surface font-gill-light text-neutral-700"
                 maxLength={15}
               />
               <div className="text-xs text-right mt-xs text-neutral-500">{brandName.length}/15</div>
@@ -160,7 +169,7 @@ export const CreateBrandPage: React.FC = () => {
                 placeholder={t('brandDescription')}
                 value={brandDescription}
                 onChange={(e) => setBrandDescription(e.target.value)}
-                className="w-full px-md py-xs text-base border-2 border-neutral-600 rounded-full outline-none bg-white font-gill-light text-neutral-700"
+                className="w-full px-md py-xs text-base border-2 border-neutral-600 rounded-full outline-none bg-bg-surface font-gill-light text-neutral-700"
                 maxLength={15}
               />
               <div className="text-xs text-right mt-xs text-neutral-500">
@@ -174,14 +183,36 @@ export const CreateBrandPage: React.FC = () => {
         <div className="mb-[96px]">
           <button
             type="button"
-            onClick={handleCreateBrand}
+            onClick={handleShowConfirmModal}
             disabled={loading}
-            className="w-full bg-white text-neutral-700 text-xl font-gill-bold py-md rounded-full hover:bg-neutral-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-brand-create-button-bg text-brand-create-button-text text-xl font-gill-bold py-md rounded-full hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-sm"
           >
-            {loading ? 'Создание...' : t('createBrand')}
+            {loading ? (
+              'Создание...'
+            ) : (
+              <>
+                Создать за 40
+                <img 
+                  src="/icons/sapphire.svg" 
+                  alt="Sapphire" 
+                  width="22" 
+                  height="21" 
+                  className="w-[22px] h-[21px]"
+                />
+              </>
+            )}
           </button>
         </div>
       </div>
+
+      {/* Confirm Modal */}
+      <CreateBrandConfirmModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleCreateBrand}
+        brandName={brandName}
+        isLoading={loading}
+      />
     </div>
   );
 };

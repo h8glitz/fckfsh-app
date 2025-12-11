@@ -99,19 +99,19 @@ export type LineHeightToken = keyof typeof typography.lineHeight;
  */
 
 /**
- * Layer 1: Telegram Theme Colors
- * These use CSS custom properties set by Telegram WebApp SDK
- * Fallback values provided for non-Telegram environments
+ * REMOVED: Telegram Theme Colors
+ * We now use custom light/dark themes only (not Telegram theme)
+ * See: specs/009-fix-theme-tokenization
  */
-export const telegramColors = {
-  background: 'var(--tg-theme-bg-color, #ffffff)',
-  surface: 'var(--tg-theme-secondary-bg-color, #f5f5f5)',
-  text: 'var(--tg-theme-text-color, #000000)',
-  hint: 'var(--tg-theme-hint-color, #999999)',
-  link: 'var(--tg-theme-link-color, #007aff)',
-  button: 'var(--tg-theme-button-color, #007aff)',
-  buttonText: 'var(--tg-theme-button-text-color, #ffffff)',
-} as const;
+// export const telegramColors = {
+//   background: 'var(--tg-theme-bg-color, #ffffff)',
+//   surface: 'var(--tg-theme-secondary-bg-color, #f5f5f5)',
+//   text: 'var(--tg-theme-text-color, #000000)',
+//   hint: 'var(--tg-theme-hint-color, #999999)',
+//   link: 'var(--tg-theme-link-color, #007aff)',
+//   button: 'var(--tg-theme-button-color, #007aff)',
+//   buttonText: 'var(--tg-theme-button-text-color, #ffffff)',
+// } as const;
 
 /**
  * Layer 2: FCKFSH Brand Colors
@@ -400,7 +400,7 @@ export const grid = {
 export const designTokens = {
   spacing,
   typography,
-  telegramColors,
+  // telegramColors, // REMOVED: Using custom light/dark themes only
   brandColors,
   neutralColors,
   rarityColors,
@@ -417,4 +417,53 @@ export const designTokens = {
  * Default export for convenience
  */
 export default designTokens;
+
+/**
+ * Alias for backward compatibility
+ */
+export const tokens = {
+  spacing,
+  fontSize: typography.fontSize,
+  fontWeight: typography.fontWeight,
+  lineHeight: typography.lineHeight,
+  fontFamily: typography.fontFamily,
+  colors: {
+    primary: {
+      main: brandColors.primary.DEFAULT,
+      light: brandColors.primary.light,
+      dark: brandColors.primary.dark,
+    },
+    secondary: {
+      main: brandColors.secondary.DEFAULT,
+      light: brandColors.secondary.light,
+      dark: brandColors.secondary.dark,
+    },
+    background: {
+      primary: '#FFFFFF',
+      secondary: '#F5F5F5',
+      accent: '#F0F4FF',
+    },
+    text: {
+      primary: neutralColors[900],
+      secondary: neutralColors[600],
+    },
+    border: {
+      primary: neutralColors[300],
+    },
+    error: {
+      main: brandColors.error.DEFAULT,
+      light: brandColors.error.light,
+      dark: brandColors.error.dark,
+    },
+    success: {
+      main: brandColors.success.DEFAULT,
+      light: brandColors.success.light,
+      dark: brandColors.success.dark,
+    },
+  },
+  shadows,
+  borderRadius,
+  motion,
+  breakpoints,
+};
 

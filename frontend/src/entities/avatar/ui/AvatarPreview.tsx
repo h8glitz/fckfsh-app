@@ -60,7 +60,7 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
   }, [currentCustomization]);
 
   const containerClasses = `
-    relative overflow-hidden rounded-lg bg-gray-100
+    relative overflow-hidden rounded-lg bg-bg-hover
     ${sizeStyles[size]}
     ${interactive ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}
     ${className}
@@ -98,18 +98,18 @@ export const AvatarPreview: React.FC<AvatarPreviewProps> = ({
 
         {/* Overlay для интерактивности */}
         {interactive && (
-          <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-10 transition-opacity" />
+          <div className="absolute inset-0 bg-bg-primary bg-opacity-0 hover:bg-opacity-10 transition-opacity" />
         )}
       </div>
 
       {/* Имя аватара */}
       {showName && avatar && (
-        <p className="text-center mt-1 text-sm font-medium text-gray-900 truncate">{avatar.name}</p>
+        <p className="text-center mt-1 text-sm font-medium text-text-primary truncate">{avatar.name}</p>
       )}
 
       {/* Уровень (если есть) */}
       {showLevel && avatar && (
-        <p className="text-center text-xs text-gray-500">
+        <p className="text-center text-xs text-text-hint">
           Уровень {/* Здесь должен быть уровень пользователя */}
         </p>
       )}

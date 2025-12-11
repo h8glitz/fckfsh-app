@@ -237,3 +237,12 @@ frontend/src/pages/admin/ui/
 *All hardcoded values replaced with design tokens*  
 *Ready for responsive testing (T049)*
 
+
+
+
+
+
+
+
+
+

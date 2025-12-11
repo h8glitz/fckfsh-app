@@ -311,7 +311,7 @@ export const GemFeverGame: React.FC = () => {
   const modalOpen = isGameOver || isGameWon;
 
   return (
-    <div className="relative flex min-h-screen select-none flex-col items-center justify-start bg-[#e8e8e8] text-white">
+    <div className="relative flex min-h-screen select-none flex-col items-center justify-start bg-ui-page-bg-game text-text-inverse">
       {modalOpen && (
         <div className="fixed inset-0 z-[9999]">
           <GameResultModal
@@ -327,7 +327,7 @@ export const GemFeverGame: React.FC = () => {
         </div>
       )}
 
-      <div className="relative flex h-screen w-full max-w-md flex-col bg-[#e8e8e8]">
+      <div className="relative flex h-screen w-full max-w-md flex-col bg-ui-page-bg-game">
         <div className="z-10 flex items-center justify-between px-4 pb-4 pt-[120px]">
           <button
             onClick={() => navigate(-1)}
@@ -350,7 +350,7 @@ export const GemFeverGame: React.FC = () => {
             </svg>
           </button>
 
-          <div className="rounded-full bg-[#333333] px-8 py-1 font-bold text-white">
+          <div className="rounded-full bg-border-default px-8 py-1 font-bold text-text-primary">
             {t('score') || 'Счёт'}: {score}
           </div>
 
@@ -363,7 +363,7 @@ export const GemFeverGame: React.FC = () => {
 
         <div className="flex-1 px-4 pb-4 pt-8">
           <div className="relative mx-auto w-full">
-            <div className="border-[2px] border-[#c0c0c0] bg-white shadow-md">
+            <div className="border-[2px] border-ui-border-strong bg-bg-surface shadow-md">
               <div
                 className="relative h-[30rem] w-full overflow-hidden"
                 ref={boardRef}
@@ -372,9 +372,9 @@ export const GemFeverGame: React.FC = () => {
                 onTouchEnd={handlePointerEnd}
                 onMouseUp={handlePointerEnd}
               >
-                <div className="absolute left-0 top-0 h-2 w-full bg-[#c0c0c0]" />
-                <div className="absolute left-0 top-0 h-full w-2 bg-[#c0c0c0]" />
-                <div className="absolute right-0 top-0 h-full w-2 bg-[#c0c0c0]" />
+                <div className="absolute left-0 top-0 h-2 w-full bg-ui-button-disabled" />
+                <div className="absolute left-0 top-0 h-full w-2 bg-ui-button-disabled" />
+                <div className="absolute right-0 top-0 h-full w-2 bg-ui-button-disabled" />
 
                 {gems.map((gem) => {
                   const config = GEMS[gem.type];
@@ -426,11 +426,11 @@ export const GemFeverGame: React.FC = () => {
                 )}
               </div>
             </div>
-            <div className="h-2 w-full bg-[#c0c0c0]" />
+            <div className="h-2 w-full bg-ui-button-disabled" />
           </div>
 
           <div className="mt-4 flex w-full justify-center">
-            <div className="flex items-center space-x-2 rounded-full bg-white py-2 px-3 shadow-md">
+            <div className="flex items-center space-x-2 rounded-full bg-bg-surface py-2 px-3 shadow-md">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((gemId) =>
                 discoveredGemTypes.includes(gemId) ? (
                   <img
@@ -441,24 +441,6 @@ export const GemFeverGame: React.FC = () => {
                   />
                 ) : null
               )}
-
-              <div className="ml-2 rounded-full bg-white p-1">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9 6L15 12L9 18"
-                    stroke="#333333"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
             </div>
           </div>
         </div>

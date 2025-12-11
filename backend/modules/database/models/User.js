@@ -156,7 +156,7 @@ User.prototype.getAvatarS3Key = function () {
 };
 
 // Get pre-signed avatar URL (async)
-User.prototype.getAvatarPresignedUrl = async function (expiresIn = 3600) {
+User.prototype.getAvatarPresignedUrl = async function (expiresIn = 604800) {
   const S3StorageService = require('../../file-storage/services/S3StorageService');
   const s3Key = this.getAvatarS3Key();
 

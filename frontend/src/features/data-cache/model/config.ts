@@ -42,6 +42,14 @@ export const CACHE_CONFIG: Record<CacheKey, CacheConfig> = {
     ttl: 10 * 60 * 1000, // 10 минут
     backgroundRefresh: false,
   },
+  shopItems: {
+    ttl: 15 * 60 * 1000, // 15 минут (товары обновляются редко)
+    backgroundRefresh: false,
+  },
+  shopStatus: {
+    ttl: 2 * 60 * 1000, // 2 минуты (для актуального таймера)
+    backgroundRefresh: false,
+  },
 };
 
 // Дефолтная конфигурация

@@ -62,6 +62,7 @@ const getShows = async (req, res) => {
           }
         }
 
+        // Используем локальные пути напрямую
         return {
           id: show.id,
           name: show.name,
@@ -244,6 +245,7 @@ const getParticipation = async (req, res) => {
 
     const needsCaptcha = Math.random() < 0.3; // 30% шанс капчи
 
+    // Используем локальные пути напрямую из БД
     res.json({
       ...participation.toJSON(),
       needsCaptcha,

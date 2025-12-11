@@ -100,7 +100,7 @@ Show.prototype.getBackgroundImageS3Key = function () {
   return this.backgroundImageFileId ? this.backgroundImageFile?.s3Key : null;
 };
 
-Show.prototype.getBackgroundImagePresignedUrl = async function (expiresIn = 3600) {
+Show.prototype.getBackgroundImagePresignedUrl = async function (expiresIn = 604800) {
   const s3Key = this.getBackgroundImageS3Key();
   if (!s3Key) {
     // Fallback to legacy backgroundImage if no S3 key
@@ -119,7 +119,7 @@ Show.prototype.getBrandIconS3Key = function () {
   return this.brandIconFileId ? this.brandIconFile?.s3Key : null;
 };
 
-Show.prototype.getBrandIconPresignedUrl = async function (expiresIn = 3600) {
+Show.prototype.getBrandIconPresignedUrl = async function (expiresIn = 604800) {
   const s3Key = this.getBrandIconS3Key();
   if (!s3Key) {
     // Fallback to legacy brandIcon if no S3 key

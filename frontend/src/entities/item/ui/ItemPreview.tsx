@@ -21,10 +21,10 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
   const price = itemModel.getFormattedPrice(item);
 
   return (
-    <div className={`bg-white rounded-lg shadow-lg overflow-hidden ${className}`}>
+    <div className={`bg-bg-surface rounded-lg shadow-lg overflow-hidden ${className}`}>
       {/* Галерея изображений */}
       <div className="relative">
-        <div className="aspect-square bg-gray-100">
+        <div className="aspect-square bg-bg-hover">
           <img src={imageUrl} alt={item.name} className="w-full h-full object-cover" />
         </div>
 
@@ -32,7 +32,7 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
         {item.images.length > 1 && (
           <div className="absolute bottom-4 left-4 right-4 flex gap-2">
             {item.images.slice(1, 4).map((img, index) => (
-              <div key={index} className="w-16 h-16 bg-white rounded-lg shadow-md overflow-hidden">
+              <div key={index} className="w-16 h-16 bg-bg-surface rounded-lg shadow-md overflow-hidden">
                 <img
                   src={img.startsWith('http') ? img : `/uploads/items/images/${img}`}
                   alt={`${item.name} ${index + 2}`}
@@ -41,7 +41,7 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
               </div>
             ))}
             {item.images.length > 4 && (
-              <div className="w-16 h-16 bg-gray-200 rounded-lg shadow-md flex items-center justify-center text-gray-600 font-medium">
+              <div className="w-16 h-16 bg-bg-hover rounded-lg shadow-md flex items-center justify-center text-text-subtle font-medium">
                 +{item.images.length - 4}
               </div>
             )}
@@ -59,10 +59,10 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
       <div className="p-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-1">
+            <h2 className="text-2xl font-bold text-text-primary mb-1">
               {itemModel.getDisplayName(item)}
             </h2>
-            <p className="text-gray-600">
+            <p className="text-text-subtle">
               {typeName} • {categoryName}
             </p>
           </div>
@@ -79,15 +79,15 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
 
         {/* Цена */}
         <div className="mb-6">
-          <div className="text-3xl font-bold text-gray-800">{price}</div>
-          <div className="text-sm text-gray-500">{itemModel.getStockText(item)}</div>
+          <div className="text-3xl font-bold text-text-primary">{price}</div>
+          <div className="text-sm text-text-hint">{itemModel.getStockText(item)}</div>
         </div>
 
         {/* Описание */}
         {item.description && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-2">Описание</h3>
-            <p className="text-gray-600 leading-relaxed">{item.description}</p>
+            <p className="text-text-subtle leading-relaxed">{item.description}</p>
           </div>
         )}
 
@@ -98,32 +98,32 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
             <dl className="grid grid-cols-2 gap-4">
               {item.attributes.color && (
                 <>
-                  <dt className="text-sm text-gray-500">Цвет</dt>
-                  <dd className="text-sm font-medium text-gray-800">{item.attributes.color}</dd>
+                  <dt className="text-sm text-text-hint">Цвет</dt>
+                  <dd className="text-sm font-medium text-text-primary">{item.attributes.color}</dd>
                 </>
               )}
               {item.attributes.material && (
                 <>
-                  <dt className="text-sm text-gray-500">Материал</dt>
-                  <dd className="text-sm font-medium text-gray-800">{item.attributes.material}</dd>
+                  <dt className="text-sm text-text-hint">Материал</dt>
+                  <dd className="text-sm font-medium text-text-primary">{item.attributes.material}</dd>
                 </>
               )}
               {item.attributes.size && (
                 <>
-                  <dt className="text-sm text-gray-500">Размер</dt>
-                  <dd className="text-sm font-medium text-gray-800">{item.attributes.size}</dd>
+                  <dt className="text-sm text-text-hint">Размер</dt>
+                  <dd className="text-sm font-medium text-text-primary">{item.attributes.size}</dd>
                 </>
               )}
               {item.attributes.season && (
                 <>
-                  <dt className="text-sm text-gray-500">Сезон</dt>
-                  <dd className="text-sm font-medium text-gray-800">{item.attributes.season}</dd>
+                  <dt className="text-sm text-text-hint">Сезон</dt>
+                  <dd className="text-sm font-medium text-text-primary">{item.attributes.season}</dd>
                 </>
               )}
               {item.attributes.gender && (
                 <>
-                  <dt className="text-sm text-gray-500">Пол</dt>
-                  <dd className="text-sm font-medium text-gray-800">
+                  <dt className="text-sm text-text-hint">Пол</dt>
+                  <dd className="text-sm font-medium text-text-primary">
                     {item.attributes.gender === 'male'
                       ? 'Мужской'
                       : item.attributes.gender === 'female'
@@ -137,12 +137,12 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
             {/* Теги */}
             {item.attributes.tags && item.attributes.tags.length > 0 && (
               <div className="mt-6">
-                <h4 className="text-sm text-gray-500 mb-2">Теги</h4>
+                <h4 className="text-sm text-text-hint mb-2">Теги</h4>
                 <div className="flex flex-wrap gap-2">
                   {item.attributes.tags.map((tag, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
+                      className="px-3 py-1 bg-bg-hover text-text-secondary text-sm rounded-full"
                     >
                       {tag}
                     </span>
@@ -156,7 +156,7 @@ export const ItemPreview: React.FC<ItemPreviewProps> = ({
         {/* 3D модель */}
         {item.modelUrl && (
           <div className="border-t pt-6 mt-6">
-            <button className="w-full py-3 bg-blue-500 text-white font-medium rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center gap-2">
+            <button className="w-full py-3 bg-action-hover0 text-text-inverse font-medium rounded-lg hover:bg-action-active transition-colors flex items-center justify-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"

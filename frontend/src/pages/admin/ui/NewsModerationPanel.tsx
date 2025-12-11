@@ -289,7 +289,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
     return (
       <div className="mb-xl">
         <div className="flex justify-center items-center py-xl">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-action-primary"></div>
           <span className="ml-sm">Loading news...</span>
         </div>
       </div>
@@ -303,7 +303,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
         {currentUserRole !== 'moderator' && (
           <button
             onClick={() => setShowNewNewsForm(!showNewNewsForm)}
-            className="bg-green-500 hover:bg-green-600 text-white px-sm py-xs rounded-md"
+            className="bg-semantic-success hover:bg-action-success-hover text-text-inverse px-sm py-xs rounded-md"
           >
             {showNewNewsForm ? 'Cancel' : 'Create News'}
           </button>
@@ -393,7 +393,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-xs px-sm rounded"
+                className="w-full bg-action-active hover:bg-action-primary-hover text-text-inverse font-bold py-xs px-sm rounded"
               >
                 Publish News
               </button>
@@ -501,14 +501,14 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-sm py-xs bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
+                className="px-sm py-xs bg-action-active hover:bg-action-primary-hover text-text-inverse font-bold rounded"
               >
                 Save Changes
               </button>
               <button
                 type="button"
                 onClick={() => approveNewsWithEdit(editingPendingNews.id)}
-                className="px-sm py-xs bg-green-600 hover:bg-green-700 text-white font-bold rounded"
+                className="px-sm py-xs bg-action-success-hover hover:bg-action-success-active text-text-inverse font-bold rounded"
               >
                 Approve and Publish
               </button>
@@ -616,7 +616,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-sm py-xs bg-blue-600 hover:bg-blue-700 text-white font-bold rounded"
+                className="px-sm py-xs bg-action-active hover:bg-action-primary-hover text-text-inverse font-bold rounded"
               >
                 Save Changes
               </button>
@@ -632,7 +632,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
           <p className="text-neutral-500">No news requiring moderation</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white">
+            <table className="min-w-full bg-bg-surface">
               <thead>
                 <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
                   <th className="py-sm px-lg text-left">ID</th>
@@ -652,21 +652,21 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                     </td>
                     <td className="py-sm px-lg text-left">{news.Brand ? news.Brand.name : 'None'}</td>
                     <td className="py-sm px-lg text-center">
-                      <button
-                        onClick={() => startEditingPendingNews(news)}
-                        className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
-                      >
-                        Edit
-                      </button>
+                        <button
+                          onClick={() => startEditingPendingNews(news)}
+                          className="bg-action-primary text-text-inverse active:bg-action-active text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
+                        >
+                          Edit
+                        </button>
                       <button
                         onClick={() => approveNews(news.id)}
-                        className="bg-green-500 text-white active:bg-green-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
+                        className="bg-semantic-success text-text-inverse active:bg-action-success-hover text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
                       >
                         Approve
                       </button>
                       <button
                         onClick={() => rejectNews(news.id)}
-                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-semantic-error text-text-inverse active:bg-semantic-error text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Reject
                       </button>
@@ -686,7 +686,7 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
           <p className="text-neutral-500">No published news</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white">
+            <table className="min-w-full bg-bg-surface">
               <thead>
                 <tr className="bg-neutral-100 text-neutral-600 uppercase text-sm leading-normal">
                   <th className="py-sm px-lg text-left">ID</th>
@@ -708,15 +708,15 @@ export const NewsModerationPanel: React.FC<NewsModerationPanelProps> = ({
                     <td className="py-sm px-lg text-left">{news.views || 0}</td>
                     <td className="py-sm px-lg text-left">{news.likes || 0}</td>
                     <td className="py-sm px-lg text-center">
-                      <button
-                        onClick={() => startEditingNews(news)}
-                        className="bg-blue-500 text-white active:bg-blue-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
-                      >
-                        Edit
-                      </button>
+                        <button
+                          onClick={() => startEditingNews(news)}
+                          className="bg-action-primary text-text-inverse active:bg-action-active text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-xs mb-1"
+                        >
+                          Edit
+                        </button>
                       <button
                         onClick={() => deleteNews(news.id)}
-                        className="bg-red-500 text-white active:bg-red-600 text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
+                        className="bg-semantic-error text-text-inverse active:bg-semantic-error text-xs font-bold uppercase px-sm py-1 rounded outline-none mr-1 mb-1"
                       >
                         Delete
                       </button>

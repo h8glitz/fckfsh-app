@@ -81,6 +81,22 @@ router.get('/user', authMiddleware, brandController.getUserBrands);
 
 /**
  * @swagger
+ * /api/brands/subscriptions:
+ *   get:
+ *     summary: Get user's subscribed brands
+ *     tags: [Brands]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of subscribed brands
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ */
+router.get('/subscriptions', authMiddleware, brandController.getSubscribedBrands);
+
+/**
+ * @swagger
  * /api/brands/member/{memberId}/role:
  *   put:
  *     summary: Change member role in brand
@@ -155,6 +171,72 @@ router.delete(
   handleValidationErrors,
   brandController.removeMember
 );
+
+/**
+ * @swagger
+ * /api/brands/{id}/subscribe:
+ *   post:
+ *     summary: Subscribe to brand
+ *     tags: [Brands]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Subscribed successfully
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ */
+router.post('/:id/subscribe', authMiddleware, validateBrandId, handleValidationErrors, brandController.subscribeToBrand);
+
+/**
+ * @swagger
+ * /api/brands/{id}/unsubscribe:
+ *   post:
+ *     summary: Unsubscribe from brand
+ *     tags: [Brands]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Unsubscribed successfully
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ */
+router.post('/:id/unsubscribe', authMiddleware, validateBrandId, handleValidationErrors, brandController.unsubscribeFromBrand);
+
+/**
+ * @swagger
+ * /api/brands/{id}/subscription:
+ *   get:
+ *     summary: Check subscription status
+ *     tags: [Brands]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Subscription status
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ */
+router.get('/:id/subscription', authMiddleware, validateBrandId, handleValidationErrors, brandController.getSubscriptionStatus);
 
 /**
  * @swagger
@@ -559,7 +641,7 @@ router.post(
  *         $ref: '#/components/responses/NotFoundError'
  */
 router.get(
-  '/:brandId/stats',
+  '/:id/stats',
   validateBrandId,
   handleValidationErrors,
   brandController.getBrandStats

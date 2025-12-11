@@ -1,0 +1,505 @@
+openapi: 3.0.3
+info:
+  title: Offline Mode API
+  description: Client-side offline detection and sync queue management
+  version: 1.0.0
+
+servers:
+  - url: /
+    description: Client-side JavaScript API
+
+paths:
+  /offline/status:
+    get:
+      summary: Check online/offline status
+      operationId: getOfflineStatus
+      tags:
+        - Offline Detection
+      responses:
+        '200':
+          description: Network status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isOnline:
+                    type: boolean
+                    description: True if device has network connectivity
+                    example: false
+                  lastPingSuccess:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    description: Last successful server ping timestamp
+                    example: '2025-10-27T10:00:00Z'
+                  lastPingAttempt:
+                    type: string
+                    format: date-time
+                    description: Last ping attempt timestamp
+                    example: '2025-10-27T10:05:00Z'
+                  pingInterval:
+                    type: number
+                    description: Ping interval in milliseconds
+                    example: 30000
+
+  /offline/sync-queue:
+    get:
+      summary: Get pending sync operations
+      operationId: getSyncQueue
+      tags:
+        - Offline Sync
+      responses:
+        '200':
+          description: List of pending operations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queueLength:
+                    type: number
+                    description: Number of pending operations
+                    example: 3
+                  operations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SyncOperation'
+
+  /offline/sync:
+    post:
+      summary: Trigger manual sync (when back online)
+      operationId: triggerSync
+      tags:
+        - Offline Sync
+      responses:
+        '200':
+          description: Sync completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  syncedCount:
+                    type: number
+                    description: Number of operations successfully synced
+                    example: 3
+                  failedCount:
+                    type: number
+                    description: Number of operations that failed
+                    example: 0
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        operationId:
+                          type: string
+                        error:
+                          type: string
+        '503':
+          description: Still offline, sync not possible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: 'Device is offline'
+
+  /offline/queue/add:
+    post:
+      summary: Add operation to sync queue
+      operationId: addToSyncQueue
+      tags:
+        - Offline Sync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - operation
+                - payload
+              properties:
+                operation:
+                  type: string
+                  enum: [like, comment, profile_update, avatar_change]
+                  example: 'like'
+                payload:
+                  type: object
+                  description: Operation-specific data
+                  example:
+                    newsId: 123
+                    action: 'like'
+      responses:
+        '202':
+          description: Operation queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  operationId:
+                    type: string
+                    format: uuid
+                    example: '550e8400-e29b-41d4-a716-446655440000'
+                  queuePosition:
+                    type: number
+                    example: 1
+
+  /offline/indicator:
+    get:
+      summary: Get offline indicator state
+      operationId: getOfflineIndicatorState
+      tags:
+        - Offline UI
+      responses:
+        '200':
+          description: Indicator state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  visible:
+                    type: boolean
+                    description: True if indicator should be shown
+                    example: true
+                  message:
+                    type: string
+                    example: 'Offline Mode - Showing cached data'
+                  queuedOperations:
+                    type: number
+                    description: Number of operations waiting to sync
+                    example: 2
+
+components:
+  schemas:
+    SyncOperation:
+      type: object
+      required:
+        - id
+        - operation
+        - payload
+        - createdAt
+        - retryCount
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '550e8400-e29b-41d4-a716-446655440000'
+        operation:
+          type: string
+          enum: [like, comment, profile_update, avatar_change]
+          example: 'like'
+        payload:
+          type: object
+          description: Operation-specific data
+          example:
+            newsId: 123
+            action: 'like'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-27T10:00:00Z'
+        retryCount:
+          type: number
+          description: Number of sync attempts made
+          example: 0
+        maxRetries:
+          type: number
+          description: Maximum retry attempts before giving up
+          example: 3
+        status:
+          type: string
+          enum: [pending, syncing, failed, completed]
+          example: 'pending'
+        error:
+          type: string
+          nullable: true
+          description: Error message if sync failed
+          example: null
+
+tags:
+  - name: Offline Detection
+    description: Network connectivity detection
+  - name: Offline Sync
+    description: Sync queue management for offline operations
+  - name: Offline UI
+    description: Offline indicator and UI state
+
+
+info:
+  title: Offline Mode API
+  description: Client-side offline detection and sync queue management
+  version: 1.0.0
+
+servers:
+  - url: /
+    description: Client-side JavaScript API
+
+paths:
+  /offline/status:
+    get:
+      summary: Check online/offline status
+      operationId: getOfflineStatus
+      tags:
+        - Offline Detection
+      responses:
+        '200':
+          description: Network status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isOnline:
+                    type: boolean
+                    description: True if device has network connectivity
+                    example: false
+                  lastPingSuccess:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    description: Last successful server ping timestamp
+                    example: '2025-10-27T10:00:00Z'
+                  lastPingAttempt:
+                    type: string
+                    format: date-time
+                    description: Last ping attempt timestamp
+                    example: '2025-10-27T10:05:00Z'
+                  pingInterval:
+                    type: number
+                    description: Ping interval in milliseconds
+                    example: 30000
+
+  /offline/sync-queue:
+    get:
+      summary: Get pending sync operations
+      operationId: getSyncQueue
+      tags:
+        - Offline Sync
+      responses:
+        '200':
+          description: List of pending operations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queueLength:
+                    type: number
+                    description: Number of pending operations
+                    example: 3
+                  operations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SyncOperation'
+
+  /offline/sync:
+    post:
+      summary: Trigger manual sync (when back online)
+      operationId: triggerSync
+      tags:
+        - Offline Sync
+      responses:
+        '200':
+          description: Sync completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  syncedCount:
+                    type: number
+                    description: Number of operations successfully synced
+                    example: 3
+                  failedCount:
+                    type: number
+                    description: Number of operations that failed
+                    example: 0
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        operationId:
+                          type: string
+                        error:
+                          type: string
+        '503':
+          description: Still offline, sync not possible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: 'Device is offline'
+
+  /offline/queue/add:
+    post:
+      summary: Add operation to sync queue
+      operationId: addToSyncQueue
+      tags:
+        - Offline Sync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - operation
+                - payload
+              properties:
+                operation:
+                  type: string
+                  enum: [like, comment, profile_update, avatar_change]
+                  example: 'like'
+                payload:
+                  type: object
+                  description: Operation-specific data
+                  example:
+                    newsId: 123
+                    action: 'like'
+      responses:
+        '202':
+          description: Operation queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  operationId:
+                    type: string
+                    format: uuid
+                    example: '550e8400-e29b-41d4-a716-446655440000'
+                  queuePosition:
+                    type: number
+                    example: 1
+
+  /offline/indicator:
+    get:
+      summary: Get offline indicator state
+      operationId: getOfflineIndicatorState
+      tags:
+        - Offline UI
+      responses:
+        '200':
+          description: Indicator state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  visible:
+                    type: boolean
+                    description: True if indicator should be shown
+                    example: true
+                  message:
+                    type: string
+                    example: 'Offline Mode - Showing cached data'
+                  queuedOperations:
+                    type: number
+                    description: Number of operations waiting to sync
+                    example: 2
+
+components:
+  schemas:
+    SyncOperation:
+      type: object
+      required:
+        - id
+        - operation
+        - payload
+        - createdAt
+        - retryCount
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '550e8400-e29b-41d4-a716-446655440000'
+        operation:
+          type: string
+          enum: [like, comment, profile_update, avatar_change]
+          example: 'like'
+        payload:
+          type: object
+          description: Operation-specific data
+          example:
+            newsId: 123
+            action: 'like'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-27T10:00:00Z'
+        retryCount:
+          type: number
+          description: Number of sync attempts made
+          example: 0
+        maxRetries:
+          type: number
+          description: Maximum retry attempts before giving up
+          example: 3
+        status:
+          type: string
+          enum: [pending, syncing, failed, completed]
+          example: 'pending'
+        error:
+          type: string
+          nullable: true
+          description: Error message if sync failed
+          example: null
+
+tags:
+  - name: Offline Detection
+    description: Network connectivity detection
+  - name: Offline Sync
+    description: Sync queue management for offline operations
+  - name: Offline UI
+    description: Offline indicator and UI state
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

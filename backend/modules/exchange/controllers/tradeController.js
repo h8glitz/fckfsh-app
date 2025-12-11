@@ -5,10 +5,71 @@ const {
   UserItem,
   Item,
   ItemHistory,
+  File,
   sequelize,
 } = require('../../database');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'exchange' });
 const { Op } = require('sequelize');
+const s3Service = require('../../file-storage/services/S3StorageService');
+
+// Helper function to get full include for trades with images
+const getTradeInclude = () => [
+  { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
+  { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
+  {
+    model: TradeItem,
+    as: 'TradeItems',
+    include: [
+      {
+        model: UserItem,
+        include: [
+          {
+            model: Item,
+            include: [
+              {
+                model: File,
+                as: 'imageFile',
+                attributes: ['id', 's3Key', 's3Url', 'mimeType'],
+                required: false,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+// Helper function to map trade with proper image URLs (async for presigned URLs)
+const mapTradeWithImages = async (trade) => {
+  if (!trade) return null;
+
+  const tradeData = trade.toJSON ? trade.toJSON() : trade;
+
+  if (tradeData.TradeItems && Array.isArray(tradeData.TradeItems)) {
+    for (const tradeItem of tradeData.TradeItems) {
+      if (tradeItem.UserItem?.Item) {
+        const item = tradeItem.UserItem.Item;
+        // Generate fresh presigned URL if s3Key exists
+        if (item.imageFile?.s3Key) {
+          try {
+            item.image = await s3Service.getPresignedUrl(item.imageFile.s3Key, 604800); // 7 days
+          } catch (err) {
+            logger.warn('Failed to generate presigned URL for item:', { itemId: item.id, error: err.message });
+            // Fallback to stored URL
+            if (item.imageFile?.s3Url) {
+              item.image = item.imageFile.s3Url;
+            }
+          }
+        } else if (item.imageFile?.s3Url) {
+          item.image = item.imageFile.s3Url;
+        }
+      }
+    }
+  }
+
+  return tradeData;
+};
 const { notifyNewTrade, notifyTradeStatusUpdate } = require('../sockets/tradeSocket');
 
 // Получение всех трейдов пользователя
@@ -19,23 +80,13 @@ exports.getUserTrades = async (req, res) => {
       where: {
         [Op.or]: [{ initiatorId: userId }, { receiverId: userId }],
       },
-      include: [
-        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
-        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
-        {
-          model: TradeItem,
-          as: 'TradeItems',
-          include: [
-            {
-              model: UserItem,
-              include: [{ model: Item }],
-            },
-          ],
-        },
-      ],
+      include: getTradeInclude(),
       order: [['createdAt', 'DESC']],
     });
-    res.json(trades);
+
+    // Map trades with proper image URLs (async)
+    const mappedTrades = await Promise.all(trades.map(mapTradeWithImages));
+    res.json(mappedTrades);
   } catch (error) {
     logger.error('Ошибка при получении трейдов:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении трейдов' });
@@ -46,16 +97,12 @@ exports.getUserTrades = async (req, res) => {
 exports.getTradeById = async (req, res) => {
   try {
     const trade = await Trade.findByPk(req.params.id, {
-      include: [
-        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
-        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
-        { model: TradeItem, as: 'TradeItems' },
-      ],
+      include: getTradeInclude(),
     });
     if (!trade) {
       return res.status(404).json({ message: 'Трейд не найден' });
     }
-    res.json(trade);
+    res.json(await mapTradeWithImages(trade));
   } catch (error) {
     logger.error('Ошибка при получении трейда по ID:', error);
     res.status(500).json({ message: 'Ошибка сервера при получении трейда' });
@@ -216,26 +263,15 @@ exports.createTrade = async (req, res) => {
     });
 
     const result = await Trade.findByPk(trade.id, {
-      include: [
-        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
-        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
-        {
-          model: TradeItem,
-          as: 'TradeItems',
-          include: [
-            {
-              model: UserItem,
-              include: [{ model: Item }],
-            },
-          ],
-        },
-      ],
+      include: getTradeInclude(),
     });
 
-    // Отправляем WebSocket уведомление о новом обмене
-    notifyNewTrade(result);
+    const mappedResult = await mapTradeWithImages(result);
 
-    res.status(201).json(result);
+    // Отправляем WebSocket уведомление о новом обмене
+    notifyNewTrade(mappedResult);
+
+    res.status(201).json(mappedResult);
   } catch (error) {
     // Если это ошибка дубликата, возвращаем существующий трейд
     if (error.message && error.message.startsWith('DUPLICATE_TRADE:')) {
@@ -243,32 +279,23 @@ exports.createTrade = async (req, res) => {
 
       try {
         const existingTrade = await Trade.findByPk(existingTradeId, {
-          include: [
-            { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
-            { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
-            {
-              model: TradeItem,
-              as: 'TradeItems',
-              include: [
-                {
-                  model: UserItem,
-                  include: [{ model: Item }],
-                },
-              ],
-            },
-          ],
+          include: getTradeInclude(),
         });
 
-        return res.status(201).json(existingTrade);
+        return res.status(201).json(await mapTradeWithImages(existingTrade));
       } catch (fetchError) {
         logger.error('Ошибка при получении существующего трейда:', fetchError);
       }
     }
 
-    logger.error('Ошибка при создании трейда:', error);
+    logger.error('Ошибка при создании трейда:', {
+      message: error.message,
+      stack: error.stack,
+      initiatorId: req.user?.id,
+      receiverId,
+    });
     res.status(500).json({
       message: 'Ошибка сервера при создании трейда',
-      error: error.message,
     });
   }
 };
@@ -357,17 +384,9 @@ exports.acceptTrade = async (req, res) => {
 
     // Отправляем WebSocket уведомление об обновлении статуса
     const updatedTrade = await Trade.findByPk(trade.id, {
-      include: [
-        { model: User, as: 'initiator', attributes: ['id', 'username', 'avatar'] },
-        { model: User, as: 'receiver', attributes: ['id', 'username', 'avatar'] },
-        {
-          model: TradeItem,
-          as: 'TradeItems',
-          include: [{ model: UserItem, include: [{ model: Item }] }],
-        },
-      ],
+      include: getTradeInclude(),
     });
-    notifyTradeStatusUpdate(updatedTrade);
+    notifyTradeStatusUpdate(await mapTradeWithImages(updatedTrade));
 
     res.json({ message: 'Трейд принят' });
   } catch (error) {

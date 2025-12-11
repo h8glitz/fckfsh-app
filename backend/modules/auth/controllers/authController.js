@@ -151,22 +151,51 @@ exports.getFriends = async (req, res) => {
 /**
  * Telegram login
  * POST /api/auth/telegram-login
+ * 
+ * P0 SECURITY: Uses telegramAuthMiddleware to verify HMAC signature (FR-078)
+ * req.telegramUser contains validated data from initData
  */
 exports.telegramLogin = async (req, res) => {
   try {
-    // Extract data (support different formats)
-    const telegramData =
-      req.body.telegramId && typeof req.body.telegramId === 'object'
-        ? req.body.telegramId
-        : req.body;
+    // Extract validated data from middleware (telegramAuthMiddleware)
+    // This data has already been cryptographically verified
+    const telegramData = req.telegramUser;
 
-    const { user, token } = await authService.loginWithTelegram(telegramData);
+    if (!telegramData) {
+      // Fallback for backward compatibility (legacy flow without initData)
+      // TODO: Remove after full migration to secure flow
+      logger.warn('Legacy login flow used (no telegramUser from middleware)');
+      const legacyData =
+        req.body.telegramId && typeof req.body.telegramId === 'object'
+          ? req.body.telegramId
+          : req.body;
+      
+      const { user, token } = await authService.loginWithTelegram(legacyData);
+      return res.json({ user, token });
+    }
+
+    // Extract referral code from startParam if present
+    const referralCode = telegramData.startParam?.startsWith('ref_')
+      ? telegramData.startParam.replace('ref_', '')
+      : null;
+
+    const loginData = {
+      telegramId: telegramData.telegramId,
+      username: telegramData.username,
+      firstName: telegramData.firstName,
+      lastName: telegramData.lastName,
+      photoUrl: telegramData.photoUrl,
+      languageCode: telegramData.languageCode,
+      referralCode,
+    };
+
+    const { user, token } = await authService.loginWithTelegram(loginData);
 
     res.json({ user, token });
   } catch (error) {
     logger.error('Telegram login failed', {
       error: error.message,
-      telegramId: req.body.telegramId,
+      telegramId: req.telegramUser?.telegramId || req.body.telegramId,
     });
 
     if (error.message === 'Telegram ID is required') {

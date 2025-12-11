@@ -24,7 +24,7 @@ export const BanScreen: React.FC<BanScreenProps> = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen w-full bg-[#121212] text-white fixed top-0 left-0 z-[9999]">
+    <div className="flex flex-col items-center justify-center h-screen w-full bg-bg-primary text-text-inverse fixed top-0 left-0 z-[9999]">
       <div className="mb-6">
         <img src="/icons/LoadingLogo.svg" alt="FCK FSH" className="w-[250px] animate-pulse" />
       </div>

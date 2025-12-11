@@ -26,17 +26,17 @@ export const ShowStageCard: React.FC<ShowStageCardProps> = ({
   const status = getStageStatus();
 
   const statusStyles = {
-    completed: 'bg-green-50 border-green-200',
-    active: 'bg-blue-50 border-blue-200',
-    locked: 'bg-gray-50 border-gray-200 opacity-60',
-    upcoming: 'bg-white border-gray-200',
+    completed: 'bg-green-lightest border-green-light',
+    active: 'bg-action-hover border-admin-info-border',
+    locked: 'bg-bg-secondary border-border-subtle opacity-60',
+    upcoming: 'bg-bg-surface border-border-subtle',
   };
 
   const iconStyles = {
-    completed: 'text-green-600',
-    active: 'text-blue-600',
-    locked: 'text-gray-400',
-    upcoming: 'text-gray-500',
+    completed: 'text-semantic-success',
+    active: 'text-action-primary',
+    locked: 'text-text-muted',
+    upcoming: 'text-text-hint',
   };
 
   const formatDate = (dateString: string) => {
@@ -94,48 +94,48 @@ export const ShowStageCard: React.FC<ShowStageCardProps> = ({
       <div className="flex items-start space-x-3 mb-3">
         <div className={`flex-shrink-0 ${iconStyles[status]}`}>{renderStageIcon()}</div>
         <div className="flex-1">
-          <h4 className="text-lg font-semibold text-gray-900">{stage.name}</h4>
-          <p className="text-sm text-gray-500 mt-1">{stage.description}</p>
+          <h4 className="text-lg font-semibold text-text-primary">{stage.name}</h4>
+          <p className="text-sm text-text-hint mt-1">{stage.description}</p>
         </div>
       </div>
 
       {/* Даты */}
-      <div className="text-sm text-gray-600 mb-3">
+      <div className="text-sm text-text-subtle mb-3">
         <span>{formatDate(stage.startDate)}</span>
         <span className="mx-2">—</span>
         <span>{formatDate(stage.endDate)}</span>
       </div>
 
       {/* Задание */}
-      <div className="bg-white bg-opacity-60 rounded p-3 mb-3">
-        <h5 className="text-sm font-medium text-gray-700 mb-1">Задание:</h5>
-        <p className="text-sm text-gray-600">{stage.task}</p>
+      <div className="bg-bg-surface bg-opacity-60 rounded p-3 mb-3">
+        <h5 className="text-sm font-medium text-text-secondary mb-1">Задание:</h5>
+        <p className="text-sm text-text-subtle">{stage.task}</p>
       </div>
 
       {/* Информация о награде и очках */}
       <div className="flex items-center justify-between text-sm mb-3">
         <div>
-          <span className="text-gray-500">Награда:</span>
-          <span className="ml-1 font-medium text-green-600">{stage.reward} монет</span>
+          <span className="text-text-hint">Награда:</span>
+          <span className="ml-1 font-medium text-semantic-success">{stage.reward} монет</span>
         </div>
         <div>
-          <span className="text-gray-500">Макс. очки:</span>
+          <span className="text-text-hint">Макс. очки:</span>
           <span className="ml-1 font-medium">{stage.maxScore}</span>
         </div>
       </div>
 
       {/* Результат пользователя */}
       {stage.userScore !== undefined && (
-        <div className="pt-3 border-t border-gray-200">
+        <div className="pt-3 border-t border-border-subtle">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-sm text-gray-500">Ваш результат:</span>
+            <span className="text-sm text-text-hint">Ваш результат:</span>
             <span className="text-sm font-medium">
               {stage.userScore} / {stage.maxScore} очков
             </span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="w-full bg-bg-hover rounded-full h-2">
             <div
-              className="bg-green-600 h-2 rounded-full transition-all duration-300"
+              className="bg-action-success-hover h-2 rounded-full transition-all duration-300"
               style={{ width: `${(stage.userScore / stage.maxScore) * 100}%` }}
             />
           </div>
@@ -146,7 +146,7 @@ export const ShowStageCard: React.FC<ShowStageCardProps> = ({
       {status === 'active' && onStart && (
         <button
           onClick={() => onStart(stage)}
-          className="w-full mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium text-sm"
+          className="w-full mt-3 px-4 py-2 bg-action-active text-text-inverse rounded-md hover:bg-action-primary-hover transition-colors font-medium text-sm"
         >
           Начать этап
         </button>
@@ -154,13 +154,13 @@ export const ShowStageCard: React.FC<ShowStageCardProps> = ({
 
       {status === 'completed' && (
         <div className="mt-3 text-center">
-          <span className="text-sm font-medium text-green-600">✓ Завершено</span>
+          <span className="text-sm font-medium text-semantic-success">✓ Завершено</span>
         </div>
       )}
 
       {status === 'locked' && (
         <div className="mt-3 text-center">
-          <span className="text-sm text-gray-500">Заблокировано</span>
+          <span className="text-sm text-text-hint">Заблокировано</span>
         </div>
       )}
     </div>

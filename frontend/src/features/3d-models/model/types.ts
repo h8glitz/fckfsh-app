@@ -23,6 +23,9 @@ export interface ModelsState {
   // Состояние загрузки
   initialLoadComplete: boolean;
 
+  // Флаг готовности 3D сцены (Babylon.js инициализирован + Scene.glb загружен)
+  sceneReady: boolean;
+
   // Загружаемые модели
   loadingModels: Set<string>;
 }

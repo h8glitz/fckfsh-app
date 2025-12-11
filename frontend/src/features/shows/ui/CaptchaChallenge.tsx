@@ -101,7 +101,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           <p className="text-lg font-semibold mb-[12px]">Нажмите на кнопку, когда она станет зеленой!</p>
           <button
             onClick={handleButtonClick}
-            className={`w-[128px] h-[128px] rounded-full text-white font-bold text-xl transition-colors duration-300 ${
+            className={`w-[128px] h-[128px] rounded-full text-text-inverse font-bold text-xl transition-colors duration-300 ${
               buttonColor === 'green' ? 'bg-brand-success' : 'bg-brand-error'
             }`}
           >
@@ -123,7 +123,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           />
           <button
             onClick={handleSubmit}
-            className="mt-[12px] px-lg py-sm bg-neutral-700 text-white rounded-2xl font-bold"
+            className="mt-[12px] px-lg py-sm bg-neutral-700 text-text-inverse rounded-2xl font-bold"
           >
             Отправить
           </button>
@@ -143,7 +143,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
           />
           <button
             onClick={handleSubmit}
-            className="mt-[12px] px-lg py-sm bg-neutral-700 text-white rounded-2xl font-bold"
+            className="mt-[12px] px-lg py-sm bg-neutral-700 text-text-inverse rounded-2xl font-bold"
           >
             Отправить
           </button>
@@ -166,7 +166,7 @@ export const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({
               />
               <button
                 onClick={handleSubmit}
-                className="mt-[12px] px-lg py-sm bg-neutral-700 text-white rounded-2xl font-bold"
+                className="mt-[12px] px-lg py-sm bg-neutral-700 text-text-inverse rounded-2xl font-bold"
               >
                 Отправить
               </button>

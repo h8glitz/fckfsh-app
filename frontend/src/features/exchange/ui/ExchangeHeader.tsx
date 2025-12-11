@@ -1,5 +1,6 @@
 // Exchange header component (T029)
-import React from 'react';
+import React, { useState, useRef } from 'react';
+import { useTheme } from '@/shared/context/ThemeContext';
 
 interface ExchangeHeaderProps {
   showPlayerSelect: boolean;
@@ -20,64 +21,81 @@ export const ExchangeHeader: React.FC<ExchangeHeaderProps> = ({
   onSearchChange,
   title = 'Обмен',
 }) => {
+  const { isDark } = useTheme();
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSearchFocus = () => {
+    setHasInteracted(true);
+    setIsSearchExpanded(true);
+  };
+
+  const handleSearchBlur = () => {
+    if (!searchText) {
+      setIsSearchExpanded(false);
+    }
+  };
+
+  const handleSearchContainerClick = () => {
+    if (!isSearchExpanded) {
+      setHasInteracted(true);
+      setIsSearchExpanded(true);
+      inputRef.current?.focus();
+    }
+  };
+
   return (
     <div className="flex justify-between items-center w-full px-4 md:max-w-[500px] absolute top-[20px] left-1/2 transform -translate-x-1/2 pt-[70px] z-10">
-      {/* Back button (always visible when in player select mode) */}
-      {showPlayerSelect && (
-        <button
-          onClick={onBackClick}
-          className="flex-shrink-0 p-2 hover:bg-gray-100 rounded-full transition-colors"
-          aria-label="Back"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-        </button>
-      )}
-
       {showPlayerSelect ? (
-        /* Search input */
-        <div className="flex-grow relative mx-2 max-w-full">
+        /* Search input with expand animation */
+        <div 
+          className={`relative mx-auto ${hasInteracted ? 'transition-all duration-300 ease-in-out' : ''} ${
+            isSearchExpanded ? 'w-full max-w-full' : 'w-[140px]'
+          }`}
+          onClick={handleSearchContainerClick}
+        >
           <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
             <img src="/icons/search_player.svg" alt="Search" className="w-5 h-5" />
           </div>
           <input
+            ref={inputRef}
             type="text"
-            className="bg-[#e0e0e0] w-full py-2 pl-12 pr-4 rounded-full text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400"
-            placeholder="Введите имя игрока..."
+            className={`bg-ui-divider w-full py-2 pl-12 pr-4 rounded-full text-text-secondary focus:outline-none ${hasInteracted ? 'transition-all duration-300' : ''}`}
+            placeholder={isSearchExpanded ? "Введите имя игрока..." : "Поиск"}
             onChange={(e) => onSearchChange?.(e.target.value)}
+            onFocus={handleSearchFocus}
+            onBlur={handleSearchBlur}
             value={searchText}
           />
         </div>
       ) : (
-        /* Title */
-        <div className="flex-grow text-center text-[28px] font-gill-bold text-black ml-[35px]">
-          {title}
-        </div>
-      )}
+        <>
+          {/* Invisible spacer for balance */}
+          <div className="w-[60px] h-[30px] flex-shrink-0"></div>
+          
+          {/* Title - centered */}
+          <div className="flex-grow text-center text-[28px] font-gill-bold text-text-primary">
+            {title}
+          </div>
 
-      {/* Toggle switch (only visible when not in player select mode) */}
-      {!showPlayerSelect && (
-        <div
-          className={`w-10 h-5 rounded-full cursor-pointer transition-colors duration-300 ${
-            isTradesEnabled ? 'bg-[#4a4a4a]' : 'bg-[#bdbdbd]'
-          } relative flex-shrink-0`}
-          onClick={onToggleExchange}
-          role="switch"
-          aria-checked={isTradesEnabled}
-          aria-label="Toggle trades"
-        >
+          {/* Toggle switch */}
           <div
-            className={`w-[18px] h-[18px] bg-white rounded-full absolute top-[1px] transition-all duration-300 shadow-sm ${
-              isTradesEnabled ? 'left-[20px]' : 'left-[2px]'
-            }`}
-          />
-        </div>
+            className={`w-[60px] h-[30px] rounded-full cursor-pointer transition-colors duration-300 relative flex-shrink-0`}
+            style={{ backgroundColor: isTradesEnabled ? '#000000' : '#717171' }}
+            onClick={onToggleExchange}
+            role="switch"
+            aria-checked={isTradesEnabled}
+            aria-label="Toggle trades"
+          >
+            <div
+              className={`w-[27px] h-[27px] rounded-full absolute top-[1.5px] transition-all duration-300 shadow-sm ${
+                isTradesEnabled ? 'left-[31.5px]' : 'left-[1.5px]'
+              }`}
+              style={{ backgroundColor: isDark ? '#E6E6E6' : '#FFFFFF' }}
+            />
+          </div>
+        </>
       )}
     </div>
   );

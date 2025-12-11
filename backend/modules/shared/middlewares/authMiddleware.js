@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const logger = require('../../../config/winston').createModuleLogger({ module: 'shared' });
 const { User } = require('../../database');
 const { getJwtSecret } = require('../utils/jwtHelper');
-const { setSentryUser } = require('../../../config/sentry');
+// Sentry removed
 
 module.exports = async (req, res, next) => {
   logger.info('--- Auth Middleware ---');
@@ -35,17 +35,7 @@ module.exports = async (req, res, next) => {
     logger.info('User found and attached to request:', user.username);
     req.user = user; // Прикрепляем всего пользователя к запросу
 
-    // ============================================================
-    // P1 ERROR TRACKING: Set Sentry user context (T046)
-    // Track errors by user for better debugging
-    // ============================================================
-    if (process.env.SENTRY_DSN) {
-      setSentryUser({
-        id: user.id,
-        username: user.username,
-        email: user.email,
-      });
-    }
+    // Sentry removed - no user context tracking
 
     next();
   } catch (error) {

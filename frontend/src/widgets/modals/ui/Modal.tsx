@@ -34,7 +34,7 @@ export const Modal: React.FC<ModalProps> = ({
         >
           {/* Animated overlay */}
           <motion.div
-            className="absolute inset-0 bg-black bg-opacity-50"
+            className="absolute inset-0 bg-bg-primary bg-opacity-50"
             variants={fadeVariants}
             initial="hidden"
             animate="visible"
@@ -44,7 +44,7 @@ export const Modal: React.FC<ModalProps> = ({
           
           {/* Animated modal content */}
           <motion.div
-            className={`relative bg-white rounded-lg shadow-xl ${sizeClasses[size]} ${className}`}
+            className={`relative bg-bg-surface rounded-lg shadow-xl ${sizeClasses[size]} ${className}`}
             onClick={(e) => e.stopPropagation()}
             variants={scaleVariants}
             initial="hidden"
@@ -56,7 +56,7 @@ export const Modal: React.FC<ModalProps> = ({
               <div className="flex items-center justify-between p-4 border-b">
                 {title && <h3 className="text-lg font-semibold">{title}</h3>}
                 {showCloseButton && (
-                  <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={onClose} className="text-text-muted hover:text-text-subtle">
                     ✕
                   </button>
                 )}
