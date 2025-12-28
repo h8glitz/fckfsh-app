@@ -1,12 +1,13 @@
-const { File } = require('../models');
+require('dotenv').config();
+const { File } = require('../modules/database/models');
 const fs = require('fs').promises;
 const path = require('path');
 
 async function updateSceneRecord() {
   try {
-    // Новый s3Key из миграции
-    const newS3Key = 'scenes/scene-1760531873656-2ec51a42.glb';
-    const scenePath = path.join(__dirname, '../../frontend/public/3D/Scene.glb');
+    // Новый s3Key из миграции (обновлён 12.12.2025)
+    const newS3Key = 'scenes/scene-1765556696032-0a021f94.glb';
+    const scenePath = path.join(__dirname, '../../frontend/public/models/FFF.glb');
 
     // Получаем размер файла
     const stats = await fs.stat(scenePath);
@@ -17,7 +18,7 @@ async function updateSceneRecord() {
       defaults: {
         category: 'scenes',
         originalName: 'Scene.glb',
-        storedName: 'scene-1760531873656-2ec51a42.glb',
+        storedName: 'scene-1765556696032-0a021f94.glb',
         mimeType: 'model/gltf-binary',
         size: stats.size,
         s3Key: newS3Key,
@@ -33,7 +34,7 @@ async function updateSceneRecord() {
       // Обновляем существующую запись
       await file.update({
         category: 'scenes',
-        storedName: 'scene-1760531873656-2ec51a42.glb',
+        storedName: 'scene-1765556696032-0a021f94.glb',
         s3Key: newS3Key,
         size: stats.size,
         migratedAt: new Date(),

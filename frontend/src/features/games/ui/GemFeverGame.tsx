@@ -328,33 +328,12 @@ export const GemFeverGame: React.FC = () => {
       )}
 
       <div className="relative flex h-screen w-full max-w-md flex-col bg-ui-page-bg-game">
-        <div className="z-10 flex items-center justify-between px-4 pb-4 pt-[120px]">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex h-10 w-10 items-center justify-center"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M20 12H4M4 12L10 18M4 12L10 6"
-                stroke="black"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-
-          <div className="rounded-full bg-border-default px-8 py-1 font-bold text-text-primary">
-            {t('score') || 'Счёт'}: {score}
+        <div className="z-10 flex items-center justify-center px-4 pb-4 pt-[120px]">
+          <div className="rounded-full bg-border-default px-8 py-1 font-bold text-[#F5F5F5]">
+            {score}
           </div>
 
-          <div className="flex h-8 w-8 items-center justify-center">
+          <div className="absolute right-4 flex h-8 w-8 items-center justify-center">
             {nextGems.length > 0 && (
               <img src={GEMS[nextGems[0]].src} alt="Next gem" className="h-8 w-8 object-contain" />
             )}

@@ -101,12 +101,9 @@ export const CreateBrandPage: React.FC = () => {
         message={modalError?.message}
         type={modalError?.type}
       />
-      <div className="bg-ui-page-bg w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-xl py-lg pt-[100px]">
-        {/* Кнопка назад */}
-
-
+      <div className="bg-ui-page-bg w-full max-w-md mx-auto flex flex-col justify-between min-h-screen relative px-xl py-lg pt-[60px]">
         {/* Верхняя часть */}
-        <div className="flex flex-col items-center mt-md">
+        <div className="flex flex-col items-center">
           {/* Заголовок */}
           <div className="text-3xl font-gill-bold text-text-primary mb-sm text-center">
             {t('createBrandTitle')}

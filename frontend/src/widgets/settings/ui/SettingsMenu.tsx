@@ -98,7 +98,7 @@ export const SettingsMenu: React.FC<SettingsMenuProps> = ({ onClose }) => {
     <div className="fixed inset-0 z-50 bg-settings-page-bg">
       <div className="absolute top-6 left-6"></div>
       <div className="flex flex-col items-center pt-40 pb-20 h-full">
-        <h2 className="text-3xl font-gill-bold mb-10 text-text-primary">{t('settings')}</h2>
+        <h2 className="text-3xl font-gill-bold mb-0 text-text-primary">{t('settings')}</h2>
 
         <div className="flex gap-6 mb-8 ">
           <CircleButton

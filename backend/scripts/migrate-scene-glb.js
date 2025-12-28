@@ -1,22 +1,43 @@
 /**
  * Скрипт для миграции Scene.glb из фронтенда в S3
+ * Поддерживает как Scene.glb так и FFF.glb
  */
 
 require('dotenv').config();
 const fs = require('fs').promises;
 const path = require('path');
-const S3StorageService = require('../services/storage/S3StorageService');
+const S3StorageService = require('../modules/file-storage/services/S3StorageService');
 
 async function migrateSceneGlb() {
   console.log('🎭 Миграция Scene.glb в S3...\n');
 
-  const scenePath = path.join(__dirname, '../../frontend/public/3D/Scene.glb');
+  // Пробуем найти файл - сначала FFF.glb, потом Scene.glb
+  const possiblePaths = [
+    path.join(__dirname, '../../frontend/public/3D/FFF.glb'),
+    path.join(__dirname, '../../frontend/public/3D/Scene.glb'),
+    path.join(__dirname, '../../frontend/public/models/FFF.glb'),
+    path.join(__dirname, '../../frontend/public/models/Scene.glb'),
+  ];
+
+  let scenePath = null;
+  for (const p of possiblePaths) {
+    try {
+      await fs.access(p);
+      scenePath = p;
+      console.log('✅ Найден файл:', p);
+      break;
+    } catch {
+      // Файл не найден, пробуем следующий
+    }
+  }
+
+  if (!scenePath) {
+    console.error('❌ Файл сцены не найден. Положите FFF.glb или Scene.glb в одну из папок:');
+    possiblePaths.forEach(p => console.log('   -', p));
+    process.exit(1);
+  }
 
   try {
-    // Проверяем существование файла
-    await fs.access(scenePath);
-    console.log('✅ Файл найден:', scenePath, '\n');
-
     // Читаем файл
     const fileBuffer = await fs.readFile(scenePath);
     const stats = await fs.stat(scenePath);

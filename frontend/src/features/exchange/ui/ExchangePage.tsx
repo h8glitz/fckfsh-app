@@ -39,6 +39,27 @@ export const ExchangePage: React.FC = () => {
   const [showPlayerInventory, setShowPlayerInventory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Показываем кнопку "назад" Telegram для возврата в меню
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    // Добавляем запись в историю, чтобы Telegram показал "Назад" вместо "Закрыть"
+    if (window.history.length <= 1) {
+      window.history.pushState({ page: 'menu' }, '', '/');
+      window.history.pushState({ page: 'exchange' }, '', '/exchange');
+    }
+
+    const handleBack = () => navigate('/');
+
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, [navigate]);
+
   // Load trade status on mount
   useEffect(() => {
     if (user && user.id) {

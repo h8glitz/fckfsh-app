@@ -112,16 +112,10 @@ export const MyBrandsPage: React.FC = () => {
           <>
             {/* Объединенный список - сначала мои бренды, потом подписки */}
             {myBrands.length === 0 && subscribedBrands.length === 0 ? (
-              <div className="text-center py-xl bg-white dark:bg-neutral-900 rounded-2xl">
-                <p className="text-neutral-500 mb-md">
+              <div className="text-center py-xl">
+                <p className="text-neutral-500">
                   У вас пока нет брендов
                 </p>
-                <button
-                  onClick={() => navigate('/create-brand')}
-                  className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-xl px-lg py-sm font-bold hover:opacity-90 transition-opacity"
-                >
-                  Создать бренд
-                </button>
               </div>
             ) : (
               <>

@@ -21,6 +21,7 @@ export { ErrorModal } from './ui/ErrorModal';
 export { BrandFooter } from './ui/BrandFooter';
 export { MiniGamesPage } from './ui/MiniGamesPage';
 export { AddNewsPage } from './ui/AddNewsPage';
+export { BrandSettingsPage } from './ui/BrandSettingsPage';
 
 // Model - Hooks
 export { useBrand } from './model/useBrand';

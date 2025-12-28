@@ -482,7 +482,7 @@ export const lightThemeTokens: Record<string, TokenDefinition> = {
   },
   
   'ui-page-bg-game': {
-    value: '#e8e8e8',
+    value: '#F5F5F5',
     description: 'Game page background',
     category: 'background',
     cssVariable: '--color-ui-page-bg-game',

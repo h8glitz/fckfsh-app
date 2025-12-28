@@ -1,4 +1,5 @@
 import React, { useState, useEffect, Fragment } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { shopService, telegramStarsService } from '@/services/api';
 import { useAuth } from '@/features/auth';
 import { useDataCache } from '@/features/data-cache';
@@ -180,24 +181,28 @@ export const ShopPage: React.FC = () => {
   });
   const { t } = useTranslation();
 
-  // Управление кнопкой "назад" в Telegram
+  const navigate = useNavigate();
+
+  // Показываем кнопку "назад" Telegram для возврата в меню
   useEffect(() => {
     const tg = window.Telegram?.WebApp;
     if (!tg?.BackButton) return;
 
-    const handleBack = () => {
-      window.history.back();
-    };
+    // Добавляем запись в историю, чтобы Telegram показал "Назад" вместо "Закрыть"
+    if (window.history.length <= 1) {
+      window.history.pushState({ page: 'menu' }, '', '/');
+      window.history.pushState({ page: 'shop' }, '', '/shop');
+    }
 
-    // Показываем кнопку "назад" и настраиваем её
+    const handleBack = () => navigate('/');
+
     tg.BackButton.show();
     tg.BackButton.onClick(handleBack);
 
-    // При размонтировании компонента удаляем обработчик
     return () => {
       tg.BackButton.offClick(handleBack);
     };
-  }, []);
+  }, [navigate]);
 
   const processShopItems = (items: any[]) => {
     const glamItemsList: any[] = [];
@@ -479,34 +484,9 @@ export const ShopPage: React.FC = () => {
           </div>
         )}
 
-        {/* Товары за сапфиры */}
-        {sapphireItems.length > 0 && (
-          <div className="mt-xl px-md">
-            <h2 className="text-lg font-bold text-center text-text-primary mb-md">
-              {t('shop.exclusiveSapphires')}
-            </h2>
-            {sapphireItems.map((item) => (
-              <ItemCard
-                key={item.id}
-                id={item.id}
-                image={item.image}
-                title={item.name}
-                description={item.description}
-                price={item.price}
-                rarity={item.rarity}
-                currency="donate_coins"
-                onPurchase={() => handlePurchaseItem(item.id, 'donate_coins')}
-              />
-            ))}
-          </div>
-        )}
-
         {/* Товары за глэмы */}
         {glamItems.length > 0 && (
           <div className="mt-xl px-md">
-            <h2 className="text-lg font-bold text-center text-text-primary mb-md">
-              {t('shop.itemsForGlams')}
-            </h2>
             {glamItems.map((item) => (
               <ItemCard
                 key={item.id}

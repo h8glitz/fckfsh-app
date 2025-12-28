@@ -66,10 +66,20 @@ class BrandService {
    * Create new brand
    */
   static async createBrand(userId, data, file = null) {
+    const BRAND_CREATION_COST = 40; // Стоимость создания бренда в сапфирах
     const { name, description } = data;
 
     if (!name) {
       throw new ValidationError('Название бренда обязательно');
+    }
+
+    // Проверяем баланс сапфиров у пользователя
+    const user = await User.findByPk(userId);
+    if (!user) {
+      throw new ValidationError('Пользователь не найден');
+    }
+    if (user.donate_coins < BRAND_CREATION_COST) {
+      throw new ValidationError(`Недостаточно сапфиров. Требуется: ${BRAND_CREATION_COST}, у вас: ${user.donate_coins}`);
     }
 
     // Check if user is already a member of another brand
@@ -88,6 +98,12 @@ class BrandService {
     let brand;
 
     try {
+      // Списываем сапфиры
+      await User.update(
+        { donate_coins: sequelize.literal(`donate_coins - ${BRAND_CREATION_COST}`) },
+        { where: { id: userId }, transaction: t }
+      );
+
       // Cancel all pending invites/requests for this user
       await BrandInvite.update(
         { status: 'cancelled' },
@@ -163,6 +179,10 @@ class BrandService {
    * Update brand
    */
   static async updateBrand(brandId, userId, data, file = null) {
+    // Цены на изменения
+    const PRICE_CHANGE_NAME = 450;
+    const PRICE_CHANGE_DESCRIPTION = 300;
+
     // Get raw Sequelize instance (not formatted response)
     const brand = await Brand.findByPk(brandId);
 
@@ -170,21 +190,30 @@ class BrandService {
       throw new BrandNotFoundError();
     }
 
-    // Check permissions
-    const member = await BrandMember.findOne({
-      where: {
-        userId,
-        brandId,
-        role: { [require('sequelize').Op.in]: ['руководитель', 'admin'] },
-      },
-    });
-
-    if (!member) {
-      throw new InsufficientPermissionsError('У вас нет прав для обновления этого бренда');
+    // Check permissions - только создатель может редактировать
+    if (brand.creatorId !== userId) {
+      throw new InsufficientPermissionsError('Только создатель бренда может изменять настройки');
     }
 
     const { name, description, reputation, profitability, innovation } = data;
     const updateData = {};
+
+    // Рассчитываем стоимость изменений
+    let totalCost = 0;
+    if (name && name !== brand.name) totalCost += PRICE_CHANGE_NAME;
+    if (description !== undefined && description !== brand.description) totalCost += PRICE_CHANGE_DESCRIPTION;
+
+    // Списываем глэмы если есть платные изменения
+    if (totalCost > 0) {
+      const User = require('../../database/models/User');
+      const user = await User.findByPk(userId);
+      
+      if (!user || user.coins < totalCost) {
+        throw new InsufficientPermissionsError(`Недостаточно глэмов. Требуется: ${totalCost}`);
+      }
+
+      await user.update({ coins: user.coins - totalCost });
+    }
 
     if (name) updateData.name = name;
     if (description !== undefined) updateData.description = description;

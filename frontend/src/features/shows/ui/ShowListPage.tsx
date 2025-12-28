@@ -14,6 +14,27 @@ export const ShowListPage: React.FC = () => {
   const { shows, loading, error } = useShows();
   const { t } = useTranslation();
 
+  // Показываем кнопку "назад" Telegram для возврата в меню
+  React.useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.BackButton) return;
+
+    // Добавляем запись в историю, чтобы Telegram показал "Назад" вместо "Закрыть"
+    if (window.history.length <= 1) {
+      window.history.pushState({ page: 'menu' }, '', '/');
+      window.history.pushState({ page: 'showlist' }, '', '/showlist');
+    }
+
+    const handleBack = () => navigate('/');
+
+    tg.BackButton.show();
+    tg.BackButton.onClick(handleBack);
+
+    return () => {
+      tg.BackButton.offClick(handleBack);
+    };
+  }, [navigate]);
+
   const handleStartShow = async (showId: number) => {
     try {
       const result = await showsApi.startShow(showId);

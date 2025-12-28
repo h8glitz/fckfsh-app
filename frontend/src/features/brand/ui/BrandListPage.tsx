@@ -5,6 +5,22 @@ import { brandApi } from '../api/brandApi';
 import { brandNewsApi, type BrandNews } from '@/shared/api/brandNews';
 import type { Brand } from '../model/types';
 
+// Функция для относительного времени
+const getRelativeTime = (dateString: string): string => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffMinutes < 1) return 'только что';
+  if (diffMinutes < 60) return `${diffMinutes} мин. назад`;
+  if (diffHours < 24) return `${diffHours} ч. назад`;
+  if (diffDays < 7) return `${diffDays} дн. назад`;
+  return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+};
+
 export const BrandListPage: React.FC = () => {
   const navigate = useNavigate();
   const [allBrands, setAllBrands] = useState<Brand[]>([]);
@@ -208,7 +224,9 @@ export const BrandListPage: React.FC = () => {
                   <div className="flex-1 flex items-center justify-between">
                     <div className="flex items-center gap-sm">
                       <h3 className="font-bold text-black dark:text-white">{latestNews.brand.name}</h3>
-                      <p className="text-xs font-gill-light text-black dark:text-[var(--color-brand-news-date)]">2 часа назад</p>
+                      <p className="text-xs font-gill-light text-black dark:text-[var(--color-brand-news-date)]">
+                        {latestNews.createdAt ? getRelativeTime(latestNews.createdAt) : ''}
+                      </p>
                     </div>
                     <button
                       onClick={(e) => {
@@ -237,13 +255,6 @@ export const BrandListPage: React.FC = () => {
                     alt={latestNews.title}
                     className="mt-sm rounded-lg w-full h-[150px] object-cover"
                   />
-                )}
-                {latestNews.views > 0 && (
-                  <div className="flex items-center gap-md mt-sm text-xs text-neutral-500">
-                    <span>👁 {latestNews.views} просмотров</span>
-                    {latestNews.likes > 0 && <span>❤️ {latestNews.likes}</span>}
-                    {latestNews.comments > 0 && <span>💬 {latestNews.comments}</span>}
-                  </div>
                 )}
               </div>
             )}

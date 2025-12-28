@@ -24,6 +24,7 @@ import {
   BrandSelectedPage,
   MemberRequestPage,
   AddNewsPage,
+  BrandSettingsPage,
 } from '@/features/brand';
 import { ShopPage } from '@/features/shop';
 import { GamesPage, MatchGame, TyperGame, GemFeverGame } from '@/features/games';
@@ -269,6 +270,7 @@ function AppContent() {
           <Route path="/my-brands" element={<MyBrandsPage />} />
           <Route path="/create-brand" element={<CreateBrandPage />} />
           <Route path="/brand/:brandId/add-news" element={<AddNewsPage />} />
+          <Route path="/brand/:brandId/settings" element={<BrandSettingsPage />} />
           <Route path="/brand/:brandId" element={<BrandPage />} />
           <Route path="/brand/" element={<BrandPage />} />
           <Route path="/brand-selected" element={<BrandSelectedPage />} />

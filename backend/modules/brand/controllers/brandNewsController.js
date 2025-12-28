@@ -145,6 +145,7 @@ const brandNewsController = {
             model: Brand,
             as: 'brand',
             attributes: ['id', 'name', 'logo', 'membersCount'],
+            required: true, // Исключаем новости с удалёнными брендами
           },
           {
             model: User,
@@ -180,6 +181,7 @@ const brandNewsController = {
             model: Brand,
             as: 'brand',
             attributes: ['id', 'name', 'logo', 'membersCount'],
+            required: true, // Исключаем новости с удалёнными брендами
           },
         ],
       });
@@ -231,6 +233,7 @@ const brandNewsController = {
             model: Brand,
             as: 'brand',
             attributes: ['id', 'name', 'logo'],
+            required: true, // Исключаем новости с удалёнными брендами
           },
           {
             model: User,
@@ -562,6 +565,7 @@ const brandNewsController = {
             model: Brand,
             as: 'brand',
             attributes: ['id', 'name', 'logo', 'membersCount'],
+            required: true, // Исключаем новости с удалёнными брендами
           },
           {
             model: User,

@@ -155,9 +155,16 @@ export const BrandPage: React.FC = () => {
           console.error('Ошибка при загрузке новостей бренда:', err);
           // Не прерываем загрузку страницы из-за ошибки новостей
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Ошибка при загрузке данных бренда:', err);
         setError('Не удалось загрузить данные бренда');
+        
+        // Если бренд не найден (404), инвалидируем кэш списка брендов
+        if (err?.message?.includes('не найден') || err?.message?.includes('not found')) {
+          sessionStorage.removeItem('brandListCache');
+          sessionStorage.removeItem('brandListCacheTime');
+          console.log('🗑️ [BrandPage] Кэш списка брендов инвалидирован');
+        }
       } finally {
         setLoading(false);
       }
@@ -293,10 +300,10 @@ export const BrandPage: React.FC = () => {
 
   return (
     <div className="screen-brand flex flex-col min-h-screen bg-ui-page-bg p-md rounded-lg overflow-auto relative pb-[96px]">
-      {/* Кнопка "Настройки" - только для создателя и руководителя */}
-      {(isCurrentUserCreator || isCurrentUserLeader) && (
+      {/* Кнопка "Настройки" - только для создателя */}
+      {isCurrentUserCreator && (
         <button
-          onClick={() => navigate('/settings')}
+          onClick={() => navigate(`/brand/${brandId}/settings`)}
           className="absolute top-md right-md hover:opacity-70 transition-opacity"
           aria-label="Настройки"
         >
@@ -305,7 +312,7 @@ export const BrandPage: React.FC = () => {
             alt="Settings" 
             width="28" 
             height="28" 
-            className="w-[28px] h-[28px] mt-[40px]"
+            className="w-[28px] h-[28px] mt-[80px]"
           />
         </button>
       )}

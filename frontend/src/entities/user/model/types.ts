@@ -24,6 +24,8 @@ export interface User {
   role: UserRole;
   status: UserStatus;
   balance: number;
+  coins: number;
+  donate_coins: number;
   experience: number;
   level: number;
   avatar?: string;

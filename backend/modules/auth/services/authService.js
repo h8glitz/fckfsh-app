@@ -5,12 +5,15 @@
  * Handles JWT tokens, Telegram OAuth, user sessions.
  */
 
-const { User, Referral } = require('../../database');
+const { User, Referral, UserItem, Item } = require('../../database');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { jwtHelper } = require('../../shared');
 const { getJwtSecret } = jwtHelper;
 const logger = require('../../../config/winston').createModuleLogger({ module: 'auth' });
+
+// ID стартового предмета, который выдаётся новым пользователям (CALVIN KLEIN - chest clothing)
+const STARTER_ITEM_ID = 11;
 
 /**
  * Create user response object with avatar pre-signed URL
@@ -52,6 +55,40 @@ async function createUserResponse(user) {
   }
 
   return userData;
+}
+
+/**
+ * Give starter item to new user and equip it
+ * @param {Object} user - User model instance
+ */
+async function giveStarterItem(user) {
+  try {
+    // Проверяем существование стартового предмета
+    const starterItem = await Item.findByPk(STARTER_ITEM_ID);
+    if (!starterItem) {
+      logger.warn('Starter item not found', { itemId: STARTER_ITEM_ID });
+      return;
+    }
+
+    // Создаём запись в инвентаре пользователя и сразу экипируем
+    await UserItem.create({
+      userId: user.id,
+      itemId: STARTER_ITEM_ID,
+      quantity: 1,
+      isEquipped: true,
+    });
+
+    logger.info('Starter item given to new user', { 
+      userId: user.id, 
+      itemId: STARTER_ITEM_ID,
+      itemName: starterItem.name 
+    });
+  } catch (error) {
+    logger.error('Failed to give starter item', { 
+      error: error.message, 
+      userId: user.id 
+    });
+  }
 }
 
 /**
@@ -177,6 +214,7 @@ async function loginWithTelegram(telegramData) {
     try {
       user = await User.create(userData);
       await handleReferral(user, referralCode);
+      await giveStarterItem(user); // Выдаём стартовый предмет
       logger.info('New user created', { userId: user.id, telegramId, username });
     } catch (createError) {
       if (createError.name === 'SequelizeUniqueConstraintError') {
